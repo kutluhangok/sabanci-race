@@ -50,3 +50,9 @@ button{font:600 17px/1 var(--f);color:var(--ink);background:rgba(255,255,255,.08
 #rad{font-size:19px;font-weight:600;margin-bottom:6px;min-height:24px}
 #say{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);width:min(760px,86vw);background:rgba(10,13,16,.78);border-radius:8px;padding:12px 20px 14px;font-size:21px;line-height:1.35;font-weight:500;pointer-events:none}#say b{display:block;color:#ffd84a;font-size:16px;margin-bottom:2px}
 #flow{position:fixed;inset:0;pointer-events:none;--h:210;box-shadow:inset 0 0 120px 10px hsl(var(--h) 90% 58%)}
+
+#load .wait{margin-top:8px;max-width:min(520px,80vw);font-size:16px;color:#8f979b}
+#tun{display:flex;align-items:center;justify-content:flex-end;padding:18px clamp(12px,3vw,46px)}#tun .panel{width:min(390px,92vw);max-height:100%;overflow:auto;padding:20px 22px;text-shadow:none}#tun h2{margin:0;font-size:28px}#tun .hint{margin:4px 0 2px}#tun label{margin:9px 0 5px}
+.sws{display:flex;flex-wrap:wrap;gap:6px}.sws button{width:30px;height:30px;padding:0;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.sws button.on{outline:3px solid var(--ink);outline-offset:2px}.sws .nil{background:linear-gradient(135deg,transparent 46%,#ff5a4e 46% 54%,transparent 54%),rgba(255,255,255,.08)}#tun .seg button{padding:8px 5px;font-size:15px}
+.tst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.tst span{display:block;color:var(--dim);font-size:14px}.tst b{font-size:18px}.tst i{font-style:normal;color:#5fe08a;font-size:14px;margin-left:5px}#tun .row{display:flex;gap:8px;margin-top:12px}#tun .row button{flex:1;padding:10px;font-size:15px}#tun .go{margin-top:8px;padding:13px;font-size:18px}
+#tun .go{position:sticky;bottom:-20px;box-shadow:0 -10px 16px 8px rgba(12,15,18,.85)}

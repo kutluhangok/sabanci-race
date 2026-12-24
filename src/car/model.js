@@ -1,6 +1,7 @@
 // Prosedürel otomobil gövdesi: kesit eğrilerinden gövde, panel/cam/far maskesi, jant ve lastik
 import * as THREE from 'three';
 import {VIEW,U,patch,Geo,clamp,lerp,smooth,canvasTex} from '../core.js';
+import {COLORS,RIMS,dress,plain} from '../tune.js';
 
 // Doğal kübik eğri
 function spline(P){const n=P.length,x=P.map(p=>p[0]),y=P.map(p=>p[1]),m=new Array(n);const d=[];for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++){const a=x[i]-x[i-1],b=x[i+1]-x[i];m[i]=d[i-1]*d[i]<=0?0:(a*d[i]+b*d[i-1])/(a+b)}
@@ -166,11 +167,11 @@ function maskTex(D,f,kind,N){
 
 const cube=`uniform samplerCube tCube; uniform float uCubeOn;`;
 export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
-  const u={tM:{value:mask},uA:{value:new THREE.Vector4(D.fa,D.ra,D.wr,D.ar)},uFR:{value:new THREE.Vector2(D.front,D.rear)},uBrake:{value:0},uHead:{value:1},uCubeOn:{value:0},uRev:{value:0},uDirt:{value:.0},uOpen:{value:0},uLH:{value:new THREE.Vector2(...(D.lh||[.74,.93]))}};
+  const u={tM:{value:mask},uA:{value:new THREE.Vector4(D.fa,D.ra,D.wr,D.ar)},uFR:{value:new THREE.Vector2(D.front,D.rear)},uBrake:{value:0},uHead:{value:1},uCubeOn:{value:0},uRev:{value:0},uDirt:{value:.0},uOpen:{value:0},uLH:{value:new THREE.Vector2(...(D.lh||[.74,.93]))},uStripe:{value:new THREE.Vector4(0,0,0,0)}};
   const m=patch(new THREE.MeshPhysicalMaterial({color,metalness:.55,roughness:.38,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1,side:THREE.DoubleSide}),{key:'paint'+(ghost?'g':''),uniforms:u,
     v:[['#include <common>','#include <common>\nvarying vec3 vO,vON;'],['#include <begin_vertex>','#include <begin_vertex>\nvO=position; vON=normal;']],
     f:[['#include <common>',`#include <common>
-      varying vec3 vO,vON; uniform sampler2D tM,tNoise; uniform vec4 uA; uniform vec2 uFR,uLH; uniform float uOpen; uniform float uBrake,uHead,uRev,uDirt; ${cube} float gGlass,gTrim,gDirt; vec3 gEm;`],
+      varying vec3 vO,vON; uniform sampler2D tM,tNoise; uniform vec4 uA; uniform vec2 uFR,uLH; uniform float uOpen; uniform float uBrake,uHead,uRev,uDirt; uniform vec4 uStripe; ${cube} float gGlass,gTrim,gDirt; vec3 gEm;`],
      ['#include <map_fragment>',`
       { float r1=length(vec2(vO.x-uA.x,vO.y-uA.z)),r2=length(vec2(vO.x-uA.y,vO.y-uA.z)); if(min(r1,r2)<uA.w&&abs(vO.z)>.5&&vO.y<uA.z+uA.w) discard;
         if(uOpen>.5&&vO.x<-1.60&&vO.y>.60&&vO.y<1.33&&abs(vO.z)<.655-max(0.,vO.y-1.)*.25) discard;
@@ -186,6 +187,7 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
         gGlass=smoothstep(.35,.65,mk.r); gTrim=smoothstep(.2,.75,mk.g)*(1.-gGlass*.0);
         vec3 V=normalize(vViewPosition); float fl=texture2D(tNoise,vO.xz*23.+vO.y*17.).b;
         diffuseColor.rgb*=mix(1.,.86+.28*fl,.55); 
+        if(uStripe.a>.5){float az=abs(vO.z),e=fwidth(vO.z)+.001;diffuseColor.rgb=mix(diffuseColor.rgb,uStripe.rgb,smoothstep(.095-e,.095+e,az)*(1.-smoothstep(.29-e,.29+e,az))*step(.36,an.y+step(.8,an.x)*.5));}
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.008),gGlass); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014),gTrim);
         gEm=vec3(1.,.95,.86)*lampF*(1.4+uHead*7.)+vec3(1.,.02,.012)*lampR*(.35+uHead*.8+uBrake*7.)*mix(1.,.6,step(.9,lampR));
         {float dn=texture2D(tNoise,vO.xz*.9+vO.y*.7).r*.6+texture2D(tNoise,vec2(vO.x*2.3,vO.y*3.1+vO.z)).g*.4; float da=uDirt*clamp(1.25-vO.y*1.05+(dn-.5)*1.5+.35*smoothstep(1.2,2.2,abs(vO.x)),0.,1.); gDirt=smoothstep(.12,.75,da); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.17,.11)*(.7+.6*dn),gDirt*.94);gGlass*=1.-gDirt*.8;}
@@ -203,19 +205,19 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
   m.userData.u=u;return m;
 }
 
-function wheelGeo(D,spokes=10,lo=false){
+function wheelGeo(D,spokes=10,lo=false,rim=null){const RM=rim||[.62,.63,.65,1],RD=rim?[rim[0]*.4,rim[1]*.4,rim[2]*.4,rim[3]]:[.22,.22,.23,1];
   const R=D.wr,w=D.tw,dark=new Geo,met=new Geo,seg=lo?18:44;
   const lathe=(G,prof,col)=>{const n=prof.length;const k=G.count;for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,c=Math.cos(a),s=Math.sin(a);for(let j=0;j<n;j++){const p=prof[j],q=prof[Math.min(n-1,j+1)],o=prof[Math.max(0,j-1)];let nx=(q[1]-o[1]),nr=-(q[0]-o[0]);const l=Math.hypot(nx,nr)||1;nx/=-l;nr/=-l;G.vert(p[1]*c,p[1]*s,p[0],nr*c,nr*s,nx,j/n,a*6,col)}}
     for(let i=0;i<seg;i++)for(let j=0;j<n-1;j++){const v=k+i*n+j;G.i.push(v,v+1,v+n,v+1,v+n+1,v+n)}};
   const h=w/2,rr=R*.755;
   lathe(dark,[[-h*.8,rr],[-h*.98,R*.86],[-h*.93,R*.95],[-h*.72,R*.995],[-h*.35,R],[0,R*1.002],[h*.35,R],[h*.72,R*.995],[h*.93,R*.95],[h*.98,R*.86],[h*.8,rr]].reverse(),[.022,.022,.023,0]);
-  lathe(met,[[h*.84,rr*1.015],[h*.90,rr*.985],[h*.80,rr*.95],[h*.45,rr*.92],[-h*.8,rr*.93]],[.55,.56,.58,1]);
+  lathe(met,[[h*.84,rr*1.015],[h*.90,rr*.985],[h*.80,rr*.95],[h*.45,rr*.92],[-h*.8,rr*.93]],rim||[.55,.56,.58,1]);
   lathe(dark,[[h*.20,.02],[h*.20,R*.53]],[.16,.155,.15,1]);// fren diski
   lathe(met,[[h*.72,.004],[h*.70,R*.13],[h*.5,R*.17]].reverse(),[.4,.4,.42,1]);
   // çift kollu jant
   const n=lo?5:spokes;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(lo?0:(i%2?.17:-.17)*.55),c=Math.cos(a),s=Math.sin(a),r0=R*.10,r1=rr*.965,w0=R*(lo?.10:.055),w1=R*(lo?.085:.038),z0=h*.66,z1=h*.80;
-    const P=(r,t,z)=>[c*r-s*t,s*r+c*t,z];const A=P(r0,-w0,z0),B=P(r1,-w1,z1),C=P(r1,w1,z1),E=P(r0,w0,z0),d=.045,A2=P(r0,-w0*1.3,z0-d),B2=P(r1,-w1*1.5,z1-d),C2=P(r1,w1*1.5,z1-d),E2=P(r0,w0*1.3,z0-d);const uv=[[0,0],[1,0],[1,1],[0,1]],col=[.62,.63,.65,1];
-    met.quad(A,B,C,E,[0,0,1],uv,col);met.quad(A2,B2,B,A,[s*.8,-c*.8,.5],uv,[.22,.22,.23,1]);met.quad(E,C,C2,E2,[-s*.8,c*.8,.5],uv,[.22,.22,.23,1])}
+    const P=(r,t,z)=>[c*r-s*t,s*r+c*t,z];const A=P(r0,-w0,z0),B=P(r1,-w1,z1),C=P(r1,w1,z1),E=P(r0,w0,z0),d=.045,A2=P(r0,-w0*1.3,z0-d),B2=P(r1,-w1*1.5,z1-d),C2=P(r1,w1*1.5,z1-d),E2=P(r0,w0*1.3,z0-d);const uv=[[0,0],[1,0],[1,1],[0,1]],col=RM;
+    met.quad(A,B,C,E,[0,0,1],uv,col);met.quad(A2,B2,B,A,[s*.8,-c*.8,.5],uv,RD);met.quad(E,C,C2,E2,[-s*.8,c*.8,.5],uv,RD)}
   // ikisini birleştir
   const k=dark.count;dark.p.push(...met.p);dark.n.push(...met.n);dark.u.push(...met.u);dark.c.push(...met.c);dark.i.push(...met.i.map(i=>i+k));return dark.build();
 }
@@ -224,11 +226,12 @@ const partMat=()=>patch(new THREE.MeshStandardMaterial({roughness:.5,side:THREE.
 const cacheM={};let PM;
 export function body(kind,lo=false){const k=kind+lo;if(cacheM[k])return cacheM[k];const D=BODIES[kind],s=shell(D,lo?(kind==='super'?72:34):110,lo?(kind==='super'?26:14):44),mask=cacheM[kind+(!lo)]?.mask||maskTex(D,s.f,kind);return cacheM[k]={D,geo:s.g,f:s.f,mask,wheel:wheelGeo(D,D.sp||10,lo)}}
 
+const rimM={};const rimGeo=(kind,D,r)=>rimM[kind+r]??=wheelGeo(D,D.sp||10,false,RIMS[r][1]);
 export function plate(text){return canvasTex(512,112,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w,h);g.fillStyle='#0b3fa8';g.fillRect(0,0,46,h);g.fillStyle='#fff';g.font='bold 26px Arial';g.fillText('TR',6,h-14);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#0a0a0a';g.font='bold 82px Arial Narrow, Arial';g.textAlign='center';g.fillText(text,w/2+22,h-26,w-80)})}
 
 /** Tam araç: gövde + ayrıntılar + tekerlekler */
 const still=m=>patch(m,{key:'still',f:[['#include <opaque_fragment>','gl_FragColor=vec4(outgoingLight,.1);']]});
-export function buildCar({kind='coupe',color=0xb01116,plateText='34 SU 001',ghost=false,hero=false}={}){
+export function buildCar({kind='coupe',color=0xb01116,plateText='34 SU 001',ghost=false,hero=false,tune=null}={}){if(tune&&COLORS[tune.c][1]!==null)color=COLORS[tune.c][1];
   const B=body(kind,ghost),D=B.D,g=new THREE.Group(),chassis=new THREE.Group();g.add(chassis);PM??=partMat();
   const paint=paintMaterial(D,B.mask,color,{ghost});const shellM=new THREE.Mesh(B.geo,paint);chassis.add(shellM);
   const wheels=[];
@@ -250,11 +253,11 @@ export function buildCar({kind='coupe',color=0xb01116,plateText='34 SU 001',ghos
     // plakalar
     const pt=still(new THREE.MeshStandardMaterial({map:plate(plateText),roughness:.45}));for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.50,.108),pt);m.position.set(s>0?D.front+.066:D.rear-.066,s>0?(D.ty==='suv'?.44:.345):kind==='coupe'?.655:D.st?D.st.low+(kind==='vitara'?.10:.30):.55,kind==='vitara'&&s<0?.42:0);m.rotation.y=s*Math.PI/2;chassis.add(m)}
     const cal=still(new THREE.MeshStandardMaterial({color:D.st?0x55585c:hero?0xd8b400:0xaa1515,roughness:.4}));
-    for(const[a,s]of[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]]){const st=new THREE.Group(),sp=new THREE.Mesh(B.wheel,PM);sp.castShadow=true;if(s<0)st.scale.z=-1;st.add(sp);st.position.set(a,D.wr,s*D.track);const c=new THREE.Mesh(new THREE.BoxGeometry(.11,.17,.055),cal);c.position.set(a>0?-.13:.13,.045,.045);st.add(c);g.add(st);wheels.push({st,sp,side:s,x:a})}
+    for(const[a,s]of[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]]){const st=new THREE.Group(),sp=new THREE.Mesh(tune?.r?rimGeo(kind,D,tune.r):B.wheel,PM);sp.castShadow=true;if(s<0)st.scale.z=-1;st.add(sp);st.position.set(a,D.wr,s*D.track);const c=new THREE.Mesh(new THREE.BoxGeometry(.11,.17,.055),cal);c.position.set(a>0?-.13:.13,.045,.045);st.add(c);g.add(st);wheels.push({st,sp,side:s,x:a})}
   }
   shellM.castShadow=!ghost;shellM.receiveShadow=!ghost;
   // z: sağ = +z ; g yerel x ileri
-  return{group:g,chassis,wheels,paint,u:paint.userData.u,D};
+  const out={group:g,chassis,wheels,paint,u:paint.userData.u,D,low:0};return tune&&!ghost&&!plain(tune)?dress(out,B,tune,{hero}):out;
 }
 
 /** arazi araçlarının koyu plastik kaplamaları, tavan çıtaları, stepne */

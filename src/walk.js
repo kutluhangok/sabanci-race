@@ -4,7 +4,7 @@ import {A,FL,HELD} from './world/people.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
-export const EMOTES=[[A.WAVE,'El salla'],[A.SWAY,'Dans et'],[A.HANDS,'Zıpla'],[A.SIT,'Otur']];
+export const EMOTES=[[A.WAVE,'El salla'],[A.SWAY,'Dans et'],[A.HANDS,'Zıpla'],[A.GROUND,'Otur']];
 /** oyuncu görünüşleri (sıra numarasına göre) */
 export const LOOKS=[{top:0x14306e,bot:0x23252a,flags:FL.HOOD|FL.SLEEVE|FL.PRINT},{top:0xb3121a,bot:0x2a3546,flags:FL.SLEEVE|FL.CAP},{top:0x1d6b3f,bot:0x4a4538,flags:FL.SLEEVE|FL.GLASS},{top:0xd98a00,bot:0x15161a,flags:FL.PRINT|FL.PACK}];
 const NO=FL.SKIRT|FL.BAG|FL.PUFF|FL.CUP|FL.STRIPE|FL.CHAIN|FL.LONG|FL.BUN;
@@ -21,11 +21,11 @@ export class Walker{
   /** aracın yanında boş yer bul; yoksa false */
   exit(car){const c=Math.cos(car.psi),s=Math.sin(car.psi),col=this.w.col,G=this.w.ground;let best=null;for(const[u,v]of[[.25,-1.5],[.25,1.5],[-2.9,0],[2.9,0]]){const q={x:car.x+c*u-s*v,z:car.z+s*u+c*v,y:car.y},x0=q.x,z0=q.z;col.walk(q);this.w.rooms.walk(q);const d=Math.hypot(q.x-x0,q.z-z0),y=G.foot(q.x,q.z,car.y+.3,O);if(col.ray(car.x,car.z,q.x,q.z,car.y+.5)<1||Math.abs(y-car.y)>.9)continue;if(!best||d<best.d-.15)best={d,x:q.x,z:q.z,y}}
     if(!best)return false;Object.assign(this,{on:true,x:best.x,z:best.z,y:best.y,vx:0,vz:0,vy:0,a:Math.atan2(best.z-car.z,best.x-car.x),yaw:car.psi,pitch:.12,em:0,look:9,cy:undefined,d:undefined,air:0});this.put();return true}
-  leave(){this.on=false;this.pl=null;this.fl=null;this.p.hide=true;this.w.crowd.dirty=true}
+  leave(){this.on=false;if(this.ride){this.ride.on=false;this.ride=null}this.pl=null;this.fl=null;this.p.hide=true;this.w.crowd.dirty=true}
   turn(dx,dy){this.yaw=wrap(this.yaw+dx);this.pitch=clamp(this.pitch+dy,-1.05,1.15);this.look=0}
   emote(i){if(this.on&&!this.air)this.em=this.em===i+1?0:i+1}
   /** k: {f,s: ileri/yan -1..1, run, jump, turn}; cars: engel olacak araçlar */
-  step(dt,k,cars,snd){const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)this.sub(dt/n,k,cars,snd);this.put()}
+  step(dt,k,cars,snd){if(this.ride)return;const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)this.sub(dt/n,k,cars,snd);this.put()}
   sub(dt,k,cars,snd){const{col,rooms,ground:G,crowd}=this.w;this.look+=dt;if(k.turn)this.turn(k.turn*dt*2.1,0);
     let f=k.f,s=k.s;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const c=Math.cos(this.yaw),q=Math.sin(this.yaw),sp=k.run?5.6:2.0,tx=(c*f-q*s)*sp,tz=(q*f+c*s)*sp;if(m>.1){this.em=0;this.pl=null;this.fl=null;if(this.item?.k===FL.PAD)this.item=null}if(this.pl&&(this.pl.t-=dt)<=0)this.pl=null;if(this.item&&(this.item.t-=dt)<=0){this.done?.(this.item);this.item=null}
     const g=1-Math.exp(-dt*(this.air?2.2:11));this.vx+=(tx-this.vx)*g;this.vz+=(tz-this.vz)*g;const v=this.speed;
@@ -40,9 +40,9 @@ export class Walker{
     if(k.jump&&!this.air&&!this.pl){this.vy=4.3;this.air=1;this.y+=.02;this.em=0}
     if(this.air||this.y>h+.34){this.air=1;this.vy-=11.5*dt;this.y+=this.vy*dt;if(this.y<=h&&this.vy<=0){this.y=h;this.air=0;if(this.vy<-3)snd?.foot(this.m,1);this.vy=0}}else{this.y+=(h-this.y)*(1-Math.exp(-dt*18));this.vy=0}
     if(!this.air&&v>.5){const o=this.ph;this.ph+=dt*(v>3?3.5:2.35);if((this.ph|0)!==(o|0))snd?.foot(G.foot&&O.m,v>3?.8:.45)}}
-  put(){const p=this.p,v=this.speed;p.x=p.hx=this.x;p.z=p.hz=this.z;p.y=this.y+(this.em===4?.02:0)+(this.pl?.an===A.LIE?.66:0);p.a=p.ca=-this.a;p.an=this.air&&this.vy>-6?A.JUMP:v>3.1?A.RUN:v>.35?A.WALK:this.pl?this.pl.an:this.fl?this.fl.L[Math.abs(Math.floor(U.uBeat.value/8)-this.fl.b)%this.fl.L.length]:this.em?EMOTES[this.em-1][0]:this.item?this.item.k===FL.PAD?A.PLAY:this.item.k===FL.BAGP?A.IDLE:A.DRINK:A.IDLE;p.f=(this.base&~HELD)|(this.item?.k||0);p.ind=!!this.w.rooms?.at(this.x,-this.z);p.hide=!this.on||this.first||this.pl?.an===A.SIT;this.w.crowd.dirty=true}
-  camera(cam,dt){const{col,rooms,ground:G}=this.w,cp=Math.cos(this.pitch),sn=Math.sin(this.pitch),fx=Math.cos(this.yaw),fz=Math.sin(this.yaw),R=rooms.at(this.x,-this.z);this.cy=this.cy===undefined||Math.abs(this.cy-this.y)>2?this.y:lerp(this.cy,this.y,1-Math.exp(-dt*14));
-    const sit=this.em===4||this.pl?.an===A.SIT?-.42:this.pl?.an===A.LIE?-.55:0;if(this.fl&&this.look>1.2)this.yaw=wrap(this.yaw+dt*.2);if(this.first||this.pl?.an===A.SIT){const b=this.speed>.4&&!this.air?Math.sin(this.ph*Math.PI*2)*.018:0;cam.position.set(this.x+fx*.09,this.cy+1.62+sit+b,this.z+fz*.09);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp);cam.fov=72}
+  put(){if(this.ride)return;const p=this.p,v=this.speed;p.x=p.hx=this.x;p.z=p.hz=this.z;p.y=this.y+(this.em===4?.02:0)+(this.pl?.an===A.LIE?.66:0);p.a=p.ca=-this.a;p.an=this.air&&this.vy>-6?A.JUMP:v>3.1?A.RUN:v>.35?A.WALK:this.pl?this.pl.an:this.fl?this.fl.L[Math.abs(Math.floor(U.uBeat.value/8)-this.fl.b)%this.fl.L.length]:this.em?EMOTES[this.em-1][0]:this.item?this.item.k===FL.PAD?A.PLAY:this.item.k===FL.BAGP?A.IDLE:A.DRINK:A.IDLE;p.f=(this.base&~HELD)|(this.item?.k||0);p.ind=!!this.w.rooms?.at(this.x,-this.z);p.hide=!this.on||this.first||this.pl?.an===A.SIT;this.w.crowd.dirty=true}
+  camera(cam,dt){if(this.ride){this.ride.camera(cam,dt,this);return}const{col,rooms,ground:G}=this.w,cp=Math.cos(this.pitch),sn=Math.sin(this.pitch),fx=Math.cos(this.yaw),fz=Math.sin(this.yaw),R=rooms.at(this.x,-this.z);this.cy=this.cy===undefined||Math.abs(this.cy-this.y)>2?this.y:lerp(this.cy,this.y,1-Math.exp(-dt*14));
+    const sit=this.em===4?-.72:this.pl?.an===A.SIT?-.42:this.pl?.an===A.LIE?-.55:0;if(this.fl&&this.look>1.2)this.yaw=wrap(this.yaw+dt*.2);if(this.first||this.pl?.an===A.SIT){const b=this.speed>.4&&!this.air?Math.sin(this.ph*Math.PI*2)*.018:0;cam.position.set(this.x+fx*.09,this.cy+1.62+sit+b,this.z+fz*.09);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp);cam.fov=72}
     else{const hx=this.x-fz*.32,hz=this.z+fx*.32,k0=col.ray(this.x,this.z,hx,hz,this.y+.9),px=lerp(this.x,hx,k0*.8),pz=lerp(this.z,hz,k0*.8),want=(R?2.5:3.2)*(this.speed>3?1.12:1),bx=px-fx*cp*(want+.3),bz=pz-fz*cp*(want+.3),t=col.ray(px,pz,bx,bz,this.y+1.4),d=Math.max(.55,Math.min(want,(want+.3)*t-.3));this.d=this.d===undefined||d<this.d?d:lerp(this.d,d,1-Math.exp(-dt*4));
       let x=px-fx*cp*this.d,z=pz-fz*cp*this.d,y=this.cy+1.58+sit+sn*this.d;if(R&&R.shop){const l=(R.lv||[]).filter(q=>this.cy-R.y>q-.9).pop()||0;y=Math.min(y,R.y+l+(l?2.45:R.H-.2))}else if(R)y=Math.min(y,this.cy+(R.id==='dine'&&this.cy<R.y+1&&Math.hypot(x-121.8,-z+5.7)>15?2.35:3.3));y=Math.max(y,(R?this.cy:G.surface(x,z,0,O).y)+.22);cam.position.set(x,y,z);cam.lookAt(px+fx*3,this.cy+1.50+sit-sn*3/Math.max(cp,.3),pz+fz*3);const b=U.uBeat.value;cam.fov=62-(this.fl?2.2*Math.exp(-(b-Math.floor(b))*4):0)}
     cam.updateProjectionMatrix()}

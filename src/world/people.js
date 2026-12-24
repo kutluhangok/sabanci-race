@@ -7,7 +7,7 @@ import {U,VIEW,patch,rng,clamp} from '../core.js';
 // grup (isteğe bağlı parça): 0 hep 1 kısa saç 2 uzun saç 3 şapka 4 gözlük 5 kapüşon 6 bardak 7 çapraz çanta 8 etek 9 kulaklık 10 sırt çantası 11 topuz 12 mont
 export const FL={SHORT:2,LONG:4,CAP:8,GLASS:16,HOOD:32,CUP:64,BAG:128,SKIRT:256,PHONES:512,PACK:1024,BUN:2048,PUFF:4096,SLEEVE:8192,PRINT:16384,STRIPE:32768,CHAIN:65536,CAN:1<<17,SAND:1<<18,PIZZA:1<<19,SIMIT:1<<20,BURGER:1<<21,PAD:1<<22,BAGP:1<<23};
 export const HELD=FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.PAD|FL.BAGP;
-export const A={IDLE:0,DRINK:1,SIT:2,SITCUP:3,BOUNCE:4,HANDS:5,SWAY:6,DJ:7,PHONE:8,RUN:9,DANGLE:10,SERVE:11,CROSS:12,WALK:13,WAVE:14,JUMP:15,PLAY:16,DANCE:17,HIPHOP:18,STANCE:19,THROW:20,PAINT:21,LIE:22};
+export const A={IDLE:0,DRINK:1,SIT:2,SITCUP:3,BOUNCE:4,HANDS:5,SWAY:6,DJ:7,PHONE:8,RUN:9,DANGLE:10,SERVE:11,CROSS:12,WALK:13,WAVE:14,JUMP:15,PLAY:16,DANCE:17,HIPHOP:18,STANCE:19,THROW:20,PAINT:21,LIE:22,RIDE:23,GROUND:24};
 function personGeo(q){
   const P=[],B=[],I=[],seg=q?7:14;
   const loft=(R,bone,mat,grp=0,o={})=>{ // R: [y,rx,rz,cx,cz]
@@ -97,6 +97,8 @@ const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat
   else if(an>18.5&&an<19.5){RO.x=-.30;T=vec3(-1.02,0.,0.);H=vec2(.80,.1*s2);AL=vec3(1.0,.2,1.0);AR=vec3(1.02,.02,.05);LL=vec2(.95,-1.45);LR=vec2(1.05,-1.30);}
   else if(an>19.5&&an<20.5){float w=fract(uTime*.22+ph),f=smoothstep(.55,.66,w)-smoothstep(.75,.95,w);T=vec3(-.04-.22*f,mix(-.45,.45,f),0.);AR=mix(vec3(1.5,1.1,1.9),vec3(1.7,.1,.25),f);AL=mix(vec3(1.35,.2,.3),vec3(-.2,.3,.9),f);LL=vec2(.28,-.20);LR=vec2(-.22,-.12);}
   else if(an>20.5&&an<21.5){AR=vec3(1.45+.30*s3,.15+.2*s2,.35+.2*s1);AL=vec3(-.05,.14,.9);T.x=-.05;}
+  else if(an>22.5&&an<23.5){RO.x=-.44;RO.y=0.;RO.z=0.;T=vec3(-.20+.02*s3,.03*s1,0.);H=vec2(.16,.10*s2);AL=vec3(1.18,.14,.20);AR=AL;LL=vec2(1.12,-1.48);LR=LL;}
+  else if(an>23.5){float v=fract(ph*5.7);RO.x=-.815;RO.y=0.;RO.z=0.;if(v<.38){LL=vec2(2.18,-1.58);LR=vec2(2.12+.04*s1,-1.50);T.x=-.12+.08*talk;AL=vec3(.85,-.02,.75);AR=mix(vec3(.85,-.02,.75),vec3(.9,.25,1.5+.3*s3),talk);}else if(v<.72){LL=vec2(1.52,-.06);LR=vec2(2.10,-1.46);T=vec3(.26+.03*s1,.10*s2,0.);H=vec2(-.10,.30*s2);AL=vec3(-.78,.22,.06);AR=mix(vec3(-.74,.22,.06),vec3(.75,.15,1.7),smoothstep(.6,.9,sin(t*.37+ph*9.)));}else{LL=vec2(1.55,-.10);LR=vec2(1.52,-.05);T=vec3(.34,.08*s2,0.);H=vec2(-.18,.25*s2);AL=vec3(-.90,.24,.04);AR=AL;}}
   else if(an>21.5){AL=vec3(.02,.14,.12);AR=AL;H=vec2(.12,.2*s2);}
   else {T=vec3(-.10,0.,0.);AL=vec3(.7,.55,.9);AR=vec3(.5,.55,.9);LL=vec2(.75,-1.05);LR=vec2(-.15,-.60);}
   if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.);
@@ -105,10 +107,10 @@ const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat
   if(b>1.5&&b<2.5){jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
   if(b>.5&&b<6.5){jx(p,n,vec3(0.,1.,0.),T.z);jy(p,n,vec3(0.),T.y);jz(p,n,vec3(0.,.98,0.),T.x);}
   if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5)jz(p,n,vec3(0.,.505,sd*.096),q.y); jz(p,n,vec3(0.,.915,sd*.092),q.x);
-   if(an>1.5&&an<3.5||an>9.5&&an<10.5)jy(p,n,vec3(0.,.9,0.),-sd*.10);
+   if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
   if(aB.z>7.5&&aB.z<8.5&&(an>1.5&&an<3.5||an>9.5&&an<10.5)){float k=clamp((.95-p.y)/.45,0.,1.);p.x+=k*.42;p.y=mix(p.y,.93+n.y*.05,k*.75);}
-  jy(p,n,vec3(0.),RO.z);p.y+=RO.x;p.z+=RO.y; if(an>21.5){p.xy=rt(p.xy,1.5708);n.xy=rt(n.xy,1.5708);p.x+=.86;p.y+=.13;}
+  jy(p,n,vec3(0.),RO.z);p.y+=RO.x;p.z+=RO.y; if(an>21.5&&an<22.5){p.xy=rt(p.xy,1.5708);n.xy=rt(n.xy,1.5708);p.x+=.86;p.y+=.13;}
  }`;
 const unpack=`vec3 up3(float f){vec3 c=floor(mod(vec3(f/65536.,f/256.,f),256.))/255.;return c*c*(c*.305306+.682171)+c*.012523;}`;
 const BODY=`vec3 pP=position,pN=PN; pose(pP,pN); if(!has(aB.z)||(aB.z<.5&&aB.y>.5&&aB.y<1.5&&aB.x<1.5&&(int(aS.z)>>12&1)==1&&false)) pP=vec3(0.,-9.,0.);`;

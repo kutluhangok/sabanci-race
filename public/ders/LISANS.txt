@@ -1,0 +1,8 @@
+kuantum.m4a ve kuantum.json
+
+Kaynak: Allan Adams, 8.04 Quantum Physics I, Spring 2013, Lecture 1: Introduction to Superposition.
+Massachusetts Institute of Technology: MIT OpenCourseWare, https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/
+Lisans: Creative Commons BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Degisiklik: dersin yaklasik alti dakikalik bolumu kesildi, sesi tek kanala indirildi, altyazilar bu bolume gore zamanlandi.
+Bu iki dosya ayni lisansla paylasilir; ticari amacla kullanilamaz. MIT bu oyunu onaylamis ya da desteklemis degildir.

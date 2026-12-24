@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
-import {buildInteriors} from './interiors.js';import {Acts} from '../acts.js';import {coolAt,COOL,SIMIT} from './kiosks.js';import {AMP,ampY} from './ground.js';
+import {buildInteriors} from './interiors.js';import {Acts} from '../acts.js';import {coolAt,COOL,SIMIT} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from '../ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4,TAU=6.2832;
 const WOOD=[.46,.31,.19,FL],BLK=[.035,.035,.04,FL],ALU=[.68,.69,.71,FL],WHT=[.93,.93,.91,FL],CON=[.62,.61,.58,PL];
 
@@ -103,13 +103,13 @@ export function buildSpots(scene,m,ground,col,bld){
     const p=f.at(1.6,0),b=bench(S,p[0],p[1],-.36,{h:f.h});sitRow(C,b,2,{an:A.SIT});for(const[u,v,a]of[[3.7,-1.2,-.3],[3.6,1.1,-.5]]){const z=f.at(u,v);C.add(z[0],z[1],a,{an:u>3.65?A.CROSS:A.IDLE,h:f.h,fixed:1})}S.done();sounds.push({x:f.x,y:f.y,k:null,n:3})}
 
   // 6 — ikinci otopark partisi, köşede damacanalar --------------------------
-  {const S=new Spot(E),t=.27,c=Math.cos(t),s=Math.sin(t),at=(u,v)=>[-300.5+u*c-v*s,371.5+u*s+v*c],cl=[0x101113,0xe8e8e6,0x7a1214,0x1d3d73,0xb9b4a8,0x4b5a50];for(let i=0;i<6;i++){const p=at(i*4.9,0);if(i===4){E.cars.push([p[0],p[1],t-Math.PI/2,'sedan',cl[i]]);continue}tailgate(E,C,p[0],p[1],t-Math.PI/2,cl[i],i===2?1:2,{party:1,cup:1})}
-    for(const[u,v,n]of[[3,6.4,5],[10.5,7.4,4],[18,6.6,5],[24,8.4,4]]){const p=at(u,v);C.ring(p[0],p[1],n,1.1,{party:1,an:undefined})}
+  {const S=new Spot(E),t=.27,c=Math.cos(t),s=Math.sin(t),at=(u,v)=>[-300.5+u*c-v*s,371.5+u*s+v*c],cl=[0x101113,0xe8e8e6,0x7a1214,0x1d3d73,0xb9b4a8,0x4b5a50];for(let i=0;i<6;i++){const p=at(i*3.9,0);if(i===4){E.cars.push([p[0],p[1],t-Math.PI/2,'sedan',cl[i]]);continue}tailgate(E,C,p[0],p[1],t-Math.PI/2,cl[i],i===2?1:2,{party:1,cup:1})}
+    for(const[u,v,n]of[[3,6.4,5],[10.5,7.4,4],[17,6.4,5],[7,11.6,4]]){const p=at(u,v);C.ring(p[0],p[1],n,1.1,{party:1,an:undefined})}
     const p=at(-2.6,10.6),f=S.fr(p[0],p[1],t,E.sf(...p));f.box(0,.36,0,.62,.06,1.15,WOOD);for(const v of[-.45,.45])f.box(0,.17,v,.5,.34,.06,BLK);col.circle(p[0],-p[1],.6);
     for(const v of[-.29,.29]){const q=f.at(0,v),h=f.h+.39,B=[.10,.32,.62,FL];prism(S.w,q[0],q[1],h,h+.10,.138,.138,16,0,B);prism(S.w,q[0],q[1],h+.10,h+.13,.128,.128,16,0,[.08,.26,.52,FL]);prism(S.w,q[0],q[1],h+.13,h+.32,.138,.138,16,0,B);prism(S.w,q[0],q[1],h+.32,h+.41,.138,.045,16,0,B);prism(S.w,q[0],q[1],h+.41,h+.47,.045,.045,12,0,[.85,.86,.88,FL]);prism(S.w,q[0],q[1],h+.47,h+.55,.05,.02,12,0,WHT);S.w.box(q[0]-Math.sin(t)*-.06,h+.53,-(q[1]+Math.cos(t)*0),.16,.02,.03,t,WHT);
       const n=f.n(1,0);sign('nuri',[q[0]+n[0]*.142,h+.22,q[1]+n[1]*.142],n,.15,.075,{bg:'#fbfaf3',fg:'#17233f',font:'italic 700'})}
     // su bardağı yığını ve portatif hoparlör
-    for(let i=0;i<4;i++)f.box(.18,.42+i*.03,.0,.07,.09,.07,WHT);const z=at(27,3.5),k=S.fr(z[0],z[1],t+2.6,E.sf(...z));speaker(k,0,0,1.15);k.lit(.33,.95,0,.02,.05,.4,[1,.3,.1,3]);col.circle(z[0],-z[1],.4);
+    for(let i=0;i<4;i++)f.box(.18,.42+i*.03,.0,.07,.09,.07,WHT);const z=at(21.6,3.4),k=S.fr(z[0],z[1],t+2.6,E.sf(...z));speaker(k,0,0,1.15);k.lit(.33,.95,0,.02,.05,.4,[1,.3,.1,3]);col.circle(z[0],-z[1],.4);
     S.done();sounds.push({x:z[0],y:z[1],k:'house',v:.6,R:12,n:26})}
 
   // 7 — yuvarlak olmuş sohbet eden on kişi
@@ -195,6 +195,12 @@ export function buildSpots(scene,m,ground,col,bld){
     // seyirci: sahneye doğru sıklaşır
     const cell=new Map(),ok=(x,y,d)=>{const i=Math.floor(x),j=Math.floor(y);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){for(const k of cell.get((i+p)+','+(j+q))||[])if(Math.hypot(k[0]-x,k[1]-y)<d)return false}const k=i+','+j;(cell.get(k)||cell.set(k,[]).get(k)).push([x,y]);return true};
     let n=0,tr=0;while(n<488&&tr++<9000){const u=9.4+Math.pow(r(),1.45)*42,v=(r()+r()-1)*(12.5+u*.16);if(Math.abs(u-30.5)<3&&Math.abs(v)<3)continue;if(!ok(u,v,u<22?.62:.8))continue;const p=f.at(u,v),k=r(),far=u>36;C.add(p[0],p[1],Math.atan2(cy-p[1],cx-p[0])+jig(C,.35),{an:far&&k<.5?(k<.25?A.IDLE:A.DRINK):k<.44?A.BOUNCE:k<.70?A.HANDS:k<.92?A.SWAY:A.DRINK,party:1,lit:1});n++}
+    // arka çimde örtülerin üstünde oturanlar
+    {const GR=[[53,-15],[52.5,-7],[54.5,1.5],[53,10],[55,18],[60,-19],[61,-10.5],[62.5,-2],[61,7.5],[62,15.5],[69,-13],[70.5,-4],[69.5,5],[71,13.5]];GR.forEach(([u,v],i)=>{const U=u+jig(C,1.6),V=v+jig(C,1.6),p=f.at(U,V);if(ground.surface(p[0],-p[1],0,{}).m!==2)return;const y0=E.sf(...p),h=S.fr(p[0],p[1],a+i*.7,y0),cl=[[.62,.10,.12],[.12,.24,.46],[.80,.62,.22],[.16,.38,.24],[.55,.30,.52]][i%5],w=2.0+.3*(i%3),d=1.7;
+      // örtü araziyi izler
+      const N=4,q=(s,t)=>{const k=h.at((s/N-.5)*w,(t/N-.5)*d);return[k[0],E.sf(...k)+.045,-k[1]]};for(let s=0;s<N;s++)for(let t=0;t<N;t++)S.w.quad(q(s,t),q(s+1,t),q(s+1,t+1),q(s,t+1),[0,1,0],[[0,0],[.5,0],[.5,.5],[0,.5]],(s+t)%2?[...cl,FL]:[cl[0]*.72+.16,cl[1]*.72+.16,cl[2]*.72+.16,FL]);
+      const n=3+(i*7%4),b=Math.atan2(cy-p[1],cx-p[0]);for(let k=0;k<n;k++){const t=k/n*6.283+i,R=k%4===3?1.25:.72,x=p[0]+Math.cos(t)*R,Y=p[1]+Math.sin(t)*R*.85,to=k%3===0?b:Math.atan2(p[1]-Y,p[0]-x);C.add(x,Y,to+jig(C,.35),{an:A.GROUND,h:E.sf(x,Y)+.03,fixed:1,lit:1,party:1,no:PF.SKIRT|PF.BAG|PF.PACK|PF.CUP})}
+      for(let k=0;k<4;k++){const g=h.at(jig(C,.35),jig(C,.3)),y1=E.sf(...g)+.05;if(k===0){S.w.box(g[0],y1+.05,-g[1],.34,.08,.34,i,[.72,.58,.38,FL]);S.w.box(g[0],y1+.10,-g[1],.28,.02,.28,i,[.85,.55,.18,FL])}else S.w.box(g[0]+.2,y1+.08,-g[1]+.1*k,.066,.15,.066,0,[[.75,.10,.08],[.88,.88,.86],[.12,.40,.20]][k-1].concat(FL))}})}
     // giriş takı ve bayraklar
     {const p=[-11,-29],h=S.fr(p[0],p[1],a);for(const v of[-6,6]){truss(S,h,[0,-.5,v],[0,5.2,v],.5);const q=h.at(0,v);col.circle(q[0],-q[1],.45)}truss(S,h,[0,5.2,-6.2],[0,5.2,6.2],.5);h.box(0,6.1,0,.16,1.5,10.4,BLK);for(const s of[1,-1]){const q=h.at(.1*s,0);sign('OFFTOWN FESTIVAL',[q[0],h.h+6.1,q[1]],h.n(s,0),10.2,1.35,{bg:'#0b0b0e',lines:[['OFFTOWN',1.5,'#ff3d7f'],['FESTIVAL',.8,'#ffffff']],em:1.1})}for(let i=0;i<13;i++)h.lit(0,4.85,-5.5+i*.917,.1,.12,.1,[1,.7,.3,4])}
     for(let i=0;i<8;i++){const u=20+Math.floor(i/2)*9.5,v=(i%2?1:-1)*(17.5+u*.06),p=f.at(u,v),h=S.fr(p[0],p[1],a);h.box(0,2.6,0,.07,5.4,.07,ALU);h.box(.45,4.1,0,.82,2.1,.02,[[.9,.12,.42],[.12,.35,.9],[.95,.55,.08],[.5,.15,.8]][(i>>1)%4].concat(FL));col.circle(p[0],-p[1],.12)}
@@ -415,9 +421,10 @@ export function buildSpots(scene,m,ground,col,bld){
     const mine=C.L.slice(n0).filter(p=>!p.dyn),sd={x:f.at(14,0)[0],y:f.at(14,0)[1],k:'party',v:0,R:22,n:0,zone:46};for(const p of mine)p.hide=true;sounds.push(sd);
     const pl=PLACES.find(q=>q[0].startsWith('Offtown After'));nights.push(v=>{if(pl)pl[3]=v?36:0;if(grp.visible===v)return;grp.visible=v;for(const p of mine)p.hide=!v;sd.v=v?1:0;sd.n=v?150:0;for(const o of new Set([...col.h.values()].flat()))if(o.y0===1e6||o.pn){o.pn=1;o.y0=v?-1e3:1e6;o.y1=v?1e3:1e7}C.last=null;C.dirty=true});}
 
-  scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],...(E.noPark||[])];
+  scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],[-275,386,10.5],...(E.noPark||[])];
   const S9=new Spot(E);Object.assign(E,{C,ground,signs,sounds,cafe:(x,y,um,n)=>cafe(S9,C,x,y,{um,n})});const rooms=buildInteriors(E,bld.plan);S9.done();ground.decks.push({b:[TOWER.x-5.4,TOWER.x+5.4,TOWER.y0-5.4,TOWER.y0+5.4],in:(x,y)=>Math.hypot(x-TOWER.x,y-TOWER.y0)<5.3,y:()=>TOWER.y});
+  {const S2=new Spot(E),L=ground.lakes.find(l=>l.big);buildGarage(S2,E);buildDock(S2,E,col,ground.decks,L.y);S2.done()}E.rooms=rooms;const animals=buildAnimals(E);
   C.build();
-  return{rooms,crowd:C,sounds,acts,talk:E.talk,gate:E.gate,night(v){for(const f of nights)f(v)},update(dt,cam,cars){for(const f of tick)f(dt,cam,cars);C.update(dt,cam.position,cars);const x=cam.position.x,y=-cam.position.z;for(const f of fades){const o=1-smooth(f.a,f.b,Math.hypot(x-f.x,y-f.y));f.q.material.opacity=o;f.q.visible=o>.01}
+  return{E,animals,rooms,crowd:C,sounds,acts,lec:E.lec,kit:E.kit,gate:E.gate,night(v){for(const f of nights)f(v)},update(dt,cam,cars){for(const f of tick)f(dt,cam,cars);C.update(dt,cam.position,cars);const x=cam.position.x,y=-cam.position.z;for(const f of fades){const o=1-smooth(f.a,f.b,Math.hypot(x-f.x,y-f.y));f.q.material.opacity=o;f.q.visible=o>.01}
     if(E.beams)E.flash.visible=E.beams.visible=Math.hypot(x+80,y+28)<620}};
 }

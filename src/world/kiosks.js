@@ -29,7 +29,6 @@ export function sucool(c){const{W,G,wall,flat,ground,signs,col,solar}=c,F=COOL,P
   {const q=at(F,F.w,15);const e=[Math.cos(F.a),Math.sin(F.a)];signs.add('KULUÇKA MERKEZİ',[q[0]+e[0]*.06,y0+3.62,q[1]+e[1]*.06],e,6.2,.55,{fg:'#2b2f33'})}
   // arkadaki uzun metal depo ve küçük kiremit çatılı yapı
   {const A=[-265.4,383.6],B=[-253.6,365.4],l=Math.hypot(B[0]-A[0],B[1]-A[1]),a=Math.atan2(B[1]-A[1],B[0]-A[0]),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,g=ground.h(x,-y);W.box(x,g+1.15,-y,l,2.9,3.8,a,[.60,.62,.63,FL]);W.box(x,g+2.66,-y,l+.4,.12,4.2,a,[.45,.47,.48,FL]);const nx=-Math.sin(a),ny=Math.cos(a);for(let i=0;i<9;i++){const t=(i-4)*2.5,px=x+Math.cos(a)*t,py=y+Math.sin(a)*t;for(const s of[-1,1])W.box(px+nx*1.92*s,g+1.2,-(py+ny*1.92*s),.08,2.7,.05,a,[.48,.50,.51,FL]);if(i%3===1)W.box(px-nx*1.93,g+1.05,-(py-ny*1.93),2,2.3,.05,a,[.30,.36,.42,FL])}for(const s of[-1,1])col.seg(A[0]+nx*1.9*s,-(A[1]+ny*1.9*s),B[0]+nx*1.9*s,-(B[1]+ny*1.9*s));col.seg(A[0]+nx*1.9,-(A[1]+ny*1.9),A[0]-nx*1.9,-(A[1]-ny*1.9));col.seg(B[0]+nx*1.9,-(B[1]+ny*1.9),B[0]-nx*1.9,-(B[1]-ny*1.9))}
-  {const x=-275,y=388,a=.29,g=ground.h(x,-y),cs=Math.cos(a),sn=Math.sin(a);W.box(x,g+1.1,-y,9,2.7,3.4,a,[.84,.80,.72,PL]);taper(W,x,y,g+2.4,g+3.5,10,4.4,7.4,.3,a,[1,1,1,RF]);const Q=[[-4.5,-1.7],[4.5,-1.7],[4.5,1.7],[-4.5,1.7]].map(([u,v])=>[x+u*cs-v*sn,y+u*sn+v*cs]);Q.forEach((p,i)=>{const q=Q[(i+1)%4];col.seg(p[0],-p[1],q[0],-q[1])})}
   return y0}
 /** Susimit: kırmızı-krem büfe; batıya ve güneye açılan servis pencereleri */
 

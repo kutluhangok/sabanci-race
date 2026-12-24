@@ -1,0 +1,68 @@
+// Aynı ağdaki oyuncular için küçük WebSocket aktarıcısı (RFC 6455) ve dist/ sunucusu. Ek paket gerektirmez.
+import {createHash,randomInt,timingSafeEqual} from 'node:crypto';
+import {createServer} from 'node:http';
+import {createReadStream} from 'node:fs';
+import {readdir,realpath,stat} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {dirname,extname,join,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {networkInterfaces} from 'node:os';
+export const MAX=4,PATH='/mp';
+const LIMIT=4096,RATE=90,GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+/** bu bilgisayarın yerel ağ adresleri */
+export const lan=()=>Object.values(networkInterfaces()).flat().filter(i=>i&&i.family==='IPv4'&&!i.internal&&!i.address.startsWith('169.254.')).map(i=>i.address);
+const name=s=>String(s??'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,14)||'Oyuncu';
+const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):a;
+function frame(text){const b=Buffer.from(text),n=b.length;const h=n<126?Buffer.from([0x81,n]):n<65536?Buffer.from([0x81,126,n>>8,n&255]):null;return h?Buffer.concat([h,b]):Buffer.alloc(0)}
+/** istek bu bilgisayardan mı geliyor (adres ve Host birlikte bakılır) */
+const local=q=>/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(q.socket.remoteAddress||'')&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(q.headers.host||'');
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[randomInt(21)]).join('');
+/** Oda: oyuncu listesi ve kod. bind() ile birden çok http sunucusuna bağlanabilir. Başka cihazlar kodu bilmeden giremez. */
+export function room({log=()=>{}}={}){const code=newCode();let lanPort=0;
+  const P=new Map(); // yer (0..3) -> oyuncu
+  const send=(p,o)=>{if(p.s.writable&&p.s.writableLength<1<<18)p.s.write(frame(typeof o==='string'?o:JSON.stringify(o)))},all=(o,but)=>{const t=JSON.stringify(o);for(const p of P.values())if(p!==but)send(p,t)};
+  const host=()=>{let h=null;for(const p of P.values())if(!h||p.n0<h.n0)h=p;return h};let seq=0;
+  const list=()=>{const h=host();all({t:'list',L:[...P.values()].map(p=>({i:p.i,n:p.n,c:p.c,pl:p.pl,h:p===h?1:0}))})};
+  const drop=p=>{if(P.get(p.i)!==p)return;P.delete(p.i);clearInterval(p.tm);log(`${p.n} ayrıldı (${P.size}/${MAX})`);p.s.destroy();list()};
+  function message(p,m){if(!m||typeof m!=='object')return;
+    if(m.t==='s'&&Array.isArray(m.d)&&m.d.length<=40&&m.d.every(Number.isFinite)){all({t:'s',i:p.i,d:m.d},p);return}
+    if(m.t==='p'){send(p,{t:'p',c:num(m.c,0,1e15),s:Date.now()});return}
+    if(m.t==='hi'){p.n=name(m.n);p.c=String(m.c||'').replace(/[^a-z0-9]/g,'').slice(0,16);p.pl=String(m.pl||'').replace(/[^A-Z0-9 ]/g,'').slice(0,11);if(!p.ok){p.ok=1;log(`${p.n} katıldı (${P.size}/${MAX})`)}list();return}
+    if(m.t==='fin'){all({t:'fin',i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});return}
+    if(p!==host())return; // aşağıdakiler yalnız kurucunun
+    if(m.t==='race')all({t:'race',r:num(m.r,0,50)|0,l:num(m.l,1,10)|0,at:Date.now()+7500,g:[...P.keys()].sort((a,b)=>a-b)});
+    else if(m.t==='raid')all({t:'raid',i:num(m.i,0,1)|0})}
+  const same=(a,b)=>{const x=Buffer.from(String(a).toUpperCase().padEnd(8).slice(0,8)),y=Buffer.from(b.padEnd(8));return x.length===y.length&&timingSafeEqual(x,y)};const bad=new Map(); // yanlış kod deneyenler bekletilir
+  const bind=server=>server.on('upgrade',(q,s)=>{let u;try{u=new URL(q.url,'http://x')}catch{s.destroy();return}if(u.pathname!==PATH)return;
+    const key=q.headers['sec-websocket-key'],no=(c,t)=>{s.end(`HTTP/1.1 ${c} ${t}\r\nConnection: close\r\n\r\n`)};let or='';try{or=new URL(q.headers.origin||'').host}catch{}
+    if(!key||q.headers.upgrade?.toLowerCase()!=='websocket')return no(400,'Bad Request');if(or!==q.headers.host)return no(403,'Forbidden'); // başka sitelerden bağlanılamaz
+    if(!local(q)){const ip=q.socket.remoteAddress,b=bad.get(ip)||{n:0,t:0};if(b.n>=8&&Date.now()-b.t<60000||!same(u.searchParams.get('k')||'',code)){bad.set(ip,{n:Date.now()-b.t<60000?b.n+1:1,t:Date.now()});return no(403,'Forbidden')}bad.delete(ip)}
+    s.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${createHash('sha1').update(key+GUID).digest('base64')}\r\n\r\n`);s.setNoDelay(true);s.setTimeout(0);
+    let i=0;while(i<MAX&&P.has(i))i++;if(i>=MAX){s.on('error',()=>{});s.write(frame('{"t":"full"}'));s.end(Buffer.from([0x88,0]));return}
+    const p={s,i,n:'Oyuncu',c:'',n0:seq++,buf:Buffer.alloc(0),seen:Date.now(),rate:0};P.set(i,p);send(p,{t:'you',i});list();
+    p.tm=setInterval(()=>{p.rate=0;if(Date.now()-p.seen>20000)drop(p);else if(s.writable)s.write(Buffer.from([0x89,0]))},1000);
+    s.on('data',d=>{p.seen=Date.now();p.buf=p.buf.length?Buffer.concat([p.buf,d]):d;for(;;){const b=p.buf;if(b.length<2)return;const op=b[0]&15,fin=b[0]&128;let n=b[1]&127,o=2;if(!(b[1]&128)||!fin||n===127)return drop(p);if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);o=4}if(n>LIMIT)return drop(p);if(b.length<o+4+n)return;
+        const k=b.subarray(o,o+4),x=Buffer.from(b.subarray(o+4,o+4+n));for(let j=0;j<n;j++)x[j]^=k[j&3];p.buf=b.subarray(o+4+n);if(op===8)return drop(p);if(op===9){s.write(Buffer.concat([Buffer.from([0x8a,n&127]),x.subarray(0,125)]));continue}if(op!==1)continue;if(++p.rate>RATE)continue;let m;try{m=JSON.parse(x.toString())}catch{continue}message(p,m)}});
+    s.on('error',()=>drop(p));s.on('close',()=>drop(p));s.on('end',()=>drop(p))});
+  /** /mp-info: davet bağlantıları ve kod yalnızca bu bilgisayara söylenir */
+  const info=q=>{const me=local(q);return JSON.stringify({ok:1,max:MAX,n:P.size,need:me?0:1,code:me?code:'',links:me&&lanPort?lan().map(i=>`http://${i}:${lanPort}/#${code}`):[]})};
+  return{bind,info,code,count:()=>P.size,set port(v){lanPort=v},get port(){return lanPort}}}
+/** Kişisel müzik klasörü (muzik/): telifli parçalar yalnız bu bilgisayardaki tarayıcıya verilir, ağdaki konuklara gitmez. */
+export async function serveMusic(q,r,root){const no=c=>{r.statusCode=c;r.end()};if(!local(q))return no(404);try{const n=decodeURIComponent(new URL(q.url,'http://x').pathname).split('/').pop();if(!/^[a-z0-9-]+\.(m4a|json)$/.test(n))return no(404);const f=join(root,'muzik',n),s=await stat(f),m=/^bytes=(\d*)-(\d*)$/.exec(q.headers.range||'');let a=0,b=s.size-1;if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,s.size-+m[2]);if(a>b){r.setHeader('content-range','bytes */'+s.size);return no(416)}r.statusCode=206;r.setHeader('content-range',`bytes ${a}-${b}/${s.size}`)}
+    r.setHeader('content-type',n.endsWith('json')?'application/json':'audio/mp4');r.setHeader('accept-ranges','bytes');r.setHeader('content-length',b-a+1);r.setHeader('cache-control','no-cache');if(q.method==='HEAD')return r.end();createReadStream(f,{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)}catch{no(404)}}
+const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.hdr':'application/octet-stream','.svg':'image/svg+xml'};
+/** dist/ klasörünü yerel ağa açar (yalnız okunur) */
+export async function serveDist(dist,R,port,host=process.env.HOST||'0.0.0.0'){const root=await realpath(dist);
+  const srv=createServer(async(q,r)=>{try{if(q.method!=='GET'&&q.method!=='HEAD'){r.writeHead(405).end();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/mp-info'){r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(R.info(q));return}if(p.startsWith('/muzik/')){await serveMusic(q,r,join(root,'..'));return}if(p.endsWith('/'))p+='index.html';if(p.includes('\0')||/(^|\/)\./.test(p)){r.writeHead(404).end();return}
+    const f=await realpath(join(root,p));if(!f.startsWith(root+sep)){r.writeHead(404).end();return}const s=await stat(f);if(!s.isFile()){r.writeHead(404).end();return}
+    r.writeHead(200,{'content-type':TYPE[extname(f)]||'application/octet-stream','content-length':s.size,'cache-control':p.endsWith('.html')?'no-cache':'public, max-age=3600','x-content-type-options':'nosniff'});if(q.method==='HEAD'){r.end();return}createReadStream(f).on('error',()=>r.destroy()).pipe(r)}catch{if(!r.headersSent)r.writeHead(404);r.end()}});
+  R.bind(srv);await new Promise((ok,no)=>{srv.once('error',no);srv.listen(port,host,ok)});if(host==='0.0.0.0')R.port=srv.address().port;return srv}
+const newest=async d=>{let m=0;for(const e of await readdir(d,{withFileTypes:true})){const p=join(d,e.name);m=Math.max(m,e.isDirectory()?await newest(p):(await stat(p)).mtimeMs)}return m};
+/** vite geliştirme sunucusu eklentisi: menüdeki "Odayı Wi‑Fi'ya aç" düğmesi oyunu derleyip ağa açar */
+export const mpPlugin=()=>({name:'sabanci-mp',configurePreviewServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')))},configureServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')));if(!v.httpServer)return;const R=room(),root=join(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');R.bind(v.httpServer);let st='',srv=null;
+  const open=async()=>{if(st==='derleniyor'||st==='acik')return;st='derleniyor';try{const src=Math.max(await newest(join(root,'src')),await newest(join(root,'public')),(await stat(join(root,'index.html'))).mtimeMs),old=await stat(join(dist,'index.html')).then(s=>s.mtimeMs,()=>0);
+      if(old<src)await new Promise((ok,no)=>{const p=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'build'],{cwd:root,stdio:'ignore'});p.on('error',no);p.on('exit',c=>c?no(new Error('derleme '+c)):ok())});
+      for(let port=5200;port<5210&&!srv;port++)srv=await serveDist(dist,R,port).catch(e=>{if(e.code!=='EADDRINUSE')throw e;return null});if(!srv)throw new Error('kapı yok');st='acik'}catch(e){console.error('Wi‑Fi odası açılamadı:',e.message);st='hata'}};
+  v.httpServer.on('close',()=>srv?.close());
+  v.middlewares.use('/mp-info',(q,r)=>{r.setHeader('content-type','application/json');r.setHeader('cache-control','no-store');const o=JSON.parse(R.info(q));if(local(q)){o.can=1;o.st=st}r.end(JSON.stringify(o))});
+  v.middlewares.use('/mp-open',(q,r)=>{let or='';try{or=new URL(q.headers.origin||'').host}catch{}if(q.method!=='POST'||!local(q)||or!==q.headers.host||q.headers['x-oda']!=='1'){r.statusCode=403;r.end();return}open();r.statusCode=202;r.end()})}});

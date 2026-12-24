@@ -1,0 +1,114 @@
+// Ortak yardımcılar, paylaşılan shader değişkenleri ve malzeme yamaları
+import * as THREE from 'three';
+
+export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+export function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+export const wrapDiff=(a,b,L)=>{let d=(a-b)%L;if(d>L/2)d-=L;if(d<-L/2)d+=L;return d};
+
+function noiseTex(){
+  const S=256,r=rng(77),out=new Float32Array(S*S);
+  for(let o=0,f=4,a=1;o<6;o++,f*=2,a*=.55){
+    const g=new Float32Array(f*f).map(()=>r());
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+      const u=x/S*f,v=y/S*f,i=u|0,j=v|0,fu=smooth(0,1,u-i),fv=smooth(0,1,v-j),i1=(i+1)%f,j1=(j+1)%f;
+      out[y*S+x]+=a*lerp(lerp(g[j*f+i],g[j*f+i1],fu),lerp(g[j1*f+i],g[j1*f+i1],fu),fv);
+    }}
+  let mn=1e9,mx=-1e9;for(const v of out){mn=Math.min(mn,v);mx=Math.max(mx,v)}
+  const d=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++){const v=(out[i]-mn)/(mx-mn)*255;d[i*4]=v;d[i*4+1]=(out[(i*7+913)%(S*S)]-mn)/(mx-mn)*255;d[i*4+2]=r()*255;d[i*4+3]=255}
+  const t=new THREE.DataTexture(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
+}
+export const U={
+  uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},
+  uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
+  uLit:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
+};
+
+// --- Global shader yamaları -------------------------------------------------
+const C=THREE.ShaderChunk;
+// Kademeli gölgenin bittiği yerde tüm kampüsün sabit gölge haritası devreye girer.
+C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
+ .replace('float getSunShadow(',`uniform sampler2D tFarShadow; uniform mat4 uFarMat; uniform float uFarOn;
+  float farShadow(vec3 p){
+    if(uFarOn<.5) return 1.;
+    vec3 c=(uFarMat*vec4(p,1.)).xyz; if(any(lessThan(c,vec3(0.)))||any(greaterThan(c,vec3(1.)))) return 1.;
+    vec2 S=vec2(textureSize(tFarShadow,0)); vec2 q=c.xy*S-.5,f=fract(q); ivec2 b=ivec2(floor(q)); float z=c.z-.0005;
+    float a=step(z,texelFetch(tFarShadow,b,0).r),d=step(z,texelFetch(tFarShadow,b+ivec2(1,0),0).r),e=step(z,texelFetch(tFarShadow,b+ivec2(0,1),0).r),g=step(z,texelFetch(tFarShadow,b+ivec2(1,1),0).r);
+    return mix(mix(a,d,f.x),mix(e,g,f.x),f.y);
+  }
+  float getSunShadow(`)
+ .replace(/(int cascadeOffset = shadowIndex \* SUN_LIGHT_CASCADES;\s*)float shadow = 1\.0;/,
+  (_,a)=>a+'float shadow = viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0;');
+if(!C.shadowmap_pars_fragment.includes('? farShadow('))console.error('gölge yaması uygulanamadı');
+// Güneşe doğru parlayan hava perspektifi
+C.fog_pars_vertex=`#ifdef USE_FOG
+ varying vec3 vFogPos;
+#endif`;
+C.fog_vertex=`#ifdef USE_FOG
+ vFogPos=mvPosition.xyz;
+#endif`;
+C.fog_pars_fragment=`#ifdef USE_FOG
+ uniform vec3 fogColor; uniform float fogDensity; varying vec3 vFogPos; uniform vec3 uSunDir; uniform vec3 uFogSun;
+#endif`;
+C.fog_fragment=`#ifdef USE_FOG
+ { float fd=length(vFogPos); float ff=1.-exp(-pow(fd*fogDensity,1.25)); vec3 sv=normalize((viewMatrix*vec4(uSunDir,0.)).xyz);
+   float sc=pow(max(dot(vFogPos/fd,sv),0.),6.); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uFogSun*sc,ff); }
+#endif`;
+
+// Yamalanmamış malzemeler de ortak değişkenleri alsın (uzak gölge ve sis için gerekli)
+THREE.Material.prototype.onBeforeCompile=function(s){for(const k in U)s.uniforms[k]=U[k]};
+
+/** Malzemeye ortak değişkenleri bağlar ve parça değiştirmeleri uygular. */
+export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
+  mat.onBeforeCompile=s=>{
+    for(const k in U)s.uniforms[k]=U[k];
+    Object.assign(s.uniforms,uniforms);
+    const rep=(src,L)=>{for(const[a,b]of L){if(!src.includes(a)){console.error('yama hedefi yok:',a,key)}src=src.replace(a,()=>b)}return src};
+    s.vertexShader=rep(s.vertexShader,v);s.fragmentShader=rep(s.fragmentShader,f);
+  };
+  mat.customProgramCacheKey=()=>key+(mat.type);
+  return mat;
+}
+
+const TL=new THREE.TextureLoader();
+export function tex(url,{srgb=true,rep=true,aniso=8}={}){
+  const t=TL.load(url);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+  if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t;
+}
+export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8}={}){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=aniso;
+  if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+/** Kameranın yatay görüş alanı: örneklenmiş çizimler (ağaç, insan, araç) arkada kalanları atlar */
+export const VIEW={x:0,z:0,fx:1,fz:0,k:-1,yaw:0,set(cam,force){const e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10]);this.x=cam.position.x;this.z=cam.position.z;const fx=-e[8]/(l||1),fz=-e[10]/(l||1);if(!force&&fx*this.fx+fz*this.fz>.996&&cam.fov<this.fov+3)return;this.fx=fx;this.fz=fz;this.fov=cam.fov;const h=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+.24;this.k=Math.abs(e[9])>.62?-1:Math.cos(Math.min(h/Math.max(.55,l),3.1));this.yaw++},
+  see(x,z,near){const dx=x-this.x,dz=z-this.z,d=dx*dx+dz*dz;return d<near*near||dx*this.fx+dz*this.fz>this.k*Math.sqrt(d)}};
+/** Üçgen/dörtgen biriktirici: konum, normal, uv, renk (rgba = ton + malzeme bilgisi) */
+export class Geo{
+  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
+  get count(){return this.p.length/3}
+  vert(x,y,z,nx,ny,nz,u,v,c){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,v);this.c.push(c[0],c[1],c[2],c[3]??0);return this.count-1}
+  quad(a,b,c,d,n,uv,col){const k=this.count;[a,b,c,d].forEach((q,i)=>this.vert(q[0],q[1],q[2],n[0],n[1],n[2],uv[i][0],uv[i][1],col));this.i.push(k,k+1,k+2,k,k+2,k+3)}
+  poly(pts,n,uvf,col){const k=this.count;for(const q of pts){const t=uvf(q);this.vert(q[0],q[1],q[2],n[0],n[1],n[2],t[0],t[1],col)}for(let i=1;i<pts.length-1;i++)this.i.push(k,k+i,k+i+1)}
+  box(cx,cy,cz,sx,sy,sz,rot,col){ // rot: y ekseni
+    const c=Math.cos(rot),s=Math.sin(rot),P=(x,y,z)=>[cx+x*c+z*s,cy+y,cz-x*s+z*c],N=(x,y,z)=>[x*c+z*s,y,-x*s+z*c],a=sx/2,b=sy/2,d=sz/2;
+    const f=(p,n,w,h)=>this.quad(...p,n,[[0,0],[w,0],[w,h],[0,h]],col);
+    f([P(-a,-b,d),P(a,-b,d),P(a,b,d),P(-a,b,d)],N(0,0,1),sx,sy);f([P(a,-b,-d),P(-a,-b,-d),P(-a,b,-d),P(a,b,-d)],N(0,0,-1),sx,sy);
+    f([P(a,-b,d),P(a,-b,-d),P(a,b,-d),P(a,b,d)],N(1,0,0),sz,sy);f([P(-a,-b,-d),P(-a,-b,d),P(-a,b,d),P(-a,b,-d)],N(-1,0,0),sz,sy);
+    f([P(-a,b,d),P(a,b,d),P(a,b,-d),P(-a,b,-d)],N(0,1,0),sx,sz);f([P(-a,-b,-d),P(a,-b,-d),P(a,-b,d),P(-a,-b,d)],N(0,-1,0),sx,sz);
+  }
+  /** kapı ve vitrin boşluklarını aç */
+  carve(prisms){const I=[],g=k=>[this.p[k*3],this.p[k*3+1],this.p[k*3+2],this.n[k*3],this.n[k*3+1],this.n[k*3+2],this.u[k*2],this.u[k*2+1],this.c[k*4],this.c[k*4+1],this.c[k*4+2],this.c[k*4+3]];
+    for(let i=0;i<this.i.length;i+=3){const a=this.i[i],b=this.i[i+1],c=this.i[i+2],x=this.p[a*3],z=this.p[a*3+2];if(!prisms.some(q=>Math.abs(q.P[0][0]-x)<90&&Math.abs(-q.P[0][1]-z)<90)||!carve([g(a),g(b),g(c)],prisms,T=>{const k=this.count;for(const v of T)this.vert(...v.slice(0,8),v.slice(8));for(let j=1;j<T.length-1;j++)I.push(k,k+j,k+j+1)}))I.push(a,b,c)}this.i=I}
+  build(){const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('uv',f(this.u,2));g.setAttribute('color',f(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}
+}
+/** Dışbükey prizmaları ({P: saat yönü tersine [x,kuzey], y0, y1}) üçgenlerden oyar. tri: köşeleri [x,y,z,...] dizileri; out(çokgen) ile döner. Dokunmuyorsa false */
+export function carve(tri,prisms,out){let L=[tri],hit=false;for(const q of prisms){const b=q.b??=[Math.min(...q.P.map(p=>p[0])),Math.max(...q.P.map(p=>p[0])),Math.min(...q.P.map(p=>-p[1])),Math.max(...q.P.map(p=>-p[1]))];
+    if(!L.some(T=>{let a=1e9,c=-1e9,d=1e9,e=-1e9,f=1e9,g=-1e9;for(const v of T){a=Math.min(a,v[0]);c=Math.max(c,v[0]);d=Math.min(d,v[2]);e=Math.max(e,v[2]);f=Math.min(f,v[1]);g=Math.max(g,v[1])}return c>b[0]&&a<b[1]&&e>b[2]&&d<b[3]&&g>q.y0&&f<q.y1}))continue;
+    const F=q.F??=[...q.P.map((p,i)=>{const n=q.P[(i+1)%q.P.length],dx=n[0]-p[0],dy=n[1]-p[1],l=Math.hypot(dx,dy);return v=>(dx*(-v[2]-p[1])-dy*(v[0]-p[0]))/l}),v=>v[1]-q.y0,v=>q.y1-v[1]];const N=[];
+    for(const T of L){let R=T,O=[];for(const f of F){const D=R.map(f);if(D.every(d=>d<=1e-5)){O=null;break}const I=[],X=[];for(let i=0;i<R.length;i++){const p=R[i],n=R[(i+1)%R.length],d=D[i],e=D[(i+1)%R.length];(d>=0?I:X).push(p);if(d*e<0){const t=d/(d-e),m=p.map((a,k)=>a+(n[k]-a)*t);I.push(m);X.push(m)}}if(X.length>2)O.push(X);R=I;if(R.length<3)break}
+      if(!O)N.push(T);else{hit=true;N.push(...O)}}L=N}
+  if(!hit)return false;for(const T of L)out(T);return true}
+export function inPoly(x,y,P){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r}
+export function segDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+export function polyDist(x,y,P){let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++)m=Math.min(m,segDist(x,y,P[j],P[i]));return m}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+# telifli şarkılar ve kişisel arşiv betiği depoya girmez
+muzik/
+ses/
+tools/build-music.py
+*.zip
+.DS_Store
+.claude/
+__pycache__/
+*.local

@@ -1,0 +1,8 @@
+// Tuşlar ve ne işe yaradıkları: duraklatma ekranı, harita ve menü aynı listeyi kullanır
+export const KEYS=[
+  ['Arabada',[['W S','Gaz, fren','Dururken S geri vites'],['A D','Direksiyon',''],['Boşluk','El freni','Duran arabayı yokuşta tutar'],['Q','Radyo','Kanal değiştir, son kanaldan sonra kapanır'],['R','Yola dön','Takılınca en yakın yola koyar'],['V','Kamera','Arkadan, direksiyondan, tampondan'],['C','Arkaya bak','Basılı tut'],['F','Arabadan in','Durunca']]],
+  ['Yürürken',[['W A S D','Yürü','Shift ile koş'],['Fare','Etrafa bak',''],['E','Etkileşim','Al, kullan, çal, kapıyı aç'],['T','Arabayı getir','Araban yanına gelir'],['F','Arabaya bin','Yanındayken'],['Boşluk','Zıpla',''],['1 2 3 4','Hareketler','El salla, dans et, zıpla, otur'],['V','Kendi gözünden bak','']]],
+  ['Her zaman',[['M','Harita','Hedef koy, ışınlan'],['E','Yakındaki şeyi kullan','Araba yıkama, güvenlik kapısı'],['N','Sesi aç, kapat',''],['Esc','Duraklat','Menü ve bu liste']]]];
+const kb=k=>k.split(' ').map(q=>`<kbd>${q}</kbd>`).join('');
+export const legend=()=>KEYS.map(([h,L])=>`<div><h3>${h}</h3>${L.map(([k,t,d])=>`<p><span>${kb(k)}</span><b>${t}${d?`<i>${d}</i>`:''}</b></p>`).join('')}</div>`).join('');
+export const short=()=>[['W S','gaz, fren'],['A D','direksiyon'],['Boşluk','el freni'],['E','etkileşim'],['F','in, bin'],['T','arabayı getir'],['Q','radyo'],['M','harita'],['Esc','bütün tuşlar']].map(([k,t])=>`<span>${kb(k)} ${t}</span>`).join('');

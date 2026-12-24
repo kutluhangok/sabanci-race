@@ -4,6 +4,8 @@ Sabancı Üniversitesi Tuzla kampüsünde ve çevresinde geçen, tarayıcıda ç
 
 Bu bir öğrenci projesidir, Sabancı Üniversitesi'nin ya da adı geçen markaların resmî ürünü değildir.
 
+**Tarayıcıda oyna:** https://kutluhangok.github.io/sabanci-race/ (Wi‑Fi modu yalnızca oyunu kendi bilgisayarında çalıştırınca açılır)
+
 ## Modlar
 
 - **Yarış:** 6 rota (1,3 - 4,1 km), 1/3/5/10 tur, rakipler Alper, Mete, Onat
@@ -34,6 +36,8 @@ npm start
 İlk seferde önce `npm install` çalıştır (Node.js 22 veya üstü). Oyun `http://localhost:5199` adresinde açılır. Chrome veya Safari'nin güncel sürümü gerekir.
 
 Değişiklik yapmak istersen depoyu fork'la. Bu deponun `main` dalına yalnızca sahibi yazabilir.
+
+Yayındaki siteyi güncellemek için (yalnızca depo sahibi): `npm run deploy`
 
 ## Wi‑Fi'da birlikte oynama
 

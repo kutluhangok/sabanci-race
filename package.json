@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --port 5199",
     "wifi": "vite build && node server.mjs",
-    "map": "python3 tools/build-map.py"
+    "map": "python3 tools/build-map.py",
+    "deploy": "sh tools/deploy.sh"
   },
   "dependencies": {
     "three": "^0.188.0"

@@ -17,7 +17,7 @@ import {giris,okunmamisYazi,yazilar,yaziOkundu} from './sohbet.js';
 import {S,D,foot,nav,net,opt,seen,ski,snd,store,ui,who} from './state.js';
 
 let kok=null,ic=null,icC=null,acikU=null,zam=0,tikler=[];
-let crp=null,icA=null,dk=null,aMod=false,zamA=0,panoda=true; // araç ekranı
+let crp=null,icA=null,dk=null,aMod=false,zamA=0,panoda=true,kucuk=!!store.get('aracKucuk',false); // araç ekranı; kucuk: yalnız hız ve devir
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},yaz=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 const dug=(t,f,c='',kap=false)=>{const b=el('button',c,t);b.disabled=kap;b.onclick=f;return b};
 const yol=(p,x,y)=>Math.hypot(x-p.x,y+p.z),mesafe=d=>d>950?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d/10)*10+' m';
@@ -26,25 +26,27 @@ const yerNo=n=>PLACES.findIndex(p=>p[0]===n);
 const git=n=>{gpsTo(yerNo(n));cepAc(false)};
 
 /** v: true ana ekran, uygulama adı ya da false */
-export function cepAc(v){if(aMod){if(S.map||S.pz||D.paused)return;if(typeof v==='string'){const u=uygun().find(u=>u.ad===v);if(u)ac(u)}else if(v)ev();else pano();return}if(v&&S.map===3&&typeof v==='string'){ac(UYG.find(u=>u.ad===v));return}if(v&&(opt.mode!=='free'||S.state!=='race'||D.MG||D.S_ex||D.paused||S.pz||S.map||S.wash||S.tune||ski.on))return;if(!v&&S.map!==3)return;
+export function cepAc(v){if(aMod){if(S.map||S.pz||D.paused)return;if(v)boy(false);if(typeof v==='string'){const u=uygun().find(u=>u.ad===v);if(u)ac(u)}else if(v)ev();else pano();return}if(v&&S.map===3&&typeof v==='string'){ac(UYG.find(u=>u.ad===v));return}if(v&&(opt.mode!=='free'||S.state!=='race'||D.MG||D.S_ex||D.paused||S.pz||S.map||S.wash||S.tune||ski.on))return;if(!v&&S.map!==3)return;
   if(v){S.map=3;unlock();foot.cep=foot.on&&!S.pas;foot.vx=foot.vz=0;kur();ic=icC;kok.classList.toggle('araba',arabada());bildirimKapat();if(typeof v==='string')ac(UYG.find(u=>u.ad===v));else ev();kok.hidden=false;snd.beep(1180,.04);zam=setInterval(tik,500);if(!PHONE)ic.querySelector('button')?.focus({preventScroll:true})}
   else{S.map=false;cepKapat();if(foot.on&&!S.pas)lock()}
   if(foot.on)foot.put()}
-/** X tuşu ve dokunmatikteki telefon düğmesi */
-export const cepTus=()=>cepAc(aMod?panoda:S.map!==3);
+/** araç ekranını küçült ya da aç; seçim saklanır */
+function boy(v){if(v===kucuk)return;kucuk=v;store.set('aracKucuk',v);crp.classList.toggle('kucuk',v);if(!v)tikA();if(v&&crp.contains(document.activeElement))document.activeElement.blur()}
+/** X tuşu ve dokunmatikteki telefon düğmesi. Arabada ekranı yalnız hız ve devire indirir, tekrar basınca kaldığı yerden açar */
+export const cepTus=()=>{if(!aMod)cepAc(S.map!==3);else if(!S.map&&!S.pz&&!D.paused)boy(!kucuk)};
 /** oyun baştan kurulunca ekranı kaldırır */
 export function cepKapat(){aracKapat();clearInterval(zam);foot.cep=false;tikler=[];sohbet=resim=null;birak();if(S.foto)fotoTemiz();if(kok)kok.hidden=true}
 /** her karede: arabaya binince ekranı açar, inince göstergeleri eski yerine koyar */
 export function arabaEkran(){const v=!PHONE&&arabada()&&(S.state==='race'||S.state==='count')&&!S.tune&&!S.wash&&!D.MG&&!D.S_ex;if(v!==aMod){if(v){kurA();aMod=true;ic=icA;crp.prepend(ui.q('.br'));pano();zamA=setInterval(tikA,500)}else aracKapat()}if(aMod&&crp.hidden!==!!S.map)crp.hidden=!!S.map}
 function aracKapat(){if(!aMod)return;aMod=false;clearInterval(zamA);tikler=[];acikU=sohbet=resim=null;birak();crp.hidden=true;ui.q('#hud').append(ui.q('.br'));icA.replaceChildren()}
-function tikA(){yaz(dk.firstChild,saat());for(const b of dk.querySelectorAll('.rz')){const n=b.u.rozet();b.hidden=!n;yaz(b,String(n))}for(const f of tikler)f()}
-/** düğmeler odağı almaz, yoksa el freni ve Enter düğmeye basar */
-function kurA(){if(crp)return;crp=el('div');crp.id='crp';crp.setAttribute('aria-label','Araç ekranı');crp.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});dk=el('div','dk');icA=el('div','ic');crp.append(dk,icA);ui.q('#hud').after(crp)}
+function tikA(){if(kucuk)return;yaz(dk.firstChild,saat());for(const b of dk.querySelectorAll('.rz')){const n=b.u.rozet();b.hidden=!n;yaz(b,String(n))}for(const f of tikler)f()}
+/** ekran büyüklüğüne göre ölçeklenir; düğmeler odağı almaz, yoksa el freni ve Enter düğmeye basar */
+function kurA(){if(crp)return;crp=el('div');crp.id='crp';crp.setAttribute('aria-label','Araç ekranı');crp.classList.toggle('kucuk',kucuk);crp.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});dk=el('div','dk');icA=el('div','ic');crp.append(dk,icA);ui.q('#hud').after(crp);const o=()=>crp.style.zoom=Math.max(.8,Math.min(1.6,innerWidth/1950,innerHeight/930)).toFixed(3);o();addEventListener('resize',o)}
 const simge=u=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="${u.d}"/></svg>`;
 /** şu an açılabilen uygulamalar: arabada kamera yok, yarışta yalnız müzik ve sohbet */
 const uygun=()=>UYG.filter(u=>(!u.oda||net.play)&&(!aMod||u.ad!=='Kamera')&&(opt.mode==='free'||u.yaris));
 function rafAc(){const L=uygun(),ad=opt.mode==='free'?['Harita','Müzik',net.play?'Sohbet':'Mesajlar']:['Müzik','Sohbet'];dk.replaceChildren(el('span','',saat()));for(const n of ad){const u=L.find(q=>q.ad===n);if(!u)continue;const b=dug('',()=>acikU===u?pano():ac(u),acikU===u?'on':'');b.style.background=u.renk;b.innerHTML=simge(u);b.setAttribute('aria-label',n);if(u.rozet){const r=el('em','rz');r.u=u;r.hidden=!u.rozet();r.textContent=u.rozet();b.append(r)}dk.append(b)}
-  const h=dug('',()=>cepTus(),'ev');h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="'+(panoda?'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z':'M12 3l10 9h-3v8h-5v-5h-4v5H5v-8H2z')+'"/></svg>';h.setAttribute('aria-label',panoda?'Uygulamalar':'Ana ekran');dk.append(h);crp.classList.toggle('app',!!acikU)}
+  const h=dug('',()=>panoda?ev():pano(),'ev');h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="'+(panoda?'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z':'M12 3l10 9h-3v8h-5v-5h-4v5H5v-8H2z')+'"/></svg>';h.setAttribute('aria-label',panoda?'Uygulamalar':'Ana ekran');dk.append(h)}
 /** araç ekranının ilk sayfası: yol, müzik ve son haber */
 function pano(){panoda=true;acikU=sohbet=resim=null;birak();tikler=[];ic.className='ic pano';ic.scrollTop=0;ic.replaceChildren();const kart=(c,f)=>{const k=el(f?'button':'div','kt '+c);if(f)k.onclick=f;ic.append(k);return k},t=f=>{tikler.push(f);f()};
   const free=opt.mode==='free',y=kart('',free?()=>cepAc('Harita'):null),ya=el('small'),yb=el('b'),yc=el('span');y.append(ya,yb,yc);t(()=>{const g=free&&S.gps;yaz(ya,free?g?'Hedef':'Yol tarifi':'Yarış');yaz(yb,free?g?g.n:'Nereye?':`Tur ${Math.max(1,(S.me.laps||0)+(S.state==='count'?1:0))}`);yaz(yc,free?gorev.on?`${isAd(gorev.on)}: ${Math.max(0,Math.ceil(gorev.t))} sn`:g?mesafe(g.d||0):'Haritadan yer seç':S.state==='count'?'Hazır ol':'İyi yarışlar')});
@@ -66,7 +68,7 @@ const isAd=id=>DERS.find(d=>d[0]===id)?.[2]||'Görev';
 
 // --- uygulamalar
 let zoom=1;
-function harita(ic,tik){const c=el('canvas'),W=aMod?316:280,H=aMod?170:250,dp=Math.min(2,devicePixelRatio||1);c.width=W*dp;c.height=H*dp;const z=el('div','zm');for(const[t,n,k]of[['+','Yakınlaş',1.6],['−','Uzaklaş',1/1.6]]){const b=dug(t,()=>{zoom=Math.max(.2,Math.min(3,zoom*k));ciz()});b.setAttribute('aria-label',n);z.append(b)}const kap=el('div','hr');kap.append(c,z);
+function harita(ic,tik){const c=el('canvas'),W=aMod?410:280,H=aMod?190:250,dp=Math.min(2,devicePixelRatio||1);c.width=W*dp;c.height=H*dp;const z=el('div','zm');for(const[t,n,k]of[['+','Yakınlaş',1.6],['−','Uzaklaş',1/1.6]]){const b=dug(t,()=>{zoom=Math.max(.2,Math.min(3,zoom*k));ciz()});b.setAttribute('aria-label',n);z.append(b)}const kap=el('div','hr');kap.append(c,z);
   const g=c.getContext('2d');function ciz(){const p=who(),k=zoom,X=p.x,Y=-p.z;g.setTransform(1,0,0,1,0,0);g.fillStyle='#4a5150';g.fillRect(0,0,c.width,c.height);g.setTransform(k*dp,0,0,-k*dp,(W/2-X*k)*dp,(H/2+Y*k)*dp);nav.paint(g,k);const L=S.gps?.p;if(L){g.beginPath();L.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.lineWidth=5/k;g.strokeStyle='#c46bff';g.stroke()}
     g.setTransform(dp,0,0,dp,0,0);g.textBaseline='middle';g.lineJoin='round';const at=(x,y)=>[W/2+(x-X)*k,H/2-(y-Y)*k],nk=(a,b,r,cl)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=cl;g.fill();g.lineWidth=2;g.strokeStyle='#0b0d0f';g.stroke()},K=[];
     PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).sort((a,b)=>a[2]-b[2]).forEach(([q])=>{if(q[4]&&!seen.has(q[0]))return;const[a,b]=at(q[1],q[2]);if(a<0||b<0||a>W||b>H)return;nk(a,b,4,seen.has(q[0])?'#ffd84a':'#fff');g.font='700 12px Arial';const w=g.measureText(q[0]).width;if(a+w+9>W||K.some(o=>Math.abs(o[1]-b)<14&&a<o[0]+o[2]+12&&o[0]<a+w+12))return;K.push([a,b,w]);g.lineWidth=3;g.strokeStyle='rgba(11,13,15,.9)';g.strokeText(q[0],a+8,b);g.fillStyle='#fff';g.fillText(q[0],a+8,b)});
@@ -94,7 +96,7 @@ function yazisma(ic,tik){const k=el('div','yk'),L=el('div');ic.append(k);if(!net
   tik(()=>{if(!net.play){yenile();return}yaziOkundu();const alt=!no||ic.scrollHeight-ic.scrollTop-ic.clientHeight<60;let ek=false;for(const y of yazilar)if(y.no>no){const p=el('p','bn'+(y.ben?' b':''));if(!y.ben){const b=el('b','',y.n);b.style.color=y.c;p.append(b)}p.append(y.m);L.append(p);no=y.no;ek=true}while(L.childElementCount>100)L.firstChild.remove();if(ek&&alt)setTimeout(()=>ic.scrollTop=1e6)});yazismaTik=tikler.at(-1);if(!aMod&&!PHONE)setTimeout(()=>g.firstChild.focus({preventScroll:true}))}
 let yazismaTik=null;
 /** yeni yazı gelince beklemeden göster; Sohbet uygulaması açıksa true */
-export const cepYeniYazi=()=>{if((aMod||S.map===3)&&tikler.includes(yazismaTik)){yazismaTik();return true}if(aMod)tikA();return false};
+export const cepYeniYazi=()=>{if((aMod||S.map===3)&&tikler.includes(yazismaTik)){if(aMod&&kucuk){tikA();return false}yazismaTik();return true}if(aMod)tikA();return false};
 function kamera(ic){const o=fotoOlur(),c=el('div','cl'),r=el('div','row');c.append(el('b','','Fotoğraf çek'),el('span','',o?'Vizörde sürükleyerek bak, tekerlekle ya da + ile yakınlaş.':'Fotoğraf çekmek için arabadan in.'));r.append(dug('Arka kamera',()=>fotoAc(false),'go',!o),dug('Özçekim',()=>fotoAc(true),'',!o));c.append(r);ic.append(c)}
 const tarih=f=>new Date(f.id).toLocaleDateString('tr',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 async function galeri(ic){const kap=el('div');ic.append(kap);const L=await fotolar();if(!kap.isConnected)return;

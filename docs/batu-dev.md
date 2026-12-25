@@ -313,7 +313,7 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 | `src/game/multi.js` `rejoin` | Kopunca oyunu durdurmadan geri döner |
 
 - **Bilgisayarda deneme:** `npm run oda`, ayrı terminalde `VITE_ODA=http://localhost:5400 npm run dev` (PowerShell: `$env:VITE_ODA='http://localhost:5400'; npm run dev`).
-- **Yayın için:** Node 22+ çalıştıran, HTTPS veren bir yer gerekir; https sayfası şifresiz bağlantı açamaz. Oyun `VITE_ODA=https://adres npm run build` ile derlenir. Sunucunun ortam değişkenleri: `PORT`, `ODA_KAYNAK` (izinli siteler, virgülle), `ODA_EN` (en çok oda, 100), `ODA_VEKIL=1` (yalnızca ters vekil arkasındaysa).
+- **Yayın için:** Node 22+ çalıştıran, HTTPS veren bir yer gerekir; https sayfası şifresiz bağlantı açamaz. Oyun `VITE_ODA=https://adres npm run build` ile derlenir. Sunucunun ortam değişkenleri: `PORT`, `ODA_KAYNAK` (izinli siteler, virgülle), `ODA_EN` (en çok oda, 100), `ODA_VEKIL` (yalnızca ters vekil arkasındaysa: oyuncu adresini taşıyan başlık, Render'da `cf-connecting-ip`). Render için `render.yaml` ve [sunucu.md](sunucu.md) hazır.
 - **Oda:** 4 kişi, 5 harfli kod. Boş oda 1 dakika sonra kapanır. Odalar bellektedir, sunucu yeniden başlarsa silinir.
 - **Kopma:** oyuncunun yeri ve kuruculuğu 20 saniye tutulur, gizli jetonla geri alınır. Kendisi çıkanın yeri hemen boşalır. Wi‑Fi odasında da geçerli.
 - **Koruma:** yalnızca izinli siteden bağlantı; adres başına dakikada 20 yeni oda ve 20 yanlış kod, aynı anda 60 bağlantı. Kampüs tek adresten çıkabileceği için sınırlar geniş.

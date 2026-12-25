@@ -144,7 +144,7 @@ function summon(){if(!foot.on||S.pas||ski.on||opt.mode!=='free'||S.state!=='race
 function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.wash={t:0,d:S.me.dirt};let a=S.ws.a;if(Math.cos(a-p.psi)<0)a+=Math.PI;p.place(S.ws.x,S.ws.z,a);S.cy=undefined}
 const bulgu=new Set(store.get('bulgu',[]));
 /** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar, en iyi notuyla */
-const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],h:L[o.id]?harf(L[o.id].s)[1]:null}))};
+const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null}))};
 const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
 function mapOpen(v){if(MG||S.state!=='race'||v&&(S.pz||paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);last=performance.now()}
 /** haritadaki hedefe en yakın yola geç */

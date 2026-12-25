@@ -1,15 +1,19 @@
 // FMAN'ın gizli üst katı: borsa salonu. FMAN 1099'un girişindeki asansörle çıkılır, güney cephesi boydan boya camdır.
 // Salondaki TERAS kapısı çatıya açılır: göle bakan köşede bir bank, kenarlarda korkuluk yok (düşülmez, görünmez engel var)
 import {clean} from './buildings.js';
+import {icerde,yeniBilgi} from './yeni.js';
 import {A,FL as PF} from './people.js';
 const FL=4,T0=14,T1=34,TU=26,TV=19.2;
 /** terasın çerçevesi: başlangıç göle bakan köşe, u batı cephesi boyunca güneye, v içeri */
 const cerceve=P=>{const a=P.reduce((b,p)=>Math.hypot(p[0]+29,p[1]-77.5)<Math.hypot(b[0]+29,b[1]-77.5)?p:b),b=P[(P.indexOf(a)+1)%P.length];return{a,ang:Math.atan2(b[1]-a[1],b[0]-a[0])}};
 /** çatıdaki bacalar terasa denk gelmesin (buildings.js) */
 export const terasta=(P,x,y)=>{const{a,ang}=cerceve(P),c=Math.cos(ang),s=Math.sin(ang),u=(x-a[0])*c+(y-a[1])*s,v=-(x-a[0])*s+(y-a[1])*c;return u<TU+3&&v<TV+3};
-export function planFman(m,G,{cut,fin,nearEdge}){const P=clean(m.buildings.find(b=>b.n==='FMAN').o),e=nearEdge(P,29.6,13.9),h=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...h),mx=Math.max(...h);
+export function planFman(m,G,{cut,fin,nearEdge}){const P=clean(m.buildings.find(b=>b.n==='FMAN').o);let e=nearEdge(P,29.6,13.9);const h=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...h),mx=Math.max(...h),Y=yeniBilgi(m.buildings.findIndex(b=>b.n==='FMAN'));
   // kat yüksekliği buildings.js'teki 'academic' ile aynı hesap: 3. kat (4,2 m x 2)
-  const R={name:'FMAN üst kat',H:3.3,shop:1,doors:[],e,t:(T0+T1)/2,ter:cerceve(P),y:mn+(mx-mn)*.3-.2+8.4+.06};R.P=[e.at(T0,.3),e.at(T1,.3),e.at(T1,12),e.at(T0,12)];R.front=[[e,T0+.3,T1-.3]];cut(R,e,T0+.3,T1-.3,3.2,0);fin('fmanust',R)}
+  const R={name:'FMAN üst kat',H:3.3,shop:1,doors:[],e,t:(T0+T1)/2,ter:cerceve(P),y:mn+(mx-mn)*.3-.2+8.4+.06};
+  // yeni cephe: salon çatıdaki geri çekik katta (kot 30,6; dış hattan 6,1 m içeride), teras çatı korkuluğu hizasında (31,3)
+  if(Y){const dz=Y.dz(p=>G.h(p[0],-p[1]));R.y=30.66+dz;R.ter.h=31.34+dz;R.e=e=icerde(e,6.1)}
+ R.P=[e.at(T0,.3),e.at(T1,.3),e.at(T1,12),e.at(T0,12)];R.front=[[e,T0+.3,T1-.3]];cut(R,e,T0+.3,T1-.3,3.2,0);fin('fmanust',R)}
 /** kişiyi kata bırak; a haritadaki bakış yönü */
 const kat=(foot,[x,y],h,a)=>{Object.assign(foot,{x,z:-y,y:h,vx:0,vz:0,vy:0,air:0,cy:undefined,d:undefined,yaw:-a,a:-a});foot.put()};
 /** duvardaki asansör kapısı; duvar +v yönündeyse s=1, -u yönündeyse s=0 */
@@ -38,7 +42,7 @@ export function buildFman(E,rooms,K){const U=rooms.fmanust,{shop,sofa,plant,art,
 export const fmanKapi=(f,hu,K)=>{kapi(f,-hu+.02,4.15,0,K);f.sign('ASANSÖR BAKIMDA',-hu+.03,4.15,2.5,1,0,1.5,.22,{bg:'#7a1d12',em:.7})};
 
 /** çatı terası; Spot yardımcıları spots.js'ten gelir */
-export function buildTeras(E,rooms,S,bench){const R=rooms.find(q=>q.id==='fmanust'),{a,ang}=R.ter,h=R.y-.06+4.2+1.16,f=S.fr(a[0],a[1],ang,h),{C,col,ground,acts}=E,lim={y0:h-1.5,y1:h+3},W=[[.42,.28,.17,FL],[.46,.31,.19,FL],[.39,.26,.16,FL]],GRI=[.80,.78,.73,2],BLK=[.035,.035,.04,FL];
+export function buildTeras(E,rooms,S,bench){const R=rooms.find(q=>q.id==='fmanust'),{a,ang}=R.ter,h=R.ter.h??R.y-.06+4.2+1.16,f=S.fr(a[0],a[1],ang,h),{C,col,ground,acts}=E,lim={y0:h-1.5,y1:h+3},W=[[.42,.28,.17,FL],[.46,.31,.19,FL],[.39,.26,.16,FL]],GRI=[.80,.78,.73,2],BLK=[.035,.035,.04,FL];
   // döşeme korkuluk duvarının üstüyle aynı hizada: kenarlar açık kalır
   const n=32,g=TV/n;for(let i=0;i<n;i++)f.box(TU/2,-.05,(i+.5)*g,TU,.10,g-.025,W[(i*7)%3]);f.box(TU/2,-.16,TV/2,TU,.10,TV,BLK);f.box(TU+.03,-.55,TV/2,.08,1.1,TV,GRI);f.box(TU/2,-.55,TV+.03,TU,1.1,.08,GRI);
   const q=[f.at(0,0),f.at(TU,0),f.at(TU,TV),f.at(0,TV)],xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),c=Math.cos(ang),s=Math.sin(ang);ground.decks.push({b:[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],in:(x,y)=>{const u=(x-a[0])*c+(y-a[1])*s,v=-(x-a[0])*s+(y-a[1])*c;return u>=0&&u<=TU&&v>=0&&v<=TV},y:()=>h});

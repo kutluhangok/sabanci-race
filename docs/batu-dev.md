@@ -621,9 +621,22 @@ Kare süresi, "Dengeli", 1600x900, beş noktanın ortalaması (eski / yeni): GTX
 - **Üst geçitler kalktı (`gecit`):** Batu'nun bilgisi, fakülteler arasında geçit yok, yalnız çatı var. Oyundaki dört iki katlı geçidin yerine beş sütunlu çatı geldi; beşincisi FMAN ile Üniversite Merkezi arasında. Sütunların çarpışması var.
 - **Tabela yüksekliği:** `bina.z` içinde `t` (korkuluk üstü). SUNUM tabelası camın altındaki taş kuşakta.
 - **`Cam` malzemeli dik yüzler** oyunun cam örgüsüne gider, yansıma ve gece ışığı çalışır.
-- **Bilinen eksik:** çarpışma hâlâ binanın dış hattında. SL ve Rektörlük revaklarının altına görünen boşluğa rağmen girilmez.
+- Revakların altına girilememesi üçüncü parçada düzeldi.
 - `bina.z` 305 KB (187 KB idi), 154 bin üçgen.
 
 Kare süresi, `?harita=eski` / yeni, beş nokta: Intel UHD 630 36,4 / 37,8 ms (ikişer tur ortalaması). GTX 1050 Ti 12,1 / 11,8 ms, tek tur ve oynak.
 
-**Sırada:** FENS, FMAN, Üniversite Merkezi ve kütüphane (iç mekân kapıları yeni cepheye uymalı), en son zemin, yollar ve GPS.
+### Üçüncü parça: FENS ve FMAN, içleriyle (26 Aralık 2026)
+
+- **FENS:** zemin kat 3,2 m geride (`icerde`). Hol ve derslikler o kadar içeri kaydı, kapı iki sütunun tam ortasında (`t` 30,4 yerine 33,2). Eski beton giriş saçağı yalnız eski haritada çizilir.
+- **FMAN 1099:** kapı 4,6 m kuzeyde (`t` 18,2). Eski yerinde salon, köşedeki 9 m'lik sundurmaya taşıyordu.
+- **Borsa salonu:** eski 3. kat artık yok. Salon çatıdaki geri çekik katta (kot 30,6), dış hattan 6,1 m içeride.
+- **Teras:** aynı köşede, çatı korkuluğu hizasında (31,3). Gerçekte teras yok; yeri yalnız oyuna giden kopyada açılır (`OYUN=1 python dis_cephe.py`), Blender modeli gerçekteki gibi kalır.
+- **Revaklar:** akademik binalarda (`ic`, `ayak`) çarpışma hattı içerideki gerçek duvarda, sütunlar ayrı engel. SL, Rektörlük, FASS, FENS ve FMAN'da sütunların arkasından yürünür.
+- **Plan ile çizim aynı kaynaktan:** `yeniBinalar()` bir kez yüklenir, odalar da ona bakar (`yeniBilgi`). `bina.z` inmezse odalar eski yerinde kurulur.
+- **Bilinen eksik:** revakların zemini çim, gerçekte taş. Zemin adımında düzelecek.
+- `bina.z` 398 KB.
+
+Kare süresi, `?harita=eski` / yeni (bütün parçalar), FENS ve FMAN çevresinde beş nokta: Intel UHD 630 42,2 / 43,6 ms (tek tur). GTX 1050 Ti iki turda 20,7 / 23,7 ve 13,8 / 16,5 ms: ölçüm oynak, ama yeni hâl iki turda da yaklaşık 3 ms yavaş. Nedeni araştırılmadı.
+
+**Sırada:** Üniversite Merkezi ve kütüphane (iç mekân kapıları yeni cepheye uymalı), en son zemin, yollar ve GPS.

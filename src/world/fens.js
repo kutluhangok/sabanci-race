@@ -1,10 +1,11 @@
 // FENS giriş katı: hol, koridor, fizik laboratuvarı ve kuantum dersinin yapıldığı derslik
+import {icerde,yeniBilgi} from './yeni.js';
 import * as THREE from 'three';
 import {canvasTex} from '../core.js';
 import {clean} from './buildings.js';
 import {A,FL as PF} from './people.js';
 const U0=-19.6,U1=22,V1=19.6,CL={u0:-13.4,u1:3.2,v0:9.8};
-export function planFens(m,{door,cut,fin,nearEdge}){const P=clean(m.buildings.find(b=>b.n==='FENS').o),e=nearEdge(P,53.1,-64.5),t=30.4,R={name:'FENS',H:3.3};door(R,e,t,4.2,2.7,{main:1,ramp:2.4});R.front=[[e,t-3.4,t+3.4]];cut(R,e,t-3.4,t+3.4,3.2,-1);R.P=[e.at(t+U0,.3),e.at(t+U1,.3),e.at(t+U1,V1),e.at(t+U0,V1)];R.e=e;fin('fens',R)}
+export function planFens(m,{door,cut,fin,nearEdge}){const P=clean(m.buildings.find(b=>b.n==='FENS').o),e0=nearEdge(P,53.1,-64.5),gal=!!yeniBilgi(m.buildings.findIndex(b=>b.n==='FENS')),/* yeni cephede zemin kat 3,2 m geride, kapı iki sütunun ortasında */e=gal?icerde(e0,3.2):e0,t=gal?33.2:30.4,R={name:'FENS',H:3.3,gal};door(R,e,t,4.2,2.7,{main:1,ramp:2.4});R.front=[[e,t-3.4,t+3.4]];cut(R,e,t-3.4,t+3.4,3.2,-1);R.P=[e.at(t+U0,.3),e.at(t+U1,.3),e.at(t+U1,V1),e.at(t+U0,V1)];R.e=e;fin('fens',R)}
 /** tebeşirle çizilmiş gibi tahta */
 function chalk(g,W,H){const r=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(77);g.fillStyle='#17322b';g.fillRect(0,0,W,H);for(let i=0;i<90;i++){g.fillStyle=`rgba(210,225,215,${.008+.02*r()})`;g.beginPath();g.ellipse(r()*W,r()*H,60+r()*260,12+r()*50,r()*3,0,7);g.fill()}
   const wob=(x,y)=>[x+(r()-.5)*2.4,y+(r()-.5)*2.4],ln=(P,c='#e9efe6',w=4.2)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();P.forEach((p,i)=>{const q=wob(...p);i?g.lineTo(...q):g.moveTo(...q)});g.stroke()},bx=(x,y,w,h,c)=>ln([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],c),ar=(x,y,X,Y,c)=>{ln([[x,y],[X,Y]],c);const a=Math.atan2(Y-y,X-x);for(const s of[-.45,.45])ln([[X,Y],[X-20*Math.cos(a+s),Y-20*Math.sin(a+s)]],c)},tx=(t,x,y,s,c='#e9efe6',al='left')=>{g.fillStyle=c;g.textAlign=al;g.textBaseline='middle';g.font=`${s}px "Bradley Hand","Marker Felt","Comic Sans MS",cursive`;g.fillText(t,x,y)};
@@ -18,7 +19,7 @@ function chalk(g,W,H){const r=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(77);g
 export function buildFens(E,rooms,K){const{shop,gsign,iwall,chair,table,sofa,plant,board,art,buy,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND}=K,LIT=[1,.97,.90,9];
   shop('fens',{floor:[.70,.68,.63,2],wall:[.88,.86,.80,0],ceil:[.90,.90,.88,10],front:{cl:[.09,.09,.10,4],bc:[.09,.09,.10,4],step:1.7},n:20,fill(S,f,R,d){const H=R.H,BL=[.12,.24,.46,0],GY=[.52,.54,.57,0],DR=[.46,.28,.14,6];R.D=40;R.lv=[];
     // dış giriş: beton saçak ve sütunlar
-    const CO=[.80,.78,.73,4];f.out(0,3.16,-1.5,8.2,.26,3.2,CO);for(const u of[-3.7,3.7]){f.out(u,1.2,-2.7,.42,3.9,.42,CO);const p=f.at(u,-2.7);E.col.circle(p[0],-p[1],.3)}gsign(S,d,'FENS',3.16,2.4,.24,{fg:'#4b1411'},d.t,-3.13);
+    const CO=[.80,.78,.73,4];if(R.gal)gsign(S,d,'FENS',2.94,1.8,.2,{fg:'#f2efe6'},d.t,-.06);else{f.out(0,3.16,-1.5,8.2,.26,3.2,CO);for(const u of[-3.7,3.7]){f.out(u,1.2,-2.7,.42,3.9,.42,CO);const p=f.at(u,-2.7);E.col.circle(p[0],-p[1],.3)}gsign(S,d,'FENS',3.16,2.4,.24,{fg:'#4b1411'},d.t,-3.13)}
     // duvarlar: hol, koridor, derslik, laboratuvar
     iwall(S,f,[-6.6,.35],[-6.6,7],H,CREAM);iwall(S,f,[6.6,.35],[6.6,7],H,CREAM);iwall(S,f,[U0,7],[-6.6,7],H,CREAM);iwall(S,f,[6.6,7],[U1,7],H,CREAM,[[3.2,9.6]],2.35);
     iwall(S,f,[U0,CL.v0],[U1,CL.v0],H,CREAM,[[CL.u1-U0-1.75,CL.u1-U0-.55],[5.8-U0,7.0-U0]],2.2);iwall(S,f,[CL.u0,CL.v0],[CL.u0,V1],H,[.80,.79,.74,0]);iwall(S,f,[CL.u1,CL.v0],[CL.u1,V1],H,[.80,.79,.74,0]);

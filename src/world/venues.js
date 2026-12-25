@@ -1,4 +1,5 @@
 // Sonradan eklenen mekânlar: McDonald's, Akademi Gurme, Coffy, Medline, FMAN 1099, hangarda Muzikus, Öğrenci Birliği ve RadyoSU DJ Stüdyosu
+import {yeniBilgi} from './yeni.js';
 import {lerp,clamp,inPoly} from '../core.js';
 import {prism} from './landmarks.js';
 import {clean} from './buildings.js';
@@ -16,7 +17,7 @@ export function planVenues(m,G,{door,cut,fin,edge,nearEdge,inset,rooms}){
   const S=G.south?.d;if(S){stand('mcd',"McDonald's",S.mcd.c,S.mcd.a,26,13,3.3,0,{door:13,front:[[0,1.2,24.8],[1,1,7],[3,6,12]]});stand('ak','Akademi Gurme',S.ak.c,S.ak.a,28,12,3.6,-3,{door:14,front:[[0,.8,27.2],[1,.8,6],[3,6,11.2]]})}
   {const P=clean(B('Coffy').o),e=nearEdge(P,-83.4,-124.6),R={name:'Coffy',H:2.62,shop:1};door(R,e,6,1.9,2.35,{main:1,ramp:1.6});R.front=[[e,1.9,13.4]];cut(R,e,1.9,13.4,2.5,-.6);R.P=inset(P,.28);R.e=e;fin('coffy',R)}
   {const P=clean(near('dorm',351.2,15.3).o),e=nearEdge(P,345.8,9.9),R={name:'Medline',H:2.75,shop:1};door(R,e,e.l/2,2.6,2.45,{main:1,ramp:1.8});R.front=[[e,e.l/2-1.5,e.l/2+1.5]];cut(R,e,e.l/2-1.5,e.l/2+1.5,2.6,-.8);R.P=[e.at(.3,.3),e.at(e.l-.3,.3),e.at(e.l-.3,11),e.at(.3,11)];fin('med',R)}
-  {const P=clean(B('FMAN').o),e=nearEdge(P,60.3,37.3),R={name:'FMAN 1099',H:3.4};door(R,e,13.6,2.6,2.6,{main:1,ramp:1.8});R.front=[[e,12.1,15.1]];cut(R,e,12.1,15.1,2.8,-.8);const d=R.doors[0];R.P=[e.at(d.t-AM.hu,.3),e.at(d.t+AM.hu,.3),e.at(d.t+AM.hu,AM.v1),e.at(d.t-AM.hu,AM.v1)];
+  {const P=clean(B('FMAN').o),e=nearEdge(P,60.3,37.3),R={name:'FMAN 1099',H:3.4},t=yeniBilgi(m.buildings.findIndex(b=>b.n==='FMAN'))?18.2:13.6;/* yeni cephede köşe sundurması 9 m: salon ona taşmasın */door(R,e,t,2.6,2.6,{main:1,ramp:1.8});R.front=[[e,t-1.5,t+1.5]];cut(R,e,t-1.5,t+1.5,2.8,-.8);const d=R.doors[0];R.P=[e.at(d.t-AM.hu,.3),e.at(d.t+AM.hu,.3),e.at(d.t+AM.hu,AM.v1),e.at(d.t-AM.hu,AM.v1)];
     R.fy=(x,y)=>{const v=-((x-d.c[0])*d.n[0]+(y-d.c[1])*d.n[1]);return R.y+(v>18.6?-AM.n*AM.dz+.32:stepZ(v))};fin('fman',R)}
   {const P=clean(B('Hangar').o),e=nearEdge(P,7.5,-343.4),R={name:'Hangar · Muzikus',H:3.1,shop:1};door(R,e,6.6,2.6,2.5,{main:1,ramp:1.6});R.front=[[e,5.1,8.1]];cut(R,e,5.1,8.1,2.65,-.6);R.P=[e.at(.35,.3),e.at(13.2,.3),e.at(13.2,10.2),e.at(.35,10.2)];fin('muz',R)}
   // hangarın güney kanadı: dans stüdyosu. Odanın yarısı gerçek, öteki yarısı aynanın içi

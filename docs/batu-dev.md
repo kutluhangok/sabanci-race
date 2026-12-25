@@ -55,6 +55,34 @@ Derleme, `test-sim.mjs` fizik testi ve 6 rota geçti. Rota sonuçları değişik
 
 Birleşince derleme, fizik testi ve 6 rota geçti, sonuçlar öncekiyle aynı. Kare süresi değişmedi (`yaris`, "Dengeli": 95 ms, ölçüm sapması 11 ms). Tarayıcıda dokuz mini oyun panelinin açılıp ilk saniyesinin çalıştığı görüldü, baştan sona oynanmadı. Penaltı, mezuniyet töreni ve arkadaşa karşı oyunlar denenmedi: yerinden ya da gereken veriyle başlatılmaları gerekiyor.
 
+## 2. Aşama: ağaçlar, çim ve pus (25 Aralık 2026)
+
+Yakında gerçekçi, uzakta sade. `?dev&perf`, Intel UHD 630, ms/kare:
+
+| Sahne | Dengeli önce | Dengeli sonra | Hızlı önce | Hızlı sonra |
+|---|---|---|---|---|
+| orman | 169 | 132 | 87 | 65 |
+| yaris | 117 | 102 | 58 | 44 (sapma 12) |
+| gol | 75 | 78 | 44 | 40 |
+| festival | 242 | 227 | 138 | 130 |
+
+Göldeki fark gürültü sınırında. Festivalin yükü ağaç değil, kalabalık.
+
+| Ne | Nerede (`src/world/trees.js`) |
+|---|---|
+| Yakındaki ağaç önce çizilir, arkada kalan yaprak boyanmaz | `Forest.update` |
+| Yaprak gölge düşürmez; gölgeyi az kartlı ayrı taç (`sh`, `makeTree` 2. kademe) düşürür. Yalnız gölge haritasına çizilir: `onBeforeShadow` örnek sayısını açar, `onAfterShadow` kapatır | `initKind` |
+| Taç içinde görünmeyen kartlar atıldı, yerine koyu iç taç kondu (`CORE`). Üç karttan biri dışa bakar, yakın kartların köşeleri kesik (`OCT`) | `makeTree` |
+| Yaprak, uzak ağaç ve ot mat malzeme (`MeshLambertMaterial`) | `leafMat`, `bakeImpostors`, `Grass` |
+| Uzak ağaç dört yandan, 2x2 dokuda; açı, ayna ve boy ağacın yerinden seçilir | `bakeImpostors` |
+| Çim kısa ve sık, rengi zeminle aynı formülden. Uzun ot yalnız ormanda ve göl kıyısında | `Grass` |
+| Uzak pus: menüde "Uzak pus", `opt.haze`. Yoğunluk `SKIES.*.haze`, kapalıyken eski `dens` | `sky.js` `setHaze` |
+
+- **Zemin çiminin rengi değişirse** (`ground.js`, `fresh`/`dry`) aynı formül `Grass` içinde de değişmeli, yoksa çim yama gibi görünür.
+- **Denendi, geri alındı:** yarışta yoldan uzak ağaçları erken sadeleştirmek. Kazanç %1-4.
+- Ağaçların yeri aynı, taç biçimleri biraz farklı.
+- Denenenler: gündüz, gün batımı, gece, pus düğmesi, ağaç devirme, `?mobil`. Gerçek telefon denenmedi.
+
 ## Ölçümlerden çıkanlar
 
 Bir yarış karesi, "Dengeli", Intel UHD 630, normal hâli yaklaşık 50 ms. Tek tek kapatınca:
@@ -73,6 +101,6 @@ Bunlar `perf.js`'ten önce, farklı bir kamerayla ölçüldü; yukarıdaki 107-1
 
 ## Sırada (öneri, başlanmadı)
 
-1. **Çizim yükü:** ağaçların yakın ayrıntı mesafesi ve üst üste binen yaprakları, festival kalabalığı (sahnede 4 milyondan fazla üçgen), düşük çözünürlükte çizip büyütme.
+1. **Çizim yükü:** festival kalabalığı (sahnede 3,6 milyon üçgen), düşük çözünürlükte çizip büyütme, uzak binaları birleştirme.
 2. **`main.js`'i bölmek:** durum, girdi, kamera, yarış, serbest gezinti, çok oyunculu, garaj, kalite, döngü. Davranış değişmeden, parça parça. Çakışmaması için o sırada `main.js`'e başka iş girmemeli.
 3. **Oynanış:** "Tekel seferi" rotasında yapay zekâ arabaları çok çarpışıyor (simülasyonda 80 temas, öbür rotalarda 2-19).

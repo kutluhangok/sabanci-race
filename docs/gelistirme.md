@@ -19,7 +19,7 @@
 - **Ağaçlar, çim, pus:** yakında dolgun ve gerçekçi, uzakta sade. Çim biçilmiş görünür. "Uzak pus" menüden kapatılır.
 - **Akıllı çözünürlük:** ekran kartı zorlanınca sahne daha az pikselle çizilip keskinleştirilerek büyütülür.
 - **Kalabalık:** uzaktaki insanlar daha sade çizilir. Festivalde ve sohbet gruplarında herkes bulunduğu yere göre hareket değiştirir.
-- **Karakter ekranı:** ana menüde kadın ya da erkek, saç, giysi, renk ve aksesuar seçilir. Wi‑Fi'da arkadaşların da görür.
+- **Karakter ekranı:** ana menüde Kişi, Kıyafet ve Aksesuar sekmeleri. Oyuncular ayrıntılı bir modelle çizilir (`src/world/hero.js`), kalabalık ucuz modelde kalır. Wi‑Fi'da arkadaşların da görür.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
 
@@ -44,6 +44,7 @@ Gerçek telefon henüz denenmedi.
 | `src/game/` | Oyun akışı: ortak durum (`state.js`), yarış, gezinti, kamera, girdi, kalite, Wi‑Fi, garaj |
 | `src/car/` | Araç fiziği, modeli ve yapay zekâ sürücüsü |
 | `src/world/` | Zemin, binalar, iç mekânlar, ağaçlar, insanlar, gökyüzü, özel noktalar |
+| `src/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
 | `src/oyun/` | Mini oyunlar ve transkript |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
 | `src/post.js`, `src/dynres.js`, `src/perf.js` | Görüntü sonrası işlemler, akıllı çözünürlük, performans testi |
@@ -56,6 +57,7 @@ Gerçek telefon henüz denenmedi.
 - Haritada `x` doğu, `y` kuzeydir; sahnede `z = -y` olur.
 - `PHONE` yalnızca cihazı anlatır. Küçük dosya kullanımı ayrıdır: `FILES.small`.
 - Harita, doku ya da yol verisi değişince `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştır. Masaüstü de sıkıştırılmış haritayı açar.
+- Karakterde yeni satır ve yeni seçenek hep sona eklenir, yoksa eski kayıtlar kayar. Eklerken `G.kadro` ile bak (ayrıntı `batu-dev.md`, 4. aşama).
 - `main`'den birleştirirken `main.js`'e eklenmiş satırları ilgili `src/game/` dosyasına taşı.
 
 **Göndermeden önce**

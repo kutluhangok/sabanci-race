@@ -578,11 +578,21 @@ Kullanıcı koşuyu beğenmedi: dizler yukarı çekiliyor, kollar kalkıyordu. *
 
 - **Kaynak:** CMU hareket arşivi (mocap.cs.cmu.edu; NSF EIA-0196217). Araştırma ve ticari kullanım serbest, teşekkür notu isteniyor; not `src/mocap.js` başında ve `gelistirme.md`'de. BVH dosyaları github.com/Shriinivas/cmubvh'den. Ham dosyalar projede yok.
 - **Neden ötekiler değil:** AIST++ oyunda kullanmak için ayrı lisans istiyor, Mixamo'nun ham dosyaları açık projeye konamaz, Quaternius'un ücretsiz paketinde dans doğrulanamadı.
-- **`tools/mocap.py <bvh klasörü>`:** kaydı karakterin eklemlerine oturtur (kol ve bacak yönleri en küçük kareler), en temiz dönen aralığı kendi bulur, 30 kare/sn ve 16 bit olarak `src/mocap.js` yazar (67 KB). `numpy` ve `scipy` ister.
-- **Kayıttan gelenler:** yürüme, koşma, el sallama, gülme, Salsa, Charleston, Twist, Macarena. Yürüme ile koşma aynı fazda, hıza göre aralarında kayar; adım boyu hıza göre açılır. Ters kinematikli eski yürüyüş kalktı.
+- **`tools/mocap.py <bvh klasörü>`:** kaydı karakterin eklemlerine oturtur (kol ve bacak yönleri en küçük kareler), en temiz dönen aralığı kendi bulur, 30 kare/sn ve 16 bit olarak `src/mocap.js` yazar (45 KB). `numpy` ve `scipy` ister.
+- **Kayıttan gelenler:** yürüme, koşma, el sallama, gülme ve danslar (aşağıda). Yürüme ile koşma aynı fazda, hıza göre aralarında kayar; adım boyu hıza göre açılır. Ters kinematikli eski yürüyüş kalktı.
 - **Elle yazılı kalanlar:** alkış, evet, hayır, oturma, zıplama, bekleme hareketleri. Arşivin dizininde alkış ve baş sallama yok.
 - **Duruş 40 yerine 48 sayı:** uyluğun burulması (`BL`, `BR`), kalçanın yana yatması (`YT`), öne arkaya kayma (`XX`) eklendi.
 - **Tekerlek tek sayfa, 10 dilim.** Kalkanlar: halay, zeybek, robot, disko, tekno, hip-hop, dalga ve kalan tepkiler. Müzik akışındaki danslar da kayıttan oynar. Hareket numaraları değişti: odadaki herkes aynı sürümde olmalı.
 - **Kalabalık değişmedi:** onların dansları hâlâ `people.js` içindeki formüllerle.
 
 **Kayıt eklemek:** BVH'yi klasöre koy, `tools/mocap.py` sonundaki listeye aralığıyla yaz, çalıştır, `HAREKET` listesine `k:ad` olarak ekle.
+
+### Techno, House, Hip-hop, Rahat dans (26 Aralık 2026)
+
+İstenen: Salsa, Charleston, Twist ve Macarena kalksın, yerlerine techno, house ve hip-hop'a uyan normal danslar gelsin.
+
+- **Arşivde bu adlarla dans yok**, dördü eldeki kayıtlardan kuruldu: Hip-hop `85_14`'ün ayak oyunu; Rahat dans `111_05`'in yana adımı; House `55_02`'nin kalça ve bacakları, kollar Rahat danstan; Techno `09_01` koşusunun ayak ve kolları, yerinde ve küçük adımla.
+- **Sağ-sol döngü (`cift`):** parçanın sonu başının aynasına en çok benzeyen yer bulunur, parça ile aynası art arda oynar. Kısa kayıttan kusursuz dönen dans çıkar.
+- **Ritim:** danslar müziğin vuruşuyla ilerler (`v`: döngü kaç vuruş), çöküş anı vuruşa oturur. Müzik değişip vuruş sıçrayınca duruş karışarak geçer (`S.vz`).
+- **Denenip bırakılan:** Techno için `85_14`'ten kısa parça; neredeyse kıpırdamıyordu.
+- **İleride gerçek house ve techno kaydı istenirse:** `exptech/g1-moves` (CC BY 4.0, dansçı Jasmine Coro; StepTouch, Shuffle, Party).

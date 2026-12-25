@@ -66,18 +66,35 @@ def bilekler(x):
         sd=-1 if s==0 else 1;q=x[14+5*s:19+5*s];A=Rx(-sd*q[3])@Rz(q[0])@Ry(sd*q[2]);K=A@Rz(q[1]);F=K@Rz(q[4]);a=np.array([0,0,sd*.092])+A@[0,-.41,0]+K@[0,-.42,0];r.append([np.array([x[28],.915+x[27],x[29]])+B@(a+F@v) for v in([0,0,0],[-.07,-.085,0],[.15,-.085,0])])
     return np.array(r)
 def alt(x):return bilekler(x)[:,:,1].min()
-def dongu(X,a,b,sure,pay=9,don=0):
+def dongu(X,a,b,sure,pay=9):
     """[a,b] sn içinde kendi başına en iyi dönen parça; uç, başın öncesiyle karıştırılır"""
     v=np.gradient(X,axis=0);W=np.ones(30);W[[24,28,29]]=0;W[[18,23]]=.3;lo,hi=[int(s*FPS) for s in sure];best=(1e9,)
     for i in range(max(pay,int(a*FPS)),min(len(X),int(b*FPS))-lo):
         for j in range(i+lo,min(i+hi,len(X)-1,int(b*FPS))+1):
             dy=X[j,24]-X[i,24];dy-=2*np.pi*round(dy/2/np.pi);c=(W*(X[i]-X[j])**2).sum()+12*(W*(v[i]-v[j])**2).sum()+.5*dy*dy+.25*((X[i,28:]-X[j,28:])**2).sum()
             if c<best[0]:best=(c,i,j)
-    c,i,j=best;Y=X[i:j].copy();n=j-i;d=X[j]-X[i];d[24]-=2*np.pi*round(d[24]/2/np.pi);yw=float(d[24]) if don else 0.;d[24]-=yw;t=np.arange(n)/n
+    c,i,j=best;Y=X[i:j].copy();n=j-i;d=X[j]-X[i];d[24]-=2*np.pi*round(d[24]/2/np.pi);t=np.arange(n)/n
     for k in(24,28,29):Y[:,k]-=d[k]*t
     for q in range(pay):
         w=(q+1)/(pay+1);w=w*w*(3-2*w);k=n-pay+q;z=X[i-pay+q].copy();z[24]=Y[k,24];z[28:]=Y[k,28:];Y[k]=Y[k]*(1-w)+z*w
-    Y[:,28:]-=Y[:,28:].mean(0);Y[:,24]-=Y[0,24];return Y,yw,(round(i/FPS,2),round(j/FPS,2),round(float(c),3))
+    Y[:,28:]-=Y[:,28:].mean(0);Y[:,24]-=Y[0,24];return Y,(round(i/FPS,2),round(j/FPS,2),round(float(c),3))
+def ayna(A):
+    """sağ ile sol yer değişir"""
+    B=A.copy();B[:,6:10],B[:,10:14],B[:,14:19],B[:,19:24]=A[:,10:14],A[:,6:10],A[:,19:24],A[:,14:19]
+    for k in(1,2,4,5,24,26,29):B[:,k]=-A[:,k]
+    return B
+def cift(X,a,b,sure,pay=7):
+    """[a,b] sn içinde sonu, başının aynası olan parça: parça + aynası kusursuz sağ-sol döngü olur"""
+    X=X[max(0,int(a*FPS)-pay):int(b*FPS)+pay].copy();yaw=np.median(X[:,24]);X[:,24]-=yaw;c,sn=np.cos(yaw),np.sin(yaw);X[:,28:]=X[:,28:]@np.array([[c,sn],[-sn,c]]);X[:,28:]-=X[:,28:].mean(0)
+    M=ayna(X);v=np.gradient(X,axis=0);mv=ayna(v);W=np.ones(30);W[[28,29]]=0;W[[18,23]]=.3;W[24]=.5;best=(1e9,)
+    for i in range(pay,len(X)-pay):
+        for j in range(i+int(sure[0]*FPS),min(i+int(sure[1]*FPS),len(X)-pay)):
+            c=(W*(M[i]-X[j])**2).sum()+8*(W*(mv[i]-v[j])**2).sum()+.5*((M[i,28:]-X[j,28:])**2).sum()
+            if c<best[0]:best=(c,i,j)
+    c,i,j=best;n=j-i;Y=X[i:j].copy()
+    for q in range(pay):
+        w=(q+1)/(pay+1);w=w*w*(3-2*w);k=n-pay+q;Y[k]=Y[k]*(1-w)+M[i-pay+q]*w
+    Y=np.vstack([Y,ayna(Y)]);t=np.arange(len(Y));d=Y[:,28:];Y[:,28:]=d-d.mean(0);return Y,(round(a+(i-pay)/FPS,2),round(a+(j-pay)/FPS,2),round(float(c),2))
 def yuruyus(X,n=32,sure=(.55,1.35)):
     """bir tam adım çifti: kendine en benzeyen aralık bulunur, sol ayak en öndeyken başlar, sağ yarıyla ortalanır. Döner: tablo, adım boyu, süre, fark"""
     W=np.ones(30);W[[24,28,29]]=0;best=(1e9,);v=np.gradient(X,axis=0)
@@ -101,9 +118,21 @@ def hepsi(kl,on):
 if __name__=='__main__':
     kl=sys.argv[1];on=sys.argv[2] if len(sys.argv)>2 else kl;C=hepsi(kl,on)
     O={};son={}
-    # dans: [kayıt, aralık, döngü süresi, dönüş birikir mi]
-    for ad,(k,a,b,sn,don) in dict(salsa=('60_08',1,28,(4,9),0),charleston=('93_03',.3,3.4,(1,3),0),twist=('141_12',.6,4.3,(1.2,3.6),0),macarena=('143_35',.3,10.5,(3.6,5.6),1)).items():
-        Y,yw,i=dongu(C[k],a,b,sn,don=don);O[ad]=(Y,dict(y=round(yw,4)));son[ad]=(i,len(Y)/FPS,round(yw,2))
+    # danslar: çöküş anı müziğin vuruşuna oturur; v: döngü kaç vuruş sürer
+    def oturt(Y,v):
+        n=len(Y);h=Y[:,27]-Y[:,27].mean();k=min(range(n),key=lambda k:sum(np.interp((k+n*i/v)%n,np.arange(n+1),np.append(h,h[0])) for i in range(v)));return np.roll(Y,-k,0)
+    def boy(Y,n):return np.array([np.interp(np.arange(n)*len(Y)/n,np.arange(len(Y)+1),np.append(Y[:,k],Y[0,k])) for k in range(30)]).T
+    def kafa(Y,v,g):Y[:,3]-=g*(.5+.5*np.cos(2*np.pi*v*np.arange(len(Y))/len(Y)));return Y
+    # techno: koşunun ayak ve kolları yerinde, küçük adımla; basan ayak hep yerde
+    T=yuruyus(C['09_01'])[0];m=T.mean(0);i1=0
+    for k,g in((14,.42),(19,.42),(15,.62),(20,.62),(6,.62),(10,.62),(0,.5),(1,1.3),(2,1.6),(26,1.5)):T[:,k]=m[k]+(T[:,k]-m[k])*g
+    T[:,[14,19]]-=m[14]-.30;T[:,[15,20]]-=T[:,[15,20]].max(0)+.34;T[:,[8,12]]-=.15;T[:,0]+=-.10-m[0];T[:,25]=0;T[:,[17,22]]+=.07
+    for q in T:
+        a=[q[14]+q[15]+q[18],q[19]+q[20]+q[23]];q[18]-=.75*a[0];q[23]-=.75*a[1];q[27]=0;q[27]=-alt(q)
+    H,i2=cift(C['85_14'],.6,2.9,(.7,1.5));R,i3=cift(C['111_05'],.3,7.4,(.7,2.4));E,i4=dongu(C['55_02'],2,17.8,(1.7,4.5))
+    T=kafa(oturt(T,2),2,.12);H=oturt(H,4);R=kafa(oturt(R,4),4,.06);E=oturt(E,8);kol=boy(np.vstack([R,R]),len(E));E[:,6:14]=kol[:,6:14];E[:,[6,10]]+=.12;E[:,[8,12]]+=.75;E=kafa(E,8,.07)
+    for ad,Y,v in(('techno',T,2),('house',E,8),('hiphop',H,4),('rahat',R,4)):Y[:,24]-=Y[:,24].mean();Y[:,3]-=Y[:,[0,3,25]].mean(0).sum()+.05;O[ad]=(Y,dict(v=v))
+    print(i1,i2,i3,i4,{a:round(len(O[a][0])/FPS,2) for a in O})
     # tek seferlik
     for ad,(k,a,b) in dict(salla=('141_16',0,2.1),gul=('79_70',.2,6.1)).items():
         Y=C[k][int(a*FPS):int(b*FPS)].copy();Y[:,24]-=Y[0,24];Y[:,28:]-=Y[0,28:];O[ad]=(Y,dict(t=1));son[ad]=len(Y)/FPS

@@ -58,11 +58,11 @@ function hava(X,S){const c=ss(-3.2,3.2,S.vy),r=S.sag?1:0,k=ss(1,4,S.v);dur(X,S);
 // --- gerçek hareket kayıtları (tools/mocap.py üretir): 30 sayı x kare, 16 bit, 1/5000 radyan ya da metre
 const MI=[TX,TY,TZ,HX,HY,HZ,AL,AL+1,AL+2,WL,AR,AR+1,AR+2,WR,LL,LL+1,BL,YN,AK,LR,LR+1,BR,YN+1,AK+1,RZ,PT,YT,RX,XX,RY],COZ={};
 const klip=ad=>COZ[ad]??=(()=>{const k=KLIP[ad];if(k.d)return k;const s=atob(k.b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const q=new Int16Array(u.buffer),d=new Float32Array(q.length);for(let i=0;i<d.length;i++)d[i]=q[i]/5000;return{...k,d}})();
-/** kaydı t anında duruşa yaz; k.t: tek seferlik, k.y: her turda biriken dönüş */
-function kayit(X,ad,t){const{d,y=0,t:tek}=klip(ad),n=d.length/30;let u=t*30;u=tek?cl(u,0,n-1.001):max(0,u);const tur=Math.floor(u/n);u-=tur*n;const i=min(n-1,Math.floor(u)),f=u-i,j=(i+1)%n;X.fill(0);for(let k=0;k<30;k++){const a=d[i*30+k],e=d[j*30+k]+(k===24&&!j?y:0)-a;X[MI[k]]=a+(k===24?wr(e):e)*f}X[RZ]+=y*tur;X[GL]=X[GR]=.07}
+/** kaydı t anında duruşa yaz; k.t: tek seferlik, k.v: döngü kaç vuruş sürer (b: müziğin vuruşu) */
+function kayit(X,ad,t,b){const{d,v,t:tek}=klip(ad),n=d.length/30;let u=v?b/v*n:t*30;u=tek?cl(u,0,n-1.001):max(0,u);u%=n;const i=min(n-1,Math.floor(u)),f=u-i,j=(i+1)%n;X.fill(0);for(let k=0;k<30;k++){const a=d[i*30+k],e=d[j*30+k]-a;X[MI[k]]=a+(k===24?wr(e):e)*f}X[GL]=X[GR]=.07}
 /** kaydın yalnız sağ kolu ve başı: yürürken de el sallanır */
 const Z0=new Float32Array(N);function ustKayit(X,ad,t){const n=klip(ad).d.length/900,k=ara(t,0,.18,n-.3,n);kayit(Z0,ad,t);for(const i of[AR,AR+1,AR+2,WR])X[i]=mx(X[i],Z0[i],k);X[HZ]+=.06*k;X[WR+1]=1.2*k;X[GR]=mx(X[GR],.2,k)}
-const yap=(ad,X,t,b,S)=>ad.startsWith('k:')?kayit(X,ad.slice(2),t):F[ad](X,t,b,S);
+const yap=(ad,X,t,b,S)=>ad.startsWith('k:')?kayit(X,ad.slice(2),t,b):F[ad](X,t,b,S);
 // --- hareketler: f(X, t: başlangıçtan beri sn, b: müzik vuruşu, S); X'te durma ya da yürüme duruşu hazırdır
 const dans=(X)=>{X[PL]=1;X[HY]=X[HZ]=X[RZ]=X[TY]=X[TZ]=0;X[YN]=X[YN+1]=.05;X[GL]=X[GR]=.055};
 const F={
@@ -77,7 +77,7 @@ const F={
 /** tekerlekteki hareketler: [ad, işlev, süre (0: yürüyene kadar), tam: 1 bütün beden, NPC modeline düşünce yerine geçen duruş, öbek] */
 export const HAREKET=[
   ['El salla','salla',2.1,0,A.WAVE],['Alkışla','alkis',4,0,A.IDLE],['Evet','evet',1.9,0,A.IDLE],['Hayır, olmaz','hayir',2.3,0,A.IDLE],['Gül','k:gul',5.9,1,A.IDLE],['Otur','otur',0,1,A.GROUND],
-  ['Salsa','k:salsa',0,1,A.SWAY],['Charleston','k:charleston',0,1,A.DANCE],['Twist','k:twist',0,1,A.HIPHOP],['Macarena','k:macarena',0,1,A.BOUNCE]];
+  ['Techno','k:techno',0,1,A.BOUNCE],['House','k:house',0,1,A.DANCE],['Hip-hop','k:hiphop',0,1,A.HIPHOP],['Rahat dans','k:rahat',0,1,A.SWAY]];
 /** bu numaradan sonrası dans: çevredekiler alkışlar */
 export const DANS=7;
 /** oturur gibi alçalan hareketlerde kamera ne kadar iner */
@@ -91,7 +91,7 @@ const K={
   [A.PLAY](X,t){const s=.02*sin(t*7);v3(X,AL,.27+s,-.04,1.06);v3(X,AR,.27-s,-.04,1.06);v3(X,WL,.41,.04,.45);v3(X,WR,.41,.04,.45);X[GL]=X[GR]=.040;X[HX]=-.12+.04*sin(t);X[HY]=.05*sin(t*1.7);X[TX]=-.04},
   [A.SELFIE](X,t){X[HX]=.03;X[HY]=-.10;X[TY]=.10;v3(X,AR,1.38,.20,.22);v3(X,WR,.15,-.4,0);v3(X,AL,.75,.30,2.05);X[GL]=.022;X[IS]=3;X[HZ]=.10*sin(t*.7)},
   [A.DJ](X,t,b){const h=.5-.5*cos(b*TAU),k=ss(.5,.62,sin(b*.0982+1)),q=sin(t*2.6);X[RX]=-.03*h-.012;X[TX]=-.14+.04*h;X[HX]=-.10-.14*h;X[HY]=.16*sin(t*.7);v3(X,AL,.86+.05*q,.12,.75);v3(X,AR,mx(.86-.05*q,2.55,k),.14,mx(.75,.30+.3*h,k));for(let i=0;i<2;i++)ayak(X,i,i?-.02:.05,0,0)},
-  [A.HANDS]:F.zipla,...Object.fromEntries([[A.HIPHOP,'twist'],[A.BOUNCE,'charleston'],[A.DANCE,'macarena'],[A.SWAY,'salsa']].map(([a,k])=>[a,(X,t)=>kayit(X,k,t)])),[A.WAVE]:F.salla,[A.CROSS]:F.kollar,[A.GROUND]:F.otur};
+  [A.HANDS]:F.zipla,...Object.fromEntries([[A.HIPHOP,'hiphop'],[A.BOUNCE,'techno'],[A.DANCE,'house'],[A.SWAY,'rahat']].map(([a,k])=>[a,(X,t,b)=>kayit(X,k,t,b)])),[A.WAVE]:F.salla,[A.CROSS]:F.kollar,[A.GROUND]:F.otur};
 const USTU=new Set([A.PLAY,A.SELFIE,A.WAVE,A.CROSS]); // yalnız üst bedeni kullananlar
 
 // --- uzun durunca küçük hareketler
@@ -127,11 +127,13 @@ export function oynat(p,dt,b){let S=p.S;const X=p.X??=new Float32Array(N);
   if(S.hv&&!hv){S.cv+=cl(-S.ivy,0,8)*.28}if(hv)S.ivy=S.vy;else if(!S.hv)S.ivy=0;for(let i=0,n=Math.ceil(dt/.012),h=dt/n;i<n;i++){S.cv+=(-170*S.cok-17*S.cv)*h;S.cok+=S.cv*h}S.cok=cl(S.cok,-.02,.26);
   if(hv&&!S.hv)S.sag=fr(S.ph)>.25&&fr(S.ph)<.75?1:0;S.hv=hv;
   if((p.isir|0)!==S.is){S.is=p.isir|0;S.isT=0}else S.isT+=dt;
+  // müzik değişince vuruş sıçrar: dans yeni yerine karışarak geçer
+  if(Math.abs(b-S.lb)>.4+dt*4)S.vz=(S.vz|0)+1;S.lb=b;S.vz|=0;
   // ne oynuyor
   const h=p.hr>0?HAREKET[p.hr-1]:null,yurur=an===A.WALK||an===A.RUN||S.v>.6,oz=!h&&!yurur&&!hv?K[an]:null,tel=p.tel||an===A.PHONE;
   const bos=!h&&!oz&&!hv&&!yurur&&!tel&&(an===A.IDLE||an===A.DRINK)&&!(p.f&(FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.BAGP));
   if(!bos){S.bs=9+7*Math.random();S.bi=-1}else if(S.bi>=0){if(S.bt+dt>BOSS[S.bi]){S.bi=-1;S.bs=8+9*Math.random()}}else if((S.bs-=dt)<0){S.bi=Math.random()*BOS.length|0;S.bt=0}
-  const elde=p.f&(FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.BAGP),key=(hv?'h':h?'e'+p.hr+(p.hs||''):oz?'o'+an:'y')+(tel?'t':'')+(elde||'')+(S.bi>=0?'b'+S.bi:'');
+  const elde=p.f&(FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.BAGP),key=(hv?'h':h?'e'+p.hr+(p.hs||''):oz?'o'+an:'y')+(tel?'t':'')+(elde||'')+(S.bi>=0?'b'+S.bi:'')+(h&&h[3]&&!h[2]||oz?'v'+S.vz:'');
   const yeni=key!==S.k;if(yeni){const o=S.k[0];S.T=S.ilk?0:hv?.12:o==='h'?.18:key[0]==='e'&&h[3]||o==='e'||o==='o'?.34:.26;S.k=key;S.kt=0}else S.kt+=dt;if(S.bi>=0)S.bt=S.kt;
   // hedef duruş
   const H=S.H;H.fill(0);if(hv)hava(H,S);else if(h&&h[3]){dur(H,S);yap(h[1],H,S.kt,b,S)}else if(oz){dur(H,S);oz(H,S.kt,b,S)}else{yer(H,S);if(h)yap(h[1],H,S.kt,b,S);else if(S.bi>=0)BOS[S.bi](H,S.kt)}

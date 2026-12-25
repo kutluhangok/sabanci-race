@@ -9,6 +9,7 @@
     "start": "vite --port 5199 --open",
     "build": "vite build",
     "preview": "vite preview --port 5199",
+    "test": "node tools/test.mjs",
     "wifi": "vite build && node server.mjs",
     "map": "python3 tools/build-map.py",
     "deploy": "sh tools/deploy.sh"

@@ -1,6 +1,7 @@
 // Yaya: arabadan inince yürüme, koşma, zıplama, hareketler ve kamera
 import {clamp,lerp,U} from './core.js';
 import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';import {HAREKET,DANS,ALCAK,ISIRSN,adimHiz} from './anim.js';
+import {D0} from './world/interiors.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={studyo:[A.HIPHOP,A.DANCE,A.HIPHOP],hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
@@ -54,6 +55,6 @@ export class Walker{
   camera(cam,dt){if(this.ride){this.ride.camera(cam,dt,this);return}const{col,rooms,ground:G}=this.w,cp=Math.cos(this.pitch),sn=Math.sin(this.pitch),fx=Math.cos(this.yaw),fz=Math.sin(this.yaw),R=rooms.at(this.x,-this.z);this.cy=this.cy===undefined||Math.abs(this.cy-this.y)>2?this.y:lerp(this.cy,this.y,1-Math.exp(-dt*14));
     const st=this.em?ALCAK[HAREKET[this.em-1][1]]||0:this.pl?.an===A.SIT?-.42:this.pl?.an===A.LIE?-.55:0,sit=this.sit=lerp(this.sit??st,st,1-Math.exp(-dt*6));if(this.fl&&!this.fl.sb&&this.look>1.2)this.yaw=wrap(this.yaw+dt*.2);if(this.first||this.pl?.an===A.SIT){const b=this.speed>.4&&!this.air?Math.sin(this.ph*Math.PI*2)*.018:0;cam.position.set(this.x+fx*.09,this.cy+1.62+sit+b,this.z+fz*.09);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp);cam.fov=72}
     else{const hx=this.x-fz*.32,hz=this.z+fx*.32,k0=col.ray(this.x,this.z,hx,hz,this.y+.9),px=lerp(this.x,hx,k0*.8),pz=lerp(this.z,hz,k0*.8),want=(R?2.5:3.2)*(this.speed>3?1.12:1),bx=px-fx*cp*(want+.3),bz=pz-fz*cp*(want+.3),t=col.ray(px,pz,bx,bz,this.y+1.4),d=Math.max(.55,Math.min(want,(want+.3)*t-.3));this.d=this.d===undefined||d<this.d?d:lerp(this.d,d,1-Math.exp(-dt*4));
-      let x=px-fx*cp*this.d,z=pz-fz*cp*this.d,y=this.cy+1.58+sit+sn*this.d;if(R&&R.shop){const l=(R.lv||[]).filter(q=>this.cy-R.y>q-.9).pop()||0;y=Math.min(y,R.y+l+(l?2.45:R.H-.2))}else if(R)y=Math.min(y,this.cy+(R.id==='dine'&&this.cy<R.y+1&&Math.hypot(x-121.8,-z+5.7)>15?2.35:3.3));y=Math.max(y,(R?this.cy:G.foot(x,z,this.cy,O))+.22);cam.position.set(x,y,z);cam.lookAt(px+fx*3,this.cy+1.50+sit-sn*3/Math.max(cp,.3),pz+fz*3);const b=U.uBeat.value;cam.fov=62-(this.fl?2.2*Math.exp(-(b-Math.floor(b))*4):0)}
+      let x=px-fx*cp*this.d,z=pz-fz*cp*this.d,y=this.cy+1.58+sit+sn*this.d;if(R&&R.shop){const l=(R.lv||[]).filter(q=>this.cy-R.y>q-.9).pop()||0;y=Math.min(y,R.y+l+(l?2.45:R.H-.2))}else if(R)y=Math.min(y,this.cy+(R.id==='dine'&&this.cy<R.y+1&&Math.hypot(x-D0[0],-z-D0[1])>15?2.35:3.3));y=Math.max(y,(R?this.cy:G.foot(x,z,this.cy,O))+.22);cam.position.set(x,y,z);cam.lookAt(px+fx*3,this.cy+1.50+sit-sn*3/Math.max(cp,.3),pz+fz*3);const b=U.uBeat.value;cam.fov=62-(this.fl?2.2*Math.exp(-(b-Math.floor(b))*4):0)}
     cam.updateProjectionMatrix()}
 }

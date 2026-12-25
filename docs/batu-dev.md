@@ -639,4 +639,20 @@ Kare süresi, `?harita=eski` / yeni, beş nokta: Intel UHD 630 36,4 / 37,8 ms (i
 
 Kare süresi, `?harita=eski` / yeni (bütün parçalar), FENS ve FMAN çevresinde beş nokta: Intel UHD 630 42,2 / 43,6 ms (tek tur). GTX 1050 Ti iki turda 20,7 / 23,7 ve 13,8 / 16,5 ms: ölçüm oynak, ama yeni hâl iki turda da yaklaşık 3 ms yavaş. Nedeni araştırılmadı.
 
-**Sırada:** Üniversite Merkezi ve kütüphane (iç mekân kapıları yeni cepheye uymalı), en son zemin, yollar ve GPS.
+### Dördüncü parça: Üniversite Merkezi ve kütüphane (26 Aralık 2026)
+
+- **Kubbeler:** ikisinin de yeri uyduyla karşılaştırıldı. Eski haritada yemekhane kubbesi 7,7 m, kütüphaneninki 5,8 m kaymıştı.
+- **Yemekhane:** salon gerçek kubbenin altında (`D0` 120,3 / -13,3; `planRooms` kaydırır) ve dıştaki kubbeye sığsın diye biraz basık. Ana kapı güneybatı kenarında, çelik saçağın altında; eski batı çıkması yalnız eski haritada çizilir. Starbucks geçidi o kadar uzadı.
+- **Kütüphane:** içi kapıdan bakınca 2 kat (`zl`). Eski haritada 3; yeni çatıdan raflar taşıyordu. Güney kapısı iki ayağın ortasına oturur.
+- **Kuzey kanat:** gerçekte kuzeybatı köşesinde sundurma var. Oyunda kapalı, çünkü arkasında dükkân duruyor.
+- **Parça adı:** `merkez`.
+
+**Yavaşlama araştırması:** aynı sayfada parçalar sırayla kapatılıp ölçüldü.
+
+- NVIDIA'daki 3 ms tekrarlanmadı. Intel'de FENS ve FMAN önünde 2-4 ms gerçek, kaynağı duvarlar.
+- Pencere denizliğinin altında kalıp görünmeyen yüzler atıldı: önceki 42 parça 175.930 yerine 162.542 üçgen.
+- **Denendi, geri alındı:** bitişik duvarları birleştirmek (yaklaşık 900 üçgen azaldı, dosya 100 KB büyüdü) ve ince pervazları gölgeye çizmemek (110 bin üçgen azaldı, süre değişmedi).
+
+Kare süresi, `?harita=eski` / yeni, altı nokta, iki tur: Intel UHD 630 35,6 ve 34,8 / 35,7 ve 35,7 ms. GTX 1050 Ti ölçümü kullanılamadı: bilgisayar başka işlerle meşguldü, aynı görüntü 15 ile 56 ms arasında oynadı.
+
+**Sırada:** zemin, yollar ve GPS.

@@ -1,5 +1,5 @@
 // Ağaçlar (3 detay kademesi), çalılar, çit ve kameranın çevresinde dolaşan çim
-import * as THREE from 'three';
+import {acik} from './yeni.js';import * as THREE from 'three';
 import {yukle,U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist,tiles} from '../core.js';
 import {X0,Z0,GX,GZ,CELL,NX,NZ} from './ground.js';
 import {PHONE} from '../device.js';
@@ -84,7 +84,7 @@ export class Forest{
     const lake=(x,z,d)=>{for(const l of G.lakes){if(x<l.b[0]-d||x>l.b[1]+d||z<l.b[2]-d||z>l.b[3]+d)continue;if(inPoly(x,z,l.P)||polyDist(x,z,l.P)<d)return true}return false};
     const noTree=[[-103,-328,14],[-90,-334,14],[-314,-345,12],[-386,-226,21],[-398,-205,20],[-352,-245,20],[-372,-212,16],[-345,-240,18],[-384,-250,14],[22,-300,14],[-292,-388,12],[3,-361,16],[-30,-352,16],[-72,-28,34],[-96,-34,17],[-46,-20,26],[-58,-44,18],[2,2,8],[2,-6,7],[13,-26,9],[22,-60,9],[-121,-104,14],[168.6,-66,17],[158,-14,15],[33,-142,9],[-243,322,9],[-353,270,6],[-367,-177,15],[-356,-190,12],[5,400,16],[25,405,16],[-18,396,16],[-292,378,18],[359,8,9],[m.roundabout[0],m.roundabout[1],m.roundabout[2]+.5],[154,100,14],[-188,-9,9],[104,-40,9],[-62.4,217.8,13.5],[-107,-34,17],...CLEAR];const hard=(x,z,d)=>noTree.some(t=>Math.hypot(t[0]-x,t[1]+z)<t[2])||G.kind(x,z)||G.kind(x+d,z)||G.kind(x-d,z)||G.kind(x,z+d)||G.kind(x,z-d);
     const pitch=m.pitch.map(p=>p.map(q=>[q[0],-q[1]]));
-    const add=(k,x,z,s)=>{const it={k,x,z,y:G.h(x,z),s,a:r()*6.28,lod:-1};this.items.push(it);const h=hk(x,z);if(!hash.has(h))hash.set(h,[]);hash.get(h).push([x,z]);return it};
+    const add=(k,x,z,s)=>{const it={k,x,z,y:G.h(x,z),s,a:r()*6.28,lod:-1};if(!(Math.hypot(x+96.7,z-192)<7&&acik('merkez')))this.items.push(it);/* kütüphanenin güney kapısının önü açık; öteki ağaçların yeri değişmesin diye yalnız bu eklenmez */const h=hk(x,z);if(!hash.has(h))hash.set(h,[]);hash.get(h).push([x,z]);return it};
     // yol boyu ağaçları: iç halka sık, mahalle seyrek
     const walk=(P,step,fn)=>{let acc=2;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;while(acc<=l){fn(a[0]+(b[0]-a[0])*acc/l,a[1]+(b[1]-a[1])*acc/l,(b[0]-a[0])/l,(b[1]-a[1])/l);acc+=step*(.8+.4*r())}acc-=l}};
     for(const R of m.roads){if(R.k===3||R.k===9)continue;const ring=R.c&&R.h==='unclassified';for(const side of[-1,1])walk(R.p,ring?11.5:R.c?15:24,(x,y,ux,uy)=>{const o=side*(R.w/2+(ring?3:3.6)+r()*1.4),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.1)||G.dA(X,z)<2.2||!clear(X,z,3.2)||lake(X,z,2)||!free(X,z,5))return;const v=r(),dorm=X>110&&z<40&&R.c;const k=dorm?(v<.16?'blossom':v<.72?'light':v<.93?'broad':'selvi'):R.c?(v<.52?'light':v<.94?'broad':'cam'):(v<.6?'broad':v<.85?'light':'pine');add(k,X,z,.8+.45*r())})}

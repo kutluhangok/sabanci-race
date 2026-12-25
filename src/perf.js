@@ -1,6 +1,7 @@
 // Performans testi: adrese ?dev&perf ekleyince açılış bitince çalışır, sonucu konsola ve window.PERF'e yazar.
 // Araba yansıması 3 karede bir çizildiği için kare sayısı 3 ve katı olmalı.
 // Aynı dört yerden aynı bakışla çizer; ekran kartı işini bitirene kadar beklediği için ekran yenileme hızından etkilenmez.
+import {card} from './advice.js';
 const wait=t=>new Promise(r=>setTimeout(r,t));
 /** sahneler: [ad, bakılan yerden konum x,y, yükseklik, hedef x,y] (y kuzeye doğru) */
 function scenes({w,M}){
@@ -8,8 +9,6 @@ function scenes({w,M}){
   const L=w.ground.lakes.find(l=>l.big)||w.ground.lakes[0],c=[0,1].map(k=>L.P.reduce((a,p)=>a+p[k],0)/L.P.length);
   return[['yaris',...on(0,0)],['orman',...on(5,.5)],['gol',-253,319,2.2,c[0],c[1]],['festival',-112,-30,2.4,-72,-26]];
 }
-/** ekran kartının adı */
-export const card=ren=>{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))};
 /** açılış aşamaları (ms) ve indirilen dosyaların açılmış toplamı */
 export function boot(){
   const a=performance.getEntriesByType('mark').filter(e=>e.name.startsWith('acilis:')),m=a.slice(0,a.findIndex(e=>e.name==='acilis:Hazır')+1),end=m.at(-1)?.startTime||0;

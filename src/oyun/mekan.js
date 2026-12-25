@@ -13,7 +13,7 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   {const R=oda('dine');for(const p of R.tepsi)acts.add({x:p[0],y:p[1],h:R.y,r:2.2,t:'tepsiyi al, masaya yürü',ok:bos,fn:()=>h.oyun('tepsi')})}
   {const R=oda('stud'),s=R.sahne;acts.add({x:s.p[0],y:s.p[1],h:R.y,r:3.4,t:'aynanın karşısına geç, dans et',ok:bos,fn:({foot})=>{Object.assign(foot,{x:s.p[0],z:-s.p[1],y:R.y,vx:0,vz:0,yaw:s.yaw,a:s.yaw,pitch:.10,cy:undefined});foot.put();h.iz('iz_ayna');h.oyun('dans','studyo')}});
     // oyuncunun aynadaki eşi
-    const C=w.crowd,q=C.avatar({});w.ayna=foot=>{const p=foot.p,ic=foot.on&&w.rooms.at(p.x,-p.z)===R&&!p.hide;if(!ic){if(!q.hide){q.hide=true;C.dirty=true}return}const A0=R.ayna,d=(p.x-A0.a[0])*A0.n[0]+(-p.z-A0.a[1])*A0.n[1];q.x=q.hx=p.x-2*d*A0.n[0];q.z=q.hz=p.z+2*d*A0.n[1];q.y=p.y;const na=Math.atan2(A0.n[1],A0.n[0]);q.a=q.ca=2*na+Math.PI-p.a;q.an=p.an;q.f=p.f;q.c=p.c;q.sc=p.sc;q.w=p.w;q.ph=1+p.ph%1;q.ind=true;q.hide=false;C.dirty=true}}
+    const C=w.crowd,q=C.avatar({});w.ayna=foot=>{const p=foot.p,ic=foot.on&&w.rooms.at(p.x,-p.z)===R&&!p.hide;if(!ic){if(!q.hide){q.hide=true;C.dirty=true}return}const A0=R.ayna,d=(p.x-A0.a[0])*A0.n[0]+(-p.z-A0.a[1])*A0.n[1];q.x=q.hx=p.x-2*d*A0.n[0];q.z=q.hz=p.z+2*d*A0.n[1];q.y=p.y;const na=Math.atan2(A0.n[1],A0.n[0]);q.a=q.ca=2*na+Math.PI-p.a;q.an=p.an;q.f=p.f;q.c=p.c;q.sc=p.sc;q.w=p.w;q.bd=p.bd;q.ph=1+p.ph%1;q.ind=true;q.hide=false;C.dirty=true}}
   ek('sgm',0,-12,3.4,'dans kapışmasına katıl',()=>h.oyun('dans','hiphop'));
   nok('b2','alarm',1.1,'alarmı kapat, derse koş',()=>h.gorev('yetis'));
   nok('b2','kutu',.95,'yatağın altındaki kutuya bak',()=>h.oyun('kutu'));

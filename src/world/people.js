@@ -36,7 +36,7 @@ function personGeo(q){
   if(!q){loft([[1.640,.014,.082,.088],[1.672,.016,.084,.088]],2,5,4,{pw:.6})}
   loft([[1.40,.060,.105,-.105],[1.46,.075,.118,-.095],[1.52,.052,.096,-.070],[1.55,.030,.070,-.055]],1,1,5,{seg:q?6:11});
   // kulaklık
-  if(!q)for(const s of[1,-1])loft([[1.605,.024,.016,-.002,s*.086],[1.645,.038,.022,-.002,s*.090],[1.685,.024,.016,-.002,s*.086]],2,5,9,{seg:8});loft([[1.785,.020,.076,-.004],[1.802,.018,.060,-.004]],2,5,9,{seg:8});
+  if(!q)for(const s of[1,-1])loft([[1.605,.024,.016,-.002,s*.086],[1.645,.038,.022,-.002,s*.090],[1.685,.024,.016,-.002,s*.086]],2,5,9,{seg:8});loft([[1.690,.017,.100,-.004],[1.755,.018,.098,-.004],[1.800,.018,.078,-.004],[1.818,.017,.046,-.004]],2,5,9,{seg:8});
   // kollar
   for(const s of[-1,1]){const b=s<0?3:5;
     loft(T([[1.13,.044,.044,0,s*.232],[1.20,.053,.052,0,s*.228],[1.30,.058,.056,0,s*.218],[1.38,.062,.060,0,s*.203],[1.425,.050,.050,0,s*.186],[1.445,.026,.030,0,s*.168]]),b,1,0,{seg:q?5:10});
@@ -67,7 +67,8 @@ function personGeo(q){
 }
 const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat; varying vec3 vP; varying vec4 vS; flat varying vec4 vCol; flat varying float vM;
  /* kadın bedeni: dar omuz ve bel, belirgin kalça, ince kol */
- void fem(inout vec3 p){int g=int(aS.z);if((g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;p.z=s*(.212+(o-.232)*.80);}}
+ /* aS.w kesri: 0 saça göre, .2 erkek, .4 kadın; üstüne .03, .06, .09: şapka ve çanta siyah, beyaz, kırmızı */
+void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;p.z=s*(.212+(o-.232)*.80);}}
  vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
  bool has(float g){return g<.5||(int(aS.z)>>int(g+.5)&1)==1;}
  void jz(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.xy=rt(p.xy,a);p+=o;n.xy=rt(n.xy,a);}
@@ -140,10 +141,10 @@ function material(){
       float w=texture2D(tNoise,vP.xy*3.1+vP.z*2.3+sd).r,w2=texture2D(tNoise,vP.zy*vec2(6.,2.2)+sd*3.).g;
       bool sl=(fl>>13&1)==1; if(mt>6.5&&mt<7.5) mt=sl?1.:0.;
       if(mt>8.5){float nz=texture2D(tNoise,vP.xz*19.+vP.y*23.).b;c=mt<9.5?mix(vec3(.42,.19,.055),vec3(.62,.36,.13),nz)*(1.+.5*step(.86,nz)):mt<10.5?mix(vec3(.55,.05,.02),vec3(.80,.48,.10),step(.42,nz)):mt<11.5?(abs(vP.y-.842)<.022?vec3(.72,.05,.05):abs(vP.y-.842)<.052?vec3(.02,.08,.38):vec3(.62,.64,.68)):mt<12.5?vec3(.78,.76,.70)*(.8+.3*nz):mt<13.5?vec3(.03,.032,.04):vec3(.12,.34,.07);gRo=mt>10.5&&mt<11.5?.25:.6;}
-      else if(mt<.5){c=skin;gRo=.55; if(bone>1.5&&bone<2.5&&vP.x>.03){ vec2 f=vec2(abs(vP.z),vP.y); float eye=1.-smoothstep(.0075,.0105,length((f-vec2(.032,1.660))*vec2(.72,1.3))); float iris=1.-smoothstep(.0045,.0062,length(f-vec2(.032,1.660)));
+      else if(mt<.5){c=skin;gRo=.55; if(bone>1.5&&bone<2.5&&vP.x>.03){ vec2 f=vec2(abs(vP.z),vP.y); float cn=fract(vS.w+.001),eye=1.-smoothstep(.0075,.0105,length((f-vec2(.032,1.660))*vec2(.72,1.3))); float iris=1.-smoothstep(.0045,.0062,length(f-vec2(.032,1.660)));
          float brow=(1.-smoothstep(.0028,.0050,abs(f.y-1.683+(f.x-.03)*.14)))*step(.014,f.x)*step(f.x,.052); float mo=(1.-smoothstep(.003,.0062,abs(f.y-1.587-f.x*.12)))*step(f.x,.024);
          c=mix(c,vec3(.72),eye);c=mix(c,vec3(.03,.018,.01),iris);c=mix(c,hair*.6,brow*.85);c=mix(c,skin*vec3(.62,.32,.30),mo*.9);c*=1.-.18*smoothstep(.02,.0,f.x)*smoothstep(1.612,1.604,f.y)*step(1.592,f.y);
-         float bd=step(.72,fract(sd*17.))*step(float(fl>>2&1),.5)*step(float(fl>>11&1),.5); c=mix(c,hair*.8,bd*.72*smoothstep(1.605,1.585,f.y+f.x*-.35)*step(.5,1.-mo)); } }
+         float bd=step(.72,fract(sd*17.))*(cn>.1?step(cn,.3):step(float(fl>>2&1),.5)*step(float(fl>>11&1),.5)); c=mix(c,hair*.8,bd*.72*smoothstep(1.605,1.585,f.y+f.x*-.35)*step(.5,1.-mo)); } }
       else if(mt<1.5){c=top; if((fl>>15&1)==1&&bone<6.5) c=mix(c,vec3(.8,.79,.75),step(.5,fract(vP.y*11.)));
         if((fl>>14&1)==1&&bone<1.5&&vP.x>.02){vec2 q=vec2(vP.z,vP.y-1.26)/vec2(.085,.062); float k=fract(sd*29.); float m=k<.33?step(length(q),1.)*step(.55,length(q)):k<.66?step(abs(q.y),.42)*step(abs(q.x),1.1)*step(.28,fract(q.x*2.6+q.y*.4)):step(abs(q.x)+abs(q.y),1.)*step(.3,abs(q.x+q.y)); vec3 pc=dot(top,vec3(.33))>.25?vec3(.02):vec3(.85); if(fract(sd*51.)>.6)pc=vec3(.75,.05,.04); c=mix(c,pc,m);}
         if((fl>>14&1)==1&&bone<1.5&&vP.x<-.02){vec2 q=vec2(vP.z,vP.y-1.24)/vec2(.12,.12); c=mix(c,dot(top,vec3(.33))>.25?vec3(.02):vec3(.85),step(abs(q.y),.8)*step(abs(q.x),1.)*step(.52,fract(q.y*2.5))*step(.22,fract(q.x*3.7+floor(q.y*2.5)*.37)));}
@@ -153,7 +154,7 @@ function material(){
       else if(mt<2.5){c=bot*(.74+.34*w)*(.9+.2*w2); if(abs(vP.z)>.155&&fract(sd*13.)>.7&&bone>6.5)c=mix(c,vec3(.8),.8*step(abs(fract((abs(vP.z))*60.)-.5),.25));}
       else if(mt<3.5){c=hair*(.55+.9*texture2D(tNoise,vec2(atan(vP.z,vP.x+.05)*2.2,vP.y*1.3)).g);gRo=.5;}
       else if(mt<4.5){float wh=step(.45,fract(sd*23.));c=mix(vec3(.02),vec3(.72,.71,.68),wh); if(vP.y>.05&&fract(sd*37.)>.55)c=mix(c,fract(sd*41.)>.5?vec3(.55,.03,.03):vec3(.03,.12,.35),step(.45,fract(vP.x*9.)));if(vP.y<.028)c=vec3(.74);gRo=.6;}
-      else if(mt<5.5){c=vec3(.012);gRo=.25;} else if(mt<6.5){c=vec3(.78,.77,.73);if(abs(vP.y-.86)<.022)c=vec3(.02,.20,.12);gRo=.5;} else {c=fract(sd*19.)<.4?vec3(.015):fract(sd*19.)<.6?vec3(.7):bot.gbr*.8+.02;}
+      else if(mt<5.5){c=vec3(.012);gRo=.25;} else if(mt<6.5){c=vec3(.78,.77,.73);if(abs(vP.y-.86)<.022)c=vec3(.02,.20,.12);gRo=.5;} else {float cz=fract(vS.w+.001),bc=cz>.1?(floor((cz-(cz>.35?.4:.2))/.03+.4)-1.)*.4+.1:fract(sd*19.);c=bc<.4?vec3(.015):bc<.6?vec3(.7):cz>.1?vec3(.55,.03,.03):bot.gbr*.8+.02;}
       diffuseColor.rgb=c;`],
      ['#include <roughnessmap_fragment>','float roughnessFactor=gRo;'],
      ['#include <emissivemap_fragment>','if(vS.w>1.5) totalEmissiveRadiance+=diffuseColor.rgb*mix(.10,.62,uLit); else if(vS.w>.5){float bb=floor(uBeat/4.); vec3 lc=clamp(abs(fract(bb*.13+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*mix(lc,vec3(1.),.25)*(.4+1.4*exp(-fract(uBeat)*3.))*mix(.05,.55,uLit);}']]});
@@ -198,8 +199,8 @@ export class Crowd{
   update(dt,cam,cars){if(!this.B)return;const mv=this.dodge(cars,dt);if(!mv&&!this.wasMv&&!this.dirty&&this.last&&this.yaw===VIEW.yaw&&Math.hypot(cam.x-this.last.x,cam.z-this.last.z)<2.5)return;this.yaw=VIEW.yaw;this.wasMv=mv;this.dirty=false;this.last={x:cam.x,z:cam.z};this.fill(cam.x,cam.z)}
   put(b,i,p){const e=b.me.instanceMatrix.array,o=i*16,away=p.x!==p.hx||p.z!==p.hz,a=away?p.ca:p.a,c=Math.cos(a)*p.sc*p.w,s=Math.sin(a)*p.sc*p.w;
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
-    const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=p.lit||(p.room||p.ind?2:0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
-  fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near||!VIEW.see(p.x,p.z,30))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
+    const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=(p.lit||(p.room||p.ind?2:0))+(p.bd||0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
+  fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
     SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true});
     BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true})}
 }

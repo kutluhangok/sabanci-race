@@ -1,6 +1,6 @@
 // Yaya: arabadan inince yürüme, koşma, zıplama, hareketler ve kamera
 import {clamp,lerp,U} from './core.js';
-import {A,FL,HELD} from './world/people.js';
+import {A,FL,HELD} from './world/people.js';import {oku,giydir} from './karakter.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={studyo:[A.HIPHOP,A.DANCE,A.HIPHOP],hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
@@ -9,10 +9,12 @@ export const EMOTES=[[A.WAVE,'El salla'],[A.SWAY,'Dans et'],[A.HANDS,'Zıpla'],[
 export const LOOKS=[{top:0x14306e,bot:0x23252a,flags:FL.HOOD|FL.SLEEVE|FL.PRINT},{top:0xb3121a,bot:0x2a3546,flags:FL.SLEEVE|FL.CAP},{top:0x1d6b3f,bot:0x4a4538,flags:FL.SLEEVE|FL.GLASS},{top:0xd98a00,bot:0x15161a,flags:FL.PRINT|FL.PACK}];
 const NO=FL.SKIRT|FL.BAG|FL.PUFF|FL.CUP|FL.STRIPE|FL.CHAIN|FL.LONG|FL.BUN;
 export const avatar=(crowd,i)=>crowd.avatar({...LOOKS[i%4],flags:LOOKS[i%4].flags|FL.SHORT,no:NO});
+/** kişiye oyuncunun karakterini giydir; t karakter metni, yoksa sırasına göre hazır görünüm */
+export function giyin(p,i,t){const L=oku(t);p.ilk??={c:[...p.c],sc:p.sc,w:p.w,ph:p.ph};if(L)giydir(p,L);else{const o=LOOKS[i%4];Object.assign(p,p.ilk,{c:[o.top,o.bot,p.ilk.c[2],p.ilk.c[3]],f:o.flags|FL.SHORT,bd:0})}p.b0=p.f;return p}
 export class Walker{
   constructor(w){this.w=w;this.p=avatar(w.crowd,0);this.on=false;this.first=false;this.x=this.z=this.y=0;this.yaw=0;this.pitch=.12;this.a=0;this.vx=this.vz=this.vy=0;this.dist=3.1;this.ph=0;this.em=0;this.look=9;this.item=null;this.base=this.p.f}
   get speed(){return Math.hypot(this.vx,this.vz)}
-  look2(i){Object.assign(this.p,{});const q=this.p,o=LOOKS[i%4];const hx=h=>((h>>16)*65536+((h>>8&255)*256)+(h&255));q.c[0]=hx(o.top);q.c[1]=hx(o.bot);this.base=q.f=o.flags|FL.SHORT}
+  look2(i,t){giyin(this.p,i,t);this.base=this.p.f}
   /** eline al: k eşya biti, n adı; act: oynanacak hareket ve süresi */
   give(n,k,sec=55){this.item={n,k,t:sec};this.em=0}
   play(an,sec,a){this.pl={an,t:sec};if(a!==undefined)this.a=a;this.vx=this.vz=0;this.em=0}

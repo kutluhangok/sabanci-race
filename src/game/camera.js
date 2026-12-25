@@ -1,12 +1,14 @@
 // Kamera
 import {clamp,lerp} from '../core.js';
 import {PHONE} from '../device.js';
+import {karakterKamera} from './character.js';
 import {tc} from './input.js';
 import {HCAM} from './setup.js';
 import {foot,S,cam,D,G,wOut,keys,opt,camD} from './state.js';
 import * as THREE from 'three';
 
 export function camera(dt,ex){if(foot.on&&!S.pas){foot.camera(cam,dt);return}if(S.pas)ex=0;const e=S.pas||S.me,p=e.p,g=e.v.group,sp=p.speed;let fov=62;
+  if(S.kr){karakterKamera(dt);return}
   if(S.state==='menu'){D.orbit+=dt;const n=innerWidth/innerHeight,fr=innerWidth>860?Math.max(.24,(innerWidth-800-innerWidth*.068)/innerWidth):.9,a=HCAM+.26*Math.sin(D.orbit*.16),R=9,x=p.x+Math.cos(a)*R,y=-p.z+Math.sin(a)*R;cam.position.set(x,Math.max(G.surface(x,-y,-1,wOut).y+.55,g.position.y+1.15+.2*Math.sin(D.orbit*.23)),-y);cam.lookAt(g.position.x,g.position.y+.72,g.position.z);cam.fov=clamp(2*Math.atan(5.2/(2*n*fr*R))*57.3,30,60);cam.updateProjectionMatrix();return}
   if(S.tune){const T=S.tune;T.k+=dt;const want={c:.85,s:.55,r:1.25,w:2.75,h:1.35,n:1.0,e:.35,t:1.3}[T.foc]??.75;T.o+=(want+.10*Math.sin(T.k*.35)-T.o)*(1-Math.exp(-dt*2.2));const a=p.psi+T.o,R=PHONE?4.6:innerWidth>900?4.75:5.6,x=g.position.x+Math.cos(a)*R,z=g.position.z+Math.sin(a)*R,o=innerWidth>900||PHONE?.95:0;cam.position.set(x,g.position.y+1.32,z);cam.lookAt(g.position.x+Math.sin(a)*o,g.position.y+.55,g.position.z-Math.cos(a)*o);cam.fov=lerp(cam.fov,54,.2);cam.updateProjectionMatrix();return}
   if(S.wash){D.orbit+=dt*.45;const a=D.orbit+p.psi+.7,R=5.2,h=1.15+.35*Math.sin(D.orbit*.7),x=g.position.x+Math.cos(a)*R,z=g.position.z+Math.sin(a)*R;cam.position.set(x,Math.max(G.surface(x,z,-1,wOut).y+.45,g.position.y+h),z);cam.lookAt(g.position.x,g.position.y+.55,g.position.z);cam.fov=lerp(cam.fov,42,.2);cam.updateProjectionMatrix();return}

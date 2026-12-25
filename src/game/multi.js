@@ -5,7 +5,7 @@ import {COLORS} from '../net.js';
 import {skiMesh} from '../ski.js';
 import {decode} from '../tune.js';
 import {cleanPlate} from '../ui.js';
-import {avatar} from '../walk.js';
+import {avatar,giyin} from '../walk.js';
 import {FL} from '../world/people.js';
 import {entry,drop} from './cars.js';
 import {begin} from './flow.js';
@@ -19,7 +19,7 @@ import * as THREE from 'three';
 // --- Wi‑Fi oyuncuları: araç ve kişi, gelen duruma göre çizilir
 const AV=[],ITEMS=[0,FL.CUP,FL.CAN,FL.SAND,FL.PIZZA,FL.SIMIT,FL.BURGER,FL.PAD,FL.BAGP];
 const PSKI=[];
-export function addPeer(q){if(S.cars.some(e=>e.net===q))return;const k=SPECS[q.c]?q.c:'sahmeran',e=entry(k,COLORS[q.i],cleanPlate(q.pl)||'34 SU 200'+q.i,q.n,false,decode(q.m));e.net=q;e.p.impulse=()=>{};e.prog=-1e3;AV[q.i]??=avatar(w.crowd,q.i);S.cars.push(e);netPeer(e,0)}
+export function addPeer(q){if(S.cars.some(e=>e.net===q))return;const k=SPECS[q.c]?q.c:'sahmeran',e=entry(k,COLORS[q.i],cleanPlate(q.pl)||'34 SU 200'+q.i,q.n,false,decode(q.m));e.net=q;e.p.impulse=()=>{};e.prog=-1e3;AV[q.i]??=avatar(w.crowd,q.i);giyin(AV[q.i],q.i,q.g);S.cars.push(e);netPeer(e,0)}
 function dropPeer(q){const i=S.cars.findIndex(e=>e.net===q);if(PSKI[q.i])PSKI[q.i].visible=false;if(i>=0){if(S.pas===S.cars[i])unboard(1);drop(S.cars[i]);S.cars.splice(i,1)}if(AV[q.i]){AV[q.i].hide=true;w.crowd.dirty=true}}
 export function netPeer(e,dt){const o=net.sample(e.net),p=e.p;if(!o)return;e.name=e.net.n;e.st=o;p.x=o.x;p.y=o.y;p.z=o.z;p.psi=o.psi;p.r=o.r;p.speed=Math.hypot(o.vx,o.vz);const c=Math.cos(o.psi),s=Math.sin(o.psi),la=-o.vx*s+o.vz*c;p.vx=o.vx*c+o.vz*s;p.vy=la;for(const k of['steer','rpm','thr','brk','gp','gr','pitch','roll'])p[k]=o[k];p.spin+=p.vx*dt/.345;p.fspin+=p.vx*dt/.345;p.hb=0;p.air=false;p.slip.fill(Math.min(1.4,Math.abs(la)*.22));for(let i=0;i<4;i++)p.wheelY(i);
   if(!e.done){e.prog=o.race>0?o.prog:-1e3;e.laps=o.laps}const a=AV[e.net.i];if(a){a.hide=!o.foot||o.ride>0&&o.ride<9||oyun.gizle===e.net.i;const sk=o.foot&&o.ride===10;if(sk||PSKI[e.net.i]){const m=PSKI[e.net.i]??=scene.add(skiMesh()).children.at(-1);m.visible=!!sk;if(sk){m.position.set(o.fx-Math.cos(o.fa)*-.28,o.fy-.26,o.fz-Math.sin(o.fa)*.28);m.rotation.set(0,o.fa,.03,'YXZ')}}if(o.foot){a.x=a.hx=o.fx;a.z=a.hz=o.fz;a.y=o.fy;a.a=a.ca=o.fa;a.an=o.an%32;a.b0??=a.f;a.f=a.b0|(ITEMS[o.an>>5]||0)}w.crowd.dirty=true}}

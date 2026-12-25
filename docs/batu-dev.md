@@ -140,7 +140,32 @@ Denenenler: yarış, süreli tur, gezinti, arabadan inme ve binme, harita, garaj
 
 **Bilinen eski kusur:** Wi‑Fi'da oyuncu sırası (`net.slot`) gelmeden `start()` çağrılırsa `look2` hata verir. Menüden mod seçilince bağlantı önceden kurulduğu için görülmez.
 
-## Sırada (öneri, başlanmadı)
+## 4. Aşama: karakter, çanta, telefon (sürüyor)
+
+Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yiyecekler paralı olacak (`store` `atm`, başlangıç 1.860 ₺).
+
+### Karakter ekranı (bitti)
+
+| Ne | Nerede |
+|---|---|
+| Seçenekler, kısa metne çevirme, kişiye giydirme | `src/karakter.js` |
+| Menüdeki ekran, kamera, döndürme | `src/game/character.js`, `src/karakter.css` |
+| Kayıt | `store` `karakter`: her karakter `OPT` sırasındaki bir seçim. **Yeni seçenek hep sona eklenir**, yoksa eski kayıtlar kayar |
+| Wi‑Fi | `net.g`, `hi` iletisinde `g`; aktarıcı (`tools/mp.mjs`) süzüp dağıtır |
+
+- **Cinsiyet saçtan ayrıldı:** kişi `bd` taşır (.2 erkek, .4 kadın; üstüne şapka ve çanta rengi), gölgelendiriciye `aS.w` kesriyle gider. `bd` olmayan NPC'lerde eskisi gibi saç belirler.
+- Ayakkabı, sakal ve desen gölgelendiricide `ph` tohumundan türer. `tohum()` istenen birleşimi veren tohumu arar; 13, 17, 23, 29, 37, 41, 51 çarpanları `people.js` ile aynı kalmalı.
+- Karakter seçilmediyse eski hazır görünümler (`LOOKS`) kullanılır.
+- **Eski kusur düzeltildi:** `oyun.css` içindeki `.sws` kuralı garajın renk kutularını beyaza boyuyor, dar ekranda gizliyordu. Artık yalnız `#mg` altında.
+
+Denenenler: menü, bütün seçim türleri, kaydet, vazgeç, gezintide yürüme, `?mobil`, aynı bilgisayarda iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
+
+### Sırada
+
+1. **Sırt çantası:** B ile 12 göz, işe yarayan eşyalar, hatıralar, paralı yiyecek.
+2. **Oyun içi telefon:** X ile açılır. Önce harita, müzik, banka, görevler, transkript; sonra kamera ve mesajlar.
+
+## Sonrası (öneri, başlanmadı)
 
 1. **Çizim yükü:** uzaktaki insanları düz resme çevirmek, uzak binaları birleştirme.
 2. **Oynanış:** "Tekel seferi" rotasında yapay zekâ arabaları çok çarpışıyor (simülasyonda 80 temas, öbür rotalarda 2-19). Düzelince `tools/test.mjs` `TEMAS` sınırı inmeli.

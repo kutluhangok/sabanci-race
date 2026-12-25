@@ -15,14 +15,14 @@ export class Net{
   async open(name,car,pl,m=''){this.name=name;this.car=car;this.pl=pl;this.m=m;if(this.ws){this.hi();return true}this.err='';const base=new URL('.',location.href);const info=await this.look();if(!info?.ok){this.err='sunucu';this.cb.list?.();return false}if(info.need&&!this.key){this.err='kod';this.cb.list?.();return false}
     return new Promise(res=>{const u=new URL('mp',base);u.protocol=u.protocol==='https:'?'wss:':'ws:';if(this.key)u.searchParams.set('k',this.key);const ws=this.ws=new WebSocket(u);ws.onopen=()=>{this.on=true;this.hi();this.ping();res(true)};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}this.msg(m)};ws.onerror=()=>{};ws.onclose=()=>{if(this.ws!==ws)return;const was=this.on;this.ws=null;this.on=false;this.L=[];for(const p of[...this.peers.values()])this.gone(p);if(!this.err)this.err=was?'koptu':info.need?'yanlis':'sunucu';this.cb.list?.();if(was)this.cb.lost?.();res(false)}})}
   close(){const w=this.ws;this.ws=null;this.on=false;this.L=[];this.slot=-1;this.err='';for(const p of[...this.peers.values()])this.gone(p);w?.close()}
-  hi(name,car,pl,m){if(m!==undefined)this.m=m;if(name!==undefined)this.name=name;if(car)this.car=car;if(pl)this.pl=pl;this.send({t:'hi',n:this.name,c:this.car,pl:this.pl,m:this.m||''})}
+  hi(name,car,pl,m){if(m!==undefined)this.m=m;if(name!==undefined)this.name=name;if(car)this.car=car;if(pl)this.pl=pl;this.send({t:'hi',n:this.name,c:this.car,pl:this.pl,m:this.m||'',g:this.g||''})}
   send(o){if(this.ws?.readyState===1&&this.ws.bufferedAmount<65536)this.ws.send(JSON.stringify(o))}
   ping(){this.send({t:'p',c:Date.now()})}
   gone(p){this.peers.delete(p.i);this.cb.leave?.(p)}
   msg(m){if(m.t==='you')this.slot=m.i;else if(m.t==='full'){this.err='dolu';this.on=false;this.ws?.close();this.ws=null;this.cb.list?.()}
     else if(m.t==='p'){const n=Date.now(),rt=n-m.c;if(rt<this.rtt+4){this.rtt=Math.min(rt,this.rtt);this.off=m.s-(m.c+n)/2}}
-    else if(m.t==='list'&&Array.isArray(m.L)){this.L=m.L;for(const p of[...this.peers.values()])if(!m.L.some(q=>q.i===p.i))this.gone(p);for(const q of m.L){const p=this.peers.get(q.i);if(p){p.n=q.n;if(p.c!==q.c||p.pl!==q.pl||p.m!==q.m){p.c=q.c;p.pl=q.pl;p.m=q.m;this.cb.car?.(p)}}}this.cb.list?.()}
-    else if(m.t==='s'&&m.i!==this.slot&&m.d?.length>=25){let p=this.peers.get(m.i);if(!p){const q=this.L.find(q=>q.i===m.i);if(!q||m.d[22]<0)return;p={i:m.i,n:q.n,c:q.c,pl:q.pl,m:q.m,B:[],lag:1e12,last:0};this.peers.set(m.i,p);this.push(p,m.d);this.cb.join?.(p);return}this.push(p,m.d)}
+    else if(m.t==='list'&&Array.isArray(m.L)){this.L=m.L;for(const p of[...this.peers.values()])if(!m.L.some(q=>q.i===p.i))this.gone(p);for(const q of m.L){const p=this.peers.get(q.i);if(p){p.n=q.n;if(p.c!==q.c||p.pl!==q.pl||p.m!==q.m||p.g!==q.g){p.g=q.g;p.c=q.c;p.pl=q.pl;p.m=q.m;this.cb.car?.(p)}}}this.cb.list?.()}
+    else if(m.t==='s'&&m.i!==this.slot&&m.d?.length>=25){let p=this.peers.get(m.i);if(!p){const q=this.L.find(q=>q.i===m.i);if(!q||m.d[22]<0)return;p={i:m.i,n:q.n,c:q.c,pl:q.pl,m:q.m,g:q.g,B:[],lag:1e12,last:0};this.peers.set(m.i,p);this.push(p,m.d);this.cb.join?.(p);return}this.push(p,m.d)}
     else this.cb[m.t]?.(m)}
   push(p,d){if(d[22]<0){this.gone(p);return}const n=performance.now(),B=p.B;p.last=n;const lag=n-d[0];p.lag=lag<p.lag||lag>p.lag+3000?lag:p.lag+(lag-p.lag)*.004;if(B.length&&d[0]<=B.at(-1)[0]){if(B.at(-1)[0]-d[0]>2000)B.length=0;else return}B.push(d);if(B.length>24)B.shift()}
   /** durumu saniyede 20 kez yolla */

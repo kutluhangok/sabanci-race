@@ -5,6 +5,8 @@ import '../cep.css';
 import {isTus} from '../ayar.js';
 import {PHONE} from '../device.js';
 import {STATIONS} from '../music.js';
+import {yazi} from '../saat.js';
+import {saat as oyunSaati} from './zaman.js';
 import {DERS,harf} from '../oyun/oyun.js';
 import {bakiye,tl} from '../para.js';
 import {PLACES} from '../world/landmarks.js';
@@ -66,7 +68,8 @@ function pano(){panoda=true;acikU=sohbet=resim=null;birak();tikler=[];canli=[];i
   else{const y=kart('hrt yr'),a=el('small','','Yarış'),b=el('b'),d=el('span');y.append(a,b,d);t(()=>{yaz(b,`Tur ${Math.max(1,(S.me.laps||0)+(S.state==='count'?1:0))}`);yaz(d,S.state==='count'?'Hazır ol':'İyi yarışlar')})}
   const m=kart('mz'),mb=el('b'),mc=el('span');m.append(mb,mc,calar(t));t(()=>{const[x,z]=calan();yaz(mb,x);yaz(mc,z)});
   if(free||net.play){const h=kart('hb',()=>cepAc(net.play?'Sohbet':'Mesajlar')),ha=el('b'),hb=el('span');h.append(ha,hb);t(()=>{const s=net.play?yazilar.at(-1):null,n=okunmamis();yaz(ha,net.play?s?s.ben?'Sen':s.n:'Sohbet':'Mesajlar');yaz(hb,net.play?s?s.m:'Enter ile yaz':n?`${n} yeni mesaj`:'Yeni mesaj yok')})}rafAc()}
-const saat=()=>new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
+// gezintide oyunun saati: ekranda iki ayrı saat görünmesin
+const saat=()=>{const o=oyunSaati();return o==null?new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'}):yazi(o)};
 function tik(){if(S.map!==3){cepKapat();return}yaz(kok.querySelector('.sa'),saat());for(const f of tikler)f()}
 function kur(){if(kok)return;kok=el('section');kok.id='cep';kok.hidden=true;kok.onclick=e=>{if(e.target===kok)cepAc(false)};const g=el('div','gv'),st=el('div','st');st.append(el('b','sa',saat()),el('span','','SUWiFi'));icC=ic=el('div','ic');
   const alt=el('nav'),h=dug('',()=>acikU?ev(1):cepAc(false),'ev');h.setAttribute('aria-label','Ana ekran');alt.append(h,dug(PHONE?'Kapat':'Kapat (X)',()=>cepAc(false),'kp'));g.append(st,ic,alt);kok.append(g);document.body.append(kok)}

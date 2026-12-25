@@ -1,6 +1,6 @@
 // İnsanlar: eklemli tek örgü, duruş ve dans ekran kartında hesaplanır. Yaklaşan araçtan kaçarlar.
 import * as THREE from 'three';
-import {U,VIEW,patch,rng,clamp} from '../core.js';
+import {U,VIEW,patch,rng,clamp,yukle} from '../core.js';
 import {PHONE} from '../device.js';
 import {Oyuncular} from './hero.js';
 /** ayrıntı kademeleri (m²): yakın, orta, uzak, görünme sınırı. En uzaktakiler en sade modelle çizilir; gölge DS'ye kadar */
@@ -219,9 +219,9 @@ export class Crowd{
     
     this.idx=new Map();for(const p of this.L){if(p.mv)continue;const k=Math.floor(p.hx/20)+','+Math.floor(p.hz/20);let l=this.idx.get(k);if(!l)this.idx.set(k,l=[]);l.push(p)}this.act=new Set();console.info('insan',N-8,'üçgen',this.B.map(b=>b.me.geometry.index.count/3).join('/'))}
   /** araca yer aç: kimseye çarpılmaz */
-  dodge(cars,dt){const near=new Set(this.act);for(const c of cars){if(c.speed<.4&&!this.act.size)continue;const gx=Math.floor(c.x/20),gz=Math.floor(c.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[])near.add(p)}
+  dodge(cars,dt){const near=new Set(this.act);for(const c of cars){if(c.speed<.4&&!c.kor&&!this.act.size)continue;const gx=Math.floor(c.x/20),gz=Math.floor(c.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[])near.add(p)}
     let mv=false;for(const p of near){if(p.fix)continue;let vx=0,vz=0,flee=false;for(const c of cars){let dx=p.x-c.x,dz=p.z-c.z;const D=Math.hypot(dx,dz);if(D>24||Math.abs(p.y-c.y)>2.6)continue;const cs=Math.cos(c.psi),sn=Math.sin(c.psi),sp=c.speed,mx=sp>1.5?c.wvx/sp:cs,mz=sp>1.5?c.wvz/sp:sn,al=dx*mx+dz*mz,la=-dx*mz+dz*mx;
-        if(sp>.8&&al>-2.5&&al<4.5+sp*1.05&&Math.abs(la)<2.3){const s=la>=0?1:-1,ttc=Math.max(.12,(al-2.4)/Math.max(sp,1)),v=clamp((2.45-Math.abs(la))/ttc*1.5,3.2,16);vx+=-mz*s*v;vz+=mx*s*v;flee=true}
+        if((sp>.8||c.kor)&&al>-2.5&&al<(c.kor?17:4.5)+sp*1.05&&Math.abs(la)<(c.kor?2.7:2.3)){const s=la>=0?1:-1,ttc=Math.max(.12,(al-2.4)/Math.max(sp,1)),v=clamp((2.45-Math.abs(la))/ttc*1.5,3.2,16);vx+=-mz*s*v;vz+=mx*s*v;flee=true}
         const lx=dx*cs+dz*sn,lz=-dx*sn+dz*cs;if(Math.abs(lx)<2.62&&Math.abs(lz)<1.32){const s=lz>=0?1:-1,o=1.34*s-lz;p.x+=-sn*o;p.z+=cs*o;flee=true}}
       if(flee){p.run=1.1;p.x+=vx*dt;p.z+=vz*dt;if(vx||vz)p.ca=Math.atan2(-vz,vx);this.act.add(p);mv=true}
       else if(this.act.has(p)){p.run-=dt;if(p.run<=0){const dx=p.hx-p.x,dz=p.hz-p.z,d=Math.hypot(dx,dz);if(d<.08){p.x=p.hx;p.z=p.hz;p.ca=p.a;this.act.delete(p)}else if(!cars.some(c=>Math.hypot(c.x-p.hx,c.z-p.hz)<5.5)){const v=Math.min(d,1.7*dt);p.x+=dx/d*v;p.z+=dz/d*v;p.ca=Math.atan2(-dz,dx);p.walk=1}else p.walk=0}mv=true}
@@ -232,7 +232,7 @@ export class Crowd{
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
     const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=(p.lit||(p.room||p.ind?2:0))+(p.bd||0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
   fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
-    this.H.bitir();SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true});
-    BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true})}
+    this.H.bitir();SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c])yukle(a,g[q])});
+    BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c])yukle(a,n[q])})}
 }
 const PO={};

@@ -1,4 +1,4 @@
-// Oyunu gerçek bir tarayıcıda, görünmeden açar: menüye geliyor mu, gezinti başlıyor mu, hata ekranı ve yedek çalışıyor mu.
+// Oyunu gerçek bir tarayıcıda, görünmeden açar: menüye geliyor mu, gezinti başlıyor mu, hata ekranı çalışıyor mu.
 //   npm run test:acilis            (önce npm run build)
 // Ek paket istemez: kurulu Chrome ya da Edge kullanılır (başka yerdeyse CHROME=yol). Ekran kartı gerekmez; çizim komutları
 // boşa çevrilir, yoksa kartsız sunucuda tek kare saniyeler sürer. Görüntünün doğruluğunu DEĞİL, kodun hatasız açıldığını dener.
@@ -45,9 +45,8 @@ const isler=[
   async()=>{const[p,m]=await acilis('geliştirme sürümü',GEL+'?mobil&dev');if(m){const r=await p.js(`(async()=>{for(let i=0;i<80&&!window.READY;i++)await new Promise(r=>setTimeout(r,100));G.opt.mode='free';await G.start();const t=G.D.time;for(let i=0;i<450&&G.D.time-t<.5;i++)await new Promise(r=>setTimeout(r,100));return[G.S.state,G.D.time-t>=.5,!!document.querySelector('#hata')].join()})()`).catch(e=>e.message);ok(r==='race,true,false'&&!p.E.length,'gezinti',p.E[0]||(r==='race,true,false'?'başladı, hata yok':r))}await p.kapat()},
   // masaüstü düzeni: son aşama kartsız sunucuda dakikalar sürdüğü için, bütün kodun yüklendiği yere kadar beklenir
   async()=>{const p=await sayfa(GEL),S="document.querySelector('#load p')?.textContent==='Son hazırlık'",t=await p.bek(`${S}||${HATA}`,100e3),m=t&&!p.E.length&&!await p.js(`!!${HATA}`).catch(()=>false);ok(m,'masaüstü düzeni',m?`son aşamaya ${t.toFixed(0)} sn`:p.E[0]||await ilk(p));await p.kapat()},
-  async()=>{const[p,m]=await acilis('derlenmiş sürüm, bozuk ayar kaydıyla',DER+'?mobil',{kayit:{opt:'{"car":"yok","sky":7,"mode":"x","quality":9,"route":-3}'}});
-    if(m){const r=await p.js(`(async()=>{const once=JSON.parse(HATA.yedek());document.querySelector('[data-a=ayarlar]')?.click();await new Promise(r=>setTimeout(r,300));const f=document.querySelector('#ayr input[type=file]');if(!f)return'yedek düğmesi yok';once.kayit.name='"Yedekten"';const koy=async t=>{const d=new DataTransfer();d.items.add(new File([t],'k.json'));f.files=d.files;f.dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,300))};await koy('{}');const red=document.querySelector('#ayV').textContent;await koy(JSON.stringify(once));const hazir=document.querySelector('#ayV').textContent;document.querySelector('#ayV').click();return[red,hazir].join()})()`).catch(e=>e.message);
-      await W(600);const ad=await p.js(`localStorage.getItem('sr_name')`).catch(()=>null);ok(r==='Yedekten yükle,Üzerine yaz'&&ad==='"Yedekten"','kayıt yedeği',ad==='"Yedekten"'?'bozuk dosya girmez, doğru dosya yüklenir':r)}await p.kapat()},
+  async()=>{const[p]=await acilis('derlenmiş sürüm, bozuk ayar kaydıyla',DER+'?mobil',{kayit:{opt:'{"car":"yok","sky":7,"mode":"x","quality":9,"route":-3}'}});
+    await p.kapat()},
   async()=>{const p=await sayfa(DER+'?mobil',{engel:['*campus.json*']}),t=await p.bek(HATA,40e3);ok(t,'inmeyen dosya','hata ekranı '+(t?`${t.toFixed(0)} sn sonra çıktı`:'çıkmadı'));await p.kapat()},
   async()=>{const p=await sayfa(DER+'?mobil',{once:"HTMLCanvasElement.prototype.getContext=()=>null;"}),t=await p.bek(HATA,40e3),y=t?await p.js(`${HATA}.innerText`):'';ok(/3B/.test(y),'3B görüntü yoksa',t?'hata ekranı nedenini söylüyor':'hata ekranı çıkmadı');await p.kapat()},
 ];

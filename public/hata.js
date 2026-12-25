@@ -1,11 +1,8 @@
 // Hata ekranı. Oyunun kendi kodu yüklenmese de çalışsın diye ayrı ve sade bir dosyadır: hiçbir şey import etmez, derlenmez.
-// window.HATA: {acildi() açılış bitti, goster(tür, ayrıntı), yedek() bütün kayıtlar metin olarak, indir(), ON 'sr_'}
+// window.HATA: {acildi() açılış bitti, ilerledi(), goster(tür, ayrıntı)}
 (function(){
   var ON='sr_',bitti=false,ilk=null,kutu=null,son=Date.now(),bekle=0,sayi=[],uzun=null;
   function el(t,m,c){var e=document.createElement(t);if(m)e.textContent=m;if(c)e.style.cssText=c;return e}
-  /** kayıt dosyasının metni; biçimi src/yedek.js okur */
-  function yedek(){var k={},i,a;try{for(i=0;i<localStorage.length;i++){a=localStorage.key(i);if(a.indexOf(ON)===0)k[a.slice(ON.length)]=localStorage.getItem(a)}}catch(e){}return JSON.stringify({oyun:'sabanci-race',surum:1,tarih:new Date().toISOString(),kayit:k})}
-  function indir(){var u=URL.createObjectURL(new Blob([yedek()],{type:'application/json'})),a=el('a');a.href=u;a.download='sabanci-race-kayit-'+new Date().toLocaleDateString('sv')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
   var B='font:600 16px system-ui,sans-serif;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;color:#fff;background:#2b3138';
   function dugme(t,f,ana){var b=el('button',t,B+(ana?';background:#1f6fe5':''));b.type='button';b.onclick=function(){f(b)};return b}
   function metin(tur,a){
@@ -24,7 +21,6 @@
     d.appendChild(dugme('Yeniden dene',function(){location.reload()},1));
     if(tur==='yavas'||tur==='oyun')d.appendChild(dugme(tur==='yavas'?'Bekle':'Oyuna dön',function(){son=Date.now();sayi=[];kapat()}));
     if(tur!=='yavas'){
-      d.appendChild(dugme('Kayıtlarımı indir',indir));
       if(tur==='acilis')d.appendChild(dugme('Ayarları sıfırla',function(b){if(!b.emin){b.emin=1;b.textContent='Emin misin? Para ve rekorlar kalır';return}try{localStorage.removeItem(ON+'opt');localStorage.removeItem(ON+'ayar')}catch(e){}location.replace(location.pathname+location.hash)}));
       if(a){var y=a+'\n'+navigator.userAgent;d.appendChild(dugme('Hata yazısını kopyala',function(b){var t=function(v){b.textContent=v};if(navigator.clipboard)navigator.clipboard.writeText(y).then(function(){t('Kopyalandı')},function(){t('Kopyalanamadı, aşağıdan seç')});else t('Aşağıdan seçip kopyala')}))}}
     p.appendChild(d);if(a&&tur!=='yavas')p.appendChild(el('pre',a,'margin:16px 0 0;padding:12px;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word;border-radius:8px;background:#0b0e10;color:#aeb6bc;font:13px/1.4 ui-monospace,monospace'));
@@ -42,7 +38,7 @@
   addEventListener('unhandledrejection',function(e){var a=yaz(e.reason);if(/-extension:/.test(a))return;if(!bitti)acilisHatasi(a)});
   uzun=setInterval(function(){if(bitti){clearInterval(uzun);return}if(!ilk&&!document.hidden&&Date.now()-son>75000)goster('yavas')},2000);
   document.addEventListener('visibilitychange',function(){son=Date.now()});
-  window.HATA={ON:ON,yedek:yedek,indir:indir,goster:goster,
+  window.HATA={goster:goster,
     ilerledi:function(){son=Date.now();if(kutu&&kutu.tur==='yavas')kapat()},
     acildi:function(){bitti=true;clearInterval(bekle);clearInterval(uzun);if(kutu&&kutu.tur!=='cizim')kapat()}}
 })();

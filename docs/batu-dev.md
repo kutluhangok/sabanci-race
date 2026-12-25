@@ -497,12 +497,12 @@ Oyundan bağımsız, `map rnd/` altında. Oyunun koduna ve haritasına dokunulma
 - **Kontrol:** bina örgüleri kapalı, hacimleri ayak iziyle tutuyor, üstten görüntü uyduyla üst üste kondu.
 - **Sırada:** ortak parçalarla dış cepheler, sonra iç mekânlar (kütüphane, FENS, yemekhane).
 
-## Hata ekranı, kayıt yedeği, açılış testi (25 Aralık 2026)
+## Hata ekranı ve açılış testi (25 Aralık 2026)
 
 Çıkış noktası: mesaj rozeti yüzünden oyun "Işık hesaplanıyor"da kalmıştı; oyuncu neden olduğunu göremedi, testler de yakalamadı.
 
 - **Hata ekranı (`public/hata.js`):** oyunun kodu hiç yüklenmese de çalışsın diye ayrı, derlenmeyen bir dosya; `index.html` başında yüklenir, hiçbir şey import etmez. Açılışta hata olur ve 4 saniye ilerleme olmazsa çıkar (tek bir zararsız hata oyunu kesmez). 75 saniye ilerleme yoksa "Beklenenden uzun sürüyor" der. Oyun içinde 4 saniyede 12 hata donma sayılır. Ekran kartı görüntüyü bırakırsa masaüstünde de söyler (telefonda zaten vardı).
 - **Bozuk ayar kaydı:** `state.js` bilinmeyen araç, mod, zaman ve kaliteyi varsayılana çevirir. Hata ekranındaki "Ayarları sıfırla" yalnız `sr_opt` ve `sr_ayar` kayıtlarını siler.
-- **Kayıt yedeği (Ayarlar > Kayıtlar):** bütün `sr_` kayıtları tek JSON dosyası. Yazan `hata.js`, okuyan ve denetleyen `src/yedek.js`. Yükleme her şeyin üzerine yazar, iki dokunuş ister, yer yetmezse eskisini geri koyar. Skor kimliği de içindedir, bu yüzden dosya paylaşılmamalı. Fotoğraflar (IndexedDB) girmez.
-- **Açılış testi (`npm run test:acilis`, önce `npm run build`):** kurulu Chrome'u görünmeden açar, yeni paket yok. Geliştirme sürümü, masaüstü düzeni, derlenmiş sürüm, gezinti, bozuk ayar, yedek ve iki hata ekranı. GitHub'da her gönderimde çalışır. Rozet hatası bilerek geri konunca testin kaldığı görüldü.
+- **Açılış testi (`npm run test:acilis`, önce `npm run build`):** kurulu Chrome'u görünmeden açar, yeni paket yok. Geliştirme sürümü, masaüstü düzeni, derlenmiş sürüm, gezinti, bozuk ayar ve iki hata ekranı. GitHub'da her gönderimde çalışır. Rozet hatası bilerek geri konunca testin kaldığı görüldü.
+- **Kaldırılan:** ayarlara kayıt indirme ve yükleme eklenmişti, istenmediği için aynı gün çıkarıldı.
 - **Sınırı:** çizim komutları boşa çevrilir (kartsız sunucuda gerçek çizim dakikalar sürüyor), yani görüntü bozukluğunu yakalamaz. Masaüstü düzeni "Son hazırlık" aşamasına kadar denenir.

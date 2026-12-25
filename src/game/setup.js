@@ -1,22 +1,24 @@
 // Oyunu ya da menüyü sıfırdan kurma
 import {Driver,HUY} from '../car/ai.js';
 import {SPECS} from '../car/physics.js';
+import {hasarKur} from '../car/hasar.js';
 import {COLORS} from '../net.js';
 import {karakter,yerles} from './character.js';
-import {drop,entry,gridPos,rivals,sync} from './cars.js';
+import {drop,entry,gridPos,rivals,sync,tuneOf} from './cars.js';
 import {examEnd,oyun,gorev,study} from './minigames.js';
 import {addPeer} from './multi.js';
 import {onRoad} from './places.js';
 import {mkGhost} from './race.js';
 import {useRoute,rk,route} from './route.js';
 import {trafikKur} from './trafik.js';
-import {D,S,ui,lec,foot,ski,raid,net,scene,skids,w,opt,store,isFree,NAMES,LIV,Q,camD,camP,post} from './state.js';
+import {D,S,park,ui,lec,foot,ski,raid,net,scene,skids,w,opt,store,isFree,NAMES,LIV,Q,camD,camP,post} from './state.js';
 
 /** giriş ekranı: araç hep göl kıyısında, kamera hep açık tarafta durur */
 export const HERO=[-253,-319,-2.95],HCAM=2.38;
 export function setup(menu){if(D.S_ex)examEnd();oyun.close(true);gorev.iptal();if(S.tune){S.tune=null;ui.tune(null)}S.pas=null;lec.stop();study(null);useRoute();if(foot.on)foot.leave();ski.reset();raid.reset();foot.look2(net.play?net.slot:0,karakter());foot.p.hide=true;
-  S.cars.forEach(drop);if(S.ghost)scene.remove(S.ghost.v.group);skids.clear();w.rooms.reset();S.cars=[];S.ghost=null;w.forest.reset();
-  const me=entry(opt.car,net.play?COLORS[net.slot]:SPECS[opt.car].color,store.get('plate','34 SU 1999'),net.play?net.name:'Sen',true);S.me=me;const race=opt.mode==='race',free=isFree();me.p.easy=free;me.dirt=store.get('dirt_'+opt.car,0);S.gps=null;S.wash=null;S.near=null;
+  S.cars.forEach(drop);if(S.ghost)scene.remove(S.ghost.v.group);skids.clear();w.rooms.reset();S.cars=[];S.ghost=null;w.forest.reset();park.hasar=!!opt.hasar;park.sifirla();
+  const me=entry(opt.car,net.play?COLORS[net.slot]:SPECS[opt.car].color,store.get('plate','34 SU 1999'),net.play?net.name:'Sen',true,D.hafta?null:tuneOf(opt.car));S.me=me;const race=opt.mode==='race',free=isFree();me.p.easy=free;me.dirt=store.get('dirt_'+opt.car,0);if(opt.hasar&&(free||menu&&opt.mode==='free'))hasarKur(me.p,store.get('hasar_'+opt.car,'')); // yarışa herkes sağlam başlar
+  S.gps=null;S.wash=null;S.near=null;
   if(menu){me.p.T=null;me.p.hint=-1;me.p.place(...HERO);S.cars=[me];if(!free)me.s=0}else if(free){freeStart(me);S.cars=[me];if(net.play)net.peers.forEach(addPeer);else freeBots()}else if(net.play){const g=S.grid||[net.slot];gridPos(me,Math.max(0,g.indexOf(net.slot)));S.cars=[me];net.peers.forEach(addPeer)}else if(race){const ks=rivals(opt.car),slot=3,sk=[.80,.885,.965][opt.diff];let g=0;for(let i=0;i<=NAMES.length;i++){if(i===slot){gridPos(me,i);S.cars.push(me);continue}const e=entry(ks[g%3],LIV[g],['06 KMP 14','35 FEN 77','34 FSS 08'][g],NAMES[g],false);gridPos(e,i);e.ai=new Driver(e.p,D.T,D.line,sk*(1-.012*g+.012),g+3,HUYLAR[g]);S.cars.push(e);g++}}
   else{gridPos(me,0);S.cars.push(me);const gh=store.get('ghost_'+rk(),null);S.best=store.get('best_'+rk(),null);const rq=D.rakip?.rota===opt.route?D.rakip:null;if(rq||gh)mkGhost(rq||gh)}
   if(Q.has('auto')&&!free)me.ai=new Driver(me.p,D.T,D.line,+Q.get('auto')||.95,1);

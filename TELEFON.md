@@ -10,6 +10,7 @@ Ayrı bir oyun değil, aynı kod. `src/device.js` içindeki `PHONE` telefonda ve
 | S | Fren, dururken geri vites | **Fren**, dururken basılı tut |
 | A, D | Direksiyon | Sol başparmak: çubuğu sağa sola kaydır |
 | Boşluk (arabada) | El freni | **El freni** |
+| H | Korna | Gazın üstündeki korna düğmesi |
 | V (arabada) | Kamera | Üstteki kamera simgesi |
 | C | Arkaya bak | Üstteki geri ok, basılı tut |
 | Q | Radyo | Üstteki nota simgesi |

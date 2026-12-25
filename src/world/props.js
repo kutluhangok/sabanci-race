@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,inPoly,segDist} from '../core.js';
 import {START} from './track.js';
 import {parkedCars} from '../car/model.js';
+import {Park} from '../car/park.js';
 const vc=(key,rough='.55',metal='0.')=>patch(new THREE.MeshStandardMaterial({side:THREE.DoubleSide}),{key,v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;']],f:[['#include <common>','#include <common>\nvarying vec4 vC; uniform float uLit;'],['#include <map_fragment>','diffuseColor.rgb=vC.rgb;'],['#include <roughnessmap_fragment>',`float roughnessFactor=${rough};`],['#include <metalnessmap_fragment>',`float metalnessFactor=${metal};`],['#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.78,.48)*step(1.5,vC.a)*uLit*14.;']]});
 let PROP;const propMat=()=>PROP??=vc('prop');
 /** çizgi boyunca eşit aralıklı noktalar */
@@ -27,7 +28,7 @@ export function buildProps(scene,m,G,col){
     for(let o=-R.w/2+.45;o<=R.w/2-.4;o+=1)strip(x-uy*o-ux*1.6,y+ux*o-uy*1.6,x-uy*o+ux*1.6,y+ux*o+uy*1.6,.5,W)}}}}
   // --- otoparklar: çizgili yerler ve araçlar
   const cars=scene.userData.cars=[],noPark=scene.userData.noPark||[],cols=[0xe8e8e6,0xe8e8e6,0xd9dadb,0x9da1a5,0x2a2c30,0x101113,0x1d3d73,0x7a1214,0x4b5a50,0xb9b4a8];
-  const put=(x,y,a,kind,color)=>{if(!color&&noPark.some(q=>Math.hypot(q[0]-x,q[1]-y)<q[2]))return;const z=-y,h=(u,v)=>G.h(x+Math.cos(a)*u-Math.sin(a)*v,-(y+Math.sin(a)*u+Math.cos(a)*v)),gp=(h(1.3,0)-h(-1.3,0))/2.6,gr=(h(0,.8)-h(0,-.8))/1.6;const M=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.atan(-gr)*-1,a,Math.atan(gp),'YZX')).setPosition(x,h(0,0),z);cars.push({kind,m:M,color:color??cols[r()*cols.length|0]});for(const o of[1.05,-1.05])col.circle(x+Math.cos(a)*o,-(y+Math.sin(a)*o),.86)};
+  const put=(x,y,a,kind,color)=>{if(!color&&noPark.some(q=>Math.hypot(q[0]-x,q[1]-y)<q[2]))return;const z=-y,h=(u,v)=>G.h(x+Math.cos(a)*u-Math.sin(a)*v,-(y+Math.sin(a)*u+Math.cos(a)*v)),gp=(h(1.3,0)-h(-1.3,0))/2.6,gr=(h(0,.8)-h(0,-.8))/1.6;const M=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.atan(-gr)*-1,a,Math.atan(gp),'YZX')).setPosition(x,h(0,0),z);cars.push({kind,m:M,color:color??cols[r()*cols.length|0],x,z,psi:-a})}; // engel daireleri: src/car/park.js
   const cell=new Map();for(const R of m.roads)if(R.k!==9)for(let i=0;i+1<R.p.length;i++){const a=R.p[i],k=Math.floor(a[0]/14)*8192+Math.floor(a[1]/14);cell.has(k)?cell.get(k).push([a,R.p[i+1],R.w]):cell.set(k,[[a,R.p[i+1],R.w]])}
   const near=(x,y,d)=>{const u=Math.floor(x/14),v=Math.floor(y/14);for(let i=u-1;i<=u+1;i++)for(let j=v-1;j<=v+1;j++)for(const[a,b,w]of cell.get(i*8192+j)||[]){if(Math.abs(a[0]-x)>14||Math.abs(a[1]-y)>14)continue;if(segDist(x,y,a,b)<w/2+d)return true}return false};
   for(const P of m.parking){let bl=0,A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;A=Math.atan2(b[1]-a[1],b[0]-a[0])}}
@@ -42,10 +43,12 @@ export function buildProps(scene,m,G,col){
   // mahallede yol kenarına park etmiş araçlar
   for(const R of m.roads){if(R.h!=='residential'||R.p[0][1]<960||R.p[0][0]>250||R.p[0][0]<-470)continue;walk(R.p,7,(x,y,ux,uy,s)=>{if(r()>.24||s<9)return;const o=R.w/2-1.02,ax=x-uy*o,ay=y+ux*o;if(inJ(x,y,R.w)||inJ(x+ux*6,y+uy*6,R.w)||inJ(x-ux*6,y-uy*6,R.w))return;if(m.roads.some(Q=>Q!==R&&Q.p.some((p,i)=>i&&segDist(ax,ay,Q.p[i-1],p)<Q.w/2+1.9)))return;if(m.routes.some(t=>t.p.some(p=>Math.abs(p[0]-ax)<7&&Math.abs(p[1]-ay)<7)))return;put(ax,ay,Math.atan2(uy,ux)+Math.PI,r()<.6?'hatch':'sedan')})}
   for(const q of scene.userData.extraCars||[])put(...q);
-  const parked=scene.userData.parked=parkedCars(scene,cars);
+  const parked=scene.userData.parked=parkedCars(scene,cars);parked.park=new Park(col,G,cars,parked);
   // --- sokak lambaları
   const lg=new Geo;lg.box(0,3.3,0,.13,6.8,.13,0,[.05,.055,.06,0]);lg.box(0,.25,0,.3,.6,.3,0,[.05,.055,.06,0]);lg.box(.75,6.72,0,1.6,.08,.09,0,[.05,.055,.06,0]);lg.box(1.45,6.66,0,.75,.11,.27,0,[.06,.065,.07,0]);lg.box(1.45,6.595,0,.6,.02,.20,0,[.9,.88,.82,2]);
   const L=[],SR=G.south?G.south.d.ch.filter(c=>c.w>8&&c.w<12&&c.k!=='giris').map(c=>({p:c.p,w:c.w,k:0,o:1})):[];for(const R of[...m.roads,...SR]){if(R.k===9||R.k===3||R.p.length<3||(R.h==='service'&&R.c))continue;let k=0;walk(R.p,R.c?28:36,(x,y,ux,uy,s)=>{if(s<9)return;const sd=R.o?-1:(k++%2?1:-1),o=(R.w/2+(R.c?2.15:2.35))*sd,px=x-uy*o,py=y+ux*o,d=G.dA(px,-py);if(d<1.2||m.routes.some(q=>q.p.some(e=>(e[0]-px)**2+(e[1]-py)**2<11))||G.c(px,-py)&(128|32|64)||L.some(q=>Math.abs(q[0]-px)<13&&Math.abs(q[1]-py)<13))return;L.push([px,py,Math.atan2(ux*-sd,-uy*-sd)])})}
+  {const[bx,by,gx,gy]=m.box,D=new Float32Array(gx*gy),z0=-(by+gy),R=17;for(const[x,y,a]of L){const X=x+Math.cos(a)*1.45-bx,Z=-y-Math.sin(a)*1.45-z0;for(let j=Math.max(0,Z-R|0);j<Math.min(gy,Z+R);j++)for(let i=Math.max(0,X-R|0);i<Math.min(gx,X+R);i++){const d=Math.hypot(i+.5-X,j+.5-Z);if(d<R)D[j*gx+i]+=(1-(d/R)**2)**2/(1+(d/6.5)**2)}}
+    const u=new Uint8Array(gx*gy);for(let i=0;i<u.length;i++)u[i]=Math.min(255,D[i]*230);const t=new THREE.DataTexture(u,gx,gy,THREE.RedFormat);t.unpackAlignment=1;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;U.tLamba.value=t;U.uLamba.value.set(bx,z0,gx,gy)}
   // kol yola baksın: yerel +x, yola doğru
   const lge=lg.build(),lmt=propMat(),M=new THREE.Matrix4(),LC=new Map();for(const q of L){const k=Math.floor(q[0]/170)+'_'+Math.floor(q[1]/170);LC.has(k)?LC.get(k).push(q):LC.set(k,[q])}for(const C of LC.values()){const lm=new THREE.InstancedMesh(lge,lmt,C.length);C.forEach(([x,y,a],i)=>{M.makeRotationY(a).setPosition(x,G.h(x,-y)-.1,-y);lm.setMatrixAt(i,M);col.circle(x,-y,.12)});lm.castShadow=lm.receiveShadow=true;lm.computeBoundingSphere();scene.add(lm)}
   // --- otoyol bariyeri

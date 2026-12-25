@@ -1,6 +1,6 @@
 // Ağaçlar (3 detay kademesi), çalılar, çit ve kameranın çevresinde dolaşan çim
 import * as THREE from 'three';
-import {U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist,tiles} from '../core.js';
+import {yukle,U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist,tiles} from '../core.js';
 import {X0,Z0,GX,GZ,CELL,NX,NZ} from './ground.js';
 import {PHONE} from '../device.js';
 
@@ -160,9 +160,9 @@ export class Forest{
     for(const k in this.kinds){const o=this.kinds[k],n=[0,0,0],N=[];let s=0;for(const it of o.list){if(it.f||!VIEW.see(it.x,it.z,70))continue;it.d=(it.x-cx)**2+(it.z-cz)**2;if(it.d<d1)N.push(it);else o.imp?.setMatrixAt(n[2]++,this.mat(it,M))}
       N.sort((a,b)=>a.d-b.d); // yakındaki önce çizilir, arkada kalan yapraklar boşuna boyanmaz
       for(const it of N){let l=it.d<d0?0:1;while(l<2&&n[l]>=o.L[l].cap)l++;this.mat(it,M);if(l<2){o.L[l].a.setMatrixAt(n[l],M);o.L[l].b.setMatrixAt(n[l],M);o.sh.setMatrixAt(s++,M)}else o.imp?.setMatrixAt(n[2],M);n[l]++}
-      o.sh.n=s;o.sh.instanceMatrix.needsUpdate=true;
-      for(let l=0;l<2;l++)for(const me of[o.L[l].a,o.L[l].b]){me.count=n[l];me.visible=n[l]>0;me.instanceMatrix.needsUpdate=true}
-      if(o.imp){o.imp.count=n[2];o.imp.instanceMatrix.needsUpdate=true}}
+      o.sh.n=s;yukle(o.sh.instanceMatrix,s);
+      for(let l=0;l<2;l++)for(const me of[o.L[l].a,o.L[l].b]){me.count=n[l];me.visible=n[l]>0;yukle(me.instanceMatrix,n[l])}
+      if(o.imp){o.imp.count=n[2];yukle(o.imp.instanceMatrix,n[2])}}
   }
   /** Araç çarptı: gövde dipten kırılır, ağaç yana devrilir */
   hit(it,vx,vz,side){if(it.f)return;const v=Math.hypot(vx,vz)||1,a=Math.atan2(vz,vx)+side*(.45+.5*Math.random()),K=KINDS[it.k];it.f={t:0,a:0,w:.55+Math.min(1.6,v*.06),dx:Math.cos(a),dz:Math.sin(a),h:K.h*it.s,n:0};

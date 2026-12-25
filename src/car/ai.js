@@ -28,7 +28,8 @@ export class Driver{
     // yolun ileride daralan yerine göre kullanılabilir genişlik
     let HL=-99,HR=99;for(const m of[0,10,20+c.speed*.5]){const j=at(m);HL=Math.max(HL,l.lo[j]-.35);HR=Math.min(HR,l.hi[j]+.35)}if(HR<HL)HL=HR=(HL+HR)/2;
     const s=i*T.step,d0=T.find(c.x,c.z,i)?.d??0,lo=l.o[i];let vmax=99,want=h.atak?this.wob:clamp(1.5,HL,HR)-lo+this.wob*.5,acil=0,on=null,od0=99;
-    for(const o of cars){if(o===c||Math.abs(o.x-c.x)+Math.abs(o.z-c.z)>70)continue;const oi=o.T===T&&o.hint>=0?o.hint:(T.find(o.x,o.z,-1,{})?.i??-1);if(oi<0)continue;const ds=wrapDiff(oi*T.step,s,T.L);if(ds<-5.2||ds>24+c.speed*.35)continue;const od=T.find(o.x,o.z,oi,{})?.d??0;
+    for(const o of cars){if(o===c||Math.abs(o.x-c.x)+Math.abs(o.z-c.z)>70)continue;const oi=o.T===T&&o.hint>=0?o.hint:(T.find(o.x,o.z,-1,{})?.i??-1);if(oi<0)continue;const ds=wrapDiff(oi*T.step,s,T.L);if(o.kor>.1&&!h.atak&&ds<0&&ds>-26&&Math.cos(o.psi-c.psi)>.3)this.yol=3.2; // arkadan korna çalındı: trafik sağa yanaşır
+      if(ds<-5.2||ds>24+c.speed*.35)continue;const od=T.find(o.x,o.z,oi,{})?.d??0;
       if(Math.cos(o.psi-c.psi)<-.3&&o.speed>1){if(ds>0&&Math.abs(d0-od)<YAN){want=clamp(Math.max(1.6,od+YAN),HL,HR)-lo;acil=1;vmax=Math.min(vmax,7)}continue}
       if(Math.abs(ds)<5.2){const sep=d0-od,yon=Math.abs(sep)<.35?(lo>od?1:-1):Math.sign(sep),tg=clamp(od+yon*YAN,HL,HR);if(Math.abs(lo+want-od)<YAN||Math.sign(lo+want-od)!==yon){want=tg-lo;acil=1}
         // araya sığmıyorsa geride olan yol verir
@@ -40,6 +41,9 @@ export class Driver{
       if(gir&&!acil){if(!this.yan||Math.min(sol,sag)<YAN)this.yan=Math.min(sol,sag)>=YAN?(lo>od?1:-1):sag>sol?1:-1;want=clamp(od+this.yan*(YAN+.1),HL,HR)-lo}
       if(Math.abs(d0-od)<2.1||!gir){const pay=ds-h.mesafe;if(Math.abs(d0-od)<2.4)vmax=Math.min(vmax,Math.max(h.atak?2:0,o.speed+pay*(pay>0?.55:1)))}}
     else this.yan=0;
+    if(this.yol>0){this.yol-=dt;if(!acil){want=HR-.1-lo;vmax=Math.min(vmax,7)}}
+    // önünde duran oyuncuya kısa kısa korna çalar
+    if(!h.atak){const b=on?.o.oyuncu&&c.speed<1?this.bek||0:0,k=b%4.5;c.kor=b>2.6&&(k<.22||k>.36&&k<.85)?1:0}
     const hz=acil?3.2:2.3;this.off+=clamp(want-this.off,-dt*hz,dt*hz);
     const la=5.5+c.speed*.36,j=(i+Math.round(la/T.step))%n,d=clamp(this.l.o[j]+this.off,this.l.lo[j]-.35,this.l.hi[j]+.35),px=T.x[j]-T.tz[j]*d,pz=T.z[j]+T.tx[j]*d;let e=Math.atan2(pz-c.z,px-c.x)-c.psi;e=Math.atan2(Math.sin(e),Math.cos(e));
     const cv=2*Math.sin(e)/Math.hypot(px-c.x,pz-c.z),del=Math.atan(cv*2.69*1.12),sp=c.speed,dm=Math.min(.60,Math.atan(2.69*c.sp.mu*9.81*1.12/Math.max(sp*sp,16))+.095);c.in.steer=clamp(del/dm*1.15,-1,1);

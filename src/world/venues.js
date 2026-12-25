@@ -29,7 +29,7 @@ const PANEL=[['Moderatör','IES panelimize hoş geldiniz. Soru basit: yapay zek�
 
 /** K: buildInteriors içindeki yardımcılar */
 export function buildVenues(E,rooms,K){
-  const{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge}=K,{col}=E;
+  const{deck,shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge}=K,{col}=E;
   const LIT=[1,.95,.86,9],WARM=[1,.72,.38,9];
   /** bağımsız yapının dış duvarları; ön açıklıklar boş kalır */
   const hull=(S,R,top,cl,z1=R.H-.1)=>{for(let i=0;i<4;i++){const e=edge(R.O,i),f=S.fr(...e.at(0),e.ang),F=R.front.filter(q=>q[0].a[0]===e.a[0]&&q[0].a[1]===e.a[1]).map(q=>[q[1],q[2]]).sort((a,b)=>a[0]-b[0]),w=(a,b,y0,y1)=>b-a>.02&&f.out((a+b)/2,(y0+y1)/2,.13,b-a,y1-y0,.26,cl);let c=0;for(const[a,b]of F){w(c,a,-1,top);w(a,b,z1,top);w(a,b,-1,.02);c=b}w(c,e.l,-1,top);f.out(e.l/2,top+.06,.16,e.l+.12,.14,.5,[.16,.16,.17,FL])}
@@ -46,7 +46,7 @@ export function buildVenues(E,rooms,K){
       f.out(3.6,5.75,5.2,18.6,2.9,9.8,GR);for(let i=0;i<44;i++)f.out(-5.4+i*.42,5.75,.24,.13,2.7,.10,SL);f.out(3.6,7.24,5.2,18.9,.12,10.1,[.10,.10,.11,FL]);for(const u of[-1.6,3.6,8.8])win(S,f,u,u+3.2,4.95,6.6,.17);for(const u of[-1.6,3.6,8.8])f.out(u+1.6,4.88,.2,3.4,.10,.22,[.08,.08,.085,FL]);
       f.out(-7.6,4.6,.1,3.4,9.4,.55,[.70,.02,.025,FL]);f.out(0,3.08,-1.15,11,.20,2.7,[.70,.02,.025,FL]);f.out(0,2.96,-1.15,10.7,.05,2.4,[.92,.91,.88,FL]);for(const u of[-5,5])f.out(u,1.45,-2.25,.12,3.1,.12,[.20,.20,.21,FL]);for(const u of[-5,5]){const p=f.at(u,-2.25);col.circle(p[0],-p[1],.14)}
       const N=d.n;const gs=(t,u,v,z,w,h,o,n=N)=>{const p=f.at(u,v);E.signs.add(t,[p[0],R.y+z,p[1]],n,w,h,o)};
-      gs('M',-7.6,-.20,6.9,2.7,2.5,{fg:GO,bg:BG,font:'900',em:1.1,pad:0});gs("McDonald's",3.6,.16,7.02,0,0,{});gs("McDonald's",3.6,-.06,4.55,6.4,.74,{fg:'#ffffff',bg:'#1b1b1d',em:.9});gs('24 SAAT AÇIK',0,-2.53,3.08,2.6,.18,{fg:GO,bg:BG,em:.8});
+      gs('M',-7.6,-.20,6.9,2.7,2.5,{fg:GO,bg:BG,font:'900',em:1.1,pad:0});gs("McDonald's",3.6,-.06,4.55,6.4,.74,{fg:'#ffffff',bg:'#1b1b1d',em:.9});gs('24 SAAT AÇIK',0,-2.53,3.08,2.6,.18,{fg:GO,bg:BG,em:.8});
       // totem
       {const p=f.at(-16.2,-3.5),y=E.ground.h(p[0],-p[1]),g=S.fr(p[0],p[1],f.a,y);g.out(0,4.6,0,.55,9.4,.55,[.70,.02,.025,FL]);g.out(0,9.9,0,3.3,3.0,.50,[.70,.02,.025,FL]);g.out(0,7.6,0,3.3,.9,.42,GR);col.circle(p[0],-p[1],.5);for(const s of[-1,1]){const n=f.n(0,s),q=g.at(0,s*.27),w=g.at(0,s*.23);E.signs.add('M',[q[0],y+9.9,q[1]],n,3.1,2.8,{fg:GO,bg:BG,font:'900',em:1.3,pad:0});E.signs.add("McDonald's",[w[0],y+7.6,w[1]],n,3.1,.74,{fg:'#fff',bg:'#1b1b1d',em:1})}}
       for(let i=0;i<4;i++)scooter(S,f,8.2+i*1.1,-2.0,-Math.PI/2+.12,[.95,.62,.02,FL]);out(f,7.2,-2.6,-1.4,{an:A.PHONE,top:0xb3121a,flags:PF.CAP,no:EMP.no});out(f,-3.2,-3.6,.4,{an:A.DRINK});out(f,-2.3,-3.3,3.4,{an:A.IDLE});
@@ -135,7 +135,7 @@ export function buildVenues(E,rooms,K){
     f.box(0,.75,23.45,9.4,4.4,.10,BLK);f.sign('',0,23.38,.75,0,-1,9.1,4.2,{bg:'#0b1430',lines:[['IES PANEL',.8,'#5fd0ff'],['YAPAY ZEKÂ',1.25,'#ffffff'],['OYUN SEKTÖRÜNÜ',.95,'#ffffff'],['NASIL DEĞİŞTİRİYOR?',.95,'#ffd23a'],['FMAN 1099 · panel ve forum',.45,'#a9bbe0']],em:1.1});
     const zs=zf+.32,arm=(u,v,a,c)=>{const cs=Math.cos(a),sn=Math.sin(a),q=(x,w,y,sx,sy,sz)=>f.box(u+x*cs-w*sn,zs+y,v+x*sn+w*cs,sx,sy,sz,c,a);q(0,0,.23,.70,.40,.72);q(-.32,0,.58,.14,.60,.72);for(const s of[-1,1])q(0,s*.34,.46,.64,.28,.12);f.shade(u,v,1.2,1.2,zs)};
     [[-3.6,20.6,-1.15],[-1.8,21.1,-1.45],[0,21.3,-1.57],[1.8,21.1,-1.7],[3.6,20.6,-2.0]].forEach(([u,v,a],i)=>{arm(u,v,a,[[.62,.12,.10,7],[.14,.30,.42,7],[.75,.60,.35,7],[.20,.36,.28,7],[.62,.12,.10,7]][i]);f.man(u+.05*Math.cos(a),v+.05*Math.sin(a),a,{an:i===2?A.SITCUP:A.SIT,up:zs+.02,fem:i%2,flags:i===4?PF.GLASS:0})});for(const u of[-2.7,-.9,.9,2.7]){f.box(u,zs+.22,20.2,.45,.04,.45,OAK);f.box(u,zs+.11,20.2,.05,.2,.05,BLK);f.box(u,zs+.31,20.2,.05,.14,.05,[.8,.9,.95,8])}
-    f.box(-5.4,zs+.55,20.4,.6,1.1,.5,PN);f.box(-5.4,zs+1.14,20.36,.7,.05,.6,PN);f.box(-5.4,zs+1.35,20.2,.02,.35,.02,BLK);f.solid(-5.7,20.1,-5.1,20.7);f.wall([-6.3,18.6],[6.3,18.6],{low:1,y0:R.y+zf-.5,y1:R.y+zf+.1});f.man(4.4,17.7,Math.PI/2,{an:A.SERVE,up:zf});for(const s of[-1,1]){f.box(s*6.9,.4,22.6,.5,1.3,.4,BLK)}
+    f.box(-5.4,zs+.55,20.4,.6,1.1,.5,PN);f.box(-5.4,zs+1.14,20.36,.7,.05,.6,PN);f.box(-5.4,zs+1.35,20.2,.02,.35,.02,BLK);f.solid(-5.7,20.1,-5.1,20.7);deck(f,-6.3,18.65,6.3,23.55,zs);for(const[u,v]of[[-3.6,20.6],[-1.8,21.1],[0,21.3],[1.8,21.1],[3.6,20.6]])f.circ(u,v,.36,{y0:R.y+zf-.5,y1:R.y+zs+.4});f.man(4.4,17.7,Math.PI/2,{an:A.SERVE,up:zf});for(const s of[-1,1]){f.box(s*6.9,.4,22.6,.5,1.3,.4,BLK)}
     for(let k=0;k<5;k++)for(const u of[-5.6,0,5.6])f.box(u,H-.03,7+k*2.6,1.7,.04,.4,LIT);for(let i=0;i<7;i++)f.box(-4.8+i*1.6,H-.25,18.4,.2,.3,.24,BLK);(E.lec??={}).panel={room:R,L:PANEL}}});
 
   // ------------------------------------------------------------------ hangar: Muzikus akustik gecesi
@@ -143,7 +143,7 @@ export function buildVenues(E,rooms,K){
     gsign(S,d,'MUZİKUS · akustik gece',2.86,2.8,.34,{bg:'#1c1410',fg:'#ffd9a0',em:.7},d.t,-.25);
     for(let i=0;i<13;i++)f.box(-6.0+i*1.0,1.5,10.12,.06,3,.08,[.20,.21,.22,8]);
     // alçak sahne, halılar, perde ışıkları
-    f.box(1.0,.13,8.4,5.6,.26,2.9,PA);f.box(1.0,.268,8.3,3.8,.012,2.2,RUG[0]);f.box(1.0,1.65,9.95,6.4,2.7,.06,[.16,.05,.05,7]);f.sign('MUZİKUS',1.0,9.9,2.15,0,-1,3.4,.72,{fg:'#ffd9a0'});for(let i=0;i<9;i++)for(let k=0;k<5;k++)f.box(-2+i*.75,.6+k*.5+.12*((i+k)%2),9.88,.03,.04,.03,WARM);f.solid(-1.7,6.95,3.7,7.05,{low:1,y0:R.y-.4,y1:R.y+.02});
+    f.box(1.0,.13,8.4,5.6,.26,2.9,PA);f.box(1.0,.268,8.3,3.8,.012,2.2,RUG[0]);f.box(1.0,1.65,9.95,6.4,2.7,.06,[.16,.05,.05,7]);f.sign('MUZİKUS',1.0,9.9,2.15,0,-1,3.4,.72,{fg:'#ffd9a0'});for(let i=0;i<9;i++)for(let k=0;k<5;k++)f.box(-2+i*.75,.6+k*.5+.12*((i+k)%2),9.88,.03,.04,.03,WARM);deck(f,-1.8,6.95,3.8,9.85,.26);for(const u of[-1.4,3.4])f.circ(u,7.3,.18);
     const stool=(u,v,h=0,c=PA)=>{f.box(u,h+.42,v,.36,.05,.36,c);for(const a of[-.13,.13])for(const b of[-.13,.13])f.box(u+a,h+.2,v+b,.03,.40,.03,BLK)};
     const gtr=(u,v,h)=>{f.box(u-.05,h+.80,v-.27,.40,.32,.10,[.72,.42,.16,6]);f.box(u-.05,h+.80,v-.325,.13,.13,.01,[.05,.03,.02,0]);f.box(u+.42,h+.94,v-.27,.62,.055,.04,[.20,.11,.06,6]);f.box(u+.78,h+1.02,v-.27,.14,.09,.03,[.12,.07,.04,6])};
     const N={no:PF.BAG|PF.PACK|PF.SKIRT|PF.CUP|PF.PHONES,h:R.y+.26};for(const[u,g,x]of[[-.6,1,{flags:PF.CAP}],[1.0,1,{fem:1}],[2.6,0,{}]]){stool(u,8.3,.26);f.man(u,8.28,-Math.PI/2,{an:A.SIT,up:.27,...x,no:N.no});if(g)gtr(u,8.3,.26);f.box(u+.38,.95,7.62,.025,1.35,.025,BLK);f.box(u+.30,1.62,7.66,.18,.03,.03,BLK);f.box(u+.20,1.62,7.70,.05,.05,.12,[.25,.25,.26,8])}f.box(2.6,.50,7.95,.34,.46,.34,[.66,.45,.24,6]);

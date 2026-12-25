@@ -74,10 +74,18 @@ const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat
  void jx(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.yz=rt(p.yz,a);p+=o;n.yz=rt(n.yz,a);}
  void jy(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.zx=rt(p.zx,a);p+=o;n.zx=rt(n.zx,a);}
  void pose(inout vec3 p,inout vec3 n){
-  float an=aS.x,ph=aS.y,b=aB.x,t=uTime*(.8+.4*fract(ph*3.7))+ph*40.,bt=(uBeat+floor(ph*3.)*.0+(fract(ph*7.)-.5)*.16)*3.14159;
+  float ctx=floor(aS.x/32.+.001),an=aS.x-ctx*32.,ph=aS.y,b=aB.x,env=1.; /*DONDUR*/
+  if(ctx>.5){ // ortama göre döngü: herkes 8-15 sn'de bir başka harekete geçer, arada sakin duruşa iner (sıçrama olmaz)
+   float u=uTime/(8.+7.*fract(ph*23.7))+ph*57.,sl=floor(u),f=u-sl,h=fract(sin(sl*12.9898+ph*78.233)*43758.5453); bool cup=(int(aS.z)>>6&1)==1;
+   env=smoothstep(0.,.07,f)*(1.-smoothstep(.93,1.,f));
+   if(ctx<1.5)an=h<.30?4.:h<.48?5.:h<.70?6.:h<.80?14.:0.;            // sahne önü: zıpla, eller, salın, el salla, dinlen
+   else if(ctx<2.5)an=h<.24?6.:h<.32?5.:h<.62?0.:cup?1.:h<.80?12.:8.; // arkalar: çoğu durur, içer, telefona bakar
+   else an=h<.45?0.:cup?1.:h<.75?12.:8.;}                              // sohbet
+  float t=uTime*(.8+.4*fract(ph*3.7))+ph*40.,bt=(uBeat+floor(ph*3.)*.0+(fract(ph*7.)-.5)*.16)*3.14159;
   float s1=sin(t*.7),s2=sin(t*1.13+2.),s3=sin(t*2.6+ph*9.),hb=.5-.5*cos(bt*2.),sb=sin(bt),big=.75+.5*fract(ph*5.3);
   // [gövde eğim, dön, yan] [baş eğim, dön] [omuz ileri, omuz yana, dirsek]x2 [kalça, diz]x2 [kök y, kök yan, kök dön]
   vec3 T=vec3(.02+.015*s1,.10*s2,.025*s1); vec2 H=vec2(.05*s3,.28*s2); vec3 AL=vec3(.06,.10,.25),AR=vec3(.06,.10,.25); vec2 LL=vec2(0.),LR=vec2(0.); vec3 RO=vec3(0.,.02*s1,0.);
+  vec3 T0=T,AL0=AL,AR0=AR,RO0=RO; vec2 H0=H;
   float talk=smoothstep(.1,.7,sin(t*.43+ph*20.));
   if(an<.5){AL=vec3(-.05,.14,.9);AR=mix(vec3(.05,.12,.3),vec3(.45+.15*s3,.18,1.35+.35*s3),talk);LR=vec2(.05,-.10);}
   else if(an<1.5){float sip=smoothstep(.75,.95,sin(t*.31+ph*11.));AR=mix(vec3(.50,.10,1.35),vec3(1.05,.18,2.05),sip);H.x+=sip*.2;AL=vec3(.1,.12,.35+.6*talk*(.6+.4*s3));LL=vec2(.05,-.10);}
@@ -107,6 +115,7 @@ const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat
   else if(an>23.5){float v=fract(ph*5.7);RO.x=-.815;RO.y=0.;RO.z=0.;if(v<.38){LL=vec2(2.18,-1.58);LR=vec2(2.12+.04*s1,-1.50);T.x=-.12+.08*talk;AL=vec3(.85,-.02,.75);AR=mix(vec3(.85,-.02,.75),vec3(.9,.25,1.5+.3*s3),talk);}else if(v<.72){LL=vec2(1.52,-.06);LR=vec2(2.10,-1.46);T=vec3(.26+.03*s1,.10*s2,0.);H=vec2(-.10,.30*s2);AL=vec3(-.78,.22,.06);AR=mix(vec3(-.74,.22,.06),vec3(.75,.15,1.7),smoothstep(.6,.9,sin(t*.37+ph*9.)));}else{LL=vec2(1.55,-.10);LR=vec2(1.52,-.05);T=vec3(.34,.08*s2,0.);H=vec2(-.18,.25*s2);AL=vec3(-.90,.24,.04);AR=AL;}}
   else if(an>21.5){AL=vec3(.02,.14,.12);AR=AL;H=vec2(.12,.2*s2);}
   else {T=vec3(-.10,0.,0.);AL=vec3(.7,.55,.9);AR=vec3(.5,.55,.9);LL=vec2(.75,-1.05);LR=vec2(-.15,-.60);}
+  if(env<1.){T=mix(T0,T,env);AL=mix(AL0,AL,env);AR=mix(AR0,AR,env);RO=mix(RO0,RO,env);H=mix(H0,H,env);LL*=env;LR*=env;}
   if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.);
    if(up>.5)jz(p,n,vec3(0.,1.155,sd*.232),q.z); if(an>11.5&&an<12.5&&up>.5)jy(p,n,vec3(0.,1.155,sd*.232),sd*1.15);
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
@@ -163,10 +172,10 @@ export class Crowd{
     f|=fem?(r()<.78?FL.LONG:FL.BUN):FL.SHORT;if(r()<(fem?(drip?.14:.05):drip?.45:.15)){f|=FL.CAP;if(f&FL.BUN)f=f&~FL.BUN|FL.LONG}if(r()<(drip?(fem?.38:.6):.12))f|=FL.GLASS;const warm=r();if(warm<(drip?(fem?.10:.22):.10))f|=FL.PUFF|FL.SLEEVE;else if(warm<(drip?(fem?.30:.62):fem?.26:.42))f|=FL.HOOD|FL.SLEEVE;else if(warm<.72)f|=FL.SLEEVE;
     if(r()<(drip?.75:.32))f|=FL.PRINT;else if(r()<.10)f|=FL.STRIPE;if(drip&&r()<.6)f|=FL.CHAIN;if(r()<(drip?.4:.14))f|=FL.BAG;else if(!drip&&!o.party&&r()<.14)f|=FL.PACK;if(fem&&!drip&&r()<.22)f|=FL.SKIRT;
     const an=o.an??A.IDLE;if(an===A.DRINK||an===A.SITCUP||o.cup)f|=FL.CUP;if(an===A.DJ)f|=FL.PHONES;f|=o.flags||0;f&=~(o.no||0);
-    const y0=o.h??this.g.surface(x,-y,0,{}).y+(o.up||0),sc=(fem?.945:1.015)*(.965+.07*r()),p={hx:x,hz:-y,x,z:-y,y:y0,a,an,ph:r(),f,sc,w:(fem?.93:1.02)*(.96+.1*r()),lit:o.lit?1:0,room:o.room,tag:o.tag,deep:o.deep,fix:!!o.fixed,h:o.h,up:o.up||0,ca:a,run:0,
+    const y0=o.h??this.g.surface(x,-y,0,{}).y+(o.up||0),sc=(fem?.945:1.015)*(.965+.07*r()),p={hx:x,hz:-y,x,z:-y,y:y0,a,an,ph:r(),f,sc,w:(fem?.93:1.02)*(.96+.1*r()),lit:o.lit?1:0,room:o.room,tag:o.tag,deep:o.deep,fix:!!o.fixed,h:o.h,up:o.up||0,ca:a,run:0,an0:an,ctx:o.loop??(o.party&&!o.fixed?[A.BOUNCE,A.HANDS,A.SWAY,A.DANCE].includes(an)?1:[A.IDLE,A.DRINK,A.CROSS,A.PHONE].includes(an)?2:0:0),
       c:[hex(o.top??pk(fem&&r()<.5?FTOP:drip?DTOP:TOPS)),hex(o.bot??pk(drip?DBOT:BOTS)),hex(pk(HAIR)),hex(pk(SKIN))]};this.L.push(p);return p}
   /** daire hâlinde sohbet eden grup */
-  ring(x,y,n,R,o={}){const L=[],a0=this.r()*6.28;for(let i=0;i<n;i++){const a=a0+i/n*6.283+(this.r()-.5)*.25,q=R*(.92+.16*this.r()),k=this.r();L.push(this.add(x+Math.cos(a)*q,y+Math.sin(a)*q,a+Math.PI+(this.r()-.5)*.5,{an:o.an??(k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE),...o,...(o.an?{}:{an:k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE})}))}return L}
+  ring(x,y,n,R,o={}){const L=[],a0=this.r()*6.28;for(let i=0;i<n;i++){const a=a0+i/n*6.283+(this.r()-.5)*.25,q=R*(.92+.16*this.r()),k=this.r();L.push(this.add(x+Math.cos(a)*q,y+Math.sin(a)*q,a+Math.PI+(this.r()-.5)*.5,{an:o.an??(k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE),...o,loop:3,...(o.an?{}:{an:k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE})}))}return L}
   /** oyuncular: konumu her kare dışarıdan verilen kişi */
   avatar(o){const p=this.add(0,0,0,{h:0,an:A.IDLE,...o,fixed:true});this.L.pop();this.L.unshift(p);p.dyn=1;p.hide=true;return p}
   /** yürüyen oyuncuyu insanların içinden geçirme */
@@ -189,7 +198,7 @@ export class Crowd{
   update(dt,cam,cars){if(!this.B)return;const mv=this.dodge(cars,dt);if(!mv&&!this.wasMv&&!this.dirty&&this.last&&this.yaw===VIEW.yaw&&Math.hypot(cam.x-this.last.x,cam.z-this.last.z)<2.5)return;this.yaw=VIEW.yaw;this.wasMv=mv;this.dirty=false;this.last={x:cam.x,z:cam.z};this.fill(cam.x,cam.z)}
   put(b,i,p){const e=b.me.instanceMatrix.array,o=i*16,away=p.x!==p.hx||p.z!==p.hz,a=away?p.ca:p.a,c=Math.cos(a)*p.sc*p.w,s=Math.sin(a)*p.sc*p.w;
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
-    const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=p.lit||(p.room||p.ind?2:0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
+    const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=p.lit||(p.room||p.ind?2:0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
   fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near||!VIEW.see(p.x,p.z,30))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
     SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true});
     BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true})}

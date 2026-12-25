@@ -91,11 +91,11 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
  void jy(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.zx=rt(p.zx,a);p+=o;n.zx=rt(n.zx,a);}
  /* yumuşak eklemler: açı eklemin çevresinde yüksekliğe göre dağılır, kumaş kırılmadan bükülür. Bacak, kalça ve üstün eteği aynı kuralı kullanır, birbirinin içinden çıkmaz.
     s: hangi bacak; iç dikişte (z=0) iki bacağın ortalaması alınır */
- void bacak(inout vec3 p,inout vec3 n,float s,vec2 L,vec2 R,float yl,float yr){
+ void bacak(inout vec3 p,inout vec3 n,float s,vec2 L,vec2 R,float yl,float yr,vec2 bu){
   float y=p.y,m=.5*(1.-smoothstep(0.,.06,abs(p.z)))*smoothstep(.775,.835,y),f=smoothstep(-.07,.07,p.x);
   vec2 q=s<0.?mix(L,R,m):mix(R,L,m); float w=1.-smoothstep(mix(.80,.865,f),mix(1.0,.985,f),y);
   jz(p,n,vec3(0.,.505,0.),q.y*(1.-smoothstep(.435,.575,y)));
-  jz(p,n,vec3(0.,.915,0.),q.x*w); jx(p,n,vec3(0.,.915,s*.092),-s*(s<0.?yl:yr)*w*(1.-2.*m));}
+  jy(p,n,vec3(0.,0.,s*.092),s*(s<0.?bu.x:bu.y)*w*(1.-2.*m)); jz(p,n,vec3(0.,.915,0.),q.x*w); jx(p,n,vec3(0.,.915,s*.092),-s*(s<0.?yl:yr)*w*(1.-2.*m));}
  float bel(float y){return smoothstep(.93,1.07,y);}
  float dirsek(float y){return 1.-smoothstep(1.095,1.215,y);}
  attribute vec4 aK;
@@ -173,9 +173,9 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
    if(up>0.){jz(p,n,vec3(0.,1.155,sd*.232),q.z*up);jy(p,n,vec3(0.,1.155,sd*.232),sd*up*((sd<0.?WL.x:WR.x)+(an>11.5&&an<12.5?1.15:0.)));}
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
   if(b>1.5&&b<2.5){jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
-  bool kum=b<1.5&&(aB.z<.5||aB.z>11.5&&aB.z<12.5),etk=aB.z>7.5&&aB.z<8.5; float y1=p.y; if(kum&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,0.,0.);
+  bool kum=b<1.5&&(aB.z<.5||aB.z>11.5&&aB.z<12.5),etk=aB.z>7.5&&aB.z<8.5; float y1=p.y; if(kum&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,0.,0.,vec2(0.));
   if(b<6.5){float t=kum||etk?bel(y1):1.; if(t>0.){jx(p,n,vec3(0.,1.,0.),T.z*t);jy(p,n,vec3(0.),T.y*t);jz(p,n,vec3(0.,.98,0.),T.x*t);}}
-  if(b>6.5){float sd=b<8.5?-1.:1.; bacak(p,n,sd,LL,LR,0.,0.);
+  if(b>6.5){float sd=b<8.5?-1.:1.; bacak(p,n,sd,LL,LR,0.,0.,vec2(0.));
    if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5&&an<24.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
   bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */

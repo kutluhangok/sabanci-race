@@ -1,6 +1,6 @@
 // Yaya: arabadan inince yürüme, koşma, zıplama, hareketler ve kamera
 import {clamp,lerp,U} from './core.js';
-import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';import {HAREKET,ALCAK,ISIRSN,adimHiz} from './anim.js';
+import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';import {HAREKET,DANS,ALCAK,ISIRSN,adimHiz} from './anim.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={studyo:[A.HIPHOP,A.DANCE,A.HIPHOP],hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
@@ -29,7 +29,7 @@ export class Walker{
     if(!best)return false;Object.assign(this,{on:true,x:best.x,z:best.z,y:best.y,vx:0,vz:0,vy:0,a:Math.atan2(best.z-car.z,best.x-car.x),yaw:car.psi,pitch:.12,em:0,look:9,cy:undefined,d:undefined,air:0});this.put();return true}
   leave(){this.on=false;if(this.ride){this.ride.on=false;this.ride=null}this.pl=null;this.fl=null;this.p.hide=true;this.w.crowd.dirty=true}
   turn(dx,dy){this.yaw=wrap(this.yaw+dx);this.pitch=clamp(this.pitch+dy,-1.05,1.15);this.look=0}
-  emote(i){if(!this.on||this.air||this.pl)return;const h=HAREKET[i-1];if(!h||this.em===i&&!h[2]){this.em=0;return}this.em=i;this.emT=h[2]||1e9;this.hs=(this.hs|0)+1;this.fl=null;this.hep=false;if(h[3])this.vx=this.vz=0;const d=(i-1)>>3;if(h[1]==='salla'||d===1||h[1]==='takla')this.w.crowd.tepki(h[1]==='salla'?0:1,this.x,this.z,9,this.y)}
+  emote(i){if(!this.on||this.air||this.pl)return;const h=HAREKET[i-1];if(!h||this.em===i&&!h[2]){this.em=0;return}this.em=i;this.emT=h[2]||1e9;this.hs=(this.hs|0)+1;this.fl=null;this.hep=false;if(h[3])this.vx=this.vz=0;if(h[1]==='salla'||i>=DANS)this.w.crowd.tepki(h[1]==='salla'?0:1,this.x,this.z,9,this.y)}
   /** k: {f,s: ileri/yan -1..1, run, jump, turn}; cars: engel olacak araçlar */
   step(dt,k,cars,snd){if(this.ride)return;const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)this.sub(dt/n,k,cars,snd);this.put()}
   sub(dt,k,cars,snd){const{col,rooms,ground:G,crowd}=this.w;this.look+=dt;if(this.hzT>0)this.hzT-=dt;if(k.turn)this.turn(k.turn*dt*2.1,0);

@@ -571,3 +571,18 @@ Kullanıcı koşuyu beğenmedi: dizler yukarı çekiliyor, kollar kalkıyordu. *
 - **Kollar:** omuzdan sallanır, dirsek yaklaşık 70-80 derece; el kalçayla göğüs arasında kalır.
 - Zıplamada kollar ve dizler daha alçak, Halay ve Tekno daha ölçülü. Kalabalığın koşusunda diz artık yere basarken değil havadayken bükülüyor (`people.js`).
 - Kare başına en büyük sıçrama 5,6 m/sn'de .41'den .22 radyana indi.
+
+## Gerçek hareket kayıtları (26 Aralık 2026)
+
+İstenen: elle yazılan danslar çiğ duruyor, halay ve zeybek kalksın, genel ve düzgün danslar gelsin; tek daire, en önemli 10 hareket yeter.
+
+- **Kaynak:** CMU hareket arşivi (mocap.cs.cmu.edu; NSF EIA-0196217). Araştırma ve ticari kullanım serbest, teşekkür notu isteniyor; not `src/mocap.js` başında ve `gelistirme.md`'de. BVH dosyaları github.com/Shriinivas/cmubvh'den. Ham dosyalar projede yok.
+- **Neden ötekiler değil:** AIST++ oyunda kullanmak için ayrı lisans istiyor, Mixamo'nun ham dosyaları açık projeye konamaz, Quaternius'un ücretsiz paketinde dans doğrulanamadı.
+- **`tools/mocap.py <bvh klasörü>`:** kaydı karakterin eklemlerine oturtur (kol ve bacak yönleri en küçük kareler), en temiz dönen aralığı kendi bulur, 30 kare/sn ve 16 bit olarak `src/mocap.js` yazar (67 KB). `numpy` ve `scipy` ister.
+- **Kayıttan gelenler:** yürüme, koşma, el sallama, gülme, Salsa, Charleston, Twist, Macarena. Yürüme ile koşma aynı fazda, hıza göre aralarında kayar; adım boyu hıza göre açılır. Ters kinematikli eski yürüyüş kalktı.
+- **Elle yazılı kalanlar:** alkış, evet, hayır, oturma, zıplama, bekleme hareketleri. Arşivin dizininde alkış ve baş sallama yok.
+- **Duruş 40 yerine 48 sayı:** uyluğun burulması (`BL`, `BR`), kalçanın yana yatması (`YT`), öne arkaya kayma (`XX`) eklendi.
+- **Tekerlek tek sayfa, 10 dilim.** Kalkanlar: halay, zeybek, robot, disko, tekno, hip-hop, dalga ve kalan tepkiler. Müzik akışındaki danslar da kayıttan oynar. Hareket numaraları değişti: odadaki herkes aynı sürümde olmalı.
+- **Kalabalık değişmedi:** onların dansları hâlâ `people.js` içindeki formüllerle.
+
+**Kayıt eklemek:** BVH'yi klasöre koy, `tools/mocap.py` sonundaki listeye aralığıyla yaz, çalıştır, `HAREKET` listesine `k:ad` olarak ekle.

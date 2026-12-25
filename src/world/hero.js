@@ -211,7 +211,7 @@ function baski(){const N=256,c=document.createElement('canvas');c.width=N*8;c.he
   goz(7,()=>{P([-66,-22],[-62,-92],[-18,-56]);P([66,-22],[62,-92],[18,-56]);g.beginPath();g.ellipse(0,8,74,66,0,0,7);g.fill();g.globalCompositeOperation='destination-out';for(const x of[-28,28]){g.beginPath();g.ellipse(x,-4,9,14,0,0,7);g.fill()}P([-9,20],[9,20],[0,31]);g.lineWidth=5;g.beginPath();g.moveTo(0,30);g.quadraticCurveTo(-10,46,-22,38);g.moveTo(0,30);g.quadraticCurveTo(10,46,22,38);for(const s of[-1,1]){g.moveTo(s*40,22);g.lineTo(s*92,14);g.moveTo(s*40,32);g.lineTo(s*90,38)}g.stroke()});
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 
-// Oyuncunun duruşu shader'da hesaplanmaz: anim.js'in ürettiği sayılar dokudan okunur (satır: kişi, 10 göz)
+// Oyuncunun duruşu shader'da hesaplanmaz: anim.js'in ürettiği sayılar dokudan okunur (satır: kişi, 12 göz)
 const SATIR=32,GOZEN=N/4,poz=new Float32Array(N*SATIR),tPoz=new THREE.DataTexture(poz,GOZEN,SATIR,THREE.RGBAFormat,THREE.FloatType);tPoz.minFilter=tPoz.magFilter=THREE.NearestFilter;tPoz.needsUpdate=true;
 const PU={tPoz:{value:tPoz}};
 const ORTAK=()=>COMMON.slice(0,COMMON.indexOf(' attribute vec4 aK;'))+`uniform highp sampler2D tPoz;
@@ -224,7 +224,7 @@ const ORTAK=()=>COMMON.slice(0,COMMON.indexOf(' attribute vec4 aK;'))+`uniform h
   jz(p,n,vec3(0.,.505,0.),d*(1.-smoothstep(.40,.60,y))); jz(p,n,vec3(0.,.915,0.),q.x*w);
   jx(p,n,vec3(0.,.915,0.),(mix(yl,-yr,k))*w);}
  void pose(inout vec3 p,inout vec3 n){
-  float b=aB.x; vec4 a0=pz(0),a1=pz(1),a2=pz(2),a3=pz(3),a4=pz(4),a5=pz(5),a6=pz(6),a7=pz(7),a8=pz(8),a9=pz(9);
+  float b=aB.x; vec4 a0=pz(0),a1=pz(1),a2=pz(2),a3=pz(3),a4=pz(4),a5=pz(5),a6=pz(6),a7=pz(7),a8=pz(8),a9=pz(9),a10=pz(10);
   if(aB.z>24.5&&aB.z<25.5&&a9.z<.5){p=vec3(0.,-9.,0.);return;}
   vec3 T=a0.xyz,H=vec3(a0.w,a1.x,a5.w),AL=a1.yzw,AR=a2.xyz,RO=a4.xyz,WL=a5.xyz,WR=a6.xyz; vec2 LL=a3.xy,LR=a3.zw; float gl=a2.w,gr=a4.w,sit=a6.w,bi=a7.w;
   if(bi>.001&&aB.z>17.5&&aB.z<21.5){float z0=aB.z<18.5?.098:aB.z<19.5?.070:aB.z<20.5?.106:.127,z1=aB.z<19.5?.224:.232; float k=mix(z0,z1,bi)+.006*sin(p.x*150.+p.y*110.); if(p.z<k){p.z=k;n=vec3(0.,0.,-1.);}}
@@ -237,12 +237,12 @@ const ORTAK=()=>COMMON.slice(0,COMMON.indexOf(' attribute vec4 aK;'))+`uniform h
    if(up>0.){jz(p,n,vec3(0.,1.155,sd*.232),q.z*up);jy(p,n,vec3(0.,1.155,sd*.232),sd*up*((sd<0.?WL.x:WR.x)+1.15*a7.x));}
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
   if(b>1.5&&b<2.5){p=(p-vec3(0.,1.49,0.))*1.07+vec3(0.,1.49,0.);jx(p,n,vec3(0.,1.52,0.),H.z);jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
-  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; float y1=p.y; if(b<1.5&&aB.z<.5&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,a8.z,a8.w); if(et&&y1<1.)etek(p,n,LL,LR,a8.z,a8.w);
+  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; float y1=p.y; if(b<1.5&&aB.z<.5&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,a8.z,a8.w,a10.xy); if(et&&y1<1.)etek(p,n,LL,LR,a8.z,a8.w);
   if(b<6.5){float t=b<1.5&&aB.z<27.5?bel(y1):1.; if(t>0.){jx(p,n,vec3(0.,1.,0.),T.z*t);jy(p,n,vec3(0.),T.y*t);jz(p,n,vec3(0.,.98,0.),T.x*t);}}
   if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(p.y<.16)jz(p,n,vec3(-.006,.085,sd*.10),(sd<0.?a8.x:a8.y)*(1.-smoothstep(.075,.150,p.y)));
-   bacak(p,n,sd,LL,LR,a8.z,a8.w);p.z-=RO.y*a7.z*clamp((.9-p.y)/.9,0.,1.);}
-  if(abs(a9.x)>.0001){p.y-=.915;p.xy=rt(p.xy,a9.x);n.xy=rt(n.xy,a9.x);p.y+=.915;}
-  p.x+=a9.y; jy(p,n,vec3(0.),RO.z); p.y+=RO.x; p.z+=RO.y;
+   bacak(p,n,sd,LL,LR,a8.z,a8.w,a10.xy);p.z-=RO.y*a7.z*clamp((.9-p.y)/.9,0.,1.);}
+  if(abs(a9.x)+abs(a10.z)>.0001){p.y-=.915;p.yz=rt(p.yz,a10.z);n.yz=rt(n.yz,a10.z);p.xy=rt(p.xy,a9.x);n.xy=rt(n.xy,a9.x);p.y+=.915;}
+  p.x+=a9.y; jy(p,n,vec3(0.),RO.z); p.x+=a10.w; p.y+=RO.x; p.z+=RO.y;
  }`;
 function mal(){return patch(new THREE.MeshStandardMaterial({roughness:.85}),{key:'hero',uniforms:{tBaski:{value:baski()},...PU},
   v:[['#include <common>','#include <common>\nattribute vec4 aK; attribute vec4 aD; varying vec4 vK; flat varying vec4 vD;\n'+ORTAK()],['#include <beginnormal_vertex>',BODY.replace('PN','normal')+'\nvec3 objectNormal=pN; vP=position; vS=aS; vS.y=fract(aS.y); vCol=aC; vD=aD; vK=aK; vM=aB.y+aB.x*64.;'],['#include <begin_vertex>','vec3 transformed=pP;']],

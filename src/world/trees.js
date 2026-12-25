@@ -120,25 +120,26 @@ export class Forest{
     const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};F.b.customDepthMaterial=dm;
     this.kinds[k]={K,list,L,F,sh,map,lm,bm,dm};
   }
-  /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer */
+  /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer: her tür dört yandan, 2x2 tek dokuda */
   bakeImpostors(ren){
     const S=PHONE?256:512,scene=new THREE.Scene(),old=ren.getClearColor(new THREE.Color()).clone(),oa=ren.getClearAlpha();
     for(const k in this.kinds){const o=this.kinds[k],K=o.K,h=K.h*1.12,w=Math.max(K.r*2.9,h*.55);
-      const rt=new THREE.WebGLRenderTarget(S,S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:4});
+      const rt=new THREE.WebGLRenderTarget(S*2,S*2,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:4});
       const g=new THREE.Group(),lf=new THREE.ShaderMaterial({uniforms:{t:{value:o.map}},vertexShader:'attribute vec4 color;varying vec2 u;varying vec3 c;void main(){u=uv;c=color.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;varying vec3 c;void main(){vec4 q=texture2D(t,u);if(q.a<.4)discard;gl_FragColor=vec4(q.rgb*c*1.25,1.);}',side:THREE.DoubleSide});
       const t=makeTree(K,0,7);g.add(new THREE.Mesh(t.leaf,lf),new THREE.Mesh(t.bark,new THREE.MeshBasicMaterial({color:0x3a3026})));scene.clear();scene.add(g);
       const cam=new THREE.OrthographicCamera(-w/2,w/2,h,-.0,.1,60);cam.position.set(0,0,30);cam.updateMatrixWorld();
-      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x553344:k==='pine'||k==='fir'?0x0c140a:0x16220a,0);ren.clear();ren.render(scene,cam);ren.setRenderTarget(null);
+      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x9a6a82:k==='pine'||k==='fir'?0x22331c:0x35501a,0);ren.clear();const ac=ren.autoClear;ren.autoClear=false;for(let v=0;v<4;v++){g.rotation.y=v*Math.PI/2;rt.viewport.set(v%2*S,(v>>1)*S,S,S);ren.setRenderTarget(rt);ren.render(scene,cam)}ren.autoClear=ac;rt.viewport.set(0,0,S*2,S*2);ren.setRenderTarget(null);
       const ge=new THREE.PlaneGeometry(w,h);ge.translate(0,h/2,0);
       const mat=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.35}),{key:'imp',
         v:[['#include <common>','#include <common>\nvarying float vT;'],
           ['#include <beginnormal_vertex>',`vec3 ipos=(modelMatrix*vec4(vec3(instanceMatrix[3]),1.)).xyz; vec2 tc=normalize(cameraPosition.xz-ipos.xz); if(isOrthographic) tc=normalize(vec2(viewMatrix[0][2],viewMatrix[2][2])+1e-5); vec3 bR=vec3(tc.y,0.,-tc.x); vec3 bF=vec3(tc.x,0.,tc.y);
-            vec3 objectNormal=normalize(bR*(uv.x-.5)*2.2+vec3(0.,(uv.y-.45)*1.4+.25,0.)+bF*.55); vT=.8+.4*fract(ipos.x*7.31+ipos.z*3.77);`],
+            vec3 objectNormal=normalize(bR*(uv.x-.5)*1.5+vec3(0.,(uv.y-.45)*1.4+.3,0.)+bF*.6); vT=.8+.4*fract(ipos.x*7.31+ipos.z*3.77);`],
           ['#include <defaultnormal_vertex>','vec3 transformedNormal=normalize((viewMatrix*vec4(objectNormal,0.)).xyz);'],
-          ['#include <begin_vertex>','vec3 transformed=bR*position.x+vec3(0.,position.y,0.);'],
+          ['#include <begin_vertex>',`vec3 rn=fract(ipos.x*vec3(.371,.713,.129)+ipos.z*vec3(.617,.233,.891)); vec3 transformed=bR*position.x*(.86+.28*rn.z)+vec3(0.,position.y*(.94+.12*rn.y),0.);
+            {vec2 q=uv; if(rn.y>.5)q.x=1.-q.x; float vi=floor(rn.x*4.); vMapUv=(q+vec2(mod(vi,2.),floor(vi*.5)))*.5;}`],
           ['#include <project_vertex>','float isc=length(instanceMatrix[1].xyz); vec4 mvPosition=viewMatrix*vec4(ipos+transformed*isc,1.); gl_Position=projectionMatrix*mvPosition;'],
           ['#include <worldpos_vertex>','vec4 worldPosition=vec4(ipos+transformed*isc,1.);']],
-        f:[['#include <common>','#include <common>\nvarying float vT;'],['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vT*1.2; diffuseColor.a=clamp((diffuseColor.a-.35)/max(fwidth(diffuseColor.a),.0001)+.85,0.,1.);'],
+        f:[['#include <common>','#include <common>\nvarying float vT;'],['#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv,.4); /* bir kademe yumuşak: uzakta keskin durmasın */\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.85)*vT*1.75; diffuseColor.a=clamp((diffuseColor.a-.35)/max(fwidth(diffuseColor.a)*1.6,.0001)+.6,0.,1.);'],
           ['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
       mat.alphaToCoverage=true;const me=new THREE.InstancedMesh(ge,mat,o.list.length);me.count=0;me.frustumCulled=false;me.receiveShadow=true;me.userData.imp=1;this.scene.add(me);o.imp=me;
       // dört yana bölünmüş sabit uzak ağaçlar

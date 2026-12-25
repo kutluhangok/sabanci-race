@@ -6,9 +6,9 @@ import {U,rng} from '../core.js';
 import {PHONE,FILES} from '../device.js';
 
 export const SKIES={
-  day:{file:'sky/day.hdr',u:.59497,el:47.9,sun:0xfff1dc,int:3.6,env:.95,bg:.95,ground:[.21,.23,.15],fog:[.60,.72,.88],dens:.00042,glow:[.22,.18,.1],exp:1.12,lit:0},
-  sunset:{file:'sky/sunset.hdr',u:.59985,el:9.5,sun:0xffa65c,int:3.9,env:.95,bg:.85,ground:[.20,.165,.12],fog:[.80,.62,.52],dens:.00062,glow:[1.5,.62,.18],exp:.95,lit:1},
-  night:{gen:1,u:.62,el:38,sun:0xa9c2ff,int:.62,env:1,bg:1,ground:[.030,.034,.042],fog:[.030,.042,.075],dens:.00055,glow:[.02,.03,.05],exp:1.5,lit:1},
+  day:{file:'sky/day.hdr',u:.59497,el:47.9,sun:0xfff1dc,int:3.6,env:.95,bg:.95,ground:[.21,.23,.15],fog:[.60,.72,.88],dens:.00042,haze:.00073,glow:[.22,.18,.1],exp:1.12,lit:0},
+  sunset:{file:'sky/sunset.hdr',u:.59985,el:9.5,sun:0xffa65c,int:3.9,env:.95,bg:.85,ground:[.20,.165,.12],fog:[.80,.62,.52],dens:.00062,haze:.0009,glow:[1.5,.62,.18],exp:.95,lit:1},
+  night:{gen:1,u:.62,el:38,sun:0xa9c2ff,int:.62,env:1,bg:1,ground:[.030,.034,.042],fog:[.030,.042,.075],dens:.00055,haze:.0008,glow:[.02,.03,.05],exp:1.5,lit:1},
 };
 /** gece göğü: yıldızlar, ay ve ufuktaki şehir ışıkları burada hesaplanır */
 function nightSky(K){const w=2048,h=1024,H=THREE.DataUtils.toHalfFloat,d=new Uint16Array(w*h*4),r=rng(1923),f=new Float32Array(w*h*3);
@@ -42,8 +42,10 @@ export class Sky{
       c=this.cache[key]={bg,rt,cb,env,dir:new THREE.Vector3(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el))}}
     const s=this.scene,o=!PHONE&&!K.gen&&name+(small?'-b':'-k');s.background=c.bg;s.environment=c.env;s.environmentIntensity=K.env;s.backgroundIntensity=K.bg;
     this.sun.position.copy(c.dir).multiplyScalar(100);this.sun.color.set(K.sun);this.sun.intensity=K.int;U.uSunDir.value.copy(c.dir);U.uSunCol.value.set(K.sun).multiplyScalar(K.int);
-    s.fog.color.setRGB(...K.fog);s.fog.density=K.dens;U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit;this.K=K;this.name=name;if(o&&this.cache[o]){this.cache[o].bg.dispose();this.cache[o].rt.dispose();delete this.cache[o]} // aynı göğün öbür boyu bellekte kalmasın
+    s.fog.color.setRGB(...K.fog);this.K=K;this.setHaze(this.haze);U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit;this.name=name;if(o&&this.cache[o]){this.cache[o].bg.dispose();this.cache[o].rt.dispose();delete this.cache[o]} // aynı göğün öbür boyu bellekte kalmasın
   }
+  /** uzak pus: menüden kapatılınca yalnız eski, çok hafif pus kalır */
+  setHaze(on){this.haze=on;if(this.K)this.scene.fog.density=on?this.K.haze:this.K.dens}
   bakeFar(forest,size=PHONE?3072:6144){
     const ren=this.ren,d=U.uSunDir.value,cx=-100,cz=-360,R=1180;
     const cam=new THREE.OrthographicCamera(-R,R,R,-R,1,3600);cam.position.set(cx,30,cz).addScaledVector(d,1800);cam.lookAt(cx,30,cz);cam.updateMatrixWorld();cam.updateProjectionMatrix();this.lite?.before(cam);

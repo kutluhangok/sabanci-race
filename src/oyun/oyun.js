@@ -11,6 +11,7 @@ export const DERS=[
  ['sinav','FIN 101','Final sınavı',4,'Arka sırada boş bir yer var.','FENS'],
  ['kayit','REG 100','Ders kaydı',3,'Kontenjan 2, bekleyen 400.','Bilgi Merkezi'],
  ['kahve','BAR 115','Barista vardiyası',3,'Tezgâhın öbür tarafı hiç boş kalmaz.','Starbucks'],
+ ['tepsi','YMK 105','Tepsi taşıma',2,'Dört kap, bir tepsi, yüz kişi.','Yemekhane'],
  ['kafa','PS 120','Kafa topu',3,'Merdiveni çık, kolu al.','Piazza'],
  ['penalti','FUT 130','Penaltılar',3,'On bir adım, bir kaleci.','Halı saha'],
  ['dans','DNS 140','Dans kapışması',3,'Ekip hep orada, sıra sana gelsin.','Gösteri Merkezi'],

@@ -6,6 +6,7 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   const ek=(id,u,v,r,t,fn,o={})=>{const R=oda(id),p=ic(R,u,v);acts.add({x:p[0],y:p[1],...(v>0?{h:R.y}:{}),r,t,ok:bos,fn,...o})};
   ek('ic',3.1,5.4,2,'ders kaydına gir',()=>h.oyun('kayit'));
   ek('sbux',-5.6,2.3,1.5,'tezgâha geç, vardiyaya başla',()=>h.oyun('kahve'));
+  ek('dine',0,5,1.8,'tepsiyi al, masaya yürü',()=>h.oyun('tepsi'));
   ek('sgm',0,-12,3.4,'dans kapışmasına katıl',()=>h.oyun('dans','hiphop'));
   ek('b2',0,2.4,1.7,'alarmı kapat, derse koş',()=>h.gorev('yetis'));
   ek('kopuklu',0,2.4,1.7,'paketleri al, kuryeliğe çık',()=>h.gorev('kurye'));

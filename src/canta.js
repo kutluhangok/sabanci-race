@@ -10,7 +10,7 @@ const T=k=>k===FL.CUP?['bardak',95,KAHVE,1]:k===FL.CAN?['kutu',45,SU,1]:k===FL.S
 export function bilgi([n,k]){const t=T(k),f=F[n]||[],su=['Limonata','Kola','Soğuk içecek','Çay','Demleme Çay'].includes(n);return{n,k,simge:n==='Çikolata'?'cikolata':t[0],fiyat:f[0]??t[1],etki:f[1]||(su?(/Çay/.test(n)?CAY:SU):t[2]),icilir:t[3]}}
 export const etkiYazi=e=>`Koşu %${Math.round((e[0]-1)*100)} hızlı, ${e[1]} sn`;
 /** kayıttan okunan çanta: bozuk satır boş göz olur */
-export const cantaOku=a=>Array.from({length:GOZ},(_,i)=>{const q=Array.isArray(a)?a[i]:null;return Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<40&&Number.isInteger(q[1])?[q[0],q[1]]:null});
+export const cantaOku=a=>Array.from({length:GOZ},(_,i)=>{const q=Array.isArray(a)?a[i]:null;return Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<40&&Number.isInteger(q[1])?q[2]>0&&q[2]<9?[q[0],q[1],q[2]|0]:[q[0],q[1]]:null});
 /** hatıralar bulunan yerlerden gelir (store 'seen'); göz kaplamaz, kaybolmaz */
 export const HATIRA=[['AmfiBank (AB)','Amfi bileti'],['Gizli göl','Göl taşı'],['Bulldog','Bulldog rozeti'],['Do you want more?','Duvar çıkartması'],['Kule','Kule kartpostalı'],['Göl balkonu','Kozalak'],['Helikopter pisti','Pervane anahtarlığı'],['Orman yolu','Kuru yaprak']];
 const s=(d,x='')=>`<svg viewBox="0 0 48 48" aria-hidden="true">${d}${x}</svg>`,p=(c,d)=>`<path fill="${c}" d="${d}"/>`;

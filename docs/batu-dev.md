@@ -519,3 +519,34 @@ Harita dosyalarına ve bina, zemin koduna dokunulmadı. Ayarlar tek tabloda: `st
 | Festival | 714 / 1960 → 474 / 1164 | 725 / 2021 → 611 / 1699 | 875 / 2389 → 811 / 2154 |
 
 Yansıma küpü 3 karede bir çizildiği için "Dengeli" sayıları kareye göre oynar. Kare süresi: "Hızlı" 7,3-9,8 ms'den 4,5-6,7 ms'ye (iki tur, ısınma sayılmadan), "Dengeli" 12,1-14,4'ten 9,4-10,9'a (tek tur), "Yüksek"te fark ölçüm oynaklığı içinde. Intel kartta ve gerçek telefonda ölçülmedi.
+
+## Animasyonlar, hareket tekerleği ve yaşayan kampüs (26 Aralık 2026)
+
+İstenen: emoji yok; danslar, alkış, "evet", "hayır, olmaz" gibi hareketler bir tekerlekten seçilsin; duruşlar doğal, koşma ve zıplama arcade kalsın.
+
+### Oyuncu (`src/anim.js`)
+
+- **Duruş işlemcide hesaplanır**, 40 sayı olarak küçük bir dokuya yazılır (`tPoz`, oyuncu başına bir satır), `hero.js` oradan okur. En çok birkaç oyuncu olduğu için ucuz: kişi başı karede yaklaşık 5 µs. Kalabalık eski ucuz yöntemde kaldı.
+- **Geçişler:** yeni harekete geçince eski duruşla aradaki fark sönümlenir, duruş bir karede sıçramaz.
+- **Yürüme ve koşma:** adım boyu ve temposu gerçek hızdan gelir, ayak yerde kaymaz (iki kemikli ters kinematik). Zıplama kalkış, havada, iniş olarak ayrıldı. Uzun durunca saate bakma, etrafa bakma gibi küçük hareketler gelir.
+- **Diz yumuşatması (`YUM`) yalnız yürürken ve koşarken açık.** Her yerde açıkken karakter dizleri bükük duruyordu.
+- `src/world/durus.js` yalnız sabitleri taşır: `people.js`, `hero.js` ve `anim.js` birbirini çağırdığı için geliştirme sunucusunda açılış çöküyordu.
+
+**Hareket eklemek:** `F` içine duruş işlevi yaz, `HAREKET` listesine `[ad, işlev, süre (0: yürüyene kadar), bütün beden mi, eski duruş]` ekle. Sayfa başına 8 yer var. Ağ biçimi 31 harekete kadar yer ayırır (`hareketKod`).
+
+### Tekerlek (`src/game/teker.js`)
+
+Yayayken **G** basılı tutulur, fareyle seçilir, bırakınca oynar; fare tekerleği sayfa değiştirir, kısa dokunuş son hareketi yineler. Dokunmatikte "Hareket" düğmesi, oyun kolunda R1 ve sağ çubuk. Sayı tuşları kalktı. Arabadayken G eskisi gibi haritayı açar.
+
+### Yeme ve içme
+
+Eldeki şey sol tıkla (dokunmatikte "Ye, iç") lokma lokma biter, yürürken de olur, koşarken olmaz. Her lokmada yiyecek küçülür, koşu hızı lokma başına gelir. Kalan lokma çantada saklanır.
+
+### Kampüstekiler (`src/world/people.js`)
+
+- **Yürüyenler:** `yollar()` haritadaki yaya yollarından ağ kurar, duvara değen parçaları almaz. 26 kişi (telefonda 10, gece yarısı kadar) hep oyuncunun çevresinde tutulur, görünmeyen yerde yeniden başlar. Yürüyüş temposu ve kol salınımı kişiye göre değişir. Oyuncular arasında eşitlenmez: herkes kendi yürüyenlerini görür.
+- **Sohbet grupları:** sırayla biri konuşur, ötekiler ona bakar, başını sallar ya da birlikte güler.
+- **Tepkiler (`tepki`):** yakındaki oyuncuya bir süre bakarlar, el sallayana karşılık verirler, dansı alkışlarlar, korna ve çarpmada irkilirler. Bilgi `aK` adlı dört sayıyla gider.
+- **Yük:** yalnız yürüyen ve tepki verenler yenilenir (`tazele`), bütün kalabalık her kare taranmaz. Kare başına yaklaşık 0,5 ms işlemci; dönüşümlü ölçümde FPS değişmedi (yeni 31,7 ve 30, eski 28,6 ve 30; o sırada bilgisayarda Blender da çalışıyordu).
+
+**Denenen:** 24 hareket ve yiyecekler tek tek görüntüyle, kare başına duruş sıçraması sayıyla, 30 saniyede 26 yürüyenden takılan olmadı, iki oyunculu odada hareket ve lokma karşıya geçti, dokunmatik düzen. **Denenmeyen:** gerçek telefon, gerçek oyun kolu, Intel kart. Arabaya binme ve inme animasyonu yapılmadı.

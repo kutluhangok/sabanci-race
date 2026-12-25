@@ -1,6 +1,7 @@
 // Sırt çantası ve dükkân ekranı. Harita gibi açılır: S.map=2 iken oyun girdileri kapalıdır.
 import '../canta.css';
 import {PHONE} from '../device.js';
+import {FL} from '../world/people.js';
 import {OPT,oku,ilk,yaz,giydir} from '../karakter.js';
 import {GOZ,HATIRA,SIMGE,bilgi,cantaOku,etkiYazi} from '../canta.js';
 import {bakiye,islem,tl} from '../para.js';
@@ -21,12 +22,16 @@ export const kapat=()=>{if(kok)kok.hidden=true};
 /** yenen, içilen şeyin etkisi; elde bitince de çalışır */
 export function ye(q){const b=bilgi([q.n,q.k]);foot.hiz(...b.etki);ui.msg(b.icilir?'Afiyet olsun':'Karnın doydu',etkiYazi(b.etki),2.2)}
 foot.done=ye;
+/** her lokma: koşu etkisi pay pay gelir */
+foot.lokma=(q,n)=>{const b=bilgi([q.n,q.k]);snd.lokma?.(b.icilir);foot.hiz(b.etki[0],b.etki[1]/n,b.etki[1]);if(!q.kal)ui.msg(b.icilir?'Afiyet olsun':'Karnın doydu',etkiYazi(b.etki),2.2)};
+const eldeki=o=>o.kal>0?[o.n,o.k,o.kal]:[o.n,o.k];
+const ver=e=>foot.give(e[0],e[1],55,e[2]);
 function koy(e){const a=L(),i=a.indexOf(null);if(i<0)return false;a[i]=e;store.set('canta',a);return true}
 function al(e){const b=bilgi(e),p=para();if(p<b.fiyat)return;if(cantali()&&koy([b.n,b.k]));else if(!foot.item&&foot.on)foot.give(b.n,b.k);else return;islem(store,b.n,-b.fiyat);snd.beep(980,.07);setTimeout(()=>snd.beep(1310,.09),90);ciz()}
 const EL={
-  eline(i){const a=L(),e=a[i],o=foot.item;a[i]=o?[o.n,o.k]:null;store.set('canta',a);foot.give(...e);sec='el'},
-  ye(i){const a=L(),e=i==='el'?[foot.item.n,foot.item.k]:a[i];if(i==='el')foot.item=null;else{a[i]=null;store.set('canta',a)}sec=null;ye({n:e[0],k:e[1]})},
-  koy(){if(koy([foot.item.n,foot.item.k])){foot.item=null;sec=null}},
+  eline(i){const a=L(),e=a[i],o=foot.item;a[i]=o?eldeki(o):null;store.set('canta',a);ver(e);sec='el'},
+  ye(i){if(foot.on&&!S.pas&&(i==='el'?foot.item.k:L()[i][1])!==FL.BAGP){if(i!=='el')EL.eline(i);cantaAc(false);foot.isT=9;foot.isir(true);foot.hep=true;return}const a=L(),e=i==='el'?[foot.item.n,foot.item.k]:a[i];if(i==='el')foot.item=null;else{a[i]=null;store.set('canta',a)}sec=null;ye({n:e[0],k:e[1]})},
+  koy(){if(koy(eldeki(foot.item))){foot.item=null;sec=null}},
   at(i){if(i==='el')foot.item=null;else{const a=L();a[i]=null;store.set('canta',a)}sec=null}};
 function ciz(){if(!kok){kok=document.createElement('section');kok.id='cnt';kok.hidden=true;document.body.append(kok);kok.onclick=e=>{if(e.target===kok)cantaAc(false)}}
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},ik=(k,c='ik')=>{const e=el('span',c);e.innerHTML=SIMGE[k];return e};

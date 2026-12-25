@@ -4,7 +4,7 @@ let depo=null;
 /** ses kanalları: anahtar, ad */
 export const SESLER=[['ana','Genel'],['motor','Motor'],['muzik','Müzik ve radyo'],['efekt','Efektler']];
 /** değiştirilebilen tuşlar: asıl kod, ne yaptığı. Oklar, Esc ve 1-4 sabittir */
-export const TUSLAR=[['KeyW','Gaz, ileri yürü'],['KeyS','Fren, geri yürü'],['KeyA','Sola'],['KeyD','Sağa'],['Space','El freni, zıpla'],['ShiftLeft','Koş'],['KeyE','Etkileşim'],['KeyF','Arabaya bin, in'],['KeyT','Arabayı getir'],['KeyV','Kamera'],['KeyC','Arkaya bak'],['KeyR','Yola dön'],['KeyQ','Radyo'],['KeyH','Korna'],['KeyM','Harita'],['KeyB','Çanta'],['KeyX','Telefon, araç ekranı'],['KeyN','Sesi aç, kapat']];
+export const TUSLAR=[['KeyW','Gaz, ileri yürü'],['KeyS','Fren, geri yürü'],['KeyA','Sola'],['KeyD','Sağa'],['Space','El freni, zıpla'],['ShiftLeft','Koş'],['KeyE','Etkileşim'],['KeyF','Arabaya bin, in'],['KeyT','Arabayı getir'],['KeyG','Hareket tekerleği'],['KeyV','Kamera'],['KeyC','Arkaya bak'],['KeyR','Yola dön'],['KeyQ','Radyo'],['KeyH','Korna'],['KeyM','Harita'],['KeyB','Çanta'],['KeyX','Telefon, araç ekranı'],['KeyN','Sesi aç, kapat']];
 const SABIT=/^(Escape|Enter|NumpadEnter|Arrow\w+|Digit[1-4]|Tab|F\d+|Meta\w+|Alt\w+|Control\w+)$/;
 let REV=new Map();
 const kur=()=>{REV=new Map(Object.entries(AY.tus).map(([a,f])=>[f,a]))};

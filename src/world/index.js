@@ -14,6 +14,7 @@ export async function loadWorld(ren,scene,sky,progress=()=>{}){
   progress(.55,'Ağaçlar dikiliyor');await tick();w.forest=new Forest(scene,m,G);for(const t of w.forest.solid)col.circle(...t);buildHedges(scene,m,G);w.grass=new Grass(scene,G);
   progress(.68,'Çizgiler, lambalar, çitler');await tick();w.spots=buildSpots(scene,m,G,col,w.bld);w.crowd=w.spots.crowd;w.rooms=w.spots.rooms;buildProps(scene,m,G,col);
   const[cx,cy,R]=m.roundabout;for(let i=0;i<20;i++){const a=i/20*6.2832,b=(i+1)/20*6.2832,q=R-7.4;col.seg(cx+Math.cos(a)*q,-cy+Math.sin(a)*q,cx+Math.cos(b)*q,-cy+Math.sin(b)*q)}
+  w.crowd.col=col;w.crowd.yollar(m,col);
   progress(.75,'Gökyüzü yükleniyor');await tick();w.sky=new Sky(ren,scene);await w.sky.set(sky);w.lite=new Lite(ren,scene,w);if(PHONE)w.lite.pack();
   return w;
 }

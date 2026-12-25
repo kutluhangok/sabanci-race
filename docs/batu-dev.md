@@ -655,4 +655,10 @@ Kare süresi, `?harita=eski` / yeni (bütün parçalar), FENS ve FMAN çevresind
 
 Kare süresi, `?harita=eski` / yeni, altı nokta, iki tur: Intel UHD 630 35,6 ve 34,8 / 35,7 ve 35,7 ms. GTX 1050 Ti ölçümü kullanılamadı: bilgisayar başka işlerle meşguldü, aynı görüntü 15 ile 56 ms arasında oynadı.
 
-**Sırada:** zemin, yollar ve GPS.
+### Beşinci parça: yaya GPS'i
+
+- **Ne değişti:** yürürken GPS artık araba yollarını değil kaldırımları, yaya yollarını, geçitleri ve merdivenleri izler (`Nav.yuru`, `src/nav.js`). Arabada eskisi gibi. Ağ Blender haritasından gelir: `public/m/yaya.z`, 26 KB, açılıştan sonra iner; inmezse yaya da araba yollarını izler. `?harita=eski` eskisini gösterir.
+- **Ölçüm:** ağın her parçası oyundaki duvarlara karşı iki yönde yürütüldü, takılan 43 parça çıkarıldı (3237 -> 3194). Batıdaki yurtlardan 78 hedefe tarif baştan sona yürütüldü, 76'sı takılmadan vardı. Rota hesabı 0,9 ms.
+- **Bilinen eksik:** FASS ve stüdyo kapısında yol ağı kapıya kadar gelmiyor, son 5-15 m düz çizgi duvara değiyor. Opet, göl ve SU Tekel çevresinde yaya ağı yok, orada araba yolu çizilir.
+
+**Sırada:** zemin ve yollar.

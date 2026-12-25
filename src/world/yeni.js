@@ -2,7 +2,7 @@
 // Kapı ve vitrin boşluklarını, dokuları ve camı oyunun ortak yolu verir (buildings.js). ?harita=eski: hiçbiri, ?harita=yeni: hazır olmayanlar da.
 import {unzip} from '../device.js';
 /** açık: herkes görür. Yeni parça önce false ile eklenir, ?harita=yeni ile karşılaştırılır */
-export const PARCA={yurt:true,akademik:true,merkez:true,gecit:true,arac:true,bitki:true};
+export const PARCA={yurt:true,akademik:true,merkez:true,gecit:true,arac:true,bitki:true,yol:true};
 const SEC=new URLSearchParams(globalThis.location?.search||'').get('harita');
 export const acik=p=>SEC==='eski'?false:SEC==='yeni'||!!PARCA[p];
 // malzeme -> [renk, doku katmanı]: 1 tuğla, 2 sıva, 3 kiremit, 4 düz (buildings.js L)

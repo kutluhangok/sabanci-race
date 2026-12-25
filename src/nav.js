@@ -1,10 +1,15 @@
 // Yol ağı: en yakın yol, navigasyon rotası, harita resmi
-import {clamp,segDist} from './core.js';
+import {clamp,segDist} from './core.js';import {unzip} from './device.js';import {acik} from './world/yeni.js';
 export class Nav{
-  constructor(m,far,south){this.m=m;this.far=far;this.S=south;this.N=m.nodes;this.E=m.edges;if(south)this.join(south.d,m.box[1]);const A=this.A=this.N.map(()=>[]);for(const[a,b,d,o]of this.E){const l=Math.hypot(this.N[a][0]-this.N[b][0],this.N[a][1]-this.N[b][1]),c=l*(d?1.6:1);A[a].push([b,c]);A[b].push([a,o?c*9:c])}
+  constructor(m,far,south){this.m=m;this.far=far;this.S=south;this.N=m.nodes;this.E=m.edges;if(south)this.join(south.d,m.box[1]);this.bagla();this.map=this.draw();this.yayaYukle()}
+  /** komşuluk listesi ve en büyük bağlı parça */
+  bagla(){const A=this.A=this.N.map(()=>[]);for(const[a,b,d,o]of this.E){const l=Math.hypot(this.N[a][0]-this.N[b][0],this.N[a][1]-this.N[b][1]),c=l*(d?1.6:1);A[a].push([b,c]);A[b].push([a,o?c*9:c])}
     // en büyük bağlı parça: kopuk yollara rota çizme
-    const g=new Int32Array(this.N.length).fill(-1);let best=0,bn=0,k=0;for(let i=0;i<g.length;i++){if(g[i]>=0)continue;let n=0;const st=[i];g[i]=k;while(st.length){const u=st.pop();n++;for(const[v]of A[u])if(g[v]<0){g[v]=k;st.push(v)}}if(n>bn){bn=n;best=k}k++}this.ok=i=>g[i]===best;
-    this.map=this.draw()}
+    const g=new Int32Array(this.N.length).fill(-1);let best=0,bn=0,k=0;for(let i=0;i<g.length;i++){if(g[i]>=0)continue;let n=0;const st=[i];g[i]=k;while(st.length){const u=st.pop();n++;for(const[v]of A[u])if(g[v]<0){g[v]=k;st.push(v)}}if(n>bn){bn=n;best=k}k++}this.ok=i=>g[i]===best}
+  /** yayanın yol ağı (public/m/yaya.z, Blender haritasından): kaldırım, yaya yolu, geçit, merdiven. İnmezse yaya da araba yollarını izler */
+  async yayaYukle(){if(!acik('yol'))return;const b=await unzip('m/yaya.z');if(!b)return;const{n,e}=JSON.parse(new TextDecoder().decode(b)),y=Object.create(Nav.prototype);y.N=[];y.E=[];for(let i=0;i<n.length;i+=2)y.N.push([n[i]/10,n[i+1]/10]);for(let i=0;i<e.length;i+=3)y.E.push([e[i],e[i+1],e[i+2],0]);y.bagla();this.yaya=y}
+  /** yayanın yolu; ağın dışında kalan uçlarda (güney yakası gibi) araba yollarına döner */
+  yuru(x0,y0,x1,y1){const y=this.yaya;if(!y||y.snap(x0,y0).dist>60||y.snap(x1,y1).dist>60)return this.path(x0,y0,x1,y1);const p=y.path(x0,y0,x1,y1);p?.push([x1,y1]);return p}
   /** güneye inen tek yönlü yolları kampüs ağının kenarına bağlar */
   join(d,by){const N=this.N,n=N.length,E=this.E.filter(([a,b])=>N[a][1]>by||N[b][1]>by);const add=d.edges.map(([a,b,k,o])=>[a+n,b+n,k,o]);d.nodes.forEach((p,i)=>{if(p[1]<by+3)return;let q=null,m=1e9;for(const[a,b]of E){const e=segDist(p[0],p[1],N[a],N[b]);if(e<m){m=e;q=N[a][1]>N[b][1]?a:b}}add.push(d.edges.some(e=>e[0]===i)?[q,i+n,0,1]:[i+n,q,0,1])});this.N=[...N,...d.nodes];this.E=[...E,...add]}
   /** en yakın yol noktası; x,y kuzey yukarı */

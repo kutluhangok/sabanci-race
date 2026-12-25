@@ -158,6 +158,8 @@ Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yi
 | Kayıt | `store` `karakter`: her harf `OPT` sırasındaki bir seçim. **Yeni satır ve yeni seçenek hep sona eklenir**, yoksa eski kayıtlar kayar. Ekrandaki sıra `SEKME`'dedir. Sınır 40 seçim (`tools/mp.mjs` de keser), şu an 36 |
 | Wi‑Fi | `net.g`, `hi` iletisinde `g`; aktarıcı (`tools/mp.mjs`) süzüp dağıtır |
 
+**Yer:** seçim ekranı B2 yurdunun 004 numaralı odasında geçer (`character.js` `oda()`), ana menü göl kıyısında kalır. Odanın perde, ışık, flama gibi eşyaları `interiors.js` içinde `no==='004'` koşulunda; rastgele sayı çekmezler, yoksa öbür odaların dağılımı kayar. Kamera oda küçük olduğu için 46 derece açıyla yakından bakar, kapı duvarını geçmemesi için boy görünümü 2,76 m'yi aşmamalı. Ölçüm (1050 Ti): oda 13,9 ms, menü 23,9 ms.
+
 **İki ayrı insan modeli var.** Kalabalık `people.js`'teki ucuz, tek örgülü modeli kullanır. Oyuncular (`p.look` dolu olanlar) 30 metreye (telefonda 15) kadar `hero.js` ile çizilir, daha uzakta kalabalığın modeline döner; `giydir()` bu yüzden eski bayrakları da doldurur.
 
 - `hero.js` her görünüm için **yalnız seçilen parçaları** üretir. Aynı görünümdekiler (aynadaki kopya) örgüyü paylaşır, kullanılmayanlar silinir.
@@ -174,10 +176,73 @@ Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yi
 
 Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma, oturma, jetski duruşu, `?mobil`, aynı bilgisayarda iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
 
+### Çanta ve alışveriş (bitti)
+
+| Parça | Dosya |
+|---|---|
+| Eşyaların fiyatı, etkisi, simgesi; hatıra listesi | `src/canta.js` |
+| Çanta ve dükkân ekranı, satın alma, yeme | `src/game/bag.js`, `src/canta.css` |
+| Çantaların modeli | `src/world/hero.js` `cantaKur()` |
+| Kayıt | `store` `canta`: 12 göz, `[ad, eşya biti]` ya da `null`; para `atm` |
+
+- **Tek çanta seçeneği:** karakterde `canta` (Çapraz, Bel, Okul sırt, Deri sırt, Bez, Spor). Eski `sirt` satırı kayıt sırası bozulmasın diye `OPT`'ta duruyor, ekranda yok; `oku()` eski değeri `canta`'ya çevirir. Hangi çanta olursa olsun 12 göz.
+- **Çantası olmayan** açılan ekrandan çanta takar; takmazsa aldığı eline gelir. Çanta çıkarılınca eşyalar silinmez.
+- **Askılar** bedenin yüzeyinden (`onx`, `gov`) geçirilir. Şişme mont ve kapüşonluda `ek` kadar dışarı alınır; yeni kalın giysi eklenirse `ek`'e yaz.
+- **Dükkân:** E artık bedava eşya vermez, `items` listesini fiyatlarıyla açar. Yeni ürünün fiyatı `canta.js` `F` tablosuna yazılır, yazılmazsa türünün varsayılanı geçer.
+- **Etki:** `Walker.hiz(çarpan, sn)` koşuyu hızlandırır, güçlü olan kalır. Elde tutulan 55 sn sonunda kendiliğinden biter ve etkisini verir.
+- **Kimlik:** çanta varken ana kapıdaki denetim 0,45 katı sürer (bagajlı denetim 7 sn yerine 3,1 sn ölçüldü).
+- **Hatıralar** `seen` kaydından türer, ayrı kayıt yoktur; eski oyuncular bulduklarını hemen görür.
+- `S.map===2` çanta ekranı demektir: harita gibi girdiyi keser, tek oyuncuda oyunu durdurur.
+
+Denenenler: 6 çanta önden, yandan, arkadan; tişört, gömlek, kapüşonlu, mont ve elbiseyle (her birleşim değil). Satın alma, yeme, dolu çanta, yetmeyen yer, bozuk kayıt, eski kayıt, kapı, 780x360 telefon düzeni, iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
+
+### Oyun içi telefon (ilk beş uygulama bitti)
+
+| Parça | Dosya |
+|---|---|
+| Telefon ekranı ve uygulamalar | `src/game/phone.js`, `src/cep.css` |
+| Bakiye ve hareketler | `src/para.js` (`atm`, `hesap`) |
+| Eldeki telefon modeli | `people.js`, grup 25: yalnız `A.PHONE` duruşunda görünür, kalabalıkta da |
+
+- X ile açılır, dokunmatikte üst sıradaki telefon düğmesi. `S.map===3` demektir: oyuncu durur, **dünya akar** (süreli iş, müzik). Harita ve çanta tek oyuncuda durdurur, telefon durdurmaz.
+- **Uygulamalar:** Harita (yol, yakındaki yerler), Müzik, Banka, Görevler (kuryelik buradan da başlar), SuCourse (notlar, bilinen derse yol tarifi). Yenisi `UYG` listesine bir satırdır.
+- **Kulaklık:** `D.kulak` açıkken radyo yürürken de duyulur. Yanında durulan mekânın müziği yine öne geçer.
+- **Para değiştiren her yer `islem()` kullanır**, yoksa Banka'da görünmez.
+- Akbank'taki ATM artık para çekmiyor, bakiyeyi gösteriyor. Eskiden 100 ₺ siliyor, bakiye bitince 1.860 ₺'ye dönüyordu; yiyecek paralı olunca bu bedava paraydı.
+- `foot.done` iki dosyada tanımlıydı, `multi.js`'teki kaldırıldı.
+- Fare kilidi geç gelirse (kapat, hemen aç) oyun kendini duraklatıyordu; harita ve çanta için de düzeldi.
+
+Denenenler: beş uygulama, kurye başlatma ve bırakma, para hareketi, X, B, M, Esc birlikte, arabada açma, 780x360 telefon düzeni. Gerçek telefon ve Wi‑Fi'da telefonla iki oyuncu denenmedi.
+
+### Eldekilerin tutuluşu
+
+Eşyalar elin yanında, parmaklar açıkken havada duruyordu; bardak yudumda ağza değmiyor, sandviç 23 cm'lik bir levha görünüyordu.
+
+- **El çerçevesi:** Eldeki her eşya sağ elin kendi ekseninde kurulur (`personGeo`, `kut` ve `dik`): x başparmak yanı, -y parmak ucu, -z avuç içi. Kavrama merkezi y .850, z .238-yarıçap.
+- **Parmaklar:** Grup 27 dört parmak, 26 başparmak. `pose()` içindeki `gr` yarıçapında kapanırlar. Uzak modellerde parmak yok.
+- **Kol:** `WR`/`WL` = ön kol içe dönüş, burulma, bilek. Tutma, içme, yeme ve telefon açıları, eşyanın ucu ağza ya da göz önüne gelecek şekilde sayısal çözüldü; elle değiştirirsen ağza değmez.
+- Elinde yiyecek ya da içecek olan kişi yürürken, koşarken, zıplarken de onu dik tutar. Yalnız `A.DRINK` ve `A.SITCUP` ağza götürür.
+- Kadın modelinde el `eZ` kadar içeridedir, el hesapları bunu kullanır.
+- **Yeni eşya:** `personGeo`'ya grup, `FL`'e bayrak, `gr` satırına yarıçap ekle.
+
+### Telefon: kamera, galeri, mesajlar
+
+| Parça | Dosya |
+|---|---|
+| Vizör, çekim, galeri kaydı | `src/game/foto.js` (IndexedDB `sr_foto`, en çok 40) |
+| Mesajlar ve teklifler | `src/game/mesaj.js` (`store 'mesaj'`) |
+| Özçekim duruşu | `A.SELFIE` (25) |
+
+- **Kamera:** `S.map===4`. Boşluk çeker, Q ön/arka, tekerlek yakınlaştırır. Yalnız yürürken. Çizim tamponu saklanmadığı için kare, `render()` ile aynı anda okunmak zorunda.
+- **Mesajlar:** Gezintide ilk mesaj 25 sn sonra, sonrakiler 100-180 sn'de bir. Görev, sınav, mini oyun ve Wi‑Fi'da gelmez. Kişi başına tek açık teklif.
+- **Mete** yarışa çağırır (birinciye 200 ₺). `D.davet` eski mod ve rotayı saklar, menüye dönünce geri gelir. **Onat** kurye işi, **Alper** fotoğraf ister (80 ₺; yer yakın ve karede mi bakılır). Onat ve Alper keşfedilmemiş yer de önerir.
+- **Ölçüm (festival, "Dengeli", 1050 Ti, ikişer tur):** eski 13,6-17,2 ms, yeni 12,7-17,7 ms; ölçülebilir fark yok.
+- **Denenmedi:** gerçek telefon, Wi‑Fi'da ikinci oyuncunun yeni duruşları görmesi.
+- **Düzelen hata:** `phone.js` en üst düzeyde `mesaj.js`'ten bir işlev okuyordu; `npm run dev` açılışta "Işık hesaplanıyor"da kalıyordu. Derlenmiş sürümde dosya sırası farklı olduğu için görünmedi. **Yeni dosya ekleyince oyunu `npm run dev` ile de aç**, derleme ve `npm test` bunu yakalamaz.
+
 ### Sırada
 
-1. **Sırt çantası:** B ile 12 göz, işe yarayan eşyalar, hatıralar, paralı yiyecek.
-2. **Oyun içi telefon:** X ile açılır. Önce harita, müzik, banka, görevler, transkript; sonra kamera ve mesajlar.
+Rakip yapay zekâ, ayarlar menüsü ve yağmur 5. aşamada yapıldı.
 
 ## 5. Aşama: rakipler, sıralama, ayarlar, oyun kolu, hava (25 Aralık 2026)
 
@@ -194,12 +259,12 @@ Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma
 - `?dev` ve `?auto` turları gönderilmez.
 
 ### Ayarlar
-- `src/ayar.js` ve `src/game/paneller.js`: ana menüden ve duraklatmadan açılır. Genel, motor, müzik ve efekt sesi; kalite, pus, zaman, hava, trafik; 15 tuşun ataması; titreşim.
+- `src/ayar.js` ve `src/game/paneller.js`: ana menüden ve duraklatmadan açılır. Genel, motor, müzik ve efekt sesi; kalite, pus, zaman, hava, trafik; 17 tuşun ataması; titreşim.
 - Oyunun geri kalanı asıl tuş kodlarını görür, çeviriyi `kod()` yapar. Yeni tuş eklerken `TUSLAR` listesine yaz. Mini oyunların tuşları değişmez.
 - `snd.vol` artık salt okunur, sesi kısmak için `snd.kis`.
 
 ### Oyun kolu
-- `src/game/kol.js`: çarpma, çim ve kayma titreşimi; yön tuşu ya da sol çubukla menü gezintisi (A seç, B geri). X etkileşim, Y kamera, LB bin ve in, RB radyo, Back harita, Start duraklat.
+- `src/game/kol.js`: çarpma, çim ve kayma titreşimi; yön tuşu ya da sol çubukla menü gezintisi (A seç, B geri). X etkileşim, Y kamera, LB bin ve in, RB radyo, Back harita, Start duraklat; yön tuşu solda telefon, sağda çanta.
 
 ### Dünya
 - `src/world/hava.js`: açık, yağmur, ara sıra. Yol yavaşça ıslanır ve parlar, tutuş en çok %20 azalır (`HAVA.mu`); yapay zekâ buna göre yavaşlar.

@@ -11,7 +11,9 @@ const D0=PHONE?16:196,D1=PHONE?200:441,DU=PHONE?500:1156,D2=PHONE?16900:78400,DS
 // grup (isteğe bağlı parça): 0 hep 1 kısa saç 2 uzun saç 3 şapka 4 gözlük 5 kapüşon 6 bardak 7 çapraz çanta 8 etek 9 kulaklık 10 sırt çantası 11 topuz 12 mont
 export const FL={SHORT:2,LONG:4,CAP:8,GLASS:16,HOOD:32,CUP:64,BAG:128,SKIRT:256,PHONES:512,PACK:1024,BUN:2048,PUFF:4096,SLEEVE:8192,PRINT:16384,STRIPE:32768,CHAIN:65536,CAN:1<<17,SAND:1<<18,PIZZA:1<<19,SIMIT:1<<20,BURGER:1<<21,PAD:1<<22,BAGP:1<<23};
 export const HELD=FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.PAD|FL.BAGP;
-export const A={IDLE:0,DRINK:1,SIT:2,SITCUP:3,BOUNCE:4,HANDS:5,SWAY:6,DJ:7,PHONE:8,RUN:9,DANGLE:10,SERVE:11,CROSS:12,WALK:13,WAVE:14,JUMP:15,PLAY:16,DANCE:17,HIPHOP:18,STANCE:19,THROW:20,PAINT:21,LIE:22,RIDE:23,GROUND:24};
+export const A={IDLE:0,DRINK:1,SIT:2,SITCUP:3,BOUNCE:4,HANDS:5,SWAY:6,DJ:7,PHONE:8,RUN:9,DANGLE:10,SERVE:11,CROSS:12,WALK:13,WAVE:14,JUMP:15,PLAY:16,DANCE:17,HIPHOP:18,STANCE:19,THROW:20,PAINT:21,LIE:22,RIDE:23,GROUND:24,SELFIE:25};
+/** iki elle oyun kolu tutuşu: omuz ileri, omuz yana, dirsek, ön kol içe, ön kol burulma, bilek */
+const OYUN=[.27,-.04,1.06,.41,.04,.45];
 export function personGeo(q){
   const P=[],B=[],I=[],seg=q?7:14;
   const loft=(R,bone,mat,grp=0,o={})=>{ // R: [y,rx,rz,cx,cz]
@@ -20,6 +22,9 @@ export function personGeo(q){
     const up=R[R.length-1][0]>R[0][0];for(let j=0;j+1<R.length;j++)for(let i=0;i<n;i++){const a=k+j*n+i,b=k+j*n+(i+1)%n,c=a+n,d=b+n;up?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}
     for(const[j,f]of[[0,!up],[R.length-1,up]]){const r=R[j],c=P.length/3;P.push(r[3]||0,r[0],r[4]||0);B.push(bone,mat,grp);for(let i=0;i<n;i++){const a=k+j*n+i,b=k+j*n+(i+1)%n;f?I.push(c,b,a):I.push(c,a,b)}}};
   const box=(x,y,z,a,b,c,bone,mat,grp)=>loft([[y-b/2,a/2*1.42,c/2*1.42,x,z],[y+b/2,a/2*1.42,c/2*1.42,x,z]],bone,mat,grp,{seg:4,pw:1});
+  // eldekiler sağ elin kendi ekseninde kurulur: x başparmak yanı (ön kol yatayken yukarı), -y parmak ucu, -z avuç içi
+  const kut=(x0,x1,y0,y1,z0,z1,mat,grp,f=p=>p)=>{const c=[x0,x1],d=[y0,y1],e=[z0,z1];for(const[a,b,h]of[[0,1,2],[1,2,0],[2,0,1]])for(const u of[0,1]){const k=P.length/3;for(const[m,n]of[[0,0],[1,0],[1,1],[0,1]]){const v=[0,0,0];v[a]=m;v[b]=n;v[h]=u;P.push(...f([c[v[0]],d[v[1]],e[v[2]]]));B.push(6,mat,grp)}u?I.push(k,k+1,k+2,k,k+2,k+3):I.push(k,k+2,k+1,k,k+3,k+2)}};
+  const dik=(R,mat,grp,o)=>{const k=P.length/3;loft(R.map(([h,a,z])=>[h,a,a,-.850,z]),6,mat,grp,o);for(let i=k*3;i<P.length;i+=3){const x=P[i];P[i]=P[i+1];P[i+1]=-x}};
   const T=L=>q?L.filter((_,i)=>i%(q+1)===0||i===L.length-1):L;
   // gövde: bol kesim üst
   loft(T([[.86,.128,.176],[.90,.142,.190],[1.0,.140,.186],[1.12,.136,.184],[1.24,.140,.188],[1.33,.140,.194],[1.40,.124,.176],[1.45,.096,.136],[1.485,.066,.082],[1.50,.056,.064]]),1,1);
@@ -42,21 +47,28 @@ export function personGeo(q){
   for(const s of[-1,1]){const b=s<0?3:5;
     loft(T([[1.13,.044,.044,0,s*.232],[1.20,.053,.052,0,s*.228],[1.30,.056,.053,0,s*.216],[1.38,.058,.052,0,s*.193],[1.43,.048,.044,0,s*.170],[1.465,.022,.024,0,s*.140]]),b,1,0,{seg:q?5:10});
     loft([[.905,.034,.034,.004,s*.240],[.95,.041,.041,.004,s*.239],[1.06,.044,.045,.002,s*.236],[1.15,.047,.047,0,s*.232],[1.175,.030,.030,0,s*.232]],b+1,7,0,{seg:q?5:10});
-    loft([[.805,.014,.010,.018,s*.238],[.83,.030,.017,.014,s*.239],[.87,.036,.020,.010,s*.240],[.91,.028,.025,.006,s*.240]],b+1,0,0,{seg:q?4:8})}
+    if(q)loft([[.805,.014,.010,.018,s*.238],[.83,.030,.017,.014,s*.239],[.87,.036,.020,.010,s*.240],[.91,.028,.025,.006,s*.240]],b+1,0,0,{seg:4});
+    else{loft([[.838,.030,.012,.009,s*.239],[.850,.034,.015,.009,s*.239],[.872,.034,.017,.008,s*.240],[.912,.026,.022,.006,s*.240]],b+1,0,0,{seg:8}); // avuç; parmaklar 27, başparmak 26: tutarken kapanır
+      for(const[x,y]of[[-.015,.797],[.001,.787],[.017,.785],[.032,.793]])loft([[y,.004,.004,x,s*.234],[y+.008,.0072,.0072,x,s*.236],[.820,.0082,.0082,x,s*.238],[.836,.0085,.0085,x,s*.239],[.852,.0085,.0085,x,s*.239]],b+1,0,27,{seg:5});
+      loft([[.834,.004,.004,.047,s*.225],[.842,.0085,.0085,.047,s*.226],[.866,.0095,.0095,.043,s*.231],[.892,.010,.010,.026,s*.237]],b+1,0,26,{seg:5})}}
   // bardak (sağ el), çapraz çanta, sırt çantası
-  loft([[.80,.030,.030,.060,.238],[.905,.038,.038,.060,.238]],6,6,6,{seg:q?5:10});if(!q)loft([[.906,.040,.040,.060,.238],[.918,.036,.036,.060,.238]],6,5,6,{seg:10});
+  dik([[-.045,.026,.196],[.060,.034,.196]],6,6,{seg:q?5:12});if(!q)dik([[.060,.036,.196],[.066,.036,.196],[.072,.032,.196]],5,6,{seg:12});
   if(!q){const n=14,k=P.length/3;for(let i=0;i<=n;i++){const t=i/n*6.283,c=Math.cos(t),y=1.20+c*.235,z=-c*.13-.01,x=Math.sin(t)*.150;P.push(x,y+.014,z,x,y-.014,z);B.push(1,5,7,1,5,7)}for(let i=0;i<n;i++){const v=k+i*2;I.push(v,v+1,v+2,v+1,v+3,v+2,v,v+2,v+1,v+1,v+2,v+3)}}
   box(.02,.95,.205,.17,.13,.06,1,5,7);box(-.175,1.22,0,.12,.36,.27,1,8,10);
   // mont
   loft(T([[.90,.155,.205],[.93,.172,.222],[1.03,.176,.225],[1.06,.166,.216],[1.09,.178,.226],[1.19,.180,.230],[1.22,.168,.220],[1.25,.180,.232],[1.35,.172,.232],[1.42,.142,.205],[1.49,.100,.110],[1.53,.092,.096]]),1,1,12);
   // eldeki yiyecek ve içecekler (yalnız yakın model)
-  if(!q){loft([[.775,.022,.022,.058,.238],[.785,.029,.029,.058,.238],[.895,.029,.029,.058,.238],[.908,.023,.023,.058,.238]],6,11,17,{seg:12});
-    for(const[y,h,m,g,a]of[[.800,.020,9,18,.20],[.818,.012,14,18,.21],[.830,.010,10,18,.205],[.846,.022,9,18,.20]])box(.062,y,.238,.075,h,a,6,m,g);
-    loft([[.835,.085,.070,.075,.238],[.846,.090,.074,.075,.238]],6,9,19,{seg:3});loft([[.8465,.076,.062,.075,.238],[.850,.072,.058,.075,.238]],6,10,19,{seg:3});
-    {const n=16,m=6,k=P.length/3;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const t=i/n*6.2832,r=.068+.017*Math.cos(j/m*6.2832);P.push(.075+Math.cos(t)*r,.83+Math.sin(t)*r,.238+.016*Math.sin(j/m*6.2832));B.push(6,9,20)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=k+i*m+j,b=k+i*m+(j+1)%m,c=k+(i+1)%n*m+j,d=k+(i+1)%n*m+(j+1)%m;I.push(a,c,b,b,c,d)}}
-    loft([[.795,.050,.050,.066,.238],[.812,.056,.056,.066,.238]],6,9,21,{seg:12});loft([[.812,.060,.060,.066,.238],[.819,.060,.060,.066,.238]],6,14,21,{seg:12});loft([[.819,.055,.055,.066,.238],[.833,.055,.055,.066,.238]],6,5,21,{seg:12});loft([[.833,.057,.057,.066,.238],[.852,.052,.052,.066,.238],[.866,.030,.030,.066,.238]],6,9,21,{seg:12});
-    box(.075,.835,.155,.075,.035,.16,6,13,22);for(const s of[.085,.225])box(.045,.825,s,.10,.034,.036,6,13,22);
-    loft([[.50,.060,.095,.03,.240],[.56,.075,.115,.03,.240],[.72,.070,.105,.03,.240],[.80,.016,.030,.02,.240]],6,12,23,{seg:8,pw:.7})}
+  if(!q){dik([[-.050,.022,.196],[-.042,.029,.196],[.056,.029,.196],[.064,.023,.196]],11,17,{seg:12});
+    for(const[x,h,m,o]of[[-.029,.018,9,0],[-.011,.008,14,.003],[-.003,.008,13,-.001],[.005,.007,14,.002],[.012,.018,9,0]])kut(x,x+h,.814-o,.886+o,.098-o,.224,m,18);
+    {const uc=(x0,x1,w,z0,m)=>{const k=P.length/3;for(const x of[x0,x1])P.push(x,.850-w,.214,x,.850+w,.214,x,.850,z0);for(let i=0;i<6;i++)B.push(6,m,19);I.push(k,k+1,k+2,k+3,k+5,k+4);for(let i=0;i<3;i++){const a=k+i,b=k+(i+1)%3;I.push(a,a+3,b,b,a+3,b+3)}};uc(-.005,.004,.050,.070,9);uc(.004,.0075,.044,.084,10);kut(-.007,.013,.800,.900,.208,.228,9,19)}
+    {const n=20,m=8,k=P.length/3;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const t=i/n*6.2832,u=j/m*6.2832,R=.050+.0135*Math.cos(u),d=Math.sin(t)*R,h=.0135*Math.sin(u);P.push(Math.cos(t)*R,.8325-.35*d+.94*h,.169-.94*d-.35*h);B.push(6,9,20)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=k+i*m+j,b=k+i*m+(j+1)%m,c=k+(i+1)%n*m+j,d=k+(i+1)%n*m+(j+1)%m;I.push(a,b,c,b,d,c)}}
+    for(const[R,m]of[[[[-.030,.044],[-.026,.049],[-.011,.050]],9],[[[-.011,.053],[-.006,.053]],14],[[[-.006,.050],[.006,.050]],13],[[[.006,.051],[.018,.050],[.029,.040],[.034,.022]],9]])dik(R.map(([h,a])=>[h,a,.180]),m,21,{seg:16});
+    {const ro=(u,v,a)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)],[a1,a2,a3,a4,a5,a6]=OYUN,g=([x,y,z])=>{let t; // oyun kolu iki elin ortasında durur: dünyadaki yerinden sağ ele geri taşınır (pose sırasının tersi)
+      [x,t]=ro(x,y-1.41,-a1);y=t+1.41;[y,t]=ro(y-1.41,z-.175,a2);y+=1.41;z=t+.175;[t,x]=ro(z-.232,x,-a4);z=t+.232;[x,t]=ro(x,y-1.155,-a3);y=t+1.155;[t,x]=ro(z-.24,x-.004,-a5);z=t+.24;x+=.004;[x,t]=ro(x-.004,y-.905,-a6);return[x+.004,t+.905,z]};
+      kut(.318,.385,1.098,1.128,-.056,.056,13,22,g);for(const s of[-1,1]){kut(.268,.372,1.088,1.124,s<0?-.074:.040,s<0?-.040:.074,13,22,g);kut(.330,.344,1.126,1.138,s*.030-.007,s*.030+.007,5,22,g)}}
+    loft([[.440,.085,.050,0,.246],[.455,.100,.060,0,.246],[.700,.104,.056,0,.246],[.712,.100,.052,0,.246]],6,12,23,{seg:4,pw:.45});for(const x of[-.050,.044])kut(x,x+.006,.706,.852,.211,.221,12,23);kut(-.050,.050,.848,.854,.211,.221,12,23)}
+  // telefon: grup 25, yalnız telefona bakma duruşunda görünür
+  if(!q){kut(-.029,.041,.762,.905,.2145,.2225,5,25);kut(-.026,.038,.766,.901,.2138,.2146,15,25)}
   // kalça, bacaklar
   loft([[.80,.108,.150],[.88,.128,.172],[.96,.126,.170],[1.02,.115,.160]],0,2);
   loft(T([[.52,.225,.235],[.62,.215,.228],[.80,.165,.200],[.95,.130,.176],[1.02,.116,.162]]),0,2,8);
@@ -69,7 +81,8 @@ export function personGeo(q){
 export const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat; varying vec3 vP; varying vec4 vS; flat varying vec4 vCol; flat varying float vM;
  /* kadın bedeni: dar omuz ve bel, belirgin kalça, ince kol */
  /* aS.w kesri: 0 saça göre, .2 erkek, .4 kadın; üstüne .03, .06, .09: şapka ve çanta siyah, beyaz, kırmızı */
-void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;p.z=s*(.212+(o-.232)*.80);}}
+float eZ=0.; // kadında ön kol ve el bu kadar içeride
+ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;if(b<4.5&&b>3.5||b>5.5){eZ=.0216;bool el=p.y<.912||aB.z>5.5;p.z=s*(el?o-eZ:.2184+(o-.24)*.80);}else p.z=s*(.212+(o-.232)*.80);}}
  vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
  bool has(float g){return g<.5||g>23.5||(int(aS.z)>>int(g+.5)&1)==1;}
  void jz(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.xy=rt(p.xy,a);p+=o;n.xy=rt(n.xy,a);}
@@ -83,27 +96,29 @@ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:
    if(ctx<1.5)an=h<.30?4.:h<.48?5.:h<.70?6.:h<.80?14.:0.;            // sahne önü: zıpla, eller, salın, el salla, dinlen
    else if(ctx<2.5)an=h<.24?6.:h<.32?5.:h<.62?0.:cup?1.:h<.80?12.:8.; // arkalar: çoğu durur, içer, telefona bakar
    else an=h<.45?0.:cup?1.:h<.75?12.:8.;}                              // sohbet
+  if(aB.z>24.5&&aB.z<25.5&&(an<7.5||an>8.5)){p=vec3(0.,-9.,0.);return;}
   float t=uTime*(.8+.4*fract(ph*3.7))+ph*40.,bt=(uBeat+floor(ph*3.)*.0+(fract(ph*7.)-.5)*.16)*3.14159;
   float s1=sin(t*.7),s2=sin(t*1.13+2.),s3=sin(t*2.6+ph*9.),hb=.5-.5*cos(bt*2.),sb=sin(bt),big=.75+.5*fract(ph*5.3);
   // [gövde eğim, dön, yan] [baş eğim, dön] [omuz ileri, omuz yana, dirsek]x2 [kalça, diz]x2 [kök y, kök yan, kök dön]
   vec3 T=vec3(.02+.015*s1,.10*s2,.025*s1); vec2 H=vec2(.05*s3,.28*s2); vec3 AL=vec3(.06,.10,.25),AR=vec3(.06,.10,.25); vec2 LL=vec2(0.),LR=vec2(0.); vec3 RO=vec3(0.,.02*s1,0.);
+  vec3 WL=vec3(0.),WR=vec3(0.); // ön kol içe, burulma, bilek
   vec3 T0=T,AL0=AL,AR0=AR,RO0=RO; vec2 H0=H;
   float talk=smoothstep(.1,.7,sin(t*.43+ph*20.));
   if(an<.5){AL=vec3(-.05,.14,.9);AR=mix(vec3(.05,.12,.3),vec3(.45+.15*s3,.18,1.35+.35*s3),talk);LR=vec2(.05,-.10);}
-  else if(an<1.5){float sip=smoothstep(.75,.95,sin(t*.31+ph*11.));AR=mix(vec3(.50,.10,1.35),vec3(1.05,.18,2.05),sip);H.x+=sip*.2;AL=vec3(.1,.12,.35+.6*talk*(.6+.4*s3));LL=vec2(.05,-.10);}
+  else if(an<1.5){float sip=smoothstep(.75,.95,sin(t*.31+ph*11.));AR=mix(vec3(.50,.10,1.35),vec3(1.05,.18,2.05),sip);AL=vec3(.1,.12,.35+.6*talk*(.6+.4*s3));LL=vec2(.05,-.10);}
   else if(an<3.5){RO.y=0.;RO.x=-.44;LL=vec2(1.42,-1.42);LR=vec2(1.42+.05*s1,-1.42);T.x=-.10+.10*talk;AL=vec3(.55,.08,.75);AR=vec3(.55+.3*talk,.10,.75+.5*talk*(.6+.4*s3));if(an>2.5){float sip=smoothstep(.7,.95,sin(t*.33+ph*11.));AR=mix(vec3(.75,.06,.85),vec3(1.05,.16,2.05),sip);}}
   else if(an<4.5){RO.x=-.055*hb*big;RO.y=.05*sb;RO.z=.16*sb;T=vec3(.10+.10*hb,-.22*sb,.05*sb);H=vec2(.12-.26*hb,.12*sb);AL=vec3(.55+.35*sb,.28,1.35+.4*hb);AR=vec3(.55-.35*sb,.28,1.35+.4*hb);LL=vec2(.26*hb*big+.12*max(0.,sb),-.52*hb*big-.3*max(0.,sb));LR=vec2(.26*hb*big+.12*max(0.,-sb),-.52*hb*big-.3*max(0.,-sb));}
   else if(an<5.5){float j=abs(sin(bt))*big;RO.x=.11*j-.05*(1.-j);T=vec3(-.04,.10*sb,.06*sb);H=vec2(.22,.1*sb);AL=vec3(2.65+.22*sb,.18,.35+.3*hb);AR=vec3(2.65-.22*sb,.18,.35+.3*hb);LL=vec2(.18*(1.-j),-.36*(1.-j));LR=LL;}
   else if(an<6.5){RO.x=-.03*hb;RO.y=.10*sb;RO.z=.30*sb;T=vec3(.03,.18*sb,-.14*sb);H=vec2(.05-.12*hb,-.2*sb);AL=vec3(.25,.35+.15*sb,1.0);AR=vec3(2.35+.4*hb,.22,.95-.7*hb);LL=vec2(.14*max(0.,sb),-.34*max(0.,sb));LR=vec2(.14*max(0.,-sb),-.34*max(0.,-sb));}
   else if(an<7.5){float up=step(.55,sin(uBeat*.0982+1.));RO.x=-.04*hb;T=vec3(-.16+.05*hb,.06*sb,0.);H=vec2(-.12-.18*hb,.18*s2);AL=vec3(.85+.06*s3,.12,.75);AR=mix(vec3(.85-.06*s3,.12,.75),vec3(2.7,.15,.25+.35*hb),up);LL=vec2(.1*hb,-.2*hb);LR=LL;}
-  else if(an<8.5){H=vec2(-.42,.03*s1);AR=vec3(.50,.05,1.75);AL=vec3(.42,.02,1.65);LR=vec2(.04,-.08);}
+  else if(an<8.5){H=vec2(-.42,.03*s1);AR=vec3(.44+.02*s1,-.06,1.75);WR=vec3(.78,-1.05,.60);AL=vec3(-.04,.13,.40);LR=vec2(.04,-.08);}
   else if(an<9.5){float w=uTime*11.+ph*6.,a=sin(w);RO.x=.05*abs(cos(w));T=vec3(-.18,.18*a,0.);H=vec2(.1,0.);AL=vec3(.9*a,.15,1.35);AR=vec3(-.9*a,.15,1.35);LL=vec2(-.75*a+.2,-.55-.55*cos(w));LR=vec2(.75*a+.2,-.55+.55*cos(w));}
   else if(an<10.5){RO.x=-.44;RO.y=0.;LL=vec2(1.42,-1.25+.22*sin(t*1.7));LR=vec2(1.42,-1.25+.22*sin(t*1.7+2.));T.x=-.08+.06*s1;AL=vec3(-.35,.22,.25);AR=mix(vec3(-.35,.22,.25),vec3(.7,.12,1.5+.3*s3),talk);}
   else if(an<11.5){T=vec3(-.14,.12*s2,0.);H=vec2(-.18+.12*s1,.2*s2);AL=vec3(.75+.18*s3,.10,.95+.2*s2);AR=vec3(.80-.20*s3,.10,.95-.2*s3);}
   else if(an<12.5){AL=vec3(.42,-.05,1.75);AR=vec3(.42,-.05,1.65);LL=vec2(.06,-.12);H.y*=1.2;}
   else if(an<13.5){float w=uTime*7.4+ph*6.,a=sin(w);RO.x=.016*abs(cos(w))-.012;RO.y=.012*a;T=vec3(-.045,.11*a,.02*a);H=vec2(.03,.12*s1);AL=vec3(.40*a,.08,.32+.12*a);AR=vec3(-.40*a,.08,.32-.12*a);LL=vec2(-.44*a+.10,-.26-.26*cos(w));LR=vec2(.44*a+.10,-.26+.26*cos(w));}
   else if(an<14.5){float a=sin(uTime*8.);T=vec3(.03,.05*a,.03);H=vec2(.05,.05*a);AR=vec3(2.35,.30+.12*a,.65+.40*a);AL=vec3(-.05,.14,.5);LR=vec2(.05,-.10);}
-  else if(an>15.5&&an<16.5){AL=vec3(.62+.03*s3,-.10,1.18);AR=vec3(.62-.03*s3,-.10,1.18);H=vec2(.02+.04*s1,.05*s2);LR=vec2(.05,-.10);}
+  else if(an>15.5&&an<16.5){AL=AR=vec3(.27,-.04,1.06);WL=WR=vec3(.41,.04,.45);H=vec2(-.10+.04*s1,.05*s2);LR=vec2(.05,-.10);}
   else if(an>16.5&&an<17.5){ // sahne koreografisi: herkes aynı sayıda; mr: aynadaki kopya
    float mr=ph>=1.?-1.:1.,c8=mod(uBeat,16.),k=smoothstep(7.6,8.,c8)-smoothstep(15.6,16.,c8),q=mr*sin(uBeat*3.14159),r=mr*sin(uBeat*1.5708),h2=.5-.5*cos(uBeat*6.28318);
    RO.x=-.05*h2;RO.y=.09*q;RO.z=mix(.25*r,-.55*r,k);T=vec3(.04-.10*h2,.22*r,.10*q);H=vec2(.10,.25*r);
@@ -114,24 +129,36 @@ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:
   else if(an>19.5&&an<20.5){float w=fract(uTime*.22+ph),f=smoothstep(.55,.66,w)-smoothstep(.75,.95,w);T=vec3(-.04-.22*f,mix(-.45,.45,f),0.);AR=mix(vec3(1.5,1.1,1.9),vec3(1.7,.1,.25),f);AL=mix(vec3(1.35,.2,.3),vec3(-.2,.3,.9),f);LL=vec2(.28,-.20);LR=vec2(-.22,-.12);}
   else if(an>20.5&&an<21.5){AR=vec3(1.45+.30*s3,.15+.2*s2,.35+.2*s1);AL=vec3(-.05,.14,.9);T.x=-.05;}
   else if(an>22.5&&an<23.5){RO.x=-.44;RO.y=0.;RO.z=0.;T=vec3(-.20+.02*s3,.03*s1,0.);H=vec2(.16,.10*s2);AL=vec3(1.18,.14,.20);AR=AL;LL=vec2(1.12,-1.48);LR=LL;}
+  else if(an>24.5){H=vec2(.03,-.10+.04*s1);T.y=.10;AR=vec3(1.38,.20,.22);WR=vec3(.15,-.4,0.);AL=vec3(.75+.05*s3,.30,2.05);LR=vec2(.05,-.10);} // özçekim: sağ kol kamerada
   else if(an>23.5){float v=fract(ph*5.7);RO.x=-.815;RO.y=0.;RO.z=0.;if(v<.38){LL=vec2(2.18,-1.58);LR=vec2(2.12+.04*s1,-1.50);T.x=-.12+.08*talk;AL=vec3(.85,-.02,.75);AR=mix(vec3(.85,-.02,.75),vec3(.9,.25,1.5+.3*s3),talk);}else if(v<.72){LL=vec2(1.52,-.06);LR=vec2(2.10,-1.46);T=vec3(.26+.03*s1,.10*s2,0.);H=vec2(-.10,.30*s2);AL=vec3(-.78,.22,.06);AR=mix(vec3(-.74,.22,.06),vec3(.75,.15,1.7),smoothstep(.6,.9,sin(t*.37+ph*9.)));}else{LL=vec2(1.55,-.10);LR=vec2(1.52,-.05);T=vec3(.34,.08*s2,0.);H=vec2(-.18,.25*s2);AL=vec3(-.90,.24,.04);AR=AL;}}
   else if(an>21.5){AL=vec3(.02,.14,.12);AR=AL;H=vec2(.12,.2*s2);}
   else {T=vec3(-.10,0.,0.);AL=vec3(.7,.55,.9);AR=vec3(.5,.55,.9);LL=vec2(.75,-1.05);LR=vec2(-.15,-.60);}
-  if(env<1.){T=mix(T0,T,env);AL=mix(AL0,AL,env);AR=mix(AR0,AR,env);RO=mix(RO0,RO,env);H=mix(H0,H,env);LL*=env;LR*=env;}
+  if(env<1.){T=mix(T0,T,env);AL=mix(AL0,AL,env);AR=mix(AR0,AR,env);RO=mix(RO0,RO,env);H=mix(H0,H,env);LL*=env;LR*=env;WR*=env;}
+  // elde bir şey varken sağ kol: dik tutar, arada ağza götürür; parmaklar gr yarıçapında kapanır
+  int fi=int(aS.z); bool cu=(fi&131136)!=0,fo=(fi&3932160)!=0; float gr=0.,gl=0.;
+  if(cu||fo){gr=cu?.042:(fi>>20&1)==1?.022:(fi>>21&1)==1?.058:.046;
+   if(an<6.5||an>8.5&&an<10.5||an>12.5&&an<15.5){float s=0.; if(an>.5&&an<1.5||an>2.5&&an<3.5)s=smoothstep(.75,.95,sin(t*.31+ph*11.))*env;
+    if(an>13.5&&an<14.5)AL=AR; float oy=an>3.5&&an<6.5?.10*hb:an>8.5&&an<9.5||an>12.5&&an<13.5?.05*sin(uTime*(an<10.?22.:14.8)):.02*s3;
+    AR=mix(vec3(.08,.07,1.44+oy),cu?vec3(1.33,-.12,1.94):vec3(1.32,-.12,1.71),s);WR=mix(vec3(.30,-.09,.07-oy),cu?vec3(.68,-.34,-.60):vec3(.71,-1.31,-.42),s);H=mix(H,vec2(cu?.10:-.12,0.),s);}}
+  else if((fi>>23&1)==1)gr=.022; if(an>7.5&&an<8.5)gr=.125*step(.5,env); if((fi>>22&1)==1&&an>15.5&&an<16.5)gr=gl=.040;
+  if(b>3.5&&b<4.5||b>5.5&&b<6.5){float sd=b<4.5?-1.:1.,R=b<4.5?gl:gr,ez=.238-eZ; vec3 w=b<4.5?WL:WR; bool es=aB.z>5.5&&aB.z<25.5; float y0=p.y;
+   if(R>0.){ if(aB.z>26.5){float a=min((.850-p.y)/R,2.7),o=p.z*sd-ez; if(a>0.){p.y=.850-(R+o)*sin(a);p.z=sd*(ez-R+(R+o)*cos(a));n.yz=rt(n.yz,sd*a);}}
+    else if(aB.z>25.5){float a=R>.1?.35:1.30;jx(p,n,vec3(0.,.888,sd*(ez-.002)),sd*a);if(R<.1){p.y+=min(R-.042,.008);p.x-=.018;}} }
+   if(dot(w,w)>0.){jz(p,n,vec3(.004,.905,0.),w.z*(es?1.:1.-smoothstep(.900,.945,y0)));jy(p,n,vec3(.004,0.,sd*(.24-eZ)),sd*w.y*(es?1.:1.-smoothstep(.92,1.13,y0)));}}
   if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.);
-   if(up>.5)jz(p,n,vec3(0.,1.155,sd*.232),q.z); if(an>11.5&&an<12.5&&up>.5)jy(p,n,vec3(0.,1.155,sd*.232),sd*1.15);
+   if(up>.5){jz(p,n,vec3(0.,1.155,sd*.232),q.z);jy(p,n,vec3(0.,1.155,sd*.232),sd*(sd<0.?WL.x:WR.x));} if(an>11.5&&an<12.5&&up>.5)jy(p,n,vec3(0.,1.155,sd*.232),sd*1.15);
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
   if(b>1.5&&b<2.5){jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
   if(b>.5&&b<6.5){jx(p,n,vec3(0.,1.,0.),T.z);jy(p,n,vec3(0.),T.y);jz(p,n,vec3(0.,.98,0.),T.x);}
   if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5)jz(p,n,vec3(0.,.505,sd*.096),q.y); jz(p,n,vec3(0.,.915,sd*.092),q.x);
-   if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
+   if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5&&an<24.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
-  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */
+  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */
   if(et&&(an>1.5&&an<3.5||an>9.5&&an<10.5)){float k=clamp((.95-p.y)/.45,0.,1.);p.x+=k*.42;p.y=mix(p.y,.93+n.y*.05,k*.75);}
   jy(p,n,vec3(0.),RO.z);p.y+=RO.x;p.z+=RO.y; if(an>21.5&&an<22.5){p.xy=rt(p.xy,1.5708);n.xy=rt(n.xy,1.5708);p.x+=.86;p.y+=.13;}
  }`;
 /** eldeki yiyeceklerin renkleri (hero.js de kullanır) */
-export const YEMEK=`if(mt>8.5){float nz=texture2D(tNoise,vP.xz*19.+vP.y*23.).b;c=mt<9.5?mix(vec3(.42,.19,.055),vec3(.62,.36,.13),nz)*(1.+.5*step(.86,nz)):mt<10.5?mix(vec3(.55,.05,.02),vec3(.80,.48,.10),step(.42,nz)):mt<11.5?(abs(vP.y-.842)<.022?vec3(.72,.05,.05):abs(vP.y-.842)<.052?vec3(.02,.08,.38):vec3(.62,.64,.68)):mt<12.5?vec3(.78,.76,.70)*(.8+.3*nz):mt<13.5?vec3(.03,.032,.04):vec3(.12,.34,.07);gRo=mt>10.5&&mt<11.5?.25:.6;}`;
+export const YEMEK=`if(mt>8.5){float nz=texture2D(tNoise,vP.xz*19.+vP.y*23.).b;c=mt<9.5?mix(vec3(.42,.19,.055),vec3(.62,.36,.13),nz)*(1.+.5*step(.86,nz)):mt<10.5?mix(vec3(.55,.05,.02),vec3(.80,.48,.10),step(.42,nz)):mt<11.5?(abs(vP.x-.007)<.022?vec3(.72,.05,.05):abs(vP.x-.007)<.046?vec3(.02,.08,.38):vec3(.62,.64,.68)):mt<12.5?vec3(.78,.76,.70)*(.8+.3*nz):mt<13.5?vec3(.03,.032,.04):mt<14.5?vec3(.12,.34,.07):mix(vec3(.10,.24,.62),vec3(.62,.72,.85),step(.5,fract((vP.y-.762)*36.))*step(-.018,vP.x)*step(vP.x,.030));gRo=mt>10.5&&mt<11.5||mt>14.5?.25:.6;}`;
 export const unpack=`vec3 up3(float f){vec3 c=floor(mod(vec3(f/65536.,f/256.,f),256.))/255.;return c*c*(c*.305306+.682171)+c*.012523;}`;
 // takılmayan parça (şapka, çanta...) için duruş hiç hesaplanmaz
 export const BODY=`vec3 pP=position,pN=PN; if(has(aB.z)){fem(pP); pose(pP,pN);}else pP=vec3(0.,-9.,0.);`;
@@ -158,7 +185,7 @@ function material(){
       else if(mt<2.5){c=bot*(.74+.34*w)*(.9+.2*w2); if(abs(vP.z)>.155&&fract(sd*13.)>.7&&bone>6.5)c=mix(c,vec3(.8),.8*step(abs(fract((abs(vP.z))*60.)-.5),.25));}
       else if(mt<3.5){c=hair*(.55+.9*texture2D(tNoise,vec2(atan(vP.z,vP.x+.05)*2.2,vP.y*1.3)).g);gRo=.5;}
       else if(mt<4.5){float wh=step(.45,fract(sd*23.));c=mix(vec3(.02),vec3(.72,.71,.68),wh); if(vP.y>.05&&fract(sd*37.)>.55)c=mix(c,fract(sd*41.)>.5?vec3(.55,.03,.03):vec3(.03,.12,.35),step(.45,fract(vP.x*9.)));if(vP.y<.028)c=vec3(.74);gRo=.6;}
-      else if(mt<5.5){c=vec3(.012);gRo=.25;} else if(mt<6.5){c=vec3(.78,.77,.73);if(abs(vP.y-.86)<.022)c=vec3(.02,.20,.12);gRo=.5;} else {float cz=fract(vS.w+.001),bc=cz>.1?(floor((cz-(cz>.35?.4:.2))/.03+.4)-1.)*.4+.1:fract(sd*19.);c=bc<.4?vec3(.015):bc<.6?vec3(.7):cz>.1?vec3(.55,.03,.03):bot.gbr*.8+.02;}
+      else if(mt<5.5){c=vec3(.012);gRo=.25;} else if(mt<6.5){c=vec3(.78,.77,.73);if(abs(vP.x-.008)<.022)c=vec3(.02,.20,.12);gRo=.5;} else {float cz=fract(vS.w+.001),bc=cz>.1?(floor((cz-(cz>.35?.4:.2))/.03+.4)-1.)*.4+.1:fract(sd*19.);c=bc<.4?vec3(.015):bc<.6?vec3(.7):cz>.1?vec3(.55,.03,.03):bot.gbr*.8+.02;}
       diffuseColor.rgb=c;`],
      ['#include <roughnessmap_fragment>','float roughnessFactor=gRo;'],
      ['#include <emissivemap_fragment>','if(vS.w>1.5) totalEmissiveRadiance+=diffuseColor.rgb*mix(.10,.62,uLit); else if(vS.w>.5){float bb=floor(uBeat/4.); vec3 lc=clamp(abs(fract(bb*.13+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*mix(lc,vec3(1.),.25)*(.4+1.4*exp(-fract(uBeat)*3.))*mix(.05,.55,uLit);}']]});

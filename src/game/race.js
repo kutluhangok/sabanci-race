@@ -1,4 +1,5 @@
 // Yarış kuralları: tur, sıralama, bitiş, hayalet araç
+import {davetBitti} from './mesaj.js';
 import {Driver} from '../car/ai.js';
 import {buildCar} from '../car/model.js';
 import {wrapDiff,lerp} from '../core.js';
@@ -19,7 +20,7 @@ function lapDone(t){const key='best_'+rk(),b=store.get(key,null),rec=!b||t<b;if(
   if(opt.mode==='time'&&D.ghostRec.length>40&&t<(store.get('ghost_'+rk(),null)?.t??1e9)){const d={t,p:D.ghostRec.flat().map(v=>+v.toFixed(2))};store.set('ghost_'+rk(),d);if(D.rakip){if(t<D.rakip.t)ui.msg(D.rakip.n+' geçildi!',fmt(t),3)}else if(S.ghost)S.ghost.d=d;else mkGhost(d)}
   ui.msg(rec?'Yeni rekor tur!':'Tur tamamlandı',fmt(t)+(rec?'':'  (+'+(t-b).toFixed(2)+')'),2.4)}
 export function order(){return S.cars.filter(e=>!e.net||e.done||e.prog>-1e3).sort((a,b)=>a.done&&b.done?a.total-b.total:a.done?-1:b.done?1:b.prog-a.prog)}
-function finish(){S.state='finish';S.fin=0;if(net.play)net.send({t:'fin',T:S.me.total,b:S.me.times.length?Math.min(...S.me.times):0});const o=order(),pos=o.indexOf(S.me)+1;if(opt.mode==='race'&&!Q.has('auto'))oyun.note('yaris',([100,84,70,48][pos-1]||40)-(net.play?0:[8,0,-6][opt.diff]||0));ui.msg(pos===1?'KAZANDIN!':pos+'. OLDUN','',3)}
+function finish(){S.state='finish';S.fin=0;if(net.play)net.send({t:'fin',T:S.me.total,b:S.me.times.length?Math.min(...S.me.times):0});const o=order(),pos=o.indexOf(S.me)+1;if(opt.mode==='race'&&!Q.has('auto'))oyun.note('yaris',([100,84,70,48][pos-1]||40)-(net.play?0:[8,0,-6][opt.diff]||0));davetBitti(pos);ui.msg(pos===1?'KAZANDIN!':pos+'. OLDUN','',3)}
 export function ghost(){const g=S.ghost;if(!g)return;const t=S.raceT-S.me.lapT,d=g.d.p,i=Math.floor(t*20),n=d.length/7;if(S.me.laps<1||i+1>=n){g.v.group.visible=false;return}g.v.group.visible=true;const f=t*20-i,a=i*7,b=a+7,q=k=>lerp(d[a+k],d[b+k],f);let da=d[b+3]-d[a+3];g.v.group.position.set(q(0),q(1),q(2));E.set(-q(5),-(d[a+3]+da*f),Math.atan(q(4)),'YZX');g.v.group.quaternion.setFromEuler(E)}
 export function record(){if(opt.mode!=='time'||S.me.laps<1)return;const t=S.raceT-S.me.lapT,p=S.me.p;while(D.ghostRec.length<t*20)D.ghostRec.push([p.x,p.y,p.z,p.psi,p.gp,p.gr,0])}
 

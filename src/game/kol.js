@@ -4,7 +4,7 @@ import {D,S,foot,ski,opt} from './state.js';
 export const kolBul=()=>[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected!==false)||null;
 /** guc 0-1; kısa darbe. Ayardan kapatılabilir, desteklemeyen kolda sessizce geçer */
 export function titre(guc,ms=140,ince=guc*.6){if(!AY.titresim||!(guc>.02))return;const a=kolBul()?.vibrationActuator;try{a?.playEffect?.('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:Math.min(1,guc),weakMagnitude:Math.min(1,ince)})?.catch?.(()=>{})}catch{}}
-const PANEL=['#skr','#ayr','#plk','#kar','#mg','#ex','#tun','#pause','#res','#map','#menu'];
+const PANEL=['#skr','#ayr','#plk','#kar','#mg','#ex','#tun','#cep','#cnt','#pause','#res','#map','#menu'];
 const gorunur=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.disabled&&getComputedStyle(e).visibility!=='hidden'};
 /** en üstteki açık ekran: gezinme yalnız onun içinde kalır */
 export function panel(){for(const s of PANEL){const e=document.querySelector(s);if(e&&!e.hidden&&e.getClientRects().length&&(s!=='#mg'||e.querySelector('.son,.trs')))return e}return null}
@@ -24,7 +24,7 @@ export function kol(dt,key,geri){const g=kolBul();if(!g)return;const b=i=>!!g.bu
     if(E[0]){const o=p.contains(document.activeElement)&&document.activeElement!==p?document.activeElement:son&&p.contains(son)&&gorunur(son)?son:null;if(o){const e=o.id;o.click();if(e&&!document.contains(o))son=document.getElementById(e)}else git(p,0,1)}
     if(E[1]||E[9]&&p.id!=='menu')geri(p);else if(E[9])p.querySelector('.go')?.click();return}
   if(D.MG||D.S_ex)return;const yaya=foot.on&&!S.pas;
-  if(E[9])key('Escape');if(E[8]||E[12])key('KeyM');if(E[2])key('KeyE');if(E[3])key('KeyV');if(E[4])key('KeyF');if(E[1]&&!yaya&&!ski.on)key('KeyR');if(E[5]&&!yaya)key('KeyQ');if(E[13]&&yaya)key('KeyT')}
+  if(E[9])key('Escape');if(E[8]||E[12])key('KeyM');if(E[2])key('KeyE');if(E[3])key('KeyV');if(E[4])key('KeyF');if(E[1]&&!yaya&&!ski.on)key('KeyR');if(E[5]&&!yaya)key('KeyQ');if(E[13]&&yaya)key('KeyT');if(E[14])key('KeyX');if(E[15])key('KeyB')}
 let rt=0;
 /** sürerken yol ve kayma titreşimi */
 export function yolTitre(dt){if((rt-=dt)>0)return;rt=.09;if(foot.on||S.state!=='race'||D.paused||!S.me)return;const p=S.me.p;if(p.speed<3||p.air)return;const cim=p.surf.filter(q=>q>1).length/4,ky=Math.max(0,Math.max(...p.slip)-.45);const v=cim*Math.min(1,p.speed/22)*.3+Math.min(.45,ky*.35);if(v>.05)titre(cim?v:0.02+v*.3,110,v)}

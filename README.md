@@ -28,6 +28,8 @@ npm start
 
 Oyun `http://localhost:5199` adresinde açılır. Kampüs tarayıcıda kurulduğu için ilk açılış 1-2 dakika sürebilir. Tuşların listesi oyunda Esc'ye basınca çıkar.
 
+Performansı ölçmek için adresin sonuna `?dev&perf` ekle. Açılış süresi ile dört sahnenin üç kalitedeki kare süresi tarayıcı konsoluna yazılır, 1-2 dakika sürer.
+
 ## Yalnız gitmek istemezsen
 
 Aynı Wi‑Fi'da en çok dört kişi.

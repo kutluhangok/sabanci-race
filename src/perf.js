@@ -7,7 +7,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
 function scenes({w,M}){
   const on=(r,k,b=14)=>{const P=M.routes[r].p,n=P.length,i=Math.round(n*k),p=P[i%n],q=P[(i+b)%n];return[p[0],p[1],2.2,q[0],q[1]]};
   const L=w.ground.lakes.find(l=>l.big)||w.ground.lakes[0],c=[0,1].map(k=>L.P.reduce((a,p)=>a+p[k],0)/L.P.length);
-  return[['yaris',...on(0,0)],['orman',...on(5,.5)],['gol',-253,319,2.2,c[0],c[1]],['festival',-112,-30,2.4,-72,-26]];
+  return[['yaris',...on(0,0)],['orman',...on(5,.5)],['gol',-253,319,2.2,c[0],c[1]],['festival',-40,-26,2.4,-72,-26]];
 }
 /** açılış aşamaları (ms) ve indirilen dosyaların açılmış toplamı */
 export function boot(){

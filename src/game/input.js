@@ -4,6 +4,7 @@ import {PHONE} from '../device.js';
 import {blessAudio} from '../music.js';
 import {Touch} from '../touch.js';
 import {EMOTES} from '../walk.js';
+import {cantaAc} from './bag.js';
 import {tuneEnd} from './garage.js';
 import {oyun,karne} from './minigames.js';
 import {getOut,summon,unlock,lock} from './onfoot.js';
@@ -14,7 +15,7 @@ import {S,foot,post,opt,saveOpt,D,snd,kc,keys,DEV,net,ui,ski,NAMES,lec,canvas} f
 // --- girdi
 const map={ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'hb',KeyC:'back'};
 /** bir kez basılan tuşların işi; dokunmatik düğmeler de bunu çağırır */
-function key(c){if(S.state==='race'||S.state==='count'){if(c==='KeyF')getOut();else if(foot.on&&/^Digit[1-4]$/.test(c))foot.emote(+c[5]-1);if(c==='KeyV'&&foot.on&&!S.pas){foot.first=!foot.first;foot.put();post.first=true}else if(c==='KeyV'){opt.cam=(opt.cam+1)%3;saveOpt()}if(c==='KeyR'&&S.state==='race')respawn();if(c==='KeyG'||c==='KeyM')mapOpen(!S.map);else if(c==='KeyE')act();else if(c==='KeyT')summon();else if(c==='KeyQ'&&(!foot.on||S.pas))radio();else if(c==='Escape'||c==='KeyP'){if(S.tune)tuneEnd(false);else if(S.map)mapOpen(false);else pause(!(D.paused||S.pz))}}if(c==='KeyN'){snd.vol=snd.vol?0:.8;snd.mute(D.paused||S.state==='menu')}return snd.vol>0}
+function key(c){if(S.state==='race'||S.state==='count'){if(c==='KeyF')getOut();else if(foot.on&&/^Digit[1-4]$/.test(c))foot.emote(+c[5]-1);if(c==='KeyV'&&foot.on&&!S.pas){foot.first=!foot.first;foot.put();post.first=true}else if(c==='KeyV'){opt.cam=(opt.cam+1)%3;saveOpt()}if(c==='KeyR'&&S.state==='race')respawn();if(c==='KeyG'||c==='KeyM')mapOpen(!S.map);else if(c==='KeyB')cantaAc(S.map!==2);else if(c==='KeyE')S.map===2?cantaAc(false):act();else if(c==='KeyT')summon();else if(c==='KeyQ'&&(!foot.on||S.pas))radio();else if(c==='Escape'||c==='KeyP'){if(S.tune)tuneEnd(false);else if(S.map)mapOpen(false);else pause(!(D.paused||S.pz))}}if(c==='KeyN'){snd.vol=snd.vol?0:.8;snd.mute(D.paused||S.state==='menu')}return snd.vol>0}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;kc[e.code]=1;if(map[e.code]){keys[map[e.code]]=1;if(S.state!=='menu')e.preventDefault()}if(e.repeat)return;key(e.code)});
 addEventListener('keyup',e=>{kc[e.code]=0;if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;for(const k in kc)kc[k]=0;if(S.state==='race'&&!DEV&&!S.map&&!net.play)pause(true)});
 let padPrev={};

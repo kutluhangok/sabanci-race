@@ -16,6 +16,8 @@ export class Walker{
   look2(i,t){giyin(this.p,i,t);this.base=this.p.f}
   /** eline al: k eşya biti, n adı; act: oynanacak hareket ve süresi */
   give(n,k,sec=55){this.item={n,k,t:sec};this.em=0}
+  /** yiyecek içecek etkisi: koşu çarpanı ve süresi; güçlü olan kalır */
+  hiz(k,sec){if(!(this.hzT>0)||k>=this.hz){this.hz=k;this.hzT=sec}}
   play(an,sec,a){this.pl={an,t:sec};if(a!==undefined)this.a=a;this.vx=this.vz=0;this.em=0}
   /** müziğin akışına gir: k tür anahtarı; yürüyünce biter */
   flow(k){this.fl=k?{sb:k==='studyo',L:FLOW[k]||FLOW.any,b:Math.floor(U.uBeat.value/8)}:null;this.pl=null;this.em=0;this.vx=this.vz=0;this.look=9}
@@ -27,8 +29,8 @@ export class Walker{
   emote(i){if(this.on&&!this.air)this.em=this.em===i+1?0:i+1}
   /** k: {f,s: ileri/yan -1..1, run, jump, turn}; cars: engel olacak araçlar */
   step(dt,k,cars,snd){if(this.ride)return;const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)this.sub(dt/n,k,cars,snd);this.put()}
-  sub(dt,k,cars,snd){const{col,rooms,ground:G,crowd}=this.w;this.look+=dt;if(k.turn)this.turn(k.turn*dt*2.1,0);
-    let f=k.f,s=k.s;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const c=Math.cos(this.yaw),q=Math.sin(this.yaw),sp=k.run?5.6:2.0,tx=(c*f-q*s)*sp,tz=(q*f+c*s)*sp;if(m>.1){this.em=0;this.pl=null;this.fl=null;if(this.item?.k===FL.PAD)this.item=null}if(this.pl&&(this.pl.t-=dt)<=0)this.pl=null;if(this.item&&(this.item.t-=dt)<=0){this.done?.(this.item);this.item=null}
+  sub(dt,k,cars,snd){const{col,rooms,ground:G,crowd}=this.w;this.look+=dt;if(this.hzT>0)this.hzT-=dt;if(k.turn)this.turn(k.turn*dt*2.1,0);
+    let f=k.f,s=k.s;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const c=Math.cos(this.yaw),q=Math.sin(this.yaw),sp=k.run?5.6*(this.hzT>0?this.hz:1):2.0,tx=(c*f-q*s)*sp,tz=(q*f+c*s)*sp;if(m>.1){this.em=0;this.pl=null;this.fl=null;if(this.item?.k===FL.PAD)this.item=null}if(this.pl&&(this.pl.t-=dt)<=0)this.pl=null;if(this.item&&(this.item.t-=dt)<=0){this.done?.(this.item);this.item=null}
     const g=1-Math.exp(-dt*(this.air?2.2:11));this.vx+=(tx-this.vx)*g;this.vz+=(tz-this.vz)*g;const v=this.speed;
     if(m>.1){const d=wrap(Math.atan2(tz,tx)-this.a);this.a=wrap(this.a+d*(1-Math.exp(-dt*11)));if(this.look>1.4&&f>=0)this.yaw=wrap(this.yaw+wrap(this.a-this.yaw)*(1-Math.exp(-dt*.9)))}
     const x0=this.x,z0=this.z;this.x+=this.vx*dt;this.z+=this.vz*dt;

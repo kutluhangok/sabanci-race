@@ -31,7 +31,7 @@ function kur(bas){if(!kok){kok=document.createElement('section');kok.id='kar';ko
   const D2=el('div','don');for(const[t,n,d]of[['‹','Sola döndür',-1],['›','Sağa döndür',1]]){const b=el('button','',t);b.setAttribute('aria-label',n);b.onclick=()=>{S.kr.h2=(S.kr.h2??S.kr.a)+d*.6;S.kr.oto=false};D2.append(b)}
   D2.insertBefore(el('span','',PHONE?'Döndürmek için kaydır':'Döndürmek için sürükle'),D2.lastChild);kok.replaceChildren(D2,P);ic.scrollTop=ust}
 /** kamerayı seçilen parçaya çevir: h yüz, u üst, b boy, a ayak, s sırt (kişi arkasını döner) */
-function bak(f){const k=S.kr;k.foc=f;if(f==='s'){k.h2=2.6;k.oto=true}else if(k.oto){k.h2=.25;k.oto=false}}
+function bak(f){const k=S.kr;if(typeof f==='function')f=f(L);k.foc=f;if(f==='s'){k.h2=2.6;k.oto=true}else if(k.oto){k.h2=.25;k.oto=false}}
 // sürükleyerek döndür
 let px=null;canvas.addEventListener('pointerdown',e=>{if(S.kr)px=e.clientX});addEventListener('pointermove',e=>{if(px===null||!S.kr)return;S.kr.a+=(e.clientX-px)*.011;S.kr.h2=null;S.kr.oto=false;px=e.clientX;yerles()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{px=null});
 addEventListener('keydown',e=>{if(!S.kr)return;if(e.code==='Escape'){e.preventDefault();karakterKapat(false)}else if(e.target.tagName!=='INPUT'&&!e.target.closest?.('.panel')&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();S.kr.h2=(S.kr.h2??S.kr.a)+(e.code==='ArrowLeft'?-.25:.25);S.kr.oto=false}});

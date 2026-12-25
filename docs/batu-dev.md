@@ -174,10 +174,29 @@ Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yi
 
 Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma, oturma, jetski duruşu, `?mobil`, aynı bilgisayarda iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
 
+### Çanta ve alışveriş (bitti)
+
+| Parça | Dosya |
+|---|---|
+| Eşyaların fiyatı, etkisi, simgesi; hatıra listesi | `src/canta.js` |
+| Çanta ve dükkân ekranı, satın alma, yeme | `src/game/bag.js`, `src/canta.css` |
+| Çantaların modeli | `src/world/hero.js` `cantaKur()` |
+| Kayıt | `store` `canta`: 12 göz, `[ad, eşya biti]` ya da `null`; para `atm` |
+
+- **Tek çanta seçeneği:** karakterde `canta` (Çapraz, Bel, Okul sırt, Deri sırt, Bez, Spor). Eski `sirt` satırı kayıt sırası bozulmasın diye `OPT`'ta duruyor, ekranda yok; `oku()` eski değeri `canta`'ya çevirir. Hangi çanta olursa olsun 12 göz.
+- **Çantası olmayan** açılan ekrandan çanta takar; takmazsa aldığı eline gelir. Çanta çıkarılınca eşyalar silinmez.
+- **Askılar** bedenin yüzeyinden (`onx`, `gov`) geçirilir. Şişme mont ve kapüşonluda `ek` kadar dışarı alınır; yeni kalın giysi eklenirse `ek`'e yaz.
+- **Dükkân:** E artık bedava eşya vermez, `items` listesini fiyatlarıyla açar. Yeni ürünün fiyatı `canta.js` `F` tablosuna yazılır, yazılmazsa türünün varsayılanı geçer.
+- **Etki:** `Walker.hiz(çarpan, sn)` koşuyu hızlandırır, güçlü olan kalır. Elde tutulan 55 sn sonunda kendiliğinden biter ve etkisini verir.
+- **Kimlik:** çanta varken ana kapıdaki denetim 0,45 katı sürer (bagajlı denetim 7 sn yerine 3,1 sn ölçüldü).
+- **Hatıralar** `seen` kaydından türer, ayrı kayıt yoktur; eski oyuncular bulduklarını hemen görür.
+- `S.map===2` çanta ekranı demektir: harita gibi girdiyi keser, tek oyuncuda oyunu durdurur.
+
+Denenenler: 6 çanta önden, yandan, arkadan; tişört, gömlek, kapüşonlu, mont ve elbiseyle (her birleşim değil). Satın alma, yeme, dolu çanta, yetmeyen yer, bozuk kayıt, eski kayıt, kapı, 780x360 telefon düzeni, iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
+
 ### Sırada
 
-1. **Sırt çantası:** B ile 12 göz, işe yarayan eşyalar, hatıralar, paralı yiyecek.
-2. **Oyun içi telefon:** X ile açılır. Önce harita, müzik, banka, görevler, transkript; sonra kamera ve mesajlar.
+1. **Oyun içi telefon:** X ile açılır. Önce harita, müzik, banka, görevler, transkript; sonra kamera ve mesajlar.
 
 ## Sonrası (öneri, başlanmadı)
 

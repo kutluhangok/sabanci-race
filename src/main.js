@@ -38,7 +38,7 @@ function frame(now){
     if(gl){const y=G.h(BAY.x,BAY.z);lamp.position.set(BAY.x+Math.cos(BAY.psi)*1.3,y+2.95,BAY.z+Math.sin(BAY.psi)*1.3);lamp.target.position.set(BAY.x-Math.cos(BAY.psi)*.6,y,BAY.z-Math.sin(BAY.psi)*.6)}
     else{lamp.position.set(2.1,.75,0).applyQuaternion(g.quaternion).add(g.position);lamp.target.position.set(22,-.6,0).applyQuaternion(g.quaternion).add(g.position)}}
   snd.update(ski.on?ski:S.me.p,S.cars.filter(e=>e!==S.me).map(e=>e.p),cam,foot.on&&!ski.on);snd.siren(raid.on&&raid.siren&&S.state!=='menu'?raid.p:null,cam);
-  if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
+  if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map===true&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
   // uyarlanabilir çözünürlük
   if(PHONE)adapt(real);else if(dyn.ok){if((!DEV||Q.has('adapt'))&&dyn.update(real,D.time))fit()}else if(real<.2){D.frameAvg+=(real*1000-D.frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(D.frameAvg>20.5&&(D.scale>.62||AD.f)&&D.time>AD.t){S.adj=0;D.lowered=D.time;if(AD.f&&D.frameAvg>AD.f*.92){D.scale=AD.s;AD.f=0;AD.t=D.time+120;fit()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
     else{AD.f=D.scale>.62?D.frameAvg:0;AD.s=AD.f?D.scale:AD.s;if(AD.f){D.scale=Math.max(.6,D.scale*.78);fit()}}}else if(D.frameAvg<=20.5&&AD.f)AD.f=0;else if(D.frameAvg<17.2&&D.scale<1&&D.time-D.lowered>25){D.scale=Math.min(1,D.scale*1.07);S.adj=0;fit()}}}}

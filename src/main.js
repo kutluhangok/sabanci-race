@@ -11,6 +11,7 @@ import {start,menu,roam} from './game/flow.js';
 import {hud} from './game/hud.js';
 import {tc,tcMode,pause} from './game/input.js';
 import {studyStep,exam,oyun,gorev,examEnd,karne} from './game/minigames.js';
+import {mesajStep} from './game/mesaj.js';
 import {ride,netState,tags} from './game/multi.js';
 import {footInput} from './game/onfoot.js';
 import {dyn,render,adapt,fit,AD,applySky,derle,applyQuality,refresh,warm} from './game/quality.js';
@@ -25,7 +26,7 @@ import {spec} from './tune.js';
 import {BAY} from './world/garage.js';
 
 function frame(now){
-  requestAnimationFrame(frame);if(tc)tcMode();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(false);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);gorev.step(dt)}
+  requestAnimationFrame(frame);if(tc)tcMode();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(false);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);gorev.step(dt);mesajStep(dt)}
   if(S.state==='count'){const n=3-Math.floor(S.t-1);if(S.t>1&&n!==S.cn){S.cn=n;if(n>0){ui.count(n);snd.beep(440)}else{ui.count(0);snd.beep(880,.5);S.state='race';S.raceT=0}}}
   if(S.state==='finish'){S.fin+=dt;if(S.fin>3.2&&!S.results)showResults()}
   D.acc+=dt;const H=1/240;let it=0;while(D.acc>=H&&it++<16){step(H);D.acc-=H}if(it>16)D.acc=0;

@@ -214,9 +214,34 @@ Denenenler: 6 çanta önden, yandan, arkadan; tişört, gömlek, kapüşonlu, mo
 
 Denenenler: beş uygulama, kurye başlatma ve bırakma, para hareketi, X, B, M, Esc birlikte, arabada açma, 780x360 telefon düzeni. Gerçek telefon ve Wi‑Fi'da telefonla iki oyuncu denenmedi.
 
+### Eldekilerin tutuluşu
+
+Eşyalar elin yanında, parmaklar açıkken havada duruyordu; bardak yudumda ağza değmiyor, sandviç 23 cm'lik bir levha görünüyordu.
+
+- **El çerçevesi:** Eldeki her eşya sağ elin kendi ekseninde kurulur (`personGeo`, `kut` ve `dik`): x başparmak yanı, -y parmak ucu, -z avuç içi. Kavrama merkezi y .850, z .238-yarıçap.
+- **Parmaklar:** Grup 27 dört parmak, 26 başparmak. `pose()` içindeki `gr` yarıçapında kapanırlar. Uzak modellerde parmak yok.
+- **Kol:** `WR`/`WL` = ön kol içe dönüş, burulma, bilek. Tutma, içme, yeme ve telefon açıları, eşyanın ucu ağza ya da göz önüne gelecek şekilde sayısal çözüldü; elle değiştirirsen ağza değmez.
+- Elinde yiyecek ya da içecek olan kişi yürürken, koşarken, zıplarken de onu dik tutar. Yalnız `A.DRINK` ve `A.SITCUP` ağza götürür.
+- Kadın modelinde el `eZ` kadar içeridedir, el hesapları bunu kullanır.
+- **Yeni eşya:** `personGeo`'ya grup, `FL`'e bayrak, `gr` satırına yarıçap ekle.
+
+### Telefon: kamera, galeri, mesajlar
+
+| Parça | Dosya |
+|---|---|
+| Vizör, çekim, galeri kaydı | `src/game/foto.js` (IndexedDB `sr_foto`, en çok 40) |
+| Mesajlar ve teklifler | `src/game/mesaj.js` (`store 'mesaj'`) |
+| Özçekim duruşu | `A.SELFIE` (25) |
+
+- **Kamera:** `S.map===4`. Boşluk çeker, Q ön/arka, tekerlek yakınlaştırır. Yalnız yürürken. Çizim tamponu saklanmadığı için kare, `render()` ile aynı anda okunmak zorunda.
+- **Mesajlar:** Gezintide ilk mesaj 25 sn sonra, sonrakiler 100-180 sn'de bir. Görev, sınav, mini oyun ve Wi‑Fi'da gelmez. Kişi başına tek açık teklif.
+- **Mete** yarışa çağırır (birinciye 200 ₺). `D.davet` eski mod ve rotayı saklar, menüye dönünce geri gelir. **Onat** kurye işi, **Alper** fotoğraf ister (80 ₺; yer yakın ve karede mi bakılır). Onat ve Alper keşfedilmemiş yer de önerir.
+- **Ölçüm (festival, "Dengeli", 1050 Ti, ikişer tur):** eski 13,6-17,2 ms, yeni 12,7-17,7 ms; ölçülebilir fark yok.
+- **Denenmedi:** gerçek telefon, Wi‑Fi'da ikinci oyuncunun yeni duruşları görmesi.
+
 ### Sırada
 
-1. **Telefon, ikinci bölüm:** kamera (galeri, indirme) ve mesajlar (Mete, Onat, Alper: yarış daveti, iş, ipucu).
+1. Seçim kullanıcının: rakip yapay zekâ, ayarlar menüsü, yağmur.
 
 ## Sonrası (öneri, başlanmadı)
 

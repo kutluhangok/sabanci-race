@@ -51,6 +51,7 @@ Gerçek telefon henüz denenmedi.
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |
+| `public/hata.js`, `src/yedek.js` | Hata ekranı (derlenmez, import etmez); kayıt yedeğini okuma ve denetleme |
 | `src/hafta.js`, `src/game/hafta.js` | Haftanın yarışı: tarihten seçim ve ödül hesabı; menü kartı ve sonuç |
 | `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/audio.js` içinde) |
 | `public/radyosu/`, `tools/radyosu.mjs` | RadyoSU 102.4'ün anons ve program kayıtları; kayıt ekleme aracı |

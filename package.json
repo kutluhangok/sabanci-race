@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "vite preview --port 5199",
     "test": "node tools/test.mjs",
+    "test:acilis": "node tools/acilis.mjs",
     "wifi": "vite build && node server.mjs",
     "oda": "node tools/oda.mjs",
     "map": "python3 tools/build-map.py",

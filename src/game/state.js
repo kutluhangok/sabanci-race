@@ -1,6 +1,6 @@
 // Paylaşılan her şey: ayarlar, sahne, yüklenen dünya, oyun durumu (S, D). Diğer dosyalardan hiçbirini almaz
 import {Sound} from '../audio.js';
-import {Colliders} from '../car/physics.js';
+import {Colliders,SPECS} from '../car/physics.js';
 import {clamp} from '../core.js';
 import {PHONE} from '../device.js';
 import {Skids,Smoke,LiveCube} from '../fx.js';
@@ -25,6 +25,8 @@ export const Q=new URLSearchParams(location.search),DEV=Q.has('dev');
 export const store={get(k,d){try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}}};
 ayarYukle(store);export const skor=new Skor(store);
 export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,hasar:1,arac:0,cam:0,laps:3,route:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
+// bozuk ya da eski bir kayıt oyunu açılmaz hâle getirmesin
+if(!SPECS[opt.car])opt.car='sahmeran';if(!['day','sunset','night'].includes(opt.sky))opt.sky='day';if(!['race','time','free','net'].includes(opt.mode))opt.mode='race';if(![0,1,2].includes(opt.quality))opt.quality=1;
 export const QUAL=[{px:.85,mp:.7,grass:.3,sm:1024,far:40,q:.7,cube:0,ms:2},{px:1.1,mp:1.25,grass:.7,sm:1536,far:60,q:.8,cube:3,ms:2},{px:1.6,mp:2.1,grass:1,sm:2048,far:120,q:1.1,cube:1,ms:4}];
 // telefon: gölge yalnız araç ve insanlar için, yansıma küpü yok, mx en çok kaç piksel çizileceği
 if(PHONE)QUAL.splice(0,3,{px:1.15,grass:.09,sm:512,far:24,q:.34,cube:0,ms:2,mx:5e5},{px:1.5,grass:.17,sm:1024,far:34,q:.42,cube:0,ms:2,mx:8e5},{px:2,grass:.30,sm:1024,far:46,q:.6,cube:0,ms:4,mx:13e5});
@@ -35,7 +37,7 @@ export const ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference
 export const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.14,9000),post=new Post(ren);scene.add(cam);
 
 /** yükleme çubuğu; aşama süreleri performans testi için işaretlenir (src/perf.js) */
-export const loading=(a,b)=>{performance.mark('acilis:'+b);ui.load(a,b)};
+export const loading=(a,b)=>{performance.mark('acilis:'+b);window.HATA?.ilerledi();ui.load(a,b)};
 export const w=await loadWorld(ren,scene,opt.sky,loading),G=w.ground,M=w.map,col=w.col;
 loading(.85,'Işık hesaplanıyor');await new Promise(r=>setTimeout(r));
 w.forest.bakeImpostors(ren);export const skids=new Skids(scene),smoke=new Smoke(scene),cube=new LiveCube(ren),snd=new Sound(),nav=new Nav(M,G.far,G.south),foot=new Walker(w),raid=new Raid(scene,w,nav),net=new Net(),ski=new Ski(w,scene),planes=new Planes(scene),lec=new Lecture(w,ui,snd);net.play=false;Object.assign(w.spots.E,{foot,snd});w.hava=new Hava(scene,w.sky);M.routes.push(...foodRoutes(M,G,nav,w.yemek));opt.route=clamp(opt.route|0,0,M.routes.length-1);

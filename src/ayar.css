@@ -15,3 +15,4 @@
 .tel #ayr .panel,.tel #skr .panel{max-height:calc(100% - var(--t) - var(--b));padding:12px 18px;touch-action:pan-y}.tel .ayt{display:none}
 /* arkadaki menü yazıları içinden görünmesin */
 #ui #ayr .panel,#ui #skr .panel{background:#14181c}
+.ayy{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ayy button{flex:1 1 150px;margin:0;padding:12px}

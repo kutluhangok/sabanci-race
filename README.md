@@ -44,10 +44,11 @@ Terminalde çıkan adresi arkadaşların tarayıcıda açar, menüden **Wi‑Fi*
 
 ## Katkı
 
-Değişiklik yapmak istersen depoyu fork'la. `main` dalına yalnızca sahibi yazabilir.
+Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini [Tartışmalar](https://github.com/kutluhangok/sabanci-race/discussions) bölümüne yaz ya da depoyu fork'layıp pull request gönder. `main` dalına yalnızca sahibi yazabilir.
 
 ## Kaynaklar ve lisanslar
 
+- Kod ve oyun için üretilen müzikler: [MIT](LICENSE). Aşağıdakiler kendi lisanslarında kalır.
 - Harita: © OpenStreetMap katkıcıları, ODbL
 - Yükseklik: EU-DEM, OpenTopoData üzerinden
 - Dokular ve gökyüzü: Poly Haven, CC0

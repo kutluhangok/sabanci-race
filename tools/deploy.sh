@@ -8,6 +8,8 @@ git fetch -q origin gh-pages
 export GIT_INDEX_FILE="$(git rev-parse --absolute-git-dir)/site-index"
 rm -f "$GIT_INDEX_FILE"
 git --work-tree=dist add -A -- . ':(exclude,glob)**/.DS_Store'
-c=$(git commit-tree "$(git write-tree)" -p FETCH_HEAD -m "Site yayını")
+t=$(git write-tree)
 rm -f "$GIT_INDEX_FILE"
+if [ "$t" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then echo "Site zaten güncel."; exit 0; fi
+c=$(git commit-tree "$t" -p FETCH_HEAD -m "Site yayını")
 git push origin "$c:refs/heads/gh-pages"

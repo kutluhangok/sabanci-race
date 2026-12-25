@@ -9,18 +9,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /** plaka: Türk plakasındaki harfler; 7 karaktere uyan yazım kendiliğinden bölünür */
 export const cleanPlate=t=>{let s=String(t??'').toLocaleUpperCase('tr').replace(/[İÇŞĞÜÖ]/g,c=>({İ:'I',Ç:'C',Ş:'S',Ğ:'G',Ü:'U',Ö:'O'})[c]).replace(/[^A-Z0-9 ]/g,'').replace(/ +/g,' ').trimStart();const m=s.replace(/ /g,'').match(/^(\d{2})([A-Z]{1,3})(\d{2,5})$/);if(m)s=m[1]+' '+m[2]+' '+m[3];return s.slice(0,11)};
 const clampK=k=>Math.max(.62,Math.min(1.35,k));
+const REPO='https://github.com/kutluhangok/sabanci-race';
+/** giriş ekranındaki katkı daveti: masaüstünde menünün üstünde, telefonda sağ sütunun başında */
+const DAVET=`<aside id="dvt"><p>Sabancı Race tamamen açık kaynak. Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini yaz ya da kodunu gönder, oyuna birlikte ekleyelim.</p><div><a href="${REPO}" target="_blank" rel="noopener">${REPO}</a><a class="b" href="${REPO}/discussions" target="_blank" rel="noopener">Tartışmaya katıl</a></div></aside>`;
 export class UI{
   constructor(opt,store){this.o=opt;this.store=store;this.r=document.getElementById('ui');this.on={};
     this.r.innerHTML=`
 <section id="load"><h1>SABANCI RACE</h1><div class="bar"><i></i></div><p>Yükleniyor</p><p class="wait">${say('Kampüsün tamamı bilgisayarında kuruluyor. 1-2 dakika beklemen normaldir, sayfayı kapatma.','Kampüsün tamamı telefonunda kuruluyor. Yarım dakika kadar sürebilir, sayfayı kapatma.')}</p></section>
-<section id="menu" hidden><div class="panel" id="mL"><h1>SABANCI RACE</h1><p class="sub">Tuzla kampüsü ve çevresi, gerçek ölçülerle.</p>
+<section id="menu" hidden>${PHONE?'':DAVET}<div class="panel" id="mL"><h1>SABANCI RACE</h1><p class="sub">Tuzla kampüsü ve çevresi, gerçek ölçülerle.</p>
  <label>Mod</label>${seg('mode',[['race','Yarış'],['time','Süreli'],['free','Gezinti'],['net','Wi‑Fi']])}<p class="hint" id="modeH"></p>
  <div id="netW"><label for="nm">Adın</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false"><label>Oyuncular</label><ul id="pl"></ul><div id="lnk"></div></div>
  <div id="rtW"><label>Rota</label><div class="carsel"><button data-r="-1" aria-label="Önceki rota">‹</button><div><b id="rn"></b><span id="rd"></span></div><button data-r="1" aria-label="Sonraki rota">›</button></div><canvas id="rm" width="696" height="230"></canvas></div>
  <div id="lapW"><label>Tur sayısı</label>${seg('laps',[[1,'1'],[3,'3'],[5,'5'],[10,'10']])}</div>
  <div id="diffW"><label>Rakipler</label>${seg('diff',[[0,'Kolay'],[1,'Orta'],[2,'Zor']])}</div>
  <button class="go" id="go">Yarışa başla</button></div>
- <div id="mR"><div class="panel"><label>Araç</label><div class="carsel"><button data-c="-1" aria-label="Önceki araç">‹</button><div><b id="cn"></b><span id="cd"></span></div><button data-c="1" aria-label="Sonraki araç">›</button></div>
+ <div id="mR"><div class="panel">${PHONE?DAVET:''}<label>Araç</label><div class="carsel"><button data-c="-1" aria-label="Önceki araç">‹</button><div><b id="cn"></b><span id="cd"></span></div><button data-c="1" aria-label="Sonraki araç">›</button></div>
  <div class="stats" id="st"></div>
  <div class="plr"><div class="plate mini"><i>TR</i><b id="pt"></b></div><button id="ptE">Plakayı değiştir</button></div>
  <label>Zaman</label>${seg('sky',[['day','Gündüz'],['sunset','Gün batımı'],['night','Gece']])}

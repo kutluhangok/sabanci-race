@@ -22,7 +22,7 @@ function noiseTex(){
 export const U={
   uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},
   uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
-  uLit:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
+  uLit:{value:0},uWet:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
 };
 
 // --- Global shader yamaları -------------------------------------------------

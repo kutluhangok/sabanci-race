@@ -1,0 +1,17 @@
+/* ayarlar ve sıralama ekranları */
+#ui #ayr,#ui #skr{display:grid;place-items:center;background:rgba(6,8,10,.62);pointer-events:auto;z-index:6}
+#ayr .panel{width:min(980px,95vw);max-height:94vh;overflow:auto}#skr .panel{width:min(760px,95vw);max-height:94vh;display:flex;flex-direction:column}
+.ayh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.ayh h2{margin:0}
+.ayg{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 40px}.ayg h3{font:700 19px/1 var(--f);margin:18px 0 8px;color:#ffd84a}
+.ays{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;margin:7px 0;color:var(--ink);font-size:16px}.ays .seg{grid-column:2/4}.ays output{width:46px;text-align:right;font-variant-numeric:tabular-nums}.ays input[type=range]{width:100%;min-width:0;accent-color:#fff;height:26px;cursor:pointer}
+#ayr button.on{background:var(--ink);color:#101316}#ayr .seg button{white-space:nowrap}
+.ayt{display:grid;grid-template-columns:1fr 104px;gap:4px 12px;align-items:center;margin-bottom:10px}.ayt button{padding:8px 6px;font-size:15px}.ayt .bek{background:var(--blue)}
+#skr .carsel>div{text-align:center}.skt{overflow:auto;min-height:150px;flex:1 1 auto;margin-top:10px}.skt td{font-size:17px}.skt td:nth-child(4){font-variant-numeric:tabular-nums}.skt td button{padding:7px 10px;font-size:14px;white-space:nowrap}
+.skf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:12px}.skf label{margin:0}.skf .go{width:auto;margin:0;padding:12px 16px;font-size:17px}
+#skA{min-width:0;font:600 17px/1 var(--f);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:7px;padding:11px 12px;user-select:text;-webkit-user-select:text}
+#ayr input:focus-visible,#skA:focus-visible{outline:3px solid #8fc0ff;outline-offset:2px}
+.uclu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.uclu button{padding:11px 6px}
+@media(max-width:760px){.ayg{grid-template-columns:1fr}.ays{grid-template-columns:104px 1fr auto}.skf{grid-template-columns:1fr}}
+.tel #ayr .panel,.tel #skr .panel{max-height:calc(100% - var(--t) - var(--b));padding:12px 18px;touch-action:pan-y}.tel .ayt{display:none}
+/* arkadaki menü yazıları içinden görünmesin */
+#ui #ayr .panel,#ui #skr .panel{background:#14181c}

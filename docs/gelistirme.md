@@ -24,15 +24,14 @@
 - **Çanta:** B ile 12 göz. Yiyecek içecek artık paralı (ATM bakiyesi) ve koşuyu bir süre hızlandırır; hatıralar bulunan yerlerden gelir.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
+- **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama). Ortak sıralama için ayrı bir sunucu gerekir.
 
 ### Sırada
 
 Öneri, henüz başlanmadı:
 
-1. Rakip yapay zekâ: "Tekel seferi" rotasında arabalar çok çarpışıyor (testte 80 temas, öbür rotalarda 2-19).
-2. Ayarlar menüsü: müzik, motor ve radyo için ayrı ses ayarı.
-3. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
-4. Yağmur ve ıslak yol.
+1. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
+2. Ortak sıralama için sunucu: `tools/skor.mjs` hazır, bir yerde çalıştırılması gerekiyor.
 
 Gerçek telefon henüz denenmedi.
 

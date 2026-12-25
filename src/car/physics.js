@@ -1,6 +1,8 @@
 // Yarı simülasyon araç fiziği: 4 lastik, yük transferi, birleşik kayma, vites kutusu
 import {clamp,lerp,smooth} from '../core.js';
 const G=9.81;
+/** hava: yolun tutuşu (1 kuru). Yağmur src/world/hava.js içinden değiştirir */
+export const HAVA={mu:1};
 export const SPECS={
   sahmeran:{name:'Şahmeran',desc:'Dengeli. İlk yarış için en doğru seçim.',color:0xa50d12,m:1390,hp:395,tq:470,mu:1.17,front:.52,drag:.40,red:7400,gears:[3.35,2.25,1.66,1.29,1.03,.84],fd:3.55,bal:0},
   poyraz:{name:'Poyraz',desc:'Düzlükte çok hızlı, virajda ağır.',color:0x0b3f9c,m:1510,hp:470,tq:590,mu:1.15,front:.54,drag:.37,red:6900,gears:[3.1,2.1,1.56,1.21,.97,.79],fd:3.45,bal:-.02},
@@ -31,7 +33,7 @@ export class Car{
     this.thr+=clamp(I.thr-this.thr,-dt*9,dt*5);this.brk+=clamp(I.brk-this.brk,-dt*12,dt*7);this.hb=I.hb;
     const beta=sp>4?Math.atan2(this.vy,Math.abs(this.vx)+.5):0;
     // hıza duyarlı direksiyon + hafif karşı direksiyon desteği
-    const dm=Math.min(.60,Math.atan(WB*S.mu*G*1.12/Math.max(sp*sp,16))+.095);let st=I.steer*dm;if(this.assist&&sp>7&&this.vx>0)st+=clamp(beta*.62,-.32,.32)*smooth(.04,.16,Math.abs(beta));
+    const dm=Math.min(.60,Math.atan(WB*S.mu*HAVA.mu*G*1.12/Math.max(sp*sp,16))+.095);let st=I.steer*dm;if(this.assist&&sp>7&&this.vx>0)st+=clamp(beta*.62,-.32,.32)*smooth(.04,.16,Math.abs(beta));
     st=clamp(st,-.62,.62);const rate=dt*(Math.abs(st)<Math.abs(this.steer)?5.2:lerp(3.6,1.9,smooth(10,45,sp)));this.steer+=clamp(st-this.steer,-rate,rate);
     // zemin
     let hF=0,hR=0,hL=0,hRt=0,mean=0;for(let i=0;i<4;i++){const q=this.wheelY(i),h=q.y;this.surf[i]=q.m;mean+=h/4;if(i<2)hF+=h/2;else hR+=h/2;if(i%2)hRt+=h/2;else hL+=h/2}
@@ -59,7 +61,7 @@ export class Car{
     // lastikler
     let Fx=0,Fy=0,Mz=0;const cs=Math.cos(this.steer),sn=Math.sin(this.steer);let act=0,gripS=0;const ez=this.easy;
     for(let i=0;i<4;i++){
-      const f=i<2,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:(1.05+S.bal)*(this.kay?.90:1));const cap=mu*Fz[i];
+      const f=i<2,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*HAVA.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:(1.05+S.bal)*(this.kay?.90:1));const cap=mu*Fz[i];
       let ux=this.vx-this.r*lz,uy=this.vy+this.r*lx;if(f){const t=ux*cs+uy*sn;uy=-ux*sn+uy*cs;ux=t}
       const al=Math.atan2(uy,Math.max(Math.abs(ux),2.2)),B=su===2?(ez?9.8:8.4):su===3?(ez?9.4:8.2):f?10.8:12.4,C=1.36;let fy=-cap*Math.sin(C*Math.atan(B*al)); // boylamsal/yanal birleşik
       const hb=!f&&this.hb;let fx=0;

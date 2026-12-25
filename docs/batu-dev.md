@@ -242,9 +242,50 @@ Eşyalar elin yanında, parmaklar açıkken havada duruyordu; bardak yudumda ağ
 
 ### Sırada
 
-1. Seçim kullanıcının: rakip yapay zekâ, ayarlar menüsü, yağmur.
+Rakip yapay zekâ, ayarlar menüsü ve yağmur 5. aşamada yapıldı.
+
+## 5. Aşama: rakipler, sıralama, ayarlar, oyun kolu, hava (25 Aralık 2026)
+
+### Rakip yapay zekâ
+- `ai.js` sürücüsü yandaki araca en az 2,55 m bırakır, yer yoksa sollamaz, arkada mesafe korur. "Tekel seferi" simülasyonunda temas 80'den 3'e indi. `tools/test.mjs` içinde her rotanın sınırı artık 35.
+- `HUY`: Alper atak, Mete temkinli, Onat hızlı ama arada freni kaçırır. Trafik araçları `sakin` huyunu kullanır.
+
+### Sıralama
+- `src/skor.js` istemci, `tools/skor.mjs` sunucu (ek paket yok). Rota başına 50 kayıt, kişi başına en iyi tur, ilk 10'da hayalet. Tablodan birinin hayaletine karşı süreli tur açılır.
+- `npm run dev` ve `npm run wifi` tabloyu kendiliğinden `/skor` adresinde açar, kayıtlar `skor/tablo.json` dosyasındadır (depoya girmez).
+- **GitHub Pages'te sunucu yoktur:** orada herkes yalnız kendi rekorlarını görür. Ortak tablo için `node tools/skor.mjs` HTTPS'li bir sunucuda çalıştırılmalı, oyun da `VITE_SKOR=https://adres npm run build` ile derlenmelidir. Ortam değişkenleri: `PORT`, `SKOR_DOSYA`, `SKOR_KAYNAK` (izinli site), ters vekil arkasında `SKOR_VEKIL=1`.
+- Paylaşım varsayılan olarak kapalıdır, oyuncu sıralama ekranından açar.
+- Sunucu imkânsız hızlı turu, bozuk kaydı ve çok sık isteği reddeder. Süreyi yine de tarayıcı bildirdiği için kararlı bir hileciyi durdurmaz. İsimlerde küfür denetimi yoktur.
+- `?dev` ve `?auto` turları gönderilmez.
+
+### Ayarlar
+- `src/ayar.js` ve `src/game/paneller.js`: ana menüden ve duraklatmadan açılır. Genel, motor, müzik ve efekt sesi; kalite, pus, zaman, hava, trafik; 17 tuşun ataması; titreşim.
+- Oyunun geri kalanı asıl tuş kodlarını görür, çeviriyi `kod()` yapar. Yeni tuş eklerken `TUSLAR` listesine yaz. Mini oyunların tuşları değişmez.
+- `snd.vol` artık salt okunur, sesi kısmak için `snd.kis`.
+
+### Oyun kolu
+- `src/game/kol.js`: çarpma, çim ve kayma titreşimi; yön tuşu ya da sol çubukla menü gezintisi (A seç, B geri). X etkileşim, Y kamera, LB bin ve in, RB radyo, Back harita, Start duraklat; yön tuşu solda telefon, sağda çanta.
+
+### Dünya
+- `src/world/hava.js`: açık, yağmur, ara sıra. Yol yavaşça ıslanır ve parlar, tutuş en çok %20 azalır (`HAVA.mu`); yapay zekâ buna göre yavaşlar.
+- `src/saat.js` (hesap) ve `src/game/zaman.js`: gezintide saat işler ve sol üstte yazar. Şafak 05.30, gündüz 07.30, akşam 18.30, gece 20.30. Işık saatle azalıp çoğalır, gök evre değişirken kısa bir kararmayla değişir; güneş gökte kaymaz. "Oyun saati"nde (varsayılan) bir gün 24 dakikadır, "Gerçek saat" bilgisayarın saatini kullanır, "Sabit" akışı kapatır. Süreli tur ve yarışta gök sabittir.
+- Yağmur varsayılan olarak "Ara sıra": her 24 dakikada bir, 80-150 saniye (sürenin yaklaşık %8'i), yalnız gezintide. Zamanı bilgisayar saatinden hesaplandığı için aynı anda oynayan herkese birlikte yağar.
+- `src/world/fman.js`: **FMAN üst kat**, gizli yer. FMAN 1099 girişinin solundaki "bakımda" yazan asansörle çıkılır. Kapısız oda: `R.doors` boştur, `e` ve `t` odanın kendisindedir. Salondaki TERAS kapısı çatıya çıkar (`buildTeras`): korkuluksuz ahşap teras, göle bakan köşede bir bank ve iki arkadaş; kenarda görünmez engel vardır, düşülmez. `PLACES` altıncı alanı (oda kimliği) doluysa yer yalnız o odanın içindeyken bulunur.
+- `src/game/trafik.js`: gezintide 5 ya da 9 araç daha (telefonda 2 ya da 4).
+- Wi‑Fi'da trafik yoktur ve ıslak yol tutuşu değiştirmez; hava ve zaman ayarı her oyuncunun kendisindedir, ama aynı ayardakiler aynı saati ve aynı yağmuru görür.
+
+### Ölçüm (Intel Iris Xe, "Dengeli", 1440x810)
+| | Önce | Şimdi |
+|---|---|---|
+| Yarış başı | 47,4 FPS | 47,0 FPS |
+| Gezinti, trafiksiz | 46,5 FPS | 45,2 FPS |
+| Gezinti, yoğun trafik | yok | 44,9 FPS |
+| Gezinti, trafik ve yağmur | yok | 46,0 FPS |
+
+Tek ölçümdür, 1-2 FPS'lik farklar oynaklığın içindedir.
+
+Denenenler: `npm test` (ıslak yol, skor ve tuş testleri eklendi), derleme, tarayıcıda bütün yeni ekranlar, `?mobil`. **Denenmeyenler:** gerçek oyun kolu (taklidiyle denendi), gerçek telefon, internete açık skor sunucusu, seslerin kulakla dinlenmesi.
 
 ## Sonrası (öneri, başlanmadı)
 
 1. **Çizim yükü:** uzaktaki insanları düz resme çevirmek, uzak binaları birleştirme.
-2. **Oynanış:** "Tekel seferi" rotasında yapay zekâ arabaları çok çarpışıyor (simülasyonda 80 temas, öbür rotalarda 2-19). Düzelince `tools/test.mjs` `TEMAS` sınırı inmeli.

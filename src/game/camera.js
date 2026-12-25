@@ -19,4 +19,4 @@ export function camera(dt,ex){if(S.foto){fotoKamera();return}if(foot.on&&!S.pas)
   D.fovS+=(fov-D.fovS)*(1-Math.exp(-dt*5));cam.fov=D.fovS;cam.updateProjectionMatrix()}
 
 // kameranın içine giren rakibi gösterme
-export function hideNear(){for(const e of S.cars){if(e.hero)continue;const p=e.p,dx=cam.position.x-p.x,dz=cam.position.z-p.z,c=Math.cos(p.psi),s=Math.sin(p.psi);const a=dx*c+dz*s,b=-dx*s+dz*c;e.v.group.visible=foot.on||!(Math.abs(a)<3.1&&Math.abs(b)<1.35&&cam.position.y-p.y<2.6)}}
+export function hideNear(){for(const e of S.cars){if(e.hero)continue;const p=e.p,dx=cam.position.x-p.x,dz=cam.position.z-p.z,c=Math.cos(p.psi),s=Math.sin(p.psi);const a=dx*c+dz*s,b=-dx*s+dz*c;e.v.group.visible=(!e.trf||dx*dx+dz*dz<9e4)&&(foot.on||!(Math.abs(a)<3.1&&Math.abs(b)<1.35&&cam.position.y-p.y<2.6))}}

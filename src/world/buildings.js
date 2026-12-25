@@ -42,7 +42,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
       // çatı korkuluğunun içe bakan yüzü: yoksa yukarıdan bakınca kenar havada tel gibi görünür
       const ic=(h0,h1,layer,col)=>W.quad(Q(len,h0,0),Q(0,h0,0),Q(0,h1,0),Q(len,h1,0),[-N[0],0,-N[2]],[[0,0],[len,0],[len,h1-h0],[0,h1-h0]],[...col,layer]);
       const glass=(t0,t1,h0,h1,o,pane,dark=0)=>{const w=t1-t0,h=h1-h0;const r=R();G.quad(Q(t0,h0,o),Q(t1,h0,o),Q(t1,h1,o),Q(t0,h1,o),N,[[0,0],[w,0],[w,h],[0,h]],[w,h,r,pane+dark*10])};
-      const gmin=Math.min(gh(a),gh(c));fn({len,rect,ledge,side,band,glass,ic,gmin,Q,n,u})};
+      const gmin=Math.min(gh(a),gh(c)),yer=(t0,t1)=>{let m=-1e9;for(let i=0;i<4;i++){const t=(t0+(t1-t0)*i/3)/len;m=Math.max(m,gh([a[0]+(c[0]-a[0])*t+n[0]*.5,a[1]+(c[1]-a[1])*t+n[1]*.5]))}return m};fn({len,rect,ledge,side,band,glass,ic,gmin,yer,Q,n,u})};
     // çatıya konan şeyin yeri: nokta binanın içinde ve kenardan d uzakta değilse en yakın uygun nokta (L ve U planlarda ağırlık merkezi avluya düşer)
     const ust=(q,d)=>{const ok=p=>inP(p[0],p[1],P)&&!rings.slice(1).some(h=>inP(p[0],p[1],h))&&rings.every(r=>r.every((a,i)=>segDist(p[0],p[1],a,r[(i+1)%r.length])>=d));if(ok(q))return q;for(let r=1;r<60;r+=1)for(let k=0;k<16;k++){const p=[q[0]+r*Math.cos(k*.3927),q[1]+r*Math.sin(k*.3927)];if(ok(p))return p}return null};
     const floorsFrom=gmin=>{let k=0;while(base+k*fh>gmin-.4&&k>-4)k--;return k};
@@ -55,7 +55,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
         const k0=floorsFrom(w.gmin),nb=Math.max(1,Math.round(w.len/6.4)),bw=w.len/nb,pil=w.len<4?0:.62;
         for(let k=k0;k<b.l;k++){const y=base+k*fh;
           if(w.len<3){w.rect(0,w.len,y,y+fh,0,L.stone,S);continue}
-          for(let j=0;j<nb;j++){const t0=j*bw+pil,t1=(j+1)*bw-pil,h0=y+(k>0?1.05:.7),h1=y+3.25,blank=nb>2&&((i*7+j*3+k)%11===0);
+          for(let j=0;j<nb;j++){const t0=j*bw+pil,t1=(j+1)*bw-pil,h0=y+(k>0?1.05:.7),h1=y+3.25,blank=nb>2&&((i*7+j*3+k)%11===0)||h1-w.yer(t0,t1)<1.6;/* pencere toprağa gömülecekse duvar */
             const gf=k<=0,ly=gf?L.brick:L.stone,lc=gf?[1,1,1]:S;w.rect(t0,t1,y,blank?y+3.25:h0,0,ly,lc);
             if(!blank){w.glass(t0,t1,h0,h1,-.28,1.35);w.ledge(t0,t1,h0,-.28,.06,true,L.stone,S);w.ledge(t0,t1,h1,-.28,0,false,L.flat,[.6,.6,.58]);w.side(t0,h0,h1,-.28,0,true,ly,lc);w.side(t1,h0,h1,-.28,0,false,ly,lc)}
             w.rect(t0,t1,y+3.25,y+fh,.05,L.stone,S);w.ledge(t0,t1,y+3.25,0,.05,false,L.stone,S)}
@@ -77,11 +77,11 @@ export async function buildBuildings(scene,m,ground,col,plan){
           if(mer){w.rect(0,m0,y,y+fh,0,ly,wc);w.rect(m1,w.len,y,y+fh,0,ly,wc);w.rect(m0,m1,y,y+fh,-1.1,L.plaster,[.42,.41,.40]);w.side(m0,y,y+fh,-1.1,0,true,ly,wc);w.side(m1,y,y+fh,-1.1,0,false,ly,wc);w.ledge(m0,m1,y+.02,-1.1,0,true,L.flat,[.6,.59,.57]);w.ledge(m0,m1,y-.16,-1.1,0,false,L.flat,[.7,.69,.66]);w.band(m0,m1,y-.16,y+1.02,.06,ly,wc)}
           else if(w.len<3||far){w.rect(0,w.len,y,y+fh,0,ly,wc);if(far&&w.len>5)w.glass(.8,w.len-.8,y+1,y+2.2,.02,1.3);}
           else for(let j=0;j<nb;j++){const c=(j+.5)*bw,ww=Math.min(bw-.9,st==='dorm'?((j+i)%4===1?1.05:1.95):(j+i)%3===1?1.5:2.55)/2,t0=j*bw,t1=t0+bw,a=c-ww,d=c+ww,h0=y+.95,h1=y+2.35;
-            if(ww<.4||((i*5+j*3)%7===6&&nb>3)){w.rect(t0,t1,y,y+fh,0,ly,wc);continue}
+            if(ww<.4||((i*5+j*3)%7===6&&nb>3)||h0<w.yer(a,d)+.3){w.rect(t0,t1,y,y+fh,0,ly,wc);continue}
             w.rect(t0,t1,y,h0,0,ly,wc);w.rect(t0,t1,h1,y+fh,0,ly,wc);w.rect(t0,a,h0,h1,0,ly,wc);w.rect(d,t1,h0,h1,0,ly,wc);
             w.glass(a,d,h0,h1,st==='dorm'?-.12:-.2,.98);if(apt&&k>(b.n==='SU TEKEL'?1:0)&&w.len>9&&(j+i)%3===0){const o=1.15,q=[a-.35,d+.35];w.band(q[0],q[1],y+.02,y+.16,o,L.flat,[.8,.79,.76]);w.glass(q[0],q[1],y+.16,y+1.05,o-.03,1.2);w.side(q[0],y+.16,y+1.05,0,o-.03,false,L.flat,[.35,.45,.55]);w.side(q[1],y+.16,y+1.05,0,o-.03,true,L.flat,[.35,.45,.55])};w.ledge(a,d,h0,-.2,.05,true,L.flat,[.8,.78,.74]);w.ledge(a,d,h1,-.2,0,false,ly,wc);w.side(a,h0,h1,-.2,0,true,ly,wc);w.side(d,h0,h1,-.2,0,false,ly,wc)}
           if(!far&&!br&&!mer)w.band(-.05,w.len+.05,y+(st==='dorm'?-.06:.02),y+.2,.05,L.flat,apt?[.9,.89,.86]:str)}
-        if(st==='dorm'&&!blok&&!far)w.band(-.04,w.len+.04,base+k0*fh-.3,Math.min(Math.max(w.gmin,base-.3)+.45,w.gmin+.95),.09,L.brick,[.9,.85,.82]);
+        if(st==='dorm'&&!blok&&!far)w.band(-.09,w.len+.09,base+k0*fh-.3,Math.min(Math.max(w.gmin,base-.3)+.45,w.gmin+.95),.09,L.brick,[.9,.85,.82]);
         if(!hip){w.band(-.1,w.len+.1,top,top+.7,.1,L.plaster,wc);w.ic(top,top+.7,L.plaster,wc)}})}
       if(hip&&!b.h.length){for(const q of convex(P))hipRoof(q,top,.95,.40);if(st==='dorm'){for(let i=0;i<2;i++){const e=i?P[0]:P[P.length>>1],q=ust([e[0]+(cx-e[0])*.3,e[1]+(cy-e[1])*.3],.8);if(q)W.box(q[0],top+2.6,-q[1],.9,3.2,.7,.3,[...WHITE,L.plaster])}}}
       else{flat(P,b.h,top+.1,[.5,.49,.47]);if(apt){const q=ust([cx,cy],2),a=R()*3;if(q)W.box(q[0],top+1.1,-q[1],2.4,2,2.8,a,[...wc,L.plaster])}}

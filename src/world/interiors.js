@@ -146,7 +146,8 @@ class RB{
   /** düz çokgen (zemin/tavan) */
   slab(P,z,col,up=true,holes=[],rot=this.R.rot||0,G=this.w){const s=P.map(p=>new THREE.Vector2(...p)),H=holes.map(r=>r.map(p=>new THREE.Vector2(...p))),T=THREE.ShapeUtils.triangulateShape(s,H),al=[...s,...H.flat()],k=G.count,c=Math.cos(rot),q=Math.sin(rot),h=this.R.y+z;for(const p of al)G.vert(p.x,h,-p.y,0,up?1:-1,0,p.x*c+p.y*q,-p.x*q+p.y*c,col);for(const t of T)G.i.push(k+t[0],k+t[up?1:2],k+t[up?2:1])}
   /** odanın iç duvarları. win(i,e): kenardaki pencereler [t0,t1,z0,z1] */
-  shell({wall=[.9,.88,.84,0],win,frame=[.85,.85,.84,8],H=this.R.H,skirt=[.12,.12,.13,2],skip,col=true,mull=1.4}={}){const{R,w}=this,P=R.P,y=R.y;for(let i=0;i<P.length;i++){const e=edge(P,i);if(skip?.(i,e))continue;
+  shell({wall=[.9,.88,.84,0],win,frame=[.85,.85,.84,8],H=this.R.H,skirt=[.12,.12,.13,2],skip,col=true,mull=1.4,temel=0}={}){const{R,w}=this,P=R.P,y=R.y;for(let i=0;i<P.length;i++){const e=edge(P,i);if(skip?.(i,e))continue;
+      if(temel){const A=e.at(0),B=e.at(e.l);w.quad([A[0],y-temel,-A[1]],[B[0],y-temel,-B[1]],[B[0],y+.02,-B[1]],[A[0],y+.02,-A[1]],[e.n[0],0,-e.n[1]],[[0,0],[e.l,0],[e.l,temel],[0,temel]],[.62,.60,.57,2])} // döşemenin altı dışarıdan boş görünmesin
       const D=R.doors.filter(d=>Math.abs((d.c[0]-e.a[0])*e.n[0]+(d.c[1]-e.a[1])*e.n[1])<.8&&Math.abs(d.n[0]*e.n[0]+d.n[1]*e.n[1]-1)<.02).map(d=>{const t=(d.c[0]-e.a[0])*e.u[0]+(d.c[1]-e.a[1])*e.u[1];return[t-d.w/2,t+d.w/2,0,d.h,1]}).filter(d=>d[1]>0&&d[0]<e.l);
       const F=(R.front||[]).map(([f,a,b])=>{if(Math.abs((f.a[0]-e.a[0])*e.n[0]+(f.a[1]-e.a[1])*e.n[1])>.8||f.n[0]*e.n[0]+f.n[1]*e.n[1]<.99)return null;const t=(f.a[0]-e.a[0])*e.u[0]+(f.a[1]-e.a[1])*e.u[1];return[Math.max(0,t+a),Math.min(e.l,t+b),0,Math.min(H,R.H)-.05,2]}).filter(o=>o&&o[1]-o[0]>.05);
       const O=[...(F.length?F:D),...(win?.(i,e)||[])].sort((a,b)=>a[0]-b[0]);let c=0;const q=(t0,t1,z0,z1)=>{if(t1-t0<.01||z1-z0<.01)return;const A=e.at(t1),B=e.at(t0);w.quad([A[0],y+z0,-A[1]],[B[0],y+z0,-B[1]],[B[0],y+z1,-B[1]],[A[0],y+z1,-A[1]],[-e.n[0],0,e.n[1]],[[-t1,z0],[-t0,z0],[-t0,z1],[-t1,z1]],wall);if(z0<.01&&skirt){const a=e.at((t0+t1)/2,.02);w.box(a[0],y+.06,-a[1],t1-t0,.12,.03,e.ang,skirt)}};
@@ -316,7 +317,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
 
   // ================================================================ GÖSTERİ MERKEZİ
   {const R=rooms.sgm,S=new RB(E,R),e=R.e,f=S.fr(...e.at(e.l/2,0),e.ang),W=S.w,hw=e.l/2-.35,MB=[.84,.80,.72,2],PN=[.66,.36,.15,6],RED=[.50,.02,.03,7];R.D=62;R.rot=e.ang;const far=Math.max(...R.P.map(p=>(p[0]-e.a[0])*-e.u[1]+(p[1]-e.a[1])*e.u[0]))-.1;
-    S.shell({wall:WHT,H:9.2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[[5,q.l/2-3.7,.15,8.3],[q.l/2+3.7,q.l-5,.15,8.3],[q.l/2-3.5,q.l/2+3.5,3.2,8.3]].sort((a,b)=>a[0]-b[0]):[],mull:1.7});
+    S.shell({wall:WHT,H:9.2,temel:2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[[5,q.l/2-3.7,.15,8.3],[q.l/2+3.7,q.l-5,.15,8.3],[q.l/2-3.5,q.l/2+3.5,3.2,8.3]].sort((a,b)=>a[0]-b[0]):[],mull:1.7});
     // kapı üstü pencere duvarla çakışmasın diye kapı açıklığı elle kapatılır
     S.slab(R.P,0,MB,true,[[f.at(-19.6,15.2),f.at(19.6,15.2),f.at(19.6,58.6),f.at(-19.6,58.6)]]);for(const v of[3.2,11])f.box(0,.01,v,hw*2-8,.02,.7,[.10,.09,.09,2]);for(const u of[-14,0,14])f.box(u,.012,7,.7,.02,7.2,[.10,.09,.09,2]);
     S.slab([f.at(-hw,.3),f.at(hw,.3),f.at(hw,15),f.at(-hw,15)],9.15,[.95,.95,.94,0],false);
@@ -362,7 +363,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
 
   // ================================================================ SPOR MERKEZİ
   {const R=rooms.sport,S=new RB(E,R),e=R.e,f=S.fr(...e.at(e.l/2,0),e.ang),W=S.w,hw=e.l/2-.35,MB=[.88,.87,.84,2];R.D=62;R.rot=e.ang;const HUx=19.5;
-    S.shell({wall:WHT,H:4.4,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[[8,q.l/2-3.7,.15,4.0],[q.l/2+3.7,q.l-8,.15,4.0]]:q.n[0]*R.lake.n[0]+q.n[1]*R.lake.n[1]>.99?[[1.5,31.5,.7,4.1]]:[],mull:1.5});
+    S.shell({wall:WHT,H:4.4,temel:2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[[8,q.l/2-3.7,.15,4.0],[q.l/2+3.7,q.l-8,.15,4.0]]:q.n[0]*R.lake.n[0]+q.n[1]*R.lake.n[1]>.99?[[1.5,31.5,.7,4.1]]:[],mull:1.5});
     S.slab(R.P,0,MB,true);
     // fuaye
     S.slab([f.at(-hw,.3),f.at(hw,.3),f.at(hw,11.5),f.at(-hw,11.5)],4.38,[.95,.95,.94,10],false);for(let i=0;i<14;i++)f.box(-32+i*4.9,4.35,5.8,1.5,.03,.3,[1,.97,.92,9]);

@@ -376,3 +376,28 @@ Hepsi `tools/build-map.py` içinde, yani yeniden üretince silinmez. Gerekenler:
 - **Çatılar:** kutu ve bacalar artık hep binanın üstünde (U planlı binalarda avlunun üstünde asılı kalıyordu), korkulukların iç yüzü kapatıldı.
 
 **Bilerek dokunulmadı:** gölün kuzeybatı kıyısı. Uydu 9-12 m daha içeride gösteriyor ama eldeki çizgi elle ölçülmüş.
+
+## Zemin katmanları ve bina turu (25 Aralık 2026)
+
+148 patika noktası, 86 yol noktası ve kampüsteki binaların 196 cephesi yaya yüksekliğinden tek tek gezildi.
+
+**Çim ile kaplama neden iç içe giriyordu?** Üç ayrı sebep vardı:
+
+1. **Uzaklık alanları kayıktı.** PIL kesirli köşeleri aşağı yuvarlar; `rasterD` sonucu yarım piksel kuzeybatıya kaydırıyordu. Şimdi 4 kat sık çizilip küçültülüyor. `build-map.py` her çalışmada payı ölçüp yazar ("raster payı", şimdi ortalama -6 cm).
+2. **Çim ve taş farklı yükseklik izliyordu.** Şimdi tek alan var (`ground.js`, `kotKur` ve `kt`): bordür ve kaldırım kenarında zemin bordür hizasına çıkar, çim 3,5 cm altında kalır, taş yol aynı alanı izler. Taş ve kaldırım örgüsü arazi ızgarasıyla aynı köşelerde (2 m) üçgenlenir, yoksa çim yine taşı deler.
+3. **Çim asfaltın altında da çiziliyordu.** `kesDoku` asfaltın altındaki araziyi çizmez; bordürlü kenarda kesim bordürün altına gelir.
+
+Işınla ölçüm (çimin kaplamanın üstüne çıktığı nokta): asfalt 152 → 88 / 19.220 (kalanlar kampüs dışında ağırlıkta, en çok 10 cm), kaldırım 16 → 8 (1 cm), taş 57 → 6.
+
+- **Kıymıklar:** iki kaplama arasındaki dar çim şeritleri ve küçük adalar `build-map.py` içinde kaplamaya katılır.
+- **Siyah kenar çizgileri:** çift yüzlü malzeme arkadan bakınca normali ters çeviriyordu. Bordür malzemesi artık kendi normalini kullanır.
+- **Karışık döşeme:** `hollow()` bina çevresindeki taşta tür bilgisini (`aW`) düşürüyordu, beton eski koyu taşa dönüyordu.
+- **Pencereler:** zemine gömülen pencere yerine duvar çizilir (`yer`). Tabelalar pencerelerin üstüne binmez.
+- **Spor ve Gösteri merkezleri:** camın altındaki boşluğa temel duvarı (`shell` içinde `temel`). Aralarındaki meydan uydudaki gibi: tam döşeli, iki çitli çim tarh (`TARH`; çit `trees.js` içinde aynı köşeleri kullanır, birlikte değiştir).
+- **Seralar** siyah cam kutuydu; açık cam, beyaz profil, beşik çatı oldu.
+- **Ağaçlar:** başka ağacın içine giren serviler kaldırıldı.
+- `python3 tools/build-mobile.py harita` yalnız harita dosyalarını üretir (3 sn).
+
+**Hız** (1050 Ti, "Dengeli", 6 bakış): eski 8,7-26,3 ms, yeni 9,2-22,3 ms; fark ölçüm oynaklığı içinde. `map.z` 2,4 → 3,0 MB (kaldırım örgüsü sıklaştı). Intel kartta ve gerçek telefonda ölçülmedi.
+
+**Bilerek bırakıldı:** konteyner alanı (gerçekte servis otoparkı) oyunun kurgu sahnesi.

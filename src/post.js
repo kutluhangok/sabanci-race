@@ -1,9 +1,10 @@
 // Görüntü sonrası işlemler: hareket bulanıklığı, parlama, ton eşleme
 import * as THREE from 'three';
+import {PHONE} from './device.js';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Post{
-  constructor(ren){this.ren=ren;this.samples=4;this.prev=new THREE.Matrix4();this.first=true;this.blur=1;
+  constructor(ren){this.ren=ren;this.samples=4;this.lite=PHONE;this.prev=new THREE.Matrix4();this.first=true;this.blur=1;
     const dn=this.down=new THREE.ShaderMaterial({uniforms:{t:{value:null},px:{value:new THREE.Vector2()},th:{value:0}},vertexShader:VS,fragmentShader:`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float th;
       vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*px).rgb,vec3(40.));return c;}
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1.,1.))+s(vec2(-1.,1.))+s(vec2(1.,-1.))+s(vec2(-1.)))*.125+(s(vec2(2.,0.))+s(vec2(-2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.)))*.0625;
@@ -25,12 +26,12 @@ export class Post{
     this.q=new FullScreenQuad(this.fin);
   }
   setSize(w,h){this.w=w;this.h=h;this.rt?.dispose();this.rt?.depthTexture?.dispose();this.lv?.forEach(r=>r.dispose());
-    const dt=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:this.samples,depthTexture:dt});
-    this.lv=[];for(let i=0,a=w>>1,b=h>>1;i<6;i++,a>>=1,b>>=1)this.lv.push(new THREE.WebGLRenderTarget(Math.max(a,2),Math.max(b,2),{type:THREE.HalfFloatType,depthBuffer:false}));this.first=true}
+    const dt=this.lite?null:new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:this.samples,depthTexture:dt});
+    this.lv=[];for(let i=0,l=this.lite?2:1,a=w>>l,b=h>>l;i<(this.lite?4:6);i++,a>>=1,b>>=1)this.lv.push(new THREE.WebGLRenderTarget(Math.max(a,2),Math.max(b,2),{type:THREE.HalfFloatType,depthBuffer:false}));this.first=true}
   pass(m,rt){this.q.material=m;this.ren.setRenderTarget(rt);this.q.render(this.ren)}
   render(scene,cam,dt,time){const r=this.ren;r.setRenderTarget(this.rt);r.clear();r.render(scene,cam);const ac=r.autoClear;r.autoClear=false;
     let src=this.rt;this.lv.forEach((l,i)=>{this.down.uniforms.t.value=src.texture;this.down.uniforms.px.value.set(1/src.width,1/src.height);this.down.uniforms.th.value=i?0:1.1;this.pass(this.down,l);src=l});
     for(let i=this.lv.length-1;i>0;i--){const a=this.lv[i],b=this.lv[i-1];this.up.uniforms.t.value=a.texture;this.up.uniforms.px.value.set(1/a.width,1/a.height);this.pass(this.up,b)}
-    const u=this.fin.uniforms,vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);u.t.value=this.rt.texture;u.tb.value=this.lv[0].texture;u.td.value=this.rt.depthTexture;u.inv.value.copy(vp).invert();u.prev.value.copy(this.first?vp:this.prev);u.mb.value=this.first||!this.blur?0:this.blur*Math.min(1.6,(1/60)/Math.max(dt,.004))*.9;u.time.value=time%10;u.px.value.set(1/this.w,1/this.h);
+    const u=this.fin.uniforms,vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);u.t.value=this.rt.texture;u.tb.value=this.lv[0].texture;u.td.value=this.rt.depthTexture;u.inv.value.copy(vp).invert();u.prev.value.copy(this.first?vp:this.prev);u.mb.value=this.lite||this.first||!this.blur?0:this.blur*Math.min(1.6,(1/60)/Math.max(dt,.004))*.9;u.time.value=time%10;u.px.value.set(1/this.w,1/this.h);
     this.pass(this.fin,null);r.autoClear=ac;this.prev.copy(vp);this.first=false}
 }

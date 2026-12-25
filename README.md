@@ -6,7 +6,13 @@ Tuzla'da bir kampüs. Bir araba. Gerisini sen bul.
 
 Haritadaki her yol gerçek. Her kapı kilitli değil. Bazı şeyler yalnızca gece olur.
 
-E tuşunu unutma.
+E tuşunu unutma. Telefondaysan mavi düğmeyi.
+
+## Telefonda
+
+Aynı adresi telefonunun tarayıcısında aç ve telefonu yan çevir. Masaüstünde ne varsa telefonda da var, aynı odada birlikte oynayabilirsiniz. iPhone'da tam ekran için: Paylaş, sonra **Ana Ekrana Ekle**.
+
+Tuşların dokunmatik karşılıkları ve telefon dosyalarının nasıl üretildiği [TELEFON.md](TELEFON.md) içinde.
 
 ## Kendi bilgisayarında açmak
 

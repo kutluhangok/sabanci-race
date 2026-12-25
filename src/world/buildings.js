@@ -3,6 +3,7 @@ import {sucool,susimit,coolAt,COOL,SIMIT} from './kiosks.js';
 import * as THREE from 'three';
 import {U,patch,Geo,rng,clamp,segDist} from '../core.js';
 import {LM,POST,extras,Signs} from './landmarks.js';
+import {PHONE,asset} from '../device.js';
 
 export const L={stone:0,brick:1,plaster:2,roof:3,flat:4};
 const WHITE=[.93,.91,.87],TERRA=[.62,.27,.17];
@@ -111,10 +112,10 @@ export async function buildBuildings(scene,m,ground,col,plan){
 }
 
 async function materials(){
-  const S=1024,names=['stone','brick','plaster','roof'],load=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
+  const S=PHONE?512:1024,names=['stone','brick','plaster','roof'],load=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=asset(u)});
   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});
   const mk=async(suf,srgb,fill)=>{const d=new Uint8Array(S*S*4*5);const ims=await Promise.all(names.map(n=>load(`textures/${n}_${suf}.jpg`)));ims.forEach((im,i)=>{g.drawImage(im,0,0,S,S);d.set(g.getImageData(0,0,S,S).data,i*S*S*4)});for(let k=4*S*S*4;k<d.length;k+=4){d[k]=fill[0];d[k+1]=fill[1];d[k+2]=fill[2];d[k+3]=255}
-    const t=new THREE.DataArrayTexture(d,S,S,5);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+    const t=new THREE.DataArrayTexture(d,S,S,5);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?4:8;if(PHONE)t.onUpdate=()=>{t.image.data=null};t.needsUpdate=true;return t};
   const[dif,nor]=await Promise.all([mk('diff',true,[255,255,255]),mk('nor',false,[128,128,255])]).catch(async()=>[await mk('diff',true,[255,255,255]),await mk('nor',false,[128,128,255])]);
   const w=patch(new THREE.MeshStandardMaterial({roughness:.85}),{key:'wall',uniforms:{tD:{value:dif},tN:{value:nor}},
     v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vQ; varying vec3 vW,vWN;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color; vQ=uv; vW=position; vWN=normal;']],

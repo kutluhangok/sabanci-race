@@ -1,5 +1,6 @@
 // Ortak yardımcılar, paylaşılan shader değişkenleri ve malzeme yamaları
 import * as THREE from 'three';
+import {PHONE,asset} from './device.js';
 
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -42,6 +43,8 @@ C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
   float getSunShadow(`)
  .replace(/(int cascadeOffset = shadowIndex \* SUN_LIGHT_CASCADES;\s*)float shadow = 1\.0;/,
   (_,a)=>a+'float shadow = viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0;');
+// Telefon: duvar, ağaç gibi sabit cisimlerin gölgesi hep uzak haritadan gelir; yakın gölgede yalnız araçlar ve insanlar var
+if(PHONE){const a=C.shadowmap_pars_fragment,i=a.indexOf('float getSunShadow('),j=a.indexOf('return shadow;',i);C.shadowmap_pars_fragment=(a.slice(0,j)+'return min(shadow,farShadow(vSunShadowWorldPosition.xyz));'+a.slice(j+14)).replace('viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0','false ? farShadow(vec3(0.)) : 1.0')}
 if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragment.includes('radius*.82'))console.error('gölge yaması uygulanamadı');
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG
@@ -74,15 +77,22 @@ export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
 }
 
 const TL=new THREE.TextureLoader();
-export function tex(url,{srgb=true,rep=true,aniso=8}={}){
-  const t=TL.load(url);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+const SH=new Map(); // telefonda aynı dosya tek doku olur
+export function tex(url,{srgb=true,rep=true,aniso=8}={}){if(PHONE){if(SH.has(url))return SH.get(url);aniso=Math.min(aniso,4)}
+  const t=TL.load(asset(url));if(PHONE){SH.set(url,t);t.onUpdate=()=>{t.source.data=null;t.onUpdate=null}}t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t;
 }
-export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8}={}){
+export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8,px}={}){if(PHONE)return lazyTex(w,h,draw,{srgb,rep,px});
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=aniso;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
+/** Telefon: tuval ancak ekranda ilk göründüğünde, küçültülmüş ölçüde çizilir; ekran kartına gidince bellekten silinir. src/lite.js uzakta kalanları boşaltır. */
+export const LAZY=new Set(),LAZY_PX=230000;
+function lazyTex(w,h,draw,{srgb,rep,px=LAZY_PX}){const k=Math.min(1,Math.sqrt(px/(w*h))),W=Math.max(8,Math.round(w*k)),H=Math.max(8,Math.round(h*k)),t=new THREE.Texture();let c=null;
+  const paint=()=>{if(c)return c;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.scale(W/w,H/h);(t.userData.paint||draw)(g,w,h);return c};
+  t.source=new THREE.TextureSource(null);Object.defineProperty(t.source,'data',{get:paint,set(){}});t.onUpdate=()=>{if(c){c.width=c.height=0;c=null}t.userData.up=1};
+  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=2;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.userData.px=W*H;t.needsUpdate=true;LAZY.add(t);return t}
 /** Kameranın yatay görüş alanı: örneklenmiş çizimler (ağaç, insan, araç) arkada kalanları atlar */
 export const VIEW={x:0,z:0,fx:1,fz:0,k:-1,yaw:0,set(cam,force){const e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10]);this.x=cam.position.x;this.z=cam.position.z;const fx=-e[8]/(l||1),fz=-e[10]/(l||1);if(!force&&fx*this.fx+fz*this.fz>.996&&cam.fov<this.fov+3)return;this.fx=fx;this.fz=fz;this.fov=cam.fov;const h=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+.24;this.k=Math.abs(e[9])>.62?-1:Math.cos(Math.min(h/Math.max(.55,l),3.1));this.yaw++},
   see(x,z,near){const dx=x-this.x,dz=z-this.z,d=dx*dx+dz*dz;return d<near*near||dx*this.fx+dz*this.fz>this.k*Math.sqrt(d)}};
@@ -101,15 +111,17 @@ export class Geo{
     f([P(-a,b,d),P(a,b,d),P(a,b,-d),P(-a,b,-d)],N(0,1,0),sx,sz);f([P(-a,-b,-d),P(a,-b,-d),P(a,-b,d),P(-a,-b,d)],N(0,-1,0),sx,sz);
   }
   /** kapı ve vitrin boşluklarını aç */
-  carve(prisms){const I=[],g=k=>[this.p[k*3],this.p[k*3+1],this.p[k*3+2],this.n[k*3],this.n[k*3+1],this.n[k*3+2],this.u[k*2],this.u[k*2+1],this.c[k*4],this.c[k*4+1],this.c[k*4+2],this.c[k*4+3]];
-    for(let i=0;i<this.i.length;i+=3){const a=this.i[i],b=this.i[i+1],c=this.i[i+2],x=this.p[a*3],z=this.p[a*3+2];if(!prisms.some(q=>Math.abs(q.P[0][0]-x)<90&&Math.abs(-q.P[0][1]-z)<90)||!carve([g(a),g(b),g(c)],prisms,T=>{const k=this.count;for(const v of T)this.vert(...v.slice(0,8),v.slice(8));for(let j=1;j<T.length-1;j++)I.push(k,k+j,k+j+1)}))I.push(a,b,c)}this.i=I}
+  carve(prisms){for(const q of prisms)q.b??=box(q);const p=this.p,near=(a,b,c)=>{const x=p[a*3],z=p[a*3+2],x1=p[b*3],z1=p[b*3+2],x2=p[c*3],z2=p[c*3+2],lx=x<x1?x<x2?x:x2:x1<x2?x1:x2,hx=x>x1?x>x2?x:x2:x1>x2?x1:x2,lz=z<z1?z<z2?z:z2:z1<z2?z1:z2,hz=z>z1?z>z2?z:z2:z1>z2?z1:z2;for(const q of prisms){const b=q.b;if(hx>b[0]&&lx<b[1]&&hz>b[2]&&lz<b[3])return true}return false};const I=[],g=k=>[this.p[k*3],this.p[k*3+1],this.p[k*3+2],this.n[k*3],this.n[k*3+1],this.n[k*3+2],this.u[k*2],this.u[k*2+1],this.c[k*4],this.c[k*4+1],this.c[k*4+2],this.c[k*4+3]];
+    for(let i=0;i<this.i.length;i+=3){const a=this.i[i],b=this.i[i+1],c=this.i[i+2],x=this.p[a*3],z=this.p[a*3+2];if(!near(a,b,c)||!prisms.some(q=>Math.abs(q.P[0][0]-x)<90&&Math.abs(-q.P[0][1]-z)<90)||!carve([g(a),g(b),g(c)],prisms,T=>{const k=this.count;for(const v of T)this.vert(...v.slice(0,8),v.slice(8));for(let j=1;j<T.length-1;j++)I.push(k,k+j,k+j+1)}))I.push(a,b,c)}this.i=I}
   build(){const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('uv',f(this.u,2));g.setAttribute('color',f(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}
 }
 /** Büyük bir örgüyü kare bölgelere ayırır: görünmeyen bölgeler çizilmez. Her bölge için ayrı geometri döner */
 export function tiles(g,size=110){const I=g.index.array,P=g.attributes.position.array,M=new Map();for(let i=0;i<I.length;i+=3){const a=I[i]*3,k=Math.floor(P[a]/size)*4096+Math.floor(P[a+2]/size);let L=M.get(k);if(!L)M.set(k,L=[]);L.push(I[i],I[i+1],I[i+2])}
   const out=[];for(const L of M.values()){const map=new Map(),ix=new Uint32Array(L.length);L.forEach((v,i)=>{let n=map.get(v);if(n===undefined)map.set(v,n=map.size);ix[i]=n});const q=new THREE.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize,B=new Float32Array(map.size*s);for(const[v,n]of map)for(let j=0;j<s;j++)B[n*s+j]=A.array[v*s+j];q.setAttribute(k,new THREE.BufferAttribute(B,s))}q.setIndex(new THREE.BufferAttribute(ix,1));q.computeBoundingSphere();out.push(q)}return out}
 /** Dışbükey prizmaları ({P: saat yönü tersine [x,kuzey], y0, y1}) üçgenlerden oyar. tri: köşeleri [x,y,z,...] dizileri; out(çokgen) ile döner. Dokunmuyorsa false */
-export function carve(tri,prisms,out){let L=[tri],hit=false;for(const q of prisms){const b=q.b??=[Math.min(...q.P.map(p=>p[0])),Math.max(...q.P.map(p=>p[0])),Math.min(...q.P.map(p=>-p[1])),Math.max(...q.P.map(p=>-p[1]))];
+const box=q=>[Math.min(...q.P.map(p=>p[0])),Math.max(...q.P.map(p=>p[0])),Math.min(...q.P.map(p=>-p[1])),Math.max(...q.P.map(p=>-p[1]))];
+export function carve(tri,prisms,out){let a0=1e9,c0=-1e9,d0=1e9,e0=-1e9;for(const v of tri){if(v[0]<a0)a0=v[0];if(v[0]>c0)c0=v[0];if(v[2]<d0)d0=v[2];if(v[2]>e0)e0=v[2]}
+  let L=[tri],hit=false;for(const q of prisms){const b=q.b??=box(q);if(c0<=b[0]||a0>=b[1]||e0<=b[2]||d0>=b[3])continue; // parçalar üçgenin içinde kalır: üçgen değmiyorsa parçası da değmez
     if(!L.some(T=>{let a=1e9,c=-1e9,d=1e9,e=-1e9,f=1e9,g=-1e9;for(const v of T){a=Math.min(a,v[0]);c=Math.max(c,v[0]);d=Math.min(d,v[2]);e=Math.max(e,v[2]);f=Math.min(f,v[1]);g=Math.max(g,v[1])}return c>b[0]&&a<b[1]&&e>b[2]&&d<b[3]&&g>q.y0&&f<q.y1}))continue;
     const F=q.F??=[...q.P.map((p,i)=>{const n=q.P[(i+1)%q.P.length],dx=n[0]-p[0],dy=n[1]-p[1],l=Math.hypot(dx,dy);return v=>(dx*(-v[2]-p[1])-dy*(v[0]-p[0]))/l}),v=>v[1]-q.y0,v=>q.y1-v[1]];const N=[];
     for(const T of L){let R=T,O=[];for(const f of F){const D=R.map(f);if(D.every(d=>d<=1e-5)){O=null;break}const I=[],X=[];for(let i=0;i<R.length;i++){const p=R[i],n=R[(i+1)%R.length],d=D[i],e=D[(i+1)%R.length];(d>=0?I:X).push(p);if(d*e<0){const t=d/(d-e),m=p.map((a,k)=>a+(n[k]-a)*t);I.push(m);X.push(m)}}if(X.length>2)O.push(X);R=I;if(R.length<3)break}

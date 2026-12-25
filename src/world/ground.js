@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {U,patch,tex,smooth,lerp,clamp,Geo,segDist,inPoly,carve} from '../core.js';
 import {Outer} from './outer.js';
+import {PHONE} from '../device.js';
 /** haritanın güney kenarı ile oradan çıkan yolların birleştiği dar geçiş */
 const SEAM=14;
 export const CURB=.13;
@@ -17,6 +18,10 @@ function refine(v,I,mx){let V=[...v],T=[...I];for(let p=0;p<9;p++){const N=[],mi
   for(let i=0;i<T.length;i+=3){const a=T[i],b=T[i+1],c=T[i+2],s=[L(a,b)>mx,L(b,c)>mx,L(c,a)>mx],n=s.filter(Boolean).length;if(!n){N.push(a,b,c);continue}ch=true;const r=n===1?[[a,b,c],[b,c,a],[c,a,b]][s.indexOf(true)]:n===2?[[b,c,a],[c,a,b],[a,b,c]][s.indexOf(false)]:null;
     if(n===1){const m=M(r[0],r[1]);N.push(r[0],m,r[2],m,r[1],r[2])}else if(n===2){const m=M(r[0],r[1]),k=M(r[1],r[2]);N.push(m,r[1],k,r[0],m,k,r[0],k,r[2])}else{const x=M(a,b),y=M(b,c),z=M(c,a);N.push(a,x,z,x,b,y,z,y,c,x,y,z)}}
   T=N;if(!ch)break}return[new Float32Array(V),new Uint32Array(T)]}
+/** telefon: komşu parçaları tek örgüde topla, çizim sayısı azalsın */
+function gather(g,S){const M=new Map();for(const me of g.children){const c=me.geometry.boundingSphere.center,k=Math.floor(c.x/S)+','+Math.floor(c.z/S);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(me)}
+  for(const l of M.values()){if(l.length<2)continue;let n=0,m=0;for(const q of l){n+=q.geometry.attributes.position.count;m+=q.geometry.index.count}const P=new Float32Array(n*3),N=new Float32Array(n*3),I=new Uint32Array(m);let a=0,b=0;for(const q of l){const e=q.geometry,J=e.index.array;P.set(e.attributes.position.array,a*3);N.set(e.attributes.normal.array,a*3);for(let i=0;i<J.length;i++)I[b+i]=J[i]+a;a+=e.attributes.position.count;b+=J.length;if(q!==l[0])g.remove(q)}
+    const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(N,3));e.setIndex(new THREE.BufferAttribute(I,1));e.computeBoundingSphere();l[0].geometry=e}}
 export class Ground{
   constructor(m,bin,splat,far,south){
     this.south=south;this.m=m;this.far=far;[X0,,GX,GZ]=m.box;Z0=-(m.box[1]+GZ);CELL=m.cell;NX=GX/CELL+1;NZ=GZ/CELL+1;this.splatImg=splat;
@@ -62,10 +67,11 @@ export class Ground{
       for(let i=0;i<n;i++){const x=v[i*2],z=-v[i*2+1],e=1.2,dx=(this.h(x+e,z)-this.h(x-e,z))/(2*e),dz=(this.h(x,z+e)-this.h(x,z-e))/(2*e),l=Math.hypot(dx,1,dz);P[i*3]=x;P[i*3+1]=this.h(x,z)+lift;P[i*3+2]=z;N[i*3]=-dx/l;N[i*3+1]=1/l;N[i*3+2]=-dz/l}
       const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(P,3));ge.setAttribute('normal',new THREE.BufferAttribute(N,3));ge.setIndex(new THREE.BufferAttribute(I,1));ge.computeBoundingSphere();
       const me=new THREE.Mesh(ge,mat);me.receiveShadow=shadow;me.matrixAutoUpdate=false;g.add(me)}
+    if(PHONE)gather(g,170);
     scene.add(g);(this.drapes??=[]).push(g);return g}
 
   buildTerrain(scene){
-    const st=new THREE.Texture(this.splatImg);st.flipY=false;st.colorSpace=THREE.NoColorSpace;st.anisotropy=8;st.generateMipmaps=true;st.minFilter=THREE.LinearMipmapLinearFilter;st.needsUpdate=true;this.splatTex=st;
+    const st=new THREE.Texture(this.splatImg);st.flipY=false;st.colorSpace=THREE.NoColorSpace;st.anisotropy=8;st.generateMipmaps=true;st.minFilter=THREE.LinearMipmapLinearFilter;st.needsUpdate=true;this.splatTex=st;if(PHONE){this.splatImg=null;st.onUpdate=()=>{st.source.data=null;st.onUpdate=null}}
     const mk=out=>patch(new THREE.MeshStandardMaterial({roughness:.95}),{key:'terrain'+out,
       uniforms:{tS:{value:st},tG:{value:tex('textures/grass_diff.jpg')},tGn:{value:tex('textures/grass_nor.jpg',{srgb:false})},tA:{value:tex('textures/asphalt_diff.jpg')},tP:{value:tex('textures/paving_diff.jpg')},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)}},
       v:[['#include <common>','#include <common>\nvarying vec3 vW;'+(out?' attribute vec2 aLand; varying vec2 vL;':'')],['#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+(out?'vL=aLand;':'')]],
@@ -92,7 +98,7 @@ export class Ground{
        ['#include <roughnessmap_fragment>','float roughnessFactor=mix(1.,.86,gHard);'],
        ['#include <normal_fragment_maps>','{float k=(1.-gHard)*.55*exp(-length(vViewPosition)/45.); normal=normalize(normal+(viewMatrix*vec4(gN.x*k,0.,-gN.y*k,0.)).xyz);}']]});
     const mat=this.mat=mk('');
-    const cs=40,g=new THREE.Group(),H=this.H;this.chunks=[];
+    const cs=PHONE?80:40,g=new THREE.Group(),H=this.H;this.chunks=[];
     const Y=new Float32Array(NX*NZ);
     for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*CELL,z=Z0+j*CELL,d=this.sd(this.sU,x,z);let y=H[j*NX+i];const c=this.c(x,z);if(c&64)y-=.03;else if(!(c&32)){y+=this.off(d);if(d>-1.4&&this.sd(this.sA,x,z)>.2){let s=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2],[0,0]])if(this.c(x+a,z+b)&16)s=1;y+=s*.09}}Y[j*NX+i]=y}
     const nrm=(i,j)=>{const a=H[j*NX+Math.max(i-1,0)],b=H[j*NX+Math.min(i+1,NX-1)],c=H[Math.max(j-1,0)*NX+i],d=H[Math.min(j+1,NZ-1)*NX+i];const x=(a-b)/(2*CELL),z=(c-d)/(2*CELL),l=Math.hypot(x,1,z);return[x/l,1/l,z/l]};
@@ -109,7 +115,7 @@ export class Ground{
     // haritanın bittiği yerin ötesi
     const o=this.outer=new Outer(this,this.far);o.terrain(scene,this.outMat=mk('dis'));o.roads(scene);o.buildings(scene);
   }
-  lod(p){for(const c of this.chunks){const n=Math.max(Math.abs(c.x-p.x),Math.abs(c.z-p.z))<165;c.L[0].visible=n;c.L[1].visible=!n}}
+  lod(p){for(const c of this.chunks){const n=Math.max(Math.abs(c.x-p.x),Math.abs(c.z-p.z))<(PHONE?150:165);c.L[0].visible=n;c.L[1].visible=!n}}
 
   buildRoads(scene){
     const m=this.m,u8=new Uint8Array(GX*GZ);for(let i=0;i<u8.length;i++)u8[i]=this.sA[i]+128;

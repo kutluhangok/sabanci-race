@@ -1,6 +1,7 @@
 // Festival, parti, stüdyo ve radyo müziği: tamamı burada bestelenip sentezlenir (hazır kayıt yok).
 // Tek istisna "klasik": J. S. Bach, Do majör prelüd (BWV 846), telif süresi dolmuş eser; notalardan burada seslendirilir.
 import {clamp} from './core.js';
+import {PHONE} from './device.js';import {silent} from './audio.js';
 export const BPM=126;const hz=n=>440*2**((n-69)/12);
 /** çalgılar */
 export function kit(c,sr,B){
@@ -65,7 +66,7 @@ export const GEN={
       const P=['60 64 67 72 76','60 62 69 74 77','59 62 67 74 77','60 64 67 72 76','60 64 69 76 81','60 62 66 69 74','59 62 67 74 79','59 60 64 67 72','57 60 64 67 72','50 57 62 66 72','55 59 62 67 71','55 58 64 67 73','53 57 62 69 74','53 56 62 65 71','52 55 60 67 72','52 53 57 60 65','50 53 57 60 65','43 50 55 59 65','48 52 55 60 64','48 55 58 60 64','41 53 57 60 64','42 48 57 60 63','44 53 59 60 62','43 53 55 59 62'][bar].split(' ').map(Number),S=[0,1,2,3,4,2,3,4],h=q%2;for(let k=0;k<4;k++){const j=h*4+k,n=P[S[j]],u=t+B*k/4+.006*Math.sin(b*7+k),v=.20+.03*Math.sin(b*.4)+(j?0:.05);for(const[m,g,d]of[[1,1,1.5],[2,.36,.9]])K.fm(u,n+12*Math.log2(m),d*(j<2?1.5:1),v*g,{r:1,i:m>1?.35:.2,rev:.5,p:(n-62)*.018})}
       if(q===0)for(const n of[P[0],P[2]])K.syn(t,n,B*3.7,.05,{f0:500,f1:900,q:.7,det:5,a:.9,rev:.9})}},
 };
-export async function render(sr0,kind,g=GEN[kind],file){const B=60/g.bpm,sr=g.sr||Math.min(sr0,44100),LEN=g.N*B,c=new OfflineAudioContext(2,Math.ceil(sr*(LEN+4)),sr),K=kit(c,sr,B);const put=(a,z)=>{for(let b=a;b<Math.min(z,g.N);b++)g.f(K,b,b>>2,b%4,b*B,B)};if(!file)put(0,g.N);else{put(0,8);for(let b=8;b<g.N;b+=4)c.suspend((b-4)*B).then(()=>{put(b,b+4);c.resume()})} // uzun parçalar ölçü ölçü yüklenir
+export async function render(sr0,kind,g=GEN[kind],file){const B=60/g.bpm,sr=g.sr||Math.min(sr0,PHONE?32000:44100),LEN=g.N*B,c=new OfflineAudioContext(2,Math.ceil(sr*(LEN+4)),sr),K=kit(c,sr,B);const put=(a,z)=>{for(let b=a;b<Math.min(z,g.N);b++)g.f(K,b,b>>2,b%4,b*B,B)};if(!file)put(0,g.N);else{put(0,8);for(let b=8;b<g.N;b+=4)c.suspend((b-4)*B).then(()=>{put(b,b+4);c.resume()})} // uzun parçalar ölçü ölçü yüklenir
  
   const a=await c.startRendering(),n=Math.round(sr*LEN),o=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});for(let k=0;k<2;k++){const s=a.getChannelData(k),d=o.getChannelData(k);d.set(s.subarray(0,n));if(file)for(let i=0;i<1764;i++)d[n-1-i]*=i/1764;else for(let i=n;i<s.length&&i<n*2;i++)d[i-n]+=s[i]} // kuyruk başa eklenir: döngü ek yeri duyulmaz
   let pk=0,e=0;for(let k=0;k<2;k++)for(const v of o.getChannelData(k)){const a=Math.abs(v);if(a>pk)pk=a;e+=v*v}const G=Math.min(.155/Math.sqrt(e/n/2+1e-9),1.15/(pk||1));for(let k=0;k<2;k++){const d=o.getChannelData(k);for(let i=0;i<n;i++)d[i]*=G} // bütün türler yakın yükseklikte
@@ -75,21 +76,26 @@ export const STATIONS=[['gunduz','RadyoSU 102.4'],['su','Türkçe Pop'],['hardgr
 const SYN={gunduz:'su',su:'dans',party:'dans',tiesto:'techno',sert:'proper',muzikus:'klasik'};
 /** sohbet uğultusu: hece hece değişen ünlü tınıları */
 async function murmur(sr){const D=9,c=new OfflineAudioContext(1,sr*D,sr);let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let v=0;v<13;v++){let t=R()*.8;const f=v%2?105+R()*45:185+R()*60;while(t<D-.5){const d=.09+R()*.17;if(R()<.72){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*(.92+R()*.2),t);o.frequency.linearRampToValueAtTime(f*(.85+R()*.2),t+d);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.025);g.gain.linearRampToValueAtTime(0,t+d);for(const[fr,q,k]of[[320+R()*480,6,1],[950+R()*1300,9,.5]]){const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fr;b.Q.value=q;const h=c.createGain();h.gain.value=k;o.connect(b).connect(h).connect(g)}g.connect(c.destination);o.start(t);o.stop(t+d+.02)}t+=d*(.9+R()*.5)+(R()<.12?.5+R():0)}}return c.startRendering()}
+/** telefon: bütün kaynaklar ilk dokunuşta açılan iki çift <audio> öğesini paylaşır; iPhone başkasını çaldırmaz */
+const POOL=[];export function blessAudio(){while(POOL.length<4){const a=silent();a.preload='auto';POOL.push({a,g:null,t:null,ok:0})}for(const v of POOL)if(!v.ok&&v.a.paused){v.ok=1;v.a.play().then(()=>{if(!v.t)v.a.pause()},()=>{v.ok=0})}} // kaydırma gibi hareketler izin sayılmaz: izin çıkana kadar her dokunuşta denenir
 /** Bir müzik kaynağı. Arşiv varsa iki <audio> dönüşümlü çalar (parçalar vuruşta birbirine karışır), yoksa sentez döngüsü. */
 class Deck{
-  constructor(M,k){this.M=M;this.k=k;const c=M.c;this.f=c.createBiquadFilter();this.f.type='lowpass';this.f.frequency.value=16000;this.g=c.createGain();this.g.gain.value=0;this.p=c.createStereoPanner();this.f.connect(this.g).connect(this.p).connect(M.out);this.v=0;this.on=false;this.i=0;this.base=0;this.L=M.lib?.[k]||null;if(this.L){this.a=[this.voice(),this.voice()];this.c=0;this.cue(0,0)}else M.need(SYN[k]||k,this)}
+  constructor(M,k){this.M=M;this.k=k;const c=M.c;this.f=c.createBiquadFilter();this.f.type='lowpass';this.f.frequency.value=16000;this.g=c.createGain();this.g.gain.value=0;this.p=c.createStereoPanner();this.f.connect(this.g).connect(this.p).connect(M.out);this.v=0;this.on=false;this.i=0;this.base=0;this.L=M.lib?.[k]||null;if(this.L&&PHONE){this.a=null;this.c=0;this.at=0}else if(this.L){this.a=[this.voice(),this.voice()];this.c=0;this.cue(0,0)}else M.need(SYN[k]||k,this)}
   voice(){const a=new Audio();a.preload=this.M.dir==='muzik/'?'auto':'metadata';a.loop=false;const g=this.M.c.createGain();this.M.c.createMediaElementSource(a).connect(g).connect(this.f);return{a,g,t:null}}
+  /** telefon: boştaki ses çiftini al; ikisi de doluysa duyulmayanınkini */
+  take(){const M=this.M,P=M.pairs??=(blessAudio(),[0,2].map(i=>({v:POOL.slice(i,i+2),d:null}))),p=P.find(p=>!p.d)||P.find(p=>!p.d.on)||P.find(p=>p.d!==M.cur?.d)||P[0];p.d?.give();p.d=this;this.a=p.v;for(const V of p.v){if(!V.g){V.g=M.c.createGain();M.c.createMediaElementSource(V.a).connect(V.g)}V.g.gain.cancelScheduledValues(0);V.g.connect(this.f);V.t=null}const V=this.cue(this.c,this.i);if(this.at>1)V.a.currentTime=this.at;this.nx=0}
+  give(){if(!this.a)return;const V=this.a[this.c];this.at=V.t&&!V.a.ended?V.a.currentTime:0;for(const V of this.a){V.a.pause();V.g.disconnect()}this.a=null;this.on=false}
   /** n. kanala i. parçayı hazırla */
   cue(n,i){const V=this.a[n],t=this.L[i%this.L.length];if(V.t!==t){V.t=t;V.a.src=this.M.dir+t.f}else V.a.currentTime=0;return V}
-  get tr(){return this.L?this.a[this.c].t:null}
+  get tr(){return this.L?this.a?this.a[this.c].t:this.L[this.i%this.L.length]:null}
   get name(){return this.tr?.n||''}
   /** hemen sıradaki parça */
-  skip(){if(!this.L)return;const o=this.a[this.c];o.a.pause();this.c^=1;this.i++;const V=this.cue(this.c,this.i),t=this.M.c.currentTime;V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);this.base=0;this.xf=0;this.nx=0;if(this.on)V.a.play().catch(()=>{})}
+  skip(){if(!this.L)return;if(!this.a){this.i++;this.at=0;return}const o=this.a[this.c];o.a.pause();this.c^=1;this.i++;const V=this.cue(this.c,this.i),t=this.M.c.currentTime;V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);this.base=0;this.xf=0;this.nx=0;if(this.on)V.a.play().catch(()=>{})}
   /** duyulur ol (v) ya da sus; tc: geçiş süresi */
-  set(v,tc,cut=16000,pan=0){const t=this.M.c.currentTime;this.v=v;this.g.gain.setTargetAtTime(v,t,tc);if(v>0){this.f.frequency.setTargetAtTime(cut,t,.12);this.p.pan.setTargetAtTime(pan,t,.12);this.q=0;if(!this.on){this.on=true;if(this.L){const V=this.a[this.c];V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);V.a.play().catch(()=>{this.on=false})}}}else if(this.on&&!this.L)this.on=false;else if(this.on){this.q||=t;if(t-this.q>tc*6){this.on=false;for(const V of this.a)V.a.pause()}}}
+  set(v,tc,cut=16000,pan=0){const t=this.M.c.currentTime;this.v=v;this.g.gain.setTargetAtTime(v,t,tc);if(v>0){this.f.frequency.setTargetAtTime(cut,t,.12);this.p.pan.setTargetAtTime(pan,t,.12);this.q=0;if(!this.on){this.on=true;if(this.L){if(!this.a)this.take();const V=this.a[this.c];V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);V.a.play().catch(()=>{if(PHONE)setTimeout(()=>{if(this.a?.[this.c]===V&&V.a.paused)this.on=false},700);else this.on=false})}}}else if(this.on&&!this.L)this.on=false;else if(this.on){this.q||=t;if(t-this.q>tc*6){this.on=false;for(const V of this.a)V.a.pause()}}}
   tick(){if(!this.L||!this.on)return;const V=this.a[this.c],T=V.t,d=(V.a.duration||T.d),r=d-V.a.currentTime,x=Math.min(3,240/T.bpm);if(r<20&&!this.nx){this.nx=1;this.cue(this.c^1,this.i+1).a.load?.()}
     if(r<x||V.a.ended){const t=this.M.c.currentTime,N=this.a[this.c^1];this.base+=Math.round((d-T.o)*T.bpm/60);N.a.currentTime=0;N.g.gain.cancelScheduledValues(t);N.g.gain.setValueAtTime(0,t);N.g.gain.linearRampToValueAtTime(N.t.g,t+x*.6);N.a.play().catch(()=>{});V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(T.g,t);V.g.gain.linearRampToValueAtTime(0,t+x);this.c^=1;this.i++;this.nx=0;this.M.onTrack?.(this)}}
-  beat(){const lat=this.M.c.outputLatency||0;if(this.L){const V=this.a[this.c];return Math.max(0,this.base+(V.a.currentTime-lat-V.t.o)*V.t.bpm/60)}return this.s?Math.max(0,(this.M.c.currentTime-this.t0-lat)/this.B):0}
+  beat(){const lat=this.M.c.outputLatency||0;if(this.L){if(!this.a)return 0;const V=this.a[this.c];return Math.max(0,this.base+(V.a.currentTime-lat-V.t.o)*V.t.bpm/60)}return this.s?Math.max(0,(this.M.c.currentTime-this.t0-lat)/this.B):0}
   /** sentez döngüsü hazır olunca */
   loop(buf,k){const c=this.M.c;this.s=c.createBufferSource();this.s.buffer=buf;this.s.loop=true;this.s.connect(this.f);this.t0=c.currentTime+.05;this.B=60/GEN[k].bpm;this.s.start(this.t0)}
 }
@@ -102,7 +108,9 @@ export class Music{
   deck(k){let d=this.D.get(k);if(!d)this.D.set(k,d=new Deck(this,k));return d}
   /** sentez: aynı anda tek hazırlık, istenen öne alınır */
   need(k,d){this.Q.unshift([k,d]);if(!this.busy)this.work()}
-  async work(){this.busy=1;this.buf??={};while(this.Q.length){const[k,d]=this.Q.shift();try{this.buf[k]??=await render(this.c.sampleRate,k);d.loop(this.buf[k],k)}catch(e){console.warn('müzik',k,e)}}this.busy=0}
+  async work(){this.busy=1;this.buf??={};while(this.Q.length){const[k,d]=this.Q.shift();try{this.buf[k]??=await render(this.c.sampleRate,k);d.loop(this.buf[k],k);if(PHONE)this.trim(d)}catch(e){console.warn('müzik',k,e)}}this.busy=0}
+  /** telefon: en çok dört sentez parçası bellekte kalır, en eski ve çalmayan silinir */
+  trim(d){const L=this.syn??=[];const i=L.indexOf(d);if(i>=0)L.splice(i,1);L.push(d);for(let j=0;L.length>4&&j<L.length-1;){const o=L[j];if(o.on||o===this.cur?.d){j++;continue}try{o.s?.stop();o.s?.disconnect()}catch{}L.splice(j,1);for(const[k,v]of this.D)if(v===o){this.D.delete(k);const b=SYN[k]||k;if(!L.some(q=>(SYN[q.k]||q.k)===b))delete this.buf[b]}}}
   /** araç radyosu: istasyon anahtarı ya da null. İstasyon değişince o an yeni parça başlar. */
   radio(k){if(this.rk===k||!this.ready)return;const o=this.rk;this.rk=k;if(o&&k&&this.cur?.r){const n=this.deck(k);if(n.used&&!n.on)n.skip();this.D.get(o).set(0,.012);this.cur=null}if(k)this.deck(k).used=1}
   /** duyulan müziğin vuruş sayısı; ses kapalıyken null */

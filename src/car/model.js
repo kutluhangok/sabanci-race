@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {VIEW,U,patch,Geo,clamp,lerp,smooth,canvasTex} from '../core.js';
 import {COLORS,RIMS,dress,plain} from '../tune.js';
+import {PHONE} from '../device.js';
 
 // Doğal kübik eğri
 function spline(P){const n=P.length,x=P.map(p=>p[0]),y=P.map(p=>p[1]),m=new Array(n);const d=[];for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++){const a=x[i]-x[i-1],b=x[i+1]-x[i];m[i]=d[i-1]*d[i]<=0?0:(a*d[i]+b*d[i-1])/(a+b)}
@@ -162,7 +163,7 @@ function maskTex(D,f,kind,N){
       g.fillStyle='#0f0';path([[-.72,.53],[-.60,.56],[.60,.56],[.72,.53],[.80,.2],[-.80,.2]],rz,by);g.fill();
     }else{g.fillStyle='#0f0';path([[-.45,.60],[.45,.60],[.40,.50],[-.40,.50]],fz,by);g.fill();path([[-.6,.40],[.6,.40],[.55,.25],[-.55,.25]],fz,by);g.fill();mir([[.48,.70],[.78,.76],[.80,.64],[.52,.58]],fz,'#ff0060');
       mir([[.52,.90],[.84,.92],[.84,.70],[.58,.72]],rz,'#800080');g.fillStyle='#0f0';path([[-.6,.36],[.6,.36],[.55,.22],[-.55,.22]],rz,by);g.fill()}
-  },{srgb:false,aniso:16});
+  },{srgb:false,aniso:16,px:590000});
 }
 
 const cube=`uniform samplerCube tCube; uniform float uCubeOn;`;
@@ -206,7 +207,7 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
 }
 
 function wheelGeo(D,spokes=10,lo=false,rim=null){const RM=rim||[.62,.63,.65,1],RD=rim?[rim[0]*.4,rim[1]*.4,rim[2]*.4,rim[3]]:[.22,.22,.23,1];
-  const R=D.wr,w=D.tw,dark=new Geo,met=new Geo,seg=lo?18:44;
+  const R=D.wr,w=D.tw,dark=new Geo,met=new Geo,seg=lo?PHONE?12:18:PHONE?24:44;
   const lathe=(G,prof,col)=>{const n=prof.length;const k=G.count;for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,c=Math.cos(a),s=Math.sin(a);for(let j=0;j<n;j++){const p=prof[j],q=prof[Math.min(n-1,j+1)],o=prof[Math.max(0,j-1)];let nx=(q[1]-o[1]),nr=-(q[0]-o[0]);const l=Math.hypot(nx,nr)||1;nx/=-l;nr/=-l;G.vert(p[1]*c,p[1]*s,p[0],nr*c,nr*s,nx,j/n,a*6,col)}}
     for(let i=0;i<seg;i++)for(let j=0;j<n-1;j++){const v=k+i*n+j;G.i.push(v,v+1,v+n,v+1,v+n+1,v+n)}};
   const h=w/2,rr=R*.755;
@@ -224,7 +225,7 @@ function wheelGeo(D,spokes=10,lo=false,rim=null){const RM=rim||[.62,.63,.65,1],R
 const partMat=()=>patch(new THREE.MeshStandardMaterial({roughness:.5,side:THREE.DoubleSide}),{key:'part',v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;']],f:[['#include <common>','#include <common>\nvarying vec4 vC;'],['#include <map_fragment>','diffuseColor.rgb=vC.rgb;'],['#include <roughnessmap_fragment>','float roughnessFactor=mix(.82,.28,vC.a);'],['#include <metalnessmap_fragment>','float metalnessFactor=vC.a*.9;'],['#include <opaque_fragment>','gl_FragColor=vec4(outgoingLight,.1);']]});
 
 const cacheM={};let PM;
-export function body(kind,lo=false){const k=kind+lo;if(cacheM[k])return cacheM[k];const D=BODIES[kind],s=shell(D,lo?(kind==='super'?72:34):110,lo?(kind==='super'?26:14):44),mask=cacheM[kind+(!lo)]?.mask||maskTex(D,s.f,kind);return cacheM[k]={D,geo:s.g,f:s.f,mask,wheel:wheelGeo(D,D.sp||10,lo)}}
+export function body(kind,lo=false){const k=kind+lo;if(cacheM[k])return cacheM[k];const D=BODIES[kind],s=shell(D,lo?(kind==='super'?(PHONE?40:72):34):PHONE?64:110,lo?(kind==='super'?(PHONE?18:26):14):PHONE?26:44),mask=cacheM[kind+(!lo)]?.mask||maskTex(D,s.f,kind);return cacheM[k]={D,geo:s.g,f:s.f,mask,wheel:wheelGeo(D,D.sp||10,lo)}}
 
 const rimM={};const rimGeo=(kind,D,r)=>rimM[kind+r]??=wheelGeo(D,D.sp||10,false,RIMS[r][1]);
 export function plate(text){return canvasTex(512,112,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w,h);g.fillStyle='#0b3fa8';g.fillRect(0,0,46,h);g.fillStyle='#fff';g.font='bold 26px Arial';g.fillText('TR',6,h-14);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#0a0a0a';g.font='bold 82px Arial Narrow, Arial';g.textAlign='center';g.fillText(text,w/2+22,h-26,w-80)})}
@@ -282,7 +283,7 @@ export function parkedCars(scene,list){
     sets.push({L:L.map(l=>({m:l.m,c:new THREE.Color(l.color),x:l.m.elements[12],z:l.m.elements[14]})),N,b:mk(B.geo,pm,N,true),w:mk(B.wheel,PM,N*4,true),u:mk(P.build(),PM,N,false),f:mk(lo,pm,L.length,false),fu:mk(Fg.build(),PM,L.length,false),whl})}
   let last=null,yw=-1;const T=new Mx(),fill=(x,z,near,far)=>{for(const s of sets){let n=0,k=0;for(const l of s.L){if(far<1e8&&!VIEW.see(l.x,l.z,26))continue;const d=(l.x-x)**2+(l.z-z)**2;if(d<near*near&&n<s.N){s.b.setMatrixAt(n,l.m);s.b.setColorAt(n,l.c);s.u.setMatrixAt(n,l.m);for(let i=0;i<4;i++)s.w.setMatrixAt(n*4+i,T.multiplyMatrices(l.m,s.whl[i]));n++}else if(d<far*far){s.f.setMatrixAt(k,l.m);s.f.setColorAt(k,l.c);s.fu.setMatrixAt(k,l.m);k++}}
       s.b.count=s.u.count=n;s.w.count=n*4;s.f.count=s.fu.count=k;for(const i of[s.b,s.u,s.w,s.f,s.fu]){i.instanceMatrix.needsUpdate=true;if(i.instanceColor)i.instanceColor.needsUpdate=true;i.visible=i.count>0}}};
-  return{update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};fill(p.x,p.z,46,520)},
+  return{update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};fill(p.x,p.z,PHONE?22:46,PHONE?240:520)},
     /** uzak gölge haritası çizilirken bütün araçlar gölge verir */
     bake(on){for(const s of sets)s.f.castShadow=s.fu.castShadow=on;if(on)fill(1e6,1e6,1,1e9);else{const l=last;last=null;if(l)this.update(l,true)}}}
 }

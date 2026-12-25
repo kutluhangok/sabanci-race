@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist,tiles} from '../core.js';
 import {X0,Z0,GX,GZ,CELL,NX,NZ} from './ground.js';
+import {PHONE} from '../device.js';
 
 const V3=THREE.Vector3;
 // tür: yaprak dokusu, boy, taç şekli
@@ -90,7 +91,7 @@ export class Forest{
     add('broad',-147.4,-315.9,1.1);add('broad',-149.6,-308.2,.95); // Bulldog'un ağacı
     // amfi girişindeki sıra: iki yanda koyu selviler
     for(const[x,y]of[[101,137],[104.5,133.5],[111,142],[114,138.5],[98,141],[108,146]])if(!hard(x,-y,.7))add('fir',x,-y,.72+.2*r());
-    {const dr=m.roads.filter(R=>R.k===9);const ok=it=>!dr.some(R=>R.p.some((p,i)=>i&&segDist(it.x,-it.z,R.p[i-1],p)<R.w/2+2.4));for(const k in this.kinds)if(this.kinds[k].list)this.kinds[k].list=this.kinds[k].list.filter(ok);this.items=this.items.filter(ok)}
+    {const dr=[];for(const R of m.roads)if(R.k===9)R.p.forEach((p,i)=>{if(!i)return;const a=R.p[i-1],w=R.w/2+2.4;dr.push([a,p,w,Math.min(a[0],p[0])-w,Math.max(a[0],p[0])+w,Math.min(a[1],p[1])-w,Math.max(a[1],p[1])+w])});const ok=it=>{const x=it.x,y=-it.z;for(const q of dr)if(x>=q[3]&&x<=q[4]&&y>=q[5]&&y<=q[6]&&segDist(x,y,q[0],q[1])<q[2])return false;return true};for(const k in this.kinds)if(this.kinds[k].list)this.kinds[k].list=this.kinds[k].list.filter(ok);this.items=this.items.filter(ok)}
     for(const it of this.items)this.solid.push([it.x,it.z,it.k==='bush'?.6:.28,it]);
     // harita sınırının ötesi: yakındakiler ayrıntılı, uzaktakiler sabit kart
     this.far=[];for(const[k,x,z,y,s,d]of G.outer.trees()){const it={k,x,z,y,s,a:r()*6.28,lod:-1};(d<70?this.items:this.far).push(it)}
@@ -102,14 +103,14 @@ export class Forest{
   initKind(k){
     const K=KINDS[k],list=this.items.filter(i=>i.k===k);if(!list.length)return;
     const map=tex(`textures/${K.t}.webp`,{rep:false}),lm=leafMat(map),bm=patch(new THREE.MeshStandardMaterial({map:tex(`textures/${K.bark}_diff.jpg`),normalMap:tex(`textures/${K.bark}_nor.jpg`,{srgb:false}),roughness:.95}),{key:'bark'}),dm=depthMat(map);
-    const L=[];for(let l=0;l<2;l++){const g=makeTree(K,l,7+l),cap=l?Math.min(list.length,900):Math.min(list.length,140),mk=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,cap);me.count=0;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me};
+    const L=[];for(let l=0;l<2;l++){const g=makeTree(K,PHONE?1:l,7+l),cap=l?Math.min(list.length,PHONE?220:900):Math.min(list.length,PHONE?60:140),mk=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,cap);me.count=0;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me};
       const a=mk(g.bark,bm),b=mk(g.leaf,lm);b.customDepthMaterial=dm;L.push({a,b,cap,g})}
     const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};F.b.customDepthMaterial=dm;
     this.kinds[k]={K,list,L,F,map,lm,bm,dm};
   }
   /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer */
   bakeImpostors(ren){
-    const S=512,scene=new THREE.Scene(),old=ren.getClearColor(new THREE.Color()).clone(),oa=ren.getClearAlpha();
+    const S=PHONE?256:512,scene=new THREE.Scene(),old=ren.getClearColor(new THREE.Color()).clone(),oa=ren.getClearAlpha();
     for(const k in this.kinds){const o=this.kinds[k],K=o.K,h=K.h*1.12,w=Math.max(K.r*2.9,h*.55);
       const rt=new THREE.WebGLRenderTarget(S,S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:4});
       const g=new THREE.Group(),lf=new THREE.ShaderMaterial({uniforms:{t:{value:o.map}},vertexShader:'attribute vec4 color;varying vec2 u;varying vec3 c;void main(){u=uv;c=color.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;varying vec3 c;void main(){vec4 q=texture2D(t,u);if(q.a<.4)discard;gl_FragColor=vec4(q.rgb*c*1.25,1.);}',side:THREE.DoubleSide});
@@ -171,7 +172,7 @@ export function buildHedges(scene,m,ground){
 
 /** Tek çizimde, kamerayı izleyen çim öbekleri */
 export class Grass{
-  constructor(scene,ground,count=26000){
+  constructor(scene,ground,count=PHONE?9000:26000){
     const g=new THREE.InstancedBufferGeometry(),q=[];const P=[],Uv=[],I=[],Nn=[];for(let c=0;c<2;c++){const a=c*Math.PI/2+.3,x=Math.cos(a)*.5,z=Math.sin(a)*.5,k=P.length/3;P.push(-x,0,-z,x,0,z,x,.30,z,-x,.30,-z);Uv.push(0,0,1,0,1,1,0,1);Nn.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(k,k+1,k+2,k,k+2,k+3)}
     g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));g.setIndex(I);
     const r=rng(3),o=new Float32Array(count*4);for(let i=0;i<count;i++){o[i*4]=r();o[i*4+1]=r();o[i*4+2]=r();o[i*4+3]=r()}g.setAttribute('aO',new THREE.InstancedBufferAttribute(o,4));g.instanceCount=count;

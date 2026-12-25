@@ -6,6 +6,8 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   const ek=(id,u,v,r,t,fn,o={})=>{const R=oda(id),p=ic(R,u,v);acts.add({x:p[0],y:p[1],...(v>0?{h:R.y}:{}),r,t,ok:bos,fn,...o})};
   const nok=(id,k,r,t,fn)=>{const R=oda(id),p=R[k];acts.add({x:p[0],y:p[1],h:R.y,r,t,ok:bos,fn})};
   nok('ic','kayit',2.4,'SuCourse\'u aç, ders kaydına gir',()=>h.oyun('kayit'));
+  ek('ic',-1.5,14,2.2,'final haftası, yer kap',()=>h.oyun('yer'));
+  ek('kev',0,2.2,1.6,'grup projesine otur',()=>h.oyun('proje'));
   ek('sbux',-5.6,2.3,1.5,'tezgâha geç, vardiyaya başla',()=>h.oyun('kahve'));
   {const R=oda('dine');for(const p of R.tepsi)acts.add({x:p[0],y:p[1],h:R.y,r:2.2,t:'tepsiyi al, masaya yürü',ok:bos,fn:()=>h.oyun('tepsi')})}
   {const R=oda('stud'),s=R.sahne;acts.add({x:s.p[0],y:s.p[1],h:R.y,r:3.4,t:'aynanın karşısına geç, dans et',ok:bos,fn:({foot})=>{Object.assign(foot,{x:s.p[0],z:-s.p[1],y:R.y,vx:0,vz:0,yaw:s.yaw,a:s.yaw,pitch:.10,cy:undefined});foot.put();h.iz('iz_ayna');h.oyun('dans','studyo')}});

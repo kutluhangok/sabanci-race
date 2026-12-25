@@ -64,10 +64,19 @@ export function buildAnimals(E0){const{scene,ground:G,col,acts,tick,rooms,C}=E0,
       pool[c.k+c.p].add(c.x,c.y,c.z,c.a,c.s)}
     for(const k in pool)pool[k].end();
     for(const q of geese){if((q.x-cx)**2+(q.z-cz)**2>48400)continue;
+      if(dt&&q.kov){// peşinde: uzak kalınca kanat açar, dönüşü yavaştır, gagalayınca bir an durur
+        const K=q.kov,dx=K.x-q.x,dz=K.z-q.z,d=Math.hypot(dx,dz)||1;K.bek-=dt;K.uc=lerp(K.uc,d>9?1:0,Math.min(1,dt*3));let t=Math.atan2(-dz,dx);for(const o of geese)if(o!==q&&o.kov){const ex=q.x-o.x,ez=q.z-o.z,e=Math.hypot(ex,ez);if(e<1.3&&e>.01){q.x+=ex/e*(1.3-e)*dt*3;q.z+=ez/e*(1.3-e)*dt*3}}
+        const w=Math.atan2(Math.sin(t-q.a),Math.cos(t-q.a));q.a+=clamp(w,-dt*K.don,dt*K.don);const v=K.bek>0?0:K.v*(1+.6*K.uc)*(Math.abs(w)>1.5?.55:1);q.x+=Math.cos(q.a)*v*dt;q.z-=Math.sin(q.a)*v*dt;q.y=lerp(q.y??0,yOf(q),1)+K.uc*(.9+.12*Math.sin(U.uTime.value*9+q.hx));q.p=v>.1?'walk':'stand';if(cry<=0&&E0.snd){cry=.5+r()*.8;E0.snd.honk(q,cam)}
+        gp[q.g+q.p].add(q.x,q.y,q.z,q.a,q.s*1.08,Math.sin(U.uTime.value*(12+8*K.uc)+q.hx)*(.13+.22*K.uc),0);continue}
       if(dt){q.t-=dt;let fx=0,fz=0;const run=(x,z,R,k)=>{const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);if(d<R&&d>1e-3){fx+=dx/d*k;fz+=dz/d*k;q.fl=1.6}};if(F&&F.on)run(F.x,F.z,F.ride?7:3.4,1);for(const c of cars)if(c.speed>.8)run(c.x,c.z,7,2);q.fl-=dt;
         if(fx||fz){const l=Math.hypot(fx,fz),v=q.w?1.5:1.35*Math.min(1.8,l);q.vx=fx/l*v;q.vz=fz/l*v;if(cry<=0&&E0.snd){cry=1.6+r()*2.5;E0.snd.honk(q,cam)}}
         else if(q.fl<=0){const dx=q.hx-q.x,dz=q.hz-q.z,l=Math.hypot(dx,dz);if(l>1.2){q.vx=dx/l*.42;q.vz=dz/l*.42}else if(q.t<=0){q.t=5+r()*10;const a=r()*6.28,k=r();q.vx=q.vz=0;if(q.w){q.vx=Math.cos(a)*.22;q.vz=Math.sin(a)*.22}else if(k<.35){q.vx=Math.cos(a)*.3;q.vz=Math.sin(a)*.3;q.t=1.6}else q.p=k<.75?'graze':k<.85?'sit':'stand'}}
         const v=Math.hypot(q.vx,q.vz);if(v>.05){const nx=q.x+q.vx*dt,nz=q.z+q.vz*dt,w=inL(nx,nz);if(!w&&(G.surface(nx,nz,0,O).m===0||Math.abs(O.y-(q.y??O.y))>.35)){q.vx=q.vz=0}else{q.x=nx;q.z=nz}const t=Math.atan2(-q.vz,q.vx);if(v>.05&&(q.vx||q.vz))q.a+=Math.atan2(Math.sin(t-q.a),Math.cos(t-q.a))*Math.min(1,dt*5);if(!q.w&&(q.vx||q.vz))q.p='walk'}else if(q.p==='walk')q.p='stand'}
       q.y=yOf(q);const s=q.w?0:q.p==='walk'?Math.sin(U.uTime.value*8.5+q.hx)*.09:0,b=q.w?Math.sin(U.uTime.value*1.3+q.hx*3)*.012:0;gp[q.g+(q.w?'sit':q.p==='walk'?'walk':q.p)].add(q.x,q.y+(q.w?-.075+b:0),q.z,q.a,q.s,s,0)}
     for(const k in gp)gp[k].end()});
-  return{cats,geese}}
+  /** oyuncuya çok yaklaşılan kara kazı; yoksa null */
+  const dibinde=(x,z,R=1.8)=>geese.find(q=>!q.w&&!q.kov&&(q.x-x)**2+(q.z-z)**2<R*R)||null;
+  return{cats,geese,dibinde,
+    /** x,z yakınındaki n kazı kovalamaya kaldır */
+    kovala(x,z,n,o){const S=geese.filter(q=>!q.w&&Math.hypot(q.x-x,q.z-z)<30).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,n);S.forEach((q,i)=>q.kov={x,z,v:3.6,don:2.3-.18*i,uc:0,bek:.5+i*.25,...o});return S},
+    dur(){for(const q of geese)if(q.kov){q.kov=null;q.fl=0;q.t=0;q.vx=q.vz=0}}}}

@@ -1,5 +1,5 @@
 // Mini oyunların haritadaki yerleri: her biri E ile açılır
-import {A} from '../world/people.js';
+import {A} from '../world/people.js';import {AMP} from '../world/ground.js';
 /** h: {oyun(ad,veri), gorev(ad), mesgul()} */
 export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=id=>w.rooms.rooms.find(r=>r.id===id),gor=(x,y)=>w.ground.surface(x,-y,0,{}).y,ic=(R,u,v)=>R.doors[0].e.at(R.doors[0].t+u,v);
   for(const g of M.goals||[]){const d=g.hw>3?10:6.5,x=g.c[0]-Math.cos(g.a)*d,y=g.c[1]-Math.sin(g.a)*d;acts.add({x,y,r:4.5,t:'penaltı at',ok:bos,fn:()=>h.oyun('penalti',{...g,h:gor(x,y)})})}
@@ -7,6 +7,7 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   const nok=(id,k,r,t,fn)=>{const R=oda(id),p=R[k];acts.add({x:p[0],y:p[1],h:R.y,r,t,ok:bos,fn})};
   nok('ic','kayit',2.4,'SuCourse\'u aç, ders kaydına gir',()=>h.oyun('kayit'));
   ek('ic',-1.5,14,2.2,'final haftası, yer kap',()=>h.oyun('yer'));
+  acts.add({x:AMP.x,y:AMP.y,r:9,t:'mezuniyet törenine katıl',ok:()=>bos()&&h.mezun(),fn:()=>h.oyun('toren')});
   ek('kev',0,2.2,1.6,'grup projesine otur',()=>h.oyun('proje'));
   ek('sbux',-5.6,2.3,1.5,'tezgâha geç, vardiyaya başla',()=>h.oyun('kahve'));
   {const R=oda('dine');for(const p of R.tepsi)acts.add({x:p[0],y:p[1],h:R.y,r:2.2,t:'tepsiyi al, masaya yürü',ok:bos,fn:()=>h.oyun('tepsi')})}
@@ -19,4 +20,7 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   nok('b2','ps',1.2,'PlayStation oyna',()=>{h.iz('iz_ps');h.oyun('kafa')});
   ek('kopuklu',0,2.4,1.7,'paketleri al, kuryeliğe çık',()=>h.gorev('kurye'));
   acts.add({x:-246.7,y:321.5,h:w.ground.lakes.find(l=>l.big).y+.55,r:3,t:'oltayı al, balık tut',ok:bos,fn:()=>h.oyun('balik')});
-  const K=[-94,-343];acts.add({x:K[0],y:K[1],r:17,car:1,t:'drift gösterisine başla',ok:()=>bos()&&h.hiz()<3,fn:()=>h.gorev('drift')})}
+  const K=[-94,-343];acts.add({x:K[0],y:K[1],r:17,car:1,t:'drift gösterisine başla',ok:()=>bos()&&h.hiz()<3,fn:()=>h.gorev('drift')})
+  // haritada görünecek oyunlar: her oyunun yeri bir kez (iki ayrı saha gibi uzak olanlar iki kez); yurttaki PlayStation sır
+  const T=[['penaltı at','penalti'],['SuCourse','kayit'],['tepsiyi al','tepsi'],['final haftası','yer'],['grup projesine','proje'],['tezgâha geç','kahve'],['dans kapış','dans'],['aynanın','dans'],['alarmı kapat','yetis'],['paketleri al','kurye'],['oltayı al','balik'],['drift göst','drift'],['otur ve sınava','sinav'],['PlayStation','kafa']],L=w.oyunlar=[{id:'kaz',x:-262,y:214}],ps=oda('b2').ps;
+  for(const a of acts.L){if(typeof a.t!=='string')continue;const q=T.find(([t])=>a.t.startsWith(t));if(!q||Math.hypot(a.x-ps[0],a.y-ps[1])<1)continue;a.mg=q[1];if(!L.some(o=>o.id===q[1]&&Math.hypot(o.x-a.x,o.y-a.y)<60))L.push({id:q[1],x:a.x,y:a.y})}}

@@ -56,7 +56,8 @@ export class Oyun{
     (ok?[660,830,990]:[330,262]).forEach((f,i)=>setTimeout(()=>this.snd.beep(f,.15),i*130));if(k.mezun)setTimeout(()=>this.mezun(),900)}
   /** görev ve yarış gibi panelsiz sonuçlar */
   note(id,s){const k=this.karne.add(id,s);if(k.mezun)setTimeout(()=>this.mezun(),2600);return{...k,h:harf(s)[1]}}
-  mezun(){const d=el('div','kep');for(let i=0;i<70;i++){const s=el('i');s.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${(Math.random()*1.6).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s`;d.append(s)}document.body.append(d);setTimeout(()=>d.remove(),7000);this.ui.msg('MEZUN OLDUN!',this.karne.unvan()+', GNO '+this.karne.gno.toFixed(2).replace('.',','),6);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.snd.beep(f,.3),i*170))}
+  konfeti(){const d=el('div','kep');for(let i=0;i<70;i++){const s=el('i');s.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${(Math.random()*1.6).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s`;d.append(s)}document.body.append(d);setTimeout(()=>d.remove(),7000)}
+  mezun(){this.konfeti();this.ui.msg('MEZUN OLDUN!','Tören Sabancı Odeon\'da, seni bekliyorlar',6);this.mz?.();[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.snd.beep(f,.3),i*170))}
 }
 /** transkript sayfası; git(yer): haritada yol tarifi */
 export function transkript(root,k,{seen,git,kapat}){const L=k.L,s=el('div','sheet trs'),h=el('div','mgh');h.append(el('b','','Transkript'),el('span','mgr',k.unvan()));const x=el('button','mgx','Kapat');x.onclick=kapat;h.append(x);const t=el('div','trl');

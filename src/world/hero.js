@@ -122,8 +122,8 @@ function ustKur(k,L){const t=L.ust,[S,yy0,kt,ks,ac]=UST[t],y0=[0,1,4,5,10].inclu
       if([2,3,6,7].includes(t))k.al(b+1,27,koyu(t===7?c:sleeve,t===7?.62:.86)).yuz(22,6,(u,v)=>fk(mix(.898,.938,v),u*2*PI,.006+.004*Math.sin(PI*v)));if(t===4)k.al(b+1,21,koyu(c,1.05)).yuz(22,4,(u,v)=>fk(mix(.900,.945,v),u*2*PI,ks+.003))}
     // el: avuç, dört parmak, başparmak
     k.al(b+1,20,ten).halka([[.832,.024,.009,.010,s*.239],[.845,.033,.0135,.009,s*.239],[.870,.034,.0155,.008,s*.240],[.895,.026,.0165,.006,s*.240],[.915,.022,.018,.005,s*.240]],14,{p:.85});
-    [[-.018,.800,.0070],[-.001,.789,.0077],[.016,.786,.0080],[.032,.794,.0076]].forEach(([x,y,r])=>k.boru([[x*.95+.004,.850,s*.240],[x+.004,.823,s*.2405],[x+.003,y+.006,s*.234],[x+.002,y,s*.231]],v=>[r*(1-.45*sst(.85,1,v)),r*(1-.45*sst(.85,1,v))],8));
-    k.boru([[.024,.892,s*.238],[.044,.868,s*.231],[.049,.846,s*.226],[.049,.836,s*.225]],v=>[.0095*(1-.4*sst(.8,1,v)),.0095*(1-.4*sst(.8,1,v))],8);
+    k.al(b+1,20,ten,0,27);[[-.018,.800,.0070],[-.001,.789,.0077],[.016,.786,.0080],[.032,.794,.0076]].forEach(([x,y,r])=>k.boru([[x*.95+.004,.850,s*.240],[x+.004,.823,s*.2405],[x+.003,y+.006,s*.234],[x+.002,y,s*.231]],v=>[r*(1-.45*sst(.85,1,v)),r*(1-.45*sst(.85,1,v))],8));
+    k.al(b+1,20,ten,0,26).boru([[.024,.892,s*.238],[.044,.868,s*.231],[.049,.846,s*.226],[.049,.836,s*.225]],v=>[.0095*(1-.4*sst(.8,1,v)),.0095*(1-.4*sst(.8,1,v))],8);
     if(s<0&&L.saat){const q=kt===2?ks+.004:.003,z=s*.2395,rz=.022+q;k.al(b+1,L.saat===1?25:24,L.saat===1?[.62,.62,.64]:[.02,.02,.022],L.saat===1?.3:.7).yuz(22,5,(u,v)=>{const a=u*2*PI,h=Math.sin(PI*v)*.002;return[.004+(.029+q+h)*Math.cos(a),mix(.918,.936,v),z+(rz+h)*Math.sin(a)]});k.al(b+1,L.saat===1?25:26,L.saat===1?[.85,.85,.83]:[.01,.012,.018],.2).kutu(.004,.927,z-rz-.003,.032,.034,.009,L.saat===1?1:.45);if(L.saat===1)k.al(b+1,24,[.02,.04,.10],.2).kutu(.004,.927,z-rz-.0072,.024,.024,.002,1)}}
   return S}
 /** omuz askısı: önden omuz üstünden arkaya */
@@ -202,7 +202,7 @@ function mal(){return patch(new THREE.MeshStandardMaterial({roughness:.85}),{key
   f:[['#include <common>','#include <common>\nvarying vec3 vP; varying vec4 vS,vK; flat varying vec4 vCol,vD; flat varying float vM; uniform sampler2D tNoise,tBaski; uniform float uBeat,uLit; float gRo,gMe,gH; '+unpack],
    ['#include <map_fragment>',`float bone=floor(vM/64.+.001),mt=vM-bone*64.; vec3 c=vK.rgb; gRo=.86; gMe=0.; gH=0.; float cn=fract(vS.w+.001);
     float w=texture2D(tNoise,vP.xy*3.1+vP.z*2.3).r,w2=texture2D(tNoise,vP.zy*vec2(6.,2.2)).g;
-    if(mt<19.5){${YEMEK} else if(mt<5.5){c=vec3(.012);gRo=.25;} else {c=vec3(.78,.77,.73);if(abs(vP.y-.86)<.022)c=vec3(.02,.20,.12);gRo=.5;}}
+    if(mt<19.5){${YEMEK} else if(mt<5.5){c=vec3(.012);gRo=.25;} else {c=vec3(.78,.77,.73);if(abs(vP.x-.008)<.022)c=vec3(.02,.20,.12);gRo=.5;}}
     else if(mt<20.5){gRo=.52; c*=.95+.10*w; float nz=texture2D(tNoise,vP.xy*23.+vP.z*17.).b;
      if(bone>1.5&&bone<2.5){ float az=abs(vP.z); vec3 hair=up3(vD.x),lip=up3(vCol.y); int ms=int(vCol.w+.5); float ka=float(ms&3),kd=float(ms>>2&1); float on=step(.03,vP.x);
       c=mix(c,c*vec3(1.10,.80,.76),on*.55*(exp(-dot(vec2(az-.044,vP.y-1.628),vec2(az-.044,vP.y-1.628))/.00026)+.8*exp(-(vP.z*vP.z+pow(vP.y-1.619,2.))/.00012)));

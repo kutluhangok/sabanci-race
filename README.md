@@ -46,6 +46,8 @@ Terminalde çıkan adresi arkadaşların tarayıcıda açar, menüden **Wi‑Fi*
 
 Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini [Tartışmalar](https://github.com/kutluhangok/sabanci-race/discussions) bölümüne yaz ya da depoyu fork'layıp pull request gönder. `main` dalına yalnızca sahibi yazabilir.
 
+Kısa yoldan: ana menüdeki **Fikrin var mı?** butonu fikir formunu yeni sekmede açar.
+
 ## Kaynaklar ve lisanslar
 
 - Kod ve oyun için üretilen müzikler: [MIT](LICENSE). Aşağıdakiler kendi lisanslarında kalır.

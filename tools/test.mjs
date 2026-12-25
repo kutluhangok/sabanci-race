@@ -1,7 +1,7 @@
 // Tek komutla bütün görüntüsüz testler: npm test
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
 import {execFile} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {promisify} from 'node:util';
 import {STEPS,karar} from '../src/dynres.js';
@@ -51,6 +51,36 @@ console.log('Saat ve yağmur');
   ok(yazi(9.5)==='09:30'&&yazi(23.999)==='23:59'&&yazi(24)==='00:00'&&Math.abs(kalan(21)-8.5)<1e-9,'saat yazısı','09:30, 23:59, 00:00');
   let y=0,bas=0,on=0;const N=1440*200;for(let t=0;t<N;t++){const v=nadir(1.76e9+t)>0?1:0;y+=v;if(v&&!on)bas++;on=v}ok(y/N>.05&&y/N<.12&&bas>=199&&bas<=201,'seyrek yağmur',`sürenin %${(100*y/N).toFixed(1)}'i, 200 oyun gününde ${bas} kez`)}
 
+// aşağıdaki dosyalar three.js'i de çağırır: tarayıcı olmadığı için boş bir tuval verilir
+globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
+const {Car,Colliders,SPECS,carVsCar}=await import('../src/car/physics.js'),{Park}=await import('../src/car/park.js'),{darbe,hasarKur,hasarOku,hasarSoguma,hasarTop,hasarYaz}=await import('../src/car/hasar.js');
+const {ODUL,hafta,isle,kalan:kalanH,secim,tarih}=await import('../src/hafta.js'),{konusmalar,serpistir}=await import('../src/music.js');
+const DUZ={surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}},H=1/240,arac=(k,x,z=0,psi=0)=>{const c=new Car(SPECS[k],DUZ);c.place(x,z,psi);return c};
+
+console.log('İtme ve hasar');
+{const it=(x,hb,gaz,v=0)=>{const a=arac('sahmeran',x),b=arac('i20',0);a.vx=v;b.in.hb=hb;for(let i=0;i<960;i++){a.in.thr=gaz;a.step(H);b.step(H);carVsCar(a,b)}return b.x},bos=it(-4.4,0,1),fren=it(-4.4,1,1),az=it(-4.4,0,.25),vur=it(-6,1,0,10);
+  ok(bos>15&&fren>10&&fren<bos,'dayanıp itme',`4 sn'de ${bos.toFixed(1)} m, el freniyle ${fren.toFixed(1)} m`);ok(az>2,'hafif gazla itme',az.toFixed(1)+' m');ok(vur>5,'36 km/s çarpma',`el freni çekili araç ${vur.toFixed(1)} m gider`);
+  const d=arac('i20',0);for(let i=0;i<960;i++)d.step(H);ok(Math.hypot(d.x,d.z)<.001,'dokunulmayan araç','yerinde durur');
+  const ga=arac('sahmeran',4.4),gb=arac('i20',0);gb.in.hb=1;for(let i=0;i<960;i++){ga.in.brk=1;ga.step(H);gb.step(H);carVsCar(ga,gb)}ok(gb.x<-3,'geri viteste itme',`4 sn'de ${(-gb.x).toFixed(1)} m`);
+  const YK={surface:(x,z,h,o)=>{o.y=-x*.07;o.m=0;return o}},y=[0,4.3,8.6].map(x=>{const c=new Car(SPECS.i20,YK);c.place(x,0,0);return c});for(let i=0;i<240*6;i++){for(const c of y)c.step(H);carVsCar(y[0],y[1]);carVsCar(y[1],y[2])}const y0=y[2].x;for(let i=0;i<960;i++){for(const c of y)c.step(H);carVsCar(y[0],y[1]);carVsCar(y[1],y[2])}ok(Math.abs(y[2].x-y0)<.001,'yokuşta dayanan üç araç','birbirini itip kaymaz');
+  const col=new Colliders(),L=[{kind:'sedan',x:0,z:0,psi:0},{kind:'party',x:0,z:30,psi:0}].map(l=>({...l,m:{clone(){return this},compose(){},copy(){}}})),n0=col.n,p=new Park(col,DUZ,L,null);
+  const sur=(z,sn)=>{const a=arac('sahmeran',-5,z);for(let i=0;i<240*sn;i++){a.in.thr=1;a.in.steer=0;a.step(H);col.resolve(a);for(const l of p.A)carVsCar(a,l.p);p.adim(H);if(i%4===0)p.kare(1/60)}return a};let g=0;p.durdu=l=>{g=p.satir(l)};
+  sur(0,3);const x=L[0].x;for(let i=0;i<240*6;i++){p.adim(H);if(i%4===0)p.kare(1/60)}ok(x>4&&!p.A.length&&L[0].o?.length===2&&g[1]===Math.round(L[0].x*100)/100,'park etmiş araç',`${L[0].x.toFixed(1)} m gider, durunca yeniden sabitlenir`);
+  sur(30,2);ok(L[1].x===0&&!L[1].p,'festival aracı','yerinden oynamaz');
+  p.koy(0,3,1,.2);for(let i=0;i<120;i++)p.kare(1/60);p.koy(9,1,1,1);p.koy(0,NaN,1,1);ok(Math.abs(L[0].x-3)<.05&&!p.H.length&&L[0].o.length===2,'ağdan gelen yer','kayarak yerleşir, bozuk satır atlanır');
+  p.sifirla();ok(L[0].x===0&&L[0].o.length===2,'yeni oyun','araçlar ilk yerine döner');
+  const h=hasarKur(arac('sahmeran',0));darbe(h,2.2,0,1.5);const az2=hasarTop(h.has);darbe(h,2.2,-.7,9);const s=hasarYaz(h.has);ok(az2===0&&h.has[0]>h.has[1]&&h.has[4]===0&&h.has[5]===0&&/^\d{6}$/.test(s)&&hasarYaz(hasarOku(s))===s,'hasar bölgesi',`ön sola 32 km/s: ${s}, 5 km/s iz bırakmaz`);
+  const o=h.has[0];darbe(h,2.2,-.7,9);const ayni=h.has[0]===o;hasarSoguma(h,1);darbe(h,2.2,-.7,9);ok(ayni&&h.has[0]>o,'aynı çarpışma','bir kez sayılır, ikincisi üstüne biner')}
+
+console.log('Haftanın yarışı ve RadyoSU');
+{const A=Object.keys(SPECS),R=camp.routes.map(r=>({...r,len:r.len??3000})),t=Date.UTC(2026,11,25,12),h=hafta(t),sn=Date.UTC(2026,11,27,20,59,59);
+  ok(tarih(h)==='21-27 Aralık'&&hafta(sn).no===h.no&&hafta(sn+1000).no===h.no+1&&tarih(hafta(sn+1000))==='28 Aralık - 3 Ocak','hafta sınırı','pazartesi 00.00, Türkiye saati');ok(kalanH(h,t)==='2 gün kaldı'&&kalanH(h,h.bit-5*36e5)==='5 saat kaldı'&&kalanH(h,h.bit-1)==='1 dakika kaldı','kalan süre','gün, saat, dakika');
+  let ust=0,yemek=0,bozuk=0,on=null;const rs=new Set(),cs=new Set(),gk=new Set();for(let i=0;i<520;i++){const s=secim(h.no+i,R,A);rs.add(s.route);cs.add(s.car);gk.add(s.sky);if(R[s.route].laps)yemek++;if(on&&(on.route===s.route||on.car===s.car))ust++;if(s.laps<2||s.laps>4||JSON.stringify(s)!==JSON.stringify(secim(h.no+i,R,A)))bozuk++;on=s}
+  ok(!ust&&!yemek&&!bozuk&&rs.size===R.filter(r=>!r.laps).length&&cs.size===A.length&&gk.size===3,'520 hafta',`${rs.size} rota, ${cs.size} araç; art arda aynısı gelmez, herkeste aynı`);
+  let[k,o1]=isle(null,5,3,100);const[k2,o2]=isle(k,5,1,99),[k3,o3]=isle(k2,5,2,80),[k4,o4]=isle(k3,6,1,90);ok(o1===ODUL[2]&&o1+o2===ODUL[0]&&o3===0&&k3.p===1&&k3.t===99&&o4===ODUL[0]&&k4.n===1,'ödül','haftada bir kez, iyileşince farkı ödenir');
+  const L=serpistir(['a','b','c'],['X','Y'],2);ok(L.join('').startsWith('abXcaY')&&!/[XY][XY]/.test(L.join(''))&&L.at(-1)>'W'&&serpistir(['a'],[],2).join()==='a','yayın sırası','iki şarkıda bir konuşma, konuşmasız da çalar');
+  const y=JSON.parse(readFileSync(new URL('public/radyosu/liste.json',root)));ok(konusmalar({liste:[{f:'../x.m4a',d:3},{f:'a.mp3',d:3},{f:'a.m4a'},{f:'iyi.m4a',d:3}]}).length===1&&konusmalar(null).length===0,'yayın listesi','bozuk satır atlanır');ok(konusmalar(y).length===y.liste.length&&y.liste.every(q=>existsSync(new URL('public/radyosu/'+q.f,root))),'public/radyosu',y.liste.length+' kayıt, dosyaları yerinde')}
+
 console.log('Akıllı çözünürlük');
 // yapay ekran kartları: sabit yük + piksel yükü (ms, tam boyda); 60 sn oynanınca nerede durur, kaç kez değişir
 for(const[ad,f,p,en,encok]of[['güçlü kart',2,5,0,0],['sınırda kart',5,13,1,3],['zayıf kart',16,34,3,3]]){const st={i:0};let n=0;for(let t=0;t<60;t+=.4){const s=STEPS[st.i];if(karar(st,(f+p*s*s)*(1+.04*Math.sin(t*7)),.4,t))n++}ok(st.i>=en&&(en>0||st.i===0)&&n<=encok,ad,`ölçek ${STEPS[st.i]}, ${n} değişim (en çok ${encok})`)}
@@ -58,8 +88,8 @@ for(const[ad,f,p,en,encok]of[['güçlü kart',2,5,0,0],['sınırda kart',5,13,1,
 console.log('Birlikte oyun: bu bilgisayardan açılan oda');
 {const R=room(),srv=createServer((q,r)=>r.end(R.info(q)));R.bind(srv);await new Promise(r=>srv.listen(0,'127.0.0.1',r));const u=`http://127.0.0.1:${srv.address().port}/`,sor=async h=>JSON.parse(await(await fetch(u,{headers:h})).text()),ev=await sor({}),dis=await sor({'cf-connecting-ip':'203.0.113.9'});
   ok(ev.code===R.code&&!ev.need&&dis.need&&!dis.code,'tünelden gelen','kodu göremez, kod sorulur');
-  {const ac=()=>new Promise((r,no)=>{const w=new WebSocket(u.replace('http','ws')+'mp',{headers:{origin:u.slice(0,-1)}});w.L=[];w.onmessage=e=>w.L.push(JSON.parse(e.data));w.onopen=()=>r(w);w.onerror=no}),bek=t=>new Promise(r=>setTimeout(r,t)),a=await ac(),b=await ac(),yaz=(w,m)=>w.send(JSON.stringify({t:'yaz',m}));yaz(a,'adsiz');a.send(JSON.stringify({t:'hi',n:'Ali'}));b.send(JSON.stringify({t:'hi',n:'Ece'}));yaz(a,'  mer\u202ehaba\n ');yaz(a,'x'.repeat(400));yaz(a,'   ');for(let i=0;i<9;i++)yaz(a,'s'+i);await bek(250);
-    const Y=b.L.filter(m=>m.t==='yaz');ok(Y[0]?.m==='mer haba'&&Y[1]?.m.length===160&&Y.length===5&&a.L.filter(m=>m.t==='yaz').length===5,'sohbet','temizlenir, 160 harfte kesilir, hız sınırı var');a.close();b.close()}srv.close();srv.closeAllConnections?.();
+  {const ac=()=>new Promise((r,no)=>{const w=new WebSocket(u.replace('http','ws')+'mp',{headers:{origin:u.slice(0,-1)}});w.L=[];w.onmessage=e=>w.L.push(JSON.parse(e.data));w.onopen=()=>r(w);w.onerror=no}),bek=t=>new Promise(r=>setTimeout(r,t)),a=await ac(),b=await ac(),yaz=(w,m)=>w.send(JSON.stringify({t:'yaz',m}));yaz(a,'adsiz');a.send(JSON.stringify({t:'hi',n:'Ali'}));b.send(JSON.stringify({t:'hi',n:'Ece'}));yaz(a,'  mer\u202ehaba\n ');yaz(a,'x'.repeat(400));yaz(a,'   ');for(let i=0;i<9;i++)yaz(a,'s'+i);for(const L of[[[3,1.5,2,.1]],[[1,2,3]],[['x',1,2,3]],[],Array(41).fill([1,1,1,1])])a.send(JSON.stringify({t:'park',L}));await bek(250);
+    const Y=b.L.filter(m=>m.t==='yaz');ok(Y[0]?.m==='mer haba'&&Y[1]?.m.length===160&&Y.length===5&&a.L.filter(m=>m.t==='yaz').length===5,'sohbet','temizlenir, 160 harfte kesilir, hız sınırı var');const K=b.L.filter(m=>m.t==='park');ok(K.length===1&&K[0].L[0].join()==='3,1.5,2,0.1'&&!a.L.some(m=>m.t==='park'),'itilen araçlar','diğer oyunculara gider, bozuk ileti gitmez');a.close();b.close()}srv.close();srv.closeAllConnections?.();
   ok(adresBul('x https://api.trycloudflare.com/tunnel y')===''&&adresBul('|  https://ab-cd-1.trycloudflare.com  |')==='https://ab-cd-1.trycloudflare.com','tünel adresi','çıktıdan okunur')}
 console.log('İnternet odaları');
 {const site='https://ornek.test',srv=odaSunucu({kaynak:[site],sakla:700,bosBekle:300,enYanlis:3,vekil:'x-kim'});await new Promise(r=>srv.listen(0,'127.0.0.1',r));const W=t=>new Promise(r=>setTimeout(r,t)),P=srv.address().port;

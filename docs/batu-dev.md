@@ -366,3 +366,60 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Sohbet (`src/game/sohbet.js`):** Enter yazı kutusunu açar, yazılar sol altta 9 saniye durur. Aynı liste Sohbet uygulamasında (yalnız odadayken görünür). Dokunmatikte üstteki konuşma düğmesi. Sunucuda yeni `yaz` iletisi: 160 harf, 5 saniyede 5 yazı, denetim ve yön karakterleri atılır. Yazılar yalnız `textContent` ile basılır. Kayıt tutulmaz.
 - **Dikkat:** konsoldan `import('/src/game/...')` yapmak geliştirme sunucusunda modülün ikinci kopyasını yükleyebilir ve `net.cb` işlevlerini ezer. Denemeyi ekrandan yap.
 - **Denendi:** iki oyunculu oda, telefon görünümü, yaya, direksiyon kamerası, yarış. **Denenmedi:** gerçek telefon klavyesi, yolcuyken bakış, internet üzerinden sohbet.
+
+## 6. Aşama: itme, hasar, korna, haftanın yarışı, RadyoSU, gece ışığı (25 Aralık 2026)
+
+### Duran aracı itme
+- **Neden ilerlemiyordu:** hızı 3,6 km/s'nin altında olan araç, kaymasın diye her fizik adımında sıfırlanıyordu. İten araç her adımda bu sıfırlamayla karşılaştığı için duvara dayanmış gibi kalıyordu. Park etmiş 574 araç ise zaten sabit engeldi.
+- **Şimdi:** başka araç iterken kilit 0,12 sn açılır (`Car.itil`). İtme sayılması için gaz ya da gerçek hareket gerekir (`Car.zor`), yoksa yokuşta birbirine dayanıp duran araçlar yavaşça kayardı.
+- **Park etmiş araçlar (`src/car/park.js`):** çarpılınca gerçek bir `Car` olur (el freni çekili), durduktan yarım saniye sonra yeni yerinde yine sabitlenir. Aynı anda en çok 10 araç oynar, duranların fizik maliyeti yoktur. `party` ve `duster` türleri (üstünde insan ya da ışık var) yerinden oynamaz. Yeni oyunda herkes ilk yerine döner.
+
+| 4 saniyede itilen yol | Önce | Şimdi |
+|---|---|---|
+| Dayanıp tam gaz, itilen boşta | 0,23 m | 25,7 m |
+| Dayanıp tam gaz, itilenin el freni çekili | 0,23 m | 20,0 m |
+| 36 km/s çarpma, el freni çekili | 3,9 m | 9,8 m |
+| Park etmiş araca tam gaz | 0 m | 14,5 m |
+
+### Görsel hasar
+- `src/car/hasar.js`: araç başına altı bölge (ön sol, ön sağ, iki yan, arka sol, arka sağ), 0-1. **Sürüşü değiştirmez.** 5 km/s altı iz bırakmaz, aynı çarpışma bir kez sayılır.
+- Göçük, çizik ve sönük far ekran kartında bu altı sayıdan çizilir (`model.js` `HASAR`); yeni geometri ya da doku yoktur. Ön hasar çoğalınca kaputtan duman çıkar.
+- Gezintide araca göre saklanır, Sabancı Motorsports'ta **Hasarı onar** ile ücretsiz silinir. Yarışlar hasarsız başlar. Ayarlar > Görsel hasar ile kapanır.
+
+### Korna
+- **H**, oyun kolunda sol çubuğa basmak, dokunmatikte gazın üstündeki düğme. Araca göre iki sesli, `src/audio.js` içinde üretilir.
+- Yoldaki yayalar ve kazlar kaçar, trafik yana çekilir ve arada karşılık verir. Uzun süre önünü kapatırsan trafik de çalar.
+
+### Haftanın yarışı
+- `src/hafta.js` (hesap) ve `src/game/hafta.js` (kart, sonuç). Rota, araç, saat, hava, tur ve rakip seviyesi haftanın numarasından türer: sunucu yok, herkes aynısını görür. Hafta pazartesi 00.00'da (UTC+3) değişir. Aynı rota ya da araç iki hafta üst üste gelmez; yemek yarışları dışarıdadır.
+- Araç fabrika ayarıyla yarışır. İlk üçe 300, 150, 75 ₺; haftada bir kez, daha iyi derece aradaki farkı öder. **Sonucu kopyala** arkadaşa atılacak yazıyı verir.
+- Menüye dönünce oyuncunun kendi rota, araç, zaman ve hava seçimi geri gelir.
+- **Dikkat:** `camp.routes` ya da `SPECS`'e ekleme yapmak sıradaki haftaların seçimini değiştirir. Yayını hafta ortasında yapma.
+
+### RadyoSU 102.4
+- İlk kanal artık RadyoSU: iki şarkıda bir `public/radyosu/liste.json` içindeki anons, program kesiti ya da cıngıl girer. **Şu an yalnız koddan üretilmiş 4 saniyelik bir cıngıl var;** gerçek kayıtlar kulüpten gelecek.
+- Kayıt ekleme (ffmpeg gerekir): `node tools/radyosu.mjs kayit.mp3 "Program adı" program`. Ses düzeyini eşitler, en çok 180 sn alır. `--liste`, `--sil`, `--her 3` de var.
+- Yalnız kulübün kendi kayıtlarını ekle: depo herkese açık. İçinde ticari müzik olan bölümü çıkar. Gerçek kayıt girince README'deki "dışarıdan kayıt içermez" cümlesi de düzeltilmeli.
+
+### Birlikte oyun
+- Durum dizisine iki sayı eklendi: korna ve hasar. Yeni `park` iletisi itilen araçların yerini saniyede dört kez ve durunca yollar; sonradan gelene odayı kuran hepsini gönderir. İnternetteki oda sunucusu bir yerde çalışıyorsa `tools/mp.mjs` ile birlikte yenilenmeli, eski sunucu bu iletiyi geçirmez.
+- Hasarı her oyuncu kendi aracı için hesaplar, öbürleri yalnız gösterir.
+
+### Görünüm ve yük
+- **Sokak lambası ışığı:** 1132 lambanın yere düşen ışığı bir kez dokuya işlenir (`props.js`), yol, kaldırım, çim, ağaç ve araçlar onu okur. Gece her yer aynı karanlıkta kalmıyor. Gündüz okunmaz.
+- **Yansıma:** arabadaki yansımada insan, çit, küçük eşya ve şerit çizilmez.
+- **Veri:** ağaç, insan ve park etmiş araç listelerinin yalnız değişen kısmı ekran kartına gider (`yukle`).
+- **Küçük düzeltmeler:** gece pencerelerindeki karıncalanma, yıldızların boyu, her açılıştaki WebGL 1281 hatası, menüde 5 piksellik çakışma, araç ekranında oyun saatinden farklı görünen ikinci saat.
+
+Aynı sahne, "Dengeli", 1280x720, kare başına (ekran kartsız bilgisayarda sayıldı):
+
+| | Çizim, önce / şimdi | Üçgen, önce / şimdi | Gönderilen veri, önce / şimdi |
+|---|---|---|---|
+| Gezinti, gündüz | 1542 / 1512 | 1,71 M / 1,67 M | 2,25 MB / 0,79 MB |
+| Yarış başı, gündüz | 941 / 917 | 2,07 M / 1,88 M | 2,37 MB / 0,49 MB |
+| Yarış başı, gece | 949 / 925 | 2,02 M / 1,83 M | 2,38 MB / 0,50 MB |
+
+Yazılımsal çizimde kare süresi aynı kaldı (9 ölçümün ortancası 1396'ya karşı 1387 ms, 640x360). Fizik ve dünya adımı da aynı (0,55'e karşı 0,53 ms).
+
+**Denendi:** `npm run build`, `npm test` (itme, hasar, hafta, radyo ve `park` iletisi testleri eklendi), tarayıcıda haftanın yarışının başı, bitişi, ödülü ve menüye dönüşü, korna sesi, radyoda şarkıdan cıngıla geçiş, garajda onarım, gece ve gün batımı, `?mobil` düzeni, odaya bağlanan ikinci bir istemciyle korna, hasar ve itilen araçlar.
+**Denenmedi:** gerçek ekran kartında FPS (`?dev&perf` ile önce ve sonra ölçülmeli), gerçek telefon, gerçek oyun kolu, seslerin kulakla dinlenmesi, iki gerçek bilgisayarla oda.

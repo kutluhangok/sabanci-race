@@ -14,6 +14,7 @@ const KINDS={
   bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34,18],s:[.95,1.6,1.9],col:[.62,.78,.55]},
   fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60,34],s:[1.7,2.8,3.3],col:[.62,.76,.72]},
 };
+const OCT=[[.2,0],[.8,0],[1,.2],[1,.76],[.76,1],[.24,1],[0,.76],[0,.2]],CORE=.5; // CORE: iç tacın yarıçapa oranı
 function makeTree(K,lod,seed){
   const r=rng(seed),bark=new Geo,leaf=new Geo;
   const tube=(a,b,ra,rb,seg)=>{const d=new V3().subVectors(b,a),l=d.length();d.normalize();const x=new V3(Math.abs(d.y)>.9?1:0,Math.abs(d.y)>.9?0:1,0).cross(d).normalize(),z=new V3().crossVectors(d,x),k=bark.count;
@@ -25,16 +26,24 @@ function makeTree(K,lod,seed){
   const c=new V3(0,K.cone?H*.5:H*K.cy,0),card=(p,dir,size,shade,face)=>{
     // dal kartı: dir yönünde uzanan dörtgen; normaller tacın merkezinden dışarı bakar
     const up=dir.clone().normalize(),any=face||new V3(r()-.5,r()-.5,r()-.5).normalize(),x=new V3().crossVectors(up,any).normalize().multiplyScalar(size*.5),u=up.multiplyScalar(size),k=leaf.count;
-    const o=p.clone().addScaledVector(u,-.35);const cs=[[0,0],[1,0],[1,1],[0,1]];
+    const o=p.clone().addScaledVector(u,-.35),cs=lod?[[0,0],[1,0],[1,1],[0,1]]:OCT; // yakında köşeler kesik: boş piksel az, kart kenarı belli olmaz
     for(const[a,b]of cs){const q=o.clone().addScaledVector(x,a*2-1).addScaledVector(u,b);const n=K.cone?new V3(q.x,.55+(H*.2)*.1,q.z).normalize():q.clone().sub(c).multiply(new V3(1,.9,1)).normalize();n.y+=.25;n.normalize();leaf.vert(q.x,q.y,q.z,n.x,n.y,n.z,a,b,[shade*K.col[0],shade*K.col[1],shade*K.col[2],b])}
-    leaf.i.push(k,k+1,k+2,k,k+2,k+3)};
+    for(let i=2;i<cs.length;i++)leaf.i.push(k,k+i-1,k+i)};
+  if(lod<2){ // koyu iç taç: önce çizilir, arkasındaki yapraklar hiç boyanmaz
+    const A=lod?7:10,B=lod?4:6,k=leaf.count,q=K.col;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*6.2832,v=b/B,w=1+.13*Math.sin(t*3+b*1.7)+.08*Math.sin(t*5+b);let x,y,z,n;
+      if(K.cone){const R=K.r*.5*(1-v*.97)*w;x=Math.cos(t)*R;z=Math.sin(t)*R;y=K.trunk+(H*.93-K.trunk)*v;n=new V3(Math.cos(t),.4,Math.sin(t)).normalize()}
+      else{const s=Math.sin(v*Math.PI);n=new V3(s*Math.cos(t),-Math.cos(v*Math.PI),s*Math.sin(t));x=n.x*K.r*CORE*w;y=c.y+n.y*K.ry*CORE*w;z=n.z*K.r*CORE*w}
+      const e=.30+.12*v;leaf.vert(x,y,z,n.x,n.y,n.z,a%2?.86:.14,b%2?.9:.22,[e*q[0],e*q[1],e*q[2],0])}
+    for(let b=0;b<B;b++)for(let a=0;a<A;a++){const v=k+b*(A+1)+a;leaf.i.push(v,v+A+1,v+1,v+1,v+A+1,v+A+2)}}
   const n=K.n[lod],s=K.s[lod];
   for(let i=0;i<n;i++){
     if(K.cone){const f=Math.pow(r(),.75),y=K.trunk+(H-K.trunk)*(1-f*.98),R=K.r*(.12+f*.88),a=i*2.4+r(),sh=i%5<3,rr=R*(sh?.35+.35*r():.55+.4*r()),p=new V3(Math.cos(a)*rr,y,Math.sin(a)*rr);if(sh)card(p,new V3(Math.cos(a)*.5+.3*(r()-.5),-.95,Math.sin(a)*.5+.3*(r()-.5)),s*(.5+.6*f),.45+.45*rr/K.r+.12*r(),new V3(Math.cos(a+.5*(r()-.5)),.45,Math.sin(a+.5*(r()-.5))).normalize());else card(p,new V3(Math.cos(a),-.12+.25*r(),Math.sin(a)),s*(.45+.6*f),.55+.5*rr/K.r);continue}
     // kümelenmiş taç: 9 alt küre
     const g=i%9,ga=g*2.4,gy=(g/8)*2-1,gr=Math.sqrt(Math.max(0,1-gy*gy))*.62,cc=new V3(Math.cos(ga)*gr*K.r,gy*.6*K.ry,Math.sin(ga)*gr*K.r).add(c);
     const d=new V3(r()*2-1,r()*2-1,r()*2-1).normalize(),rad=Math.pow(r(),.45)*.52,p=cc.clone().add(new V3(d.x*K.r*rad,d.y*K.ry*rad,d.z*K.r*rad));
-    const out=p.clone().sub(c),e=clamp(Math.hypot(out.x/K.r,out.y/K.ry,out.z/K.r),0,1.1);card(p,out.normalize().addScaledVector(d,.5).add(new V3(0,.25,0)),s*(.75+.5*r()),(.42+.62*e)*(.85+.2*(p.y-c.y)/K.ry));
+    const out=p.clone().sub(c),e=clamp(Math.hypot(out.x/K.r,out.y/K.ry,out.z/K.r),0,1.1),dal=r();if(lod<2&&e<CORE*.9)continue;out.normalize();
+    // üç karttan biri dışa bakar: tacın ortasında boşluk kalmaz
+    const yan=lod<2&&i%3===0?new V3().crossVectors(out,d).normalize().add(new V3(0,.5,0)):null;card(p,yan||out.clone().addScaledVector(d,.5).add(new V3(0,.25,0)),s*(.75+.5*dal),(.42+.62*e)*(.85+.2*(p.y-c.y)/K.ry),yan&&out.clone().addScaledVector(d,.35).normalize());
     if(!lod&&i%9===0&&i<90)tube(mid.clone().lerp(top,.1+.7*r()),cc,th*.35,th*.08,5);
   }
   return{bark:bark.build(),leaf:leaf.build()};

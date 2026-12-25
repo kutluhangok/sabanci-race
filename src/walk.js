@@ -1,10 +1,12 @@
 // Yaya: arabadan inince yürüme, koşma, zıplama, hareketler ve kamera
 import {clamp,lerp,U} from './core.js';
-import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';
+import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';import {HAREKET,DANS,ALCAK,ISIRSN,adimHiz} from './anim.js';
+import {D0} from './world/interiors.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={studyo:[A.HIPHOP,A.DANCE,A.HIPHOP],hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
-export const EMOTES=[[A.WAVE,'El salla'],[A.SWAY,'Dans et'],[A.HANDS,'Zıpla'],[A.GROUND,'Otur']];
+/** elde yenip içilenler: kaç lokmada biter */
+const LOKMA=k=>k===FL.CUP?6:k===FL.CAN||k===FL.BURGER||k===FL.PIZZA?5:k&(FL.SAND|FL.SIMIT)?4:0;
 /** oyuncu görünüşleri (sıra numarasına göre) */
 const NO=FL.SKIRT|FL.BAG|FL.PUFF|FL.CUP|FL.STRIPE|FL.CHAIN|FL.LONG|FL.BUN;
 export const avatar=(crowd,i)=>giyin(crowd.avatar({no:NO}),i);
@@ -15,9 +17,11 @@ export class Walker{
   get speed(){return Math.hypot(this.vx,this.vz)}
   look2(i,t){giyin(this.p,i,t);this.base=this.p.f}
   /** eline al: k eşya biti, n adı; act: oynanacak hareket ve süresi */
-  give(n,k,sec=55){this.item={n,k,t:sec};this.em=0}
+  give(n,k,sec=55,kal=LOKMA(k)){this.item={n,k,t:sec,kal};this.em=0;this.hep=false;this.isT=9}
+  /** bir lokma ya da yudum; hep: bitene kadar sürdür */
+  isir(hep){const q=this.item;if(!this.on||!q||!(q.kal>0)||this.cep||this.speed>3.1||this.air||this.pl)return false;if(hep)this.hep=true;if(this.isT<ISIRSN+.1)return false;this.em=0;this.isT=0;this.isN=(this.isN|0)+1;return true}
   /** yiyecek içecek etkisi: koşu çarpanı ve süresi; güçlü olan kalır */
-  hiz(k,sec){if(!(this.hzT>0)||k>=this.hz){this.hz=k;this.hzT=sec}}
+  hiz(k,sec,ek){if(!(this.hzT>0)||k>=this.hz){this.hzT=ek&&this.hzT>0&&k===this.hz?Math.min(ek,this.hzT+sec):sec;this.hz=k}}
   play(an,sec,a){this.pl={an,t:sec};if(a!==undefined)this.a=a;this.vx=this.vz=0;this.em=0}
   /** müziğin akışına gir: k tür anahtarı; yürüyünce biter */
   flow(k){this.fl=k?{sb:k==='studyo',L:FLOW[k]||FLOW.any,b:Math.floor(U.uBeat.value/8)}:null;this.pl=null;this.em=0;this.vx=this.vz=0;this.look=9}
@@ -26,11 +30,11 @@ export class Walker{
     if(!best)return false;Object.assign(this,{on:true,x:best.x,z:best.z,y:best.y,vx:0,vz:0,vy:0,a:Math.atan2(best.z-car.z,best.x-car.x),yaw:car.psi,pitch:.12,em:0,look:9,cy:undefined,d:undefined,air:0});this.put();return true}
   leave(){this.on=false;if(this.ride){this.ride.on=false;this.ride=null}this.pl=null;this.fl=null;this.p.hide=true;this.w.crowd.dirty=true}
   turn(dx,dy){this.yaw=wrap(this.yaw+dx);this.pitch=clamp(this.pitch+dy,-1.05,1.15);this.look=0}
-  emote(i){if(this.on&&!this.air)this.em=this.em===i+1?0:i+1}
+  emote(i){if(!this.on||this.air||this.pl)return;const h=HAREKET[i-1];if(!h||this.em===i&&!h[2]){this.em=0;return}this.em=i;this.emT=h[2]||1e9;this.hs=(this.hs|0)+1;this.fl=null;this.hep=false;if(h[3])this.vx=this.vz=0;if(h[1]==='salla'||i>=DANS)this.w.crowd.tepki(h[1]==='salla'?0:1,this.x,this.z,9,this.y)}
   /** k: {f,s: ileri/yan -1..1, run, jump, turn}; cars: engel olacak araçlar */
   step(dt,k,cars,snd){if(this.ride)return;const n=Math.ceil(dt/.017);for(let i=0;i<n;i++)this.sub(dt/n,k,cars,snd);this.put()}
   sub(dt,k,cars,snd){const{col,rooms,ground:G,crowd}=this.w;this.look+=dt;if(this.hzT>0)this.hzT-=dt;if(k.turn)this.turn(k.turn*dt*2.1,0);
-    let f=k.f,s=k.s;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const c=Math.cos(this.yaw),q=Math.sin(this.yaw),sp=k.run?5.6*(this.hzT>0?this.hz:1):2.0,tx=(c*f-q*s)*sp,tz=(q*f+c*s)*sp;if(m>.1){this.em=0;this.pl=null;this.fl=null;if(this.item?.k===FL.PAD)this.item=null}if(this.pl&&(this.pl.t-=dt)<=0)this.pl=null;if(this.item&&(this.item.t-=dt)<=0){this.done?.(this.item);this.item=null}
+    let f=k.f,s=k.s;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const c=Math.cos(this.yaw),q=Math.sin(this.yaw),sp=k.run?5.6*(this.hzT>0?this.hz:1):2.0,tx=(c*f-q*s)*sp,tz=(q*f+c*s)*sp;if(this.em&&(this.emT-=dt)<=0)this.em=0;this.isT=(this.isT??9)+dt;if(this.hep&&this.isT>ISIRSN+.35)this.isir();if(this.item?.kal>0&&this.isT>=.52&&this.isT-dt<.52){this.item.kal--;this.lokma?.(this.item,LOKMA(this.item.k));if(!this.item.kal){this.bit=.75;this.hep=false}}if(this.bit>0&&(this.bit-=dt)<=0&&this.item&&this.item.kal===0)this.item=null;if(m>.1){if(this.em&&HAREKET[this.em-1][3])this.em=0;this.pl=null;this.fl=null;if(this.item?.k===FL.PAD)this.item=null}if(this.pl&&(this.pl.t-=dt)<=0)this.pl=null;if(this.item&&!LOKMA(this.item.k)&&(this.item.t-=dt)<=0){this.done?.(this.item);this.item=null}
     const g=1-Math.exp(-dt*(this.air?2.2:11));this.vx+=(tx-this.vx)*g;this.vz+=(tz-this.vz)*g;const v=this.speed;
     if(m>.1){const d=wrap(Math.atan2(tz,tx)-this.a);this.a=wrap(this.a+d*(1-Math.exp(-dt*11)));if(this.look>1.4&&f>=0)this.yaw=wrap(this.yaw+wrap(this.a-this.yaw)*(1-Math.exp(-dt*.9)))}
     const x0=this.x,z0=this.z;this.x+=this.vx*dt;this.z+=this.vz*dt;
@@ -42,11 +46,15 @@ export class Walker{
     let h=G.foot(this.x,this.z,this.y,O);if(h>this.y+.66){this.x=x0;this.z=z0;this.vx*=.2;this.vz*=.2;h=G.foot(x0,z0,this.y,O)}this.m=O.m;
     if(k.jump&&!this.air&&!this.pl){this.vy=4.3;this.air=1;this.y+=.02;this.em=0}
     if(this.air||this.y>h+.34){this.air=1;this.vy-=11.5*dt;this.y+=this.vy*dt;if(this.y<=h&&this.vy<=0){this.y=h;this.air=0;if(this.vy<-3)snd?.foot(this.m,1);this.vy=0}}else{this.y+=(h-this.y)*(1-Math.exp(-dt*18));this.vy=0}
-    if(!this.air&&v>.5){const o=this.ph;this.ph+=dt*(v>3?3.5:2.35);if((this.ph|0)!==(o|0))snd?.foot(G.foot&&O.m,v>3?.8:.45)}}
-  put(){if(this.ride)return;const p=this.p,v=this.speed;p.x=p.hx=this.x;p.z=p.hz=this.z;p.y=this.y+(this.em===4?.02:0)+(this.pl?.an===A.LIE?.66:0);p.a=p.ca=-this.a;p.an=this.air&&this.vy>-6?A.JUMP:v>3.1?A.RUN:v>.35?A.WALK:this.foto===2&&!this.pl?A.SELFIE:this.cep&&!this.pl?A.PHONE:this.pl?this.pl.an:this.fl?this.fl.L[Math.abs(Math.floor(U.uBeat.value/8)-this.fl.b)%this.fl.L.length]:this.em?EMOTES[this.em-1][0]:this.item?this.item.k===FL.PAD?A.PLAY:this.item.k===FL.BAGP?A.IDLE:A.DRINK:A.IDLE;p.f=(this.base&~HELD)|(this.cep?0:this.item?.k||0);p.ind=!!this.w.rooms?.at(this.x,-this.z);p.hide=!this.on||this.first&&this.foto!==2||this.foto===1||this.pl?.an===A.SIT;this.w.crowd.dirty=true}
+    if(!this.air&&v>.5){const o=this.ph;this.ph+=dt*2*adimHiz(v);if((this.ph|0)!==(o|0))snd?.foot(G.foot&&O.m,v>3?.8:.45)}}
+  put(){if(this.ride)return;const p=this.p,v=this.speed,h=this.em?HAREKET[this.em-1]:null;p.x=p.hx=this.x;p.z=p.hz=this.z;p.y=this.y+(this.pl?.an===A.LIE?.66:0);p.a=p.ca=-this.a;
+    p.an=this.air&&this.vy>-6?A.JUMP:v>3.1?A.RUN:v>.35?A.WALK:this.foto===2&&!this.pl?A.SELFIE:this.cep&&!this.pl?A.PHONE:this.pl?this.pl.an:this.fl?this.fl.L[Math.abs(Math.floor(U.uBeat.value/8)-this.fl.b)%this.fl.L.length]:h?h[4]:this.item?this.item.k===FL.PAD?A.PLAY:this.item.k===FL.BAGP?A.IDLE:A.DRINK:A.IDLE;
+    // anim.js'in okudukları: hız, adım, hareket, telefon, lokma, bakış
+    p.hiz=v;p.adim=this.ph/2;p.hr=this.pl||this.cep||this.foto===2||this.air?0:this.em;p.hs=this.hs|0;p.tel=!!this.cep&&!this.pl&&this.foto!==2;p.isir=this.isN|0;const L=LOKMA(this.item?.k);p.kal=L?this.item.kal/L:undefined;p.bak=[-this.yaw,this.pitch];
+    p.f=(this.base&~HELD)|(this.cep||h&&h[3]?0:this.item?.k||0);p.ind=!!this.w.rooms?.at(this.x,-this.z);p.hide=!this.on||this.first&&this.foto!==2||this.foto===1||this.pl?.an===A.SIT;this.w.crowd.dirty=true}
   camera(cam,dt){if(this.ride){this.ride.camera(cam,dt,this);return}const{col,rooms,ground:G}=this.w,cp=Math.cos(this.pitch),sn=Math.sin(this.pitch),fx=Math.cos(this.yaw),fz=Math.sin(this.yaw),R=rooms.at(this.x,-this.z);this.cy=this.cy===undefined||Math.abs(this.cy-this.y)>2?this.y:lerp(this.cy,this.y,1-Math.exp(-dt*14));
-    const sit=this.em===4?-.72:this.pl?.an===A.SIT?-.42:this.pl?.an===A.LIE?-.55:0;if(this.fl&&!this.fl.sb&&this.look>1.2)this.yaw=wrap(this.yaw+dt*.2);if(this.first||this.pl?.an===A.SIT){const b=this.speed>.4&&!this.air?Math.sin(this.ph*Math.PI*2)*.018:0;cam.position.set(this.x+fx*.09,this.cy+1.62+sit+b,this.z+fz*.09);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp);cam.fov=72}
+    const st=this.em?ALCAK[HAREKET[this.em-1][1]]||0:this.pl?.an===A.SIT?-.42:this.pl?.an===A.LIE?-.55:0,sit=this.sit=lerp(this.sit??st,st,1-Math.exp(-dt*6));if(this.fl&&!this.fl.sb&&this.look>1.2)this.yaw=wrap(this.yaw+dt*.2);if(this.first||this.pl?.an===A.SIT){const b=this.speed>.4&&!this.air?Math.sin(this.ph*Math.PI*2)*.018:0;cam.position.set(this.x+fx*.09,this.cy+1.62+sit+b,this.z+fz*.09);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp);cam.fov=72}
     else{const hx=this.x-fz*.32,hz=this.z+fx*.32,k0=col.ray(this.x,this.z,hx,hz,this.y+.9),px=lerp(this.x,hx,k0*.8),pz=lerp(this.z,hz,k0*.8),want=(R?2.5:3.2)*(this.speed>3?1.12:1),bx=px-fx*cp*(want+.3),bz=pz-fz*cp*(want+.3),t=col.ray(px,pz,bx,bz,this.y+1.4),d=Math.max(.55,Math.min(want,(want+.3)*t-.3));this.d=this.d===undefined||d<this.d?d:lerp(this.d,d,1-Math.exp(-dt*4));
-      let x=px-fx*cp*this.d,z=pz-fz*cp*this.d,y=this.cy+1.58+sit+sn*this.d;if(R&&R.shop){const l=(R.lv||[]).filter(q=>this.cy-R.y>q-.9).pop()||0;y=Math.min(y,R.y+l+(l?2.45:R.H-.2))}else if(R)y=Math.min(y,this.cy+(R.id==='dine'&&this.cy<R.y+1&&Math.hypot(x-121.8,-z+5.7)>15?2.35:3.3));y=Math.max(y,(R?this.cy:G.surface(x,z,0,O).y)+.22);cam.position.set(x,y,z);cam.lookAt(px+fx*3,this.cy+1.50+sit-sn*3/Math.max(cp,.3),pz+fz*3);const b=U.uBeat.value;cam.fov=62-(this.fl?2.2*Math.exp(-(b-Math.floor(b))*4):0)}
+      let x=px-fx*cp*this.d,z=pz-fz*cp*this.d,y=this.cy+1.58+sit+sn*this.d;if(R&&R.shop){const l=(R.lv||[]).filter(q=>this.cy-R.y>q-.9).pop()||0;y=Math.min(y,R.y+l+(l?2.45:R.H-.2))}else if(R)y=Math.min(y,this.cy+(R.id==='dine'&&this.cy<R.y+1&&Math.hypot(x-D0[0],-z-D0[1])>15?2.35:3.3));y=Math.max(y,(R?this.cy:G.foot(x,z,this.cy,O))+.22);cam.position.set(x,y,z);cam.lookAt(px+fx*3,this.cy+1.50+sit-sn*3/Math.max(cp,.3),pz+fz*3);const b=U.uBeat.value;cam.fov=62-(this.fl?2.2*Math.exp(-(b-Math.floor(b))*4):0)}
     cam.updateProjectionMatrix()}
 }

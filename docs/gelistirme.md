@@ -20,11 +20,13 @@
 - **Akıllı çözünürlük:** ekran kartı zorlanınca sahne daha az pikselle çizilip keskinleştirilerek büyütülür.
 - **Kalabalık:** uzaktaki insanlar daha sade çizilir. Festivalde ve sohbet gruplarında herkes bulunduğu yere göre hareket değiştirir.
 - **Karakter ekranı:** ana menüde Kişi, Kıyafet ve Aksesuar sekmeleri. Oyuncular ayrıntılı bir modelle çizilir (`src/world/hero.js`), kalabalık ucuz modelde kalır. Wi‑Fi'da arkadaşların da görür.
+- **Animasyonlar:** oyuncunun hareketleri `src/anim.js` içinde. Yayayken G basılı tutulunca hareket tekerleği açılır; yiyecek sol tıkla lokma lokma yenir. Kampüste yürüyenler var, çevredekiler oyuncuya tepki verir (`batu-dev.md`, son bölüm).
 - **Cep telefonu:** X ile mesajlar, kamera, galeri, harita, müzik, banka, görevler, SuCourse. Açıkken dünya akmaya devam eder.
 - **Çanta:** B ile 12 göz. Yiyecek içecek artık paralı (ATM bakiyesi) ve koşuyu bir süre hızlandırır; hatıralar bulunan yerlerden gelir.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
 - **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama). Ortak sıralama için ayrı bir sunucu gerekir.
+- **İtme, hasar, korna, haftanın yarışı, RadyoSU, gece ışığı:** duran ve park etmiş araçlar itilir, çarpınca göçer, garajda onarılır; her hafta herkese aynı yarış (`batu-dev.md`, 6. aşama).
 
 ### Sırada
 
@@ -43,12 +45,22 @@ Gerçek telefon henüz denenmedi.
 | `src/main.js` | Açılış ve ana döngü |
 | `src/game/` | Oyun akışı: ortak durum (`state.js`), yarış, gezinti, kamera, girdi, kalite, Wi‑Fi, garaj |
 | `src/car/` | Araç fiziği, modeli ve yapay zekâ sürücüsü |
+| `src/car/park.js`, `src/car/hasar.js` | Park etmiş araçların itilmesi; görsel hasarın hesabı (çizimi `model.js` içinde) |
 | `src/world/` | Zemin, binalar, iç mekânlar, ağaçlar, insanlar, gökyüzü, özel noktalar |
 | `src/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
+| `src/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
+| `src/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
+| `src/world/yeni.js`, `public/m/bina.z` | Blender haritasından gelen binalar ve hangi parçaların açık olduğu (`PARCA`). `?harita=eski` hepsini kapatır |
+| `src/world/parca.js`, `public/m/parca.z` | Blender'da üretilen NPC araçları, bisiklet, skuter, çiçek ve çalılar: kopyalanarak çizilir, uzakta sadeleşir |
+| `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |
+| `public/hata.js` | Hata ekranı (derlenmez, import etmez) |
+| `src/hafta.js`, `src/game/hafta.js` | Haftanın yarışı: tarihten seçim ve ödül hesabı; menü kartı ve sonuç |
+| `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/audio.js` içinde) |
+| `public/radyosu/`, `tools/radyosu.mjs` | RadyoSU 102.4'ün anons ve program kayıtları; kayıt ekleme aracı |
 | `src/canta.js`, `src/game/bag.js` | Eşyalar, fiyatlar, etkiler; çanta ve dükkân ekranı |
 | `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/tunel.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, odayı internete açan tünel, çok odalı sunucu |
 | `src/oyun/` | Mini oyunlar ve transkript |
@@ -63,6 +75,7 @@ Gerçek telefon henüz denenmedi.
 - Haritada `x` doğu, `y` kuzeydir; sahnede `z = -y` olur.
 - `PHONE` yalnızca cihazı anlatır. Küçük dosya kullanımı ayrıdır: `FILES.small`.
 - Harita, doku ya da yol verisi değişince `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştır. Masaüstü de sıkıştırılmış haritayı açar.
+- Zemin sırası alttan üste çim, toprak, taş, kaldırım, asfalt. Yükseklik için tek kaynak `ground.js` içindeki `kotKur`/`kt`; kaplamaya elle yükseklik ekleme, `surface()` ile çizim ayrışır.
 - Karakterde yeni satır ve yeni seçenek hep sona eklenir, yoksa eski kayıtlar kayar. Eklerken `G.kadro` ile bak (ayrıntı `batu-dev.md`, 4. aşama).
 - `main`'den birleştirirken `main.js`'e eklenmiş satırları ilgili `src/game/` dosyasına taşı.
 

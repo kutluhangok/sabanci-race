@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Telefon sürümünün küçük dosyalarını üretir: python3 tools/build-mobile.py  (Pillow ve numpy gerekir)
+# Yalnız harita değiştiyse: python3 tools/build-mobile.py harita
 # public/ içindeki asıl dosyaları okur, public/m/ içine yazar. Masaüstü sürümü bu dosyaları kullanmaz.
-import gzip,json,os,re
+import gzip,json,os,re,sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
@@ -49,6 +50,7 @@ def harita():
 
 if __name__=='__main__':
     with ProcessPoolExecutor(max_workers=4)as X:
-        L=[X.submit(sky,'day'),X.submit(sky,'sunset'),X.submit(splat),X.submit(harita)]+[X.submit(tex,*t)for t in T]
+        L=[X.submit(splat),X.submit(harita)]
+        if 'harita' not in sys.argv[1:]:L+=[X.submit(sky,'day'),X.submit(sky,'sunset')]+[X.submit(tex,*t)for t in T]
         for f in L:f.result()
     dokular()

@@ -335,6 +335,25 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Denenip bırakılan:** linki kısaltmak. is.gd, v.gd ve da.gd `trycloudflare.com` adreslerini kara listede tutuyor, TinyURL de reddetti. Kısa ve sabit link için kendi alan adımız gerekir.
 - **Düzeltilen hata:** link gösterildiğinde adres DNS'e henüz yayılmamış olabiliyordu (üç ölçümde, tünel bağlandıktan 12-13 sn sonra bulundu); erken açan "site bulunamadı" görürdü. `tunel.mjs` artık adres yayılana kadar "hazırlanıyor" gösterir.
 
+### Sahnelere çıkma
+
+- **Sorun (Offtown Festival):** sahnenin çevresinde her yükseklikte duvar vardı, üstünde basılacak zemin yoktu. İki merdiven yalnızca görüntüydü, perdeye çıkıyor ve arazi orada alçak olduğu için havada bitiyordu.
+- **Şimdi:** yandaki ve arkadaki merdivenle çıkılır. Arka merdiven LED duvarın yanına alındı, perdelerde birer geçit var. DJ kürsüsüne yürüyerek, sahnedeki hoparlörlere, öndeki alt baslara ve arkadaki kasalara zıplayarak çıkılır. Alt baslardan sahneye de zıplanır.
+- **Nasıl (`src/world/spots.js`):** `yer` basılacak zemin, `kat` kenarı da olan kutu, `basamak` araziye kadar inen merdiven. Başka bir nesneyi basılır yapmak için `kat(f,u0,v0,u1,v1,üst kot)` yeter.
+- **Kamera:** yaya kamerası artık yalnız arazinin değil, basılan zeminin de altına inmez (`src/walk.js`). `Colliders` içinde `yk`: duvarın kamerayı kestiği üst kot.
+- **Yan LED ekranlar:** 2,2 m'lik yuvarlak engel, ekranın kendi dikdörtgeni oldu. Yuvarlak engel yanındaki merdivene itiyordu.
+- **Öbür sahneler:**
+
+| Sahne | Nasıl çıkılır |
+|---|---|
+| Offtown After Party | İki yandan merdiven, önden zıplayarak. Zemin ve duvarlar yalnız parti kuruluyken vardır (`GECE`), gündüz oradan geçilir |
+| Gösteri Merkezi salonu | İki koridorun ucunda ahşap merdiven |
+| FMAN 1099 paneli, Muzikus | Alçak sahne, yürüyerek. Eskiden önünde duvar vardı, zıplayan zemine gömülüyordu |
+| Açık amfi | Zaten çıkılıyordu |
+
+- Halısaha partisinde DJ masasının üstüne zıplanır.
+- **Denendi:** her sahnede yürüyerek çıkma, inme, düşme, zıplama ve rastgele gezinti; gövdenin sahneye gömüldüğü an olmadı. **Denenmedi:** gerçek telefon, birlikte oyun.
+
 ## Arabada bakış, araç ekranı ve sohbet
 
 - **Bakış (`src/game/bakis.js`):** arabadayken sağ tuş basılıyken fare kamerayı döndürür, bırakınca yaklaşık 1,5-2 saniyede öne döner. Üç kamerada ve yolcuyken de çalışır. Dokunmatikte ekranın sağında parmak kaydırılır.
@@ -347,3 +366,299 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Sohbet (`src/game/sohbet.js`):** Enter yazı kutusunu açar, yazılar sol altta 9 saniye durur. Aynı liste Sohbet uygulamasında (yalnız odadayken görünür). Dokunmatikte üstteki konuşma düğmesi. Sunucuda yeni `yaz` iletisi: 160 harf, 5 saniyede 5 yazı, denetim ve yön karakterleri atılır. Yazılar yalnız `textContent` ile basılır. Kayıt tutulmaz.
 - **Dikkat:** konsoldan `import('/src/game/...')` yapmak geliştirme sunucusunda modülün ikinci kopyasını yükleyebilir ve `net.cb` işlevlerini ezer. Denemeyi ekrandan yap.
 - **Denendi:** iki oyunculu oda, telefon görünümü, yaya, direksiyon kamerası, yarış. **Denenmedi:** gerçek telefon klavyesi, yolcuyken bakış, internet üzerinden sohbet.
+
+## Kampüsü gerçeğe yaklaştırma (25 Aralık 2026)
+
+**Karşılaştırma:** Harita, güncel OpenStreetMap ve Haziran 2025 uydu görüntüsüyle üst üste kondu. Yol ve bina yerleri birkaç metre içinde tutuyor, OSM verisi de eski değil. Fark yerden bakınca görünüyordu. Google Street View'da (çoğu Nisan 2023, birkaçı 2021) kampüs çevresinde yaklaşık 20 noktaya bakıldı; görüntüler yalnız bakmak için kullanıldı, oyuna Google görseli ya da yeni doku girmedi.
+
+- **Kaldırım** (`ground.js`, `yayaTuru`): kampüste açık beton, 3,2 metrede bir tuğla şerit. Halka yolda yalnız iç yanda; dış yan ve göl yolu çimle biter. Örgü ve fizik aynı, tür köşe başına `aW` (yol boyunca metre, tür) ile gölgelendiriciye gider. Dış yandaki eski kaldırım şeridi hâlâ kaldırım yüksekliğindedir, yalnız çim görünür.
+- **Göl çevresi:** kiremit rengi koşu yolu, kıyıda süs kirazları.
+- **Yurtlar:** 3 yerine 4 kat, beyaz sıva, ince bordo kat şeritleri, en kısa cephede açık merdiven kulesi. Tuğla zemin kat yalnız iki lojman bloğunda. Kat sayısı `campus.json` ve `build-map.py` içinde birlikte değişti.
+- **Fakülteler:** taş daha açık, tuğla çizgiler daha kalın ve uzaktan da seçiliyor.
+- **SUNUM:** kavisli yüzde baklava kafes ve geniş saçak. **Ana kapı:** bej duvarlar, çim refüj, park çizgileri.
+- **Ağaçlar:** iki yeni tür, `cam` (fıstık çamı) ve `selvi` (mazı). Yol boyunda ladin yerine geniş yapraklılar. Göbekte tek sıra budanmış çit; yol kenarındaki kızıl öbekler kalktı.
+
+**Hız** (1050 Ti, "Dengeli", 7 bakış): çizim çağrısı aynı (en çok 30 fark), üçgen %4-9 az. Kare süresi 9-14 ms'den 9-15 ms'ye; fark ölçüm oynaklığı içinde. Intel kartta ölçülmedi.
+
+**O gün yapılmadı, sonraki bölümde yapıldı (`shapely` ister, yarış rotalarını etkileyebilir):** yurtların önündeki çapraz park cepleri, yol genişlikleri, göl yolundaki setler ve duvarlar, doğudaki büyük depolar, Opet'in ayak izi.
+
+## Harita yeniden üretildi, çakışmalar ve cam pikselleri (25 Aralık 2026)
+
+Hepsi `tools/build-map.py` içinde, yani yeniden üretince silinmez. Gerekenler: `pip install shapely` ve sırasıyla `build-map.py`, `build-mobile.py`, `node tools/build-routes.mjs`. Değişiklik yapmadan üretince bina, yol ve rotalar eskisiyle birebir aynı çıktı. Windows'ta dosya kodlaması hatası düzeltildi.
+
+- **Halka yol:** uyduda asfalt OSM çizgisinden yer yer 3-4 m yanda ve daha geniş. `HKAY` tablosu yolun düğümlerini kaydırır; bağlı yollar, yol tarifi ve rotalar birlikte gelir. Genişlik 7,2 → 9,4 m.
+- **Park cepleri:** `CEPLER`, yurtların önünde 5 çapraz cep. `campus.json` içindeki `cep` park çizgileridir, `props.js` çizer ve araç koyar. Rotanın yarı genişliği ceplerin yanında asfaltın içinde tutulur, yoksa rakipler park etmiş araca açılır.
+- **Opet** uydudaki yerine alındı, **doğuya 6 depo** eklendi (haritanın sınırı x=760; ötesindekiler yok). **SL'nin** kuzey yüzüne çizgili taş kolonlar.
+- **Çakışmalar:** yola taşan bina 19 → 3 (kütüphane, amfi ve kapı kulübesi; bilerek bırakıldı), iç içe bina 3 → 0 (Opet çatısı marketin kenarına 1 m² biner). 14.304 ağaç, 623 park etmiş araç ve 15.640 engel tarandı: binaya giren ya da yarış çizgisinde duran yok.
+- **Rotalar:** yol ortasından ortalama sapma 3-10 cm, boylar en çok 3 m değişti.
+- **Camlarda pikselleşme:** pencerenin rastgele sayısı köşeler arasında ara değerleniyordu; milyonda birlik oynama `sin` ile büyüyüp perdeyle siyah camı piksel piksel karıştırıyordu. Çözüm `flat varying`. **Kural:** gölgelendiricide `sin(x*büyük)` ile rastgele sayı üretilecekse girdi `flat` olmalı. Dış kamerada yakın düzlem .14 → .3 (uzak cephe şeritleri titremesin); iç kamera ve yürüyüşte .14.
+- **Çatılar:** kutu ve bacalar artık hep binanın üstünde (U planlı binalarda avlunun üstünde asılı kalıyordu), korkulukların iç yüzü kapatıldı.
+
+**Bilerek dokunulmadı:** gölün kuzeybatı kıyısı. Uydu 9-12 m daha içeride gösteriyor ama eldeki çizgi elle ölçülmüş.
+
+## Zemin katmanları ve bina turu (25 Aralık 2026)
+
+148 patika noktası, 86 yol noktası ve kampüsteki binaların 196 cephesi yaya yüksekliğinden tek tek gezildi.
+
+**Çim ile kaplama neden iç içe giriyordu?** Üç ayrı sebep vardı:
+
+1. **Uzaklık alanları kayıktı.** PIL kesirli köşeleri aşağı yuvarlar; `rasterD` sonucu yarım piksel kuzeybatıya kaydırıyordu. Şimdi 4 kat sık çizilip küçültülüyor. `build-map.py` her çalışmada payı ölçüp yazar ("raster payı", şimdi ortalama -6 cm).
+2. **Çim ve taş farklı yükseklik izliyordu.** Şimdi tek alan var (`ground.js`, `kotKur` ve `kt`): bordür ve kaldırım kenarında zemin bordür hizasına çıkar, çim 3,5 cm altında kalır, taş yol aynı alanı izler. Taş ve kaldırım örgüsü arazi ızgarasıyla aynı köşelerde (2 m) üçgenlenir, yoksa çim yine taşı deler.
+3. **Çim asfaltın altında da çiziliyordu.** `kesDoku` asfaltın altındaki araziyi çizmez; bordürlü kenarda kesim bordürün altına gelir.
+
+Işınla ölçüm (çimin kaplamanın üstüne çıktığı nokta): asfalt 152 → 88 / 19.220 (kalanlar kampüs dışında ağırlıkta, en çok 10 cm), kaldırım 16 → 8 (1 cm), taş 57 → 6.
+
+- **Kıymıklar:** iki kaplama arasındaki dar çim şeritleri ve küçük adalar `build-map.py` içinde kaplamaya katılır.
+- **Siyah kenar çizgileri:** çift yüzlü malzeme arkadan bakınca normali ters çeviriyordu. Bordür malzemesi artık kendi normalini kullanır.
+- **Karışık döşeme:** `hollow()` bina çevresindeki taşta tür bilgisini (`aW`) düşürüyordu, beton eski koyu taşa dönüyordu.
+- **Pencereler:** zemine gömülen pencere yerine duvar çizilir (`yer`). Tabelalar pencerelerin üstüne binmez.
+- **Spor ve Gösteri merkezleri:** camın altındaki boşluğa temel duvarı (`shell` içinde `temel`). Aralarındaki meydan uydudaki gibi: tam döşeli, iki çitli çim tarh (`TARH`; çit `trees.js` içinde aynı köşeleri kullanır, birlikte değiştir).
+- **Seralar** siyah cam kutuydu; açık cam, beyaz profil, beşik çatı oldu.
+- **Ağaçlar:** başka ağacın içine giren serviler kaldırıldı.
+- `python3 tools/build-mobile.py harita` yalnız harita dosyalarını üretir (3 sn).
+
+**Hız** (1050 Ti, "Dengeli", 6 bakış): eski 8,7-26,3 ms, yeni 9,2-22,3 ms; fark ölçüm oynaklığı içinde. `map.z` 2,4 → 3,0 MB (kaldırım örgüsü sıklaştı). Intel kartta ve gerçek telefonda ölçülmedi.
+
+**Bilerek bırakıldı:** konteyner alanı (gerçekte servis otoparkı) oyunun kurgu sahnesi.
+
+## 6. Aşama: itme, hasar, korna, haftanın yarışı, RadyoSU, gece ışığı (25 Aralık 2026)
+
+### Duran aracı itme
+- **Neden ilerlemiyordu:** hızı 3,6 km/s'nin altında olan araç, kaymasın diye her fizik adımında sıfırlanıyordu. İten araç her adımda bu sıfırlamayla karşılaştığı için duvara dayanmış gibi kalıyordu. Park etmiş 574 araç ise zaten sabit engeldi.
+- **Şimdi:** başka araç iterken kilit 0,12 sn açılır (`Car.itil`). İtme sayılması için gaz ya da gerçek hareket gerekir (`Car.zor`), yoksa yokuşta birbirine dayanıp duran araçlar yavaşça kayardı.
+- **Park etmiş araçlar (`src/car/park.js`):** çarpılınca gerçek bir `Car` olur (el freni çekili), durduktan yarım saniye sonra yeni yerinde yine sabitlenir. Aynı anda en çok 10 araç oynar, duranların fizik maliyeti yoktur. `party` ve `duster` türleri (üstünde insan ya da ışık var) yerinden oynamaz. Yeni oyunda herkes ilk yerine döner.
+
+| 4 saniyede itilen yol | Önce | Şimdi |
+|---|---|---|
+| Dayanıp tam gaz, itilen boşta | 0,23 m | 25,7 m |
+| Dayanıp tam gaz, itilenin el freni çekili | 0,23 m | 20,0 m |
+| 36 km/s çarpma, el freni çekili | 3,9 m | 9,8 m |
+| Park etmiş araca tam gaz | 0 m | 14,5 m |
+
+### Görsel hasar
+- `src/car/hasar.js`: araç başına altı bölge (ön sol, ön sağ, iki yan, arka sol, arka sağ), 0-1. **Sürüşü değiştirmez.** 5 km/s altı iz bırakmaz, aynı çarpışma bir kez sayılır.
+- Göçük, çizik ve sönük far ekran kartında bu altı sayıdan çizilir (`model.js` `HASAR`); yeni geometri ya da doku yoktur. Ön hasar çoğalınca kaputtan duman çıkar.
+- Gezintide araca göre saklanır, Sabancı Motorsports'ta **Hasarı onar** ile ücretsiz silinir. Yarışlar hasarsız başlar. Ayarlar > Görsel hasar ile kapanır.
+
+### Korna
+- **H**, oyun kolunda sol çubuğa basmak, dokunmatikte gazın üstündeki düğme. Araca göre iki sesli, `src/audio.js` içinde üretilir.
+- Yoldaki yayalar ve kazlar kaçar, trafik yana çekilir ve arada karşılık verir. Uzun süre önünü kapatırsan trafik de çalar.
+
+### Haftanın yarışı
+- `src/hafta.js` (hesap) ve `src/game/hafta.js` (kart, sonuç). Rota, araç, saat, hava, tur ve rakip seviyesi haftanın numarasından türer: sunucu yok, herkes aynısını görür. Hafta pazartesi 00.00'da (UTC+3) değişir. Aynı rota ya da araç iki hafta üst üste gelmez; yemek yarışları dışarıdadır.
+- Araç fabrika ayarıyla yarışır. İlk üçe 300, 150, 75 ₺; haftada bir kez, daha iyi derece aradaki farkı öder. **Sonucu kopyala** arkadaşa atılacak yazıyı verir.
+- Menüye dönünce oyuncunun kendi rota, araç, zaman ve hava seçimi geri gelir.
+- **Dikkat:** `camp.routes` ya da `SPECS`'e ekleme yapmak sıradaki haftaların seçimini değiştirir. Yayını hafta ortasında yapma.
+
+### RadyoSU 102.4
+- İlk kanal artık RadyoSU: iki şarkıda bir `public/radyosu/liste.json` içindeki anons, program kesiti ya da cıngıl girer. **Şu an yalnız koddan üretilmiş 4 saniyelik bir cıngıl var;** gerçek kayıtlar kulüpten gelecek.
+- Kayıt ekleme (ffmpeg gerekir): `node tools/radyosu.mjs kayit.mp3 "Program adı" program`. Ses düzeyini eşitler, en çok 180 sn alır. `--liste`, `--sil`, `--her 3` de var.
+- Yalnız kulübün kendi kayıtlarını ekle: depo herkese açık. İçinde ticari müzik olan bölümü çıkar. Gerçek kayıt girince README'deki "dışarıdan kayıt içermez" cümlesi de düzeltilmeli.
+
+### Birlikte oyun
+- Durum dizisine iki sayı eklendi: korna ve hasar. Yeni `park` iletisi itilen araçların yerini saniyede dört kez ve durunca yollar; sonradan gelene odayı kuran hepsini gönderir. İnternetteki oda sunucusu bir yerde çalışıyorsa `tools/mp.mjs` ile birlikte yenilenmeli, eski sunucu bu iletiyi geçirmez.
+- Hasarı her oyuncu kendi aracı için hesaplar, öbürleri yalnız gösterir.
+
+### Görünüm ve yük
+- **Sokak lambası ışığı:** 1132 lambanın yere düşen ışığı bir kez dokuya işlenir (`props.js`), yol, kaldırım, çim, ağaç ve araçlar onu okur. Gece her yer aynı karanlıkta kalmıyor. Gündüz okunmaz.
+- **Yansıma:** arabadaki yansımada insan, çit, küçük eşya ve şerit çizilmez.
+- **Veri:** ağaç, insan ve park etmiş araç listelerinin yalnız değişen kısmı ekran kartına gider (`yukle`).
+- **Küçük düzeltmeler:** gece pencerelerindeki karıncalanma, yıldızların boyu, her açılıştaki WebGL 1281 hatası, menüde 5 piksellik çakışma, araç ekranında oyun saatinden farklı görünen ikinci saat.
+
+Aynı sahne, "Dengeli", 1280x720, kare başına (ekran kartsız bilgisayarda sayıldı):
+
+| | Çizim, önce / şimdi | Üçgen, önce / şimdi | Gönderilen veri, önce / şimdi |
+|---|---|---|---|
+| Gezinti, gündüz | 1542 / 1512 | 1,71 M / 1,67 M | 2,25 MB / 0,79 MB |
+| Yarış başı, gündüz | 941 / 917 | 2,07 M / 1,88 M | 2,37 MB / 0,49 MB |
+| Yarış başı, gece | 949 / 925 | 2,02 M / 1,83 M | 2,38 MB / 0,50 MB |
+
+Yazılımsal çizimde kare süresi aynı kaldı (9 ölçümün ortancası 1396'ya karşı 1387 ms, 640x360). Fizik ve dünya adımı da aynı (0,55'e karşı 0,53 ms).
+
+**Denendi:** `npm run build`, `npm test` (itme, hasar, hafta, radyo ve `park` iletisi testleri eklendi), tarayıcıda haftanın yarışının başı, bitişi, ödülü ve menüye dönüşü, korna sesi, radyoda şarkıdan cıngıla geçiş, garajda onarım, gece ve gün batımı, `?mobil` düzeni, odaya bağlanan ikinci bir istemciyle korna, hasar ve itilen araçlar.
+**Denenmedi:** gerçek ekran kartında FPS (`?dev&perf` ile önce ve sonra ölçülmeli), gerçek telefon, gerçek oyun kolu, seslerin kulakla dinlenmesi, iki gerçek bilgisayarla oda.
+
+### PR #7 `batu-dev` ile birleştirildi (25 Aralık 2026)
+- **Çakışan yer:** cam malzemesi (`buildings.js`). İki dal aynı pikselleşmeyi ayrı ayrı düzeltmişti; `vC` tümüyle `flat` olan sürüm kaldı, `vT` gerekmediği için çıktı.
+- **Yeni haritayla denendi:** ağaç, park eden araç ve engel taraması temiz (binaya ya da yarış çizgisine giren yok). Haftanın yarışının başlaması, park etmiş üç aracı itme, hasar, korna, festival sahnesine merdivenden yürüyerek çıkma, gece lamba ışığı, `?mobil`, aynı bilgisayarda iki oyunculu oda (itilen araç iki tarafta aynı yerde, korna ve hasar geçiyor).
+- **Kare süresi** (1050 Ti, "Dengeli", 6 bakış): birleştirmeden önce 8,1-18,7 ms, sonra 6,0-13,6 ms. Birer oturumda ölçüldü.
+- **Denenmedi:** gerçek telefon, Intel kart, haftanın yarışını bitirip ödül alma, garajda onarım, öbür sahneler, RadyoSU'yu kulakla dinleme.
+
+## Hata ekranı ve açılış testi (25 Aralık 2026)
+
+Çıkış noktası: mesaj rozeti yüzünden oyun "Işık hesaplanıyor"da kalmıştı; oyuncu neden olduğunu göremedi, testler de yakalamadı.
+
+- **Hata ekranı (`public/hata.js`):** oyunun kodu hiç yüklenmese de çalışsın diye ayrı, derlenmeyen bir dosya; `index.html` başında yüklenir, hiçbir şey import etmez. Açılışta hata olur ve 4 saniye ilerleme olmazsa çıkar (tek bir zararsız hata oyunu kesmez). 75 saniye ilerleme yoksa "Beklenenden uzun sürüyor" der. Oyun içinde 4 saniyede 12 hata donma sayılır. Ekran kartı görüntüyü bırakırsa masaüstünde de söyler (telefonda zaten vardı).
+- **Bozuk ayar kaydı:** `state.js` bilinmeyen araç, mod, zaman ve kaliteyi varsayılana çevirir. Hata ekranındaki "Ayarları sıfırla" yalnız `sr_opt` ve `sr_ayar` kayıtlarını siler.
+- **Açılış testi (`npm run test:acilis`, önce `npm run build`):** kurulu Chrome'u görünmeden açar, yeni paket yok. Geliştirme sürümü, masaüstü düzeni, derlenmiş sürüm, gezinti, bozuk ayar ve iki hata ekranı. GitHub'da her gönderimde çalışır. Rozet hatası bilerek geri konunca testin kaldığı görüldü.
+- **Kaldırılan:** ayarlara kayıt indirme ve yükleme eklenmişti, istenmediği için aynı gün çıkarıldı.
+- **Sınırı:** çizim komutları boşa çevrilir (kartsız sunucuda gerçek çizim dakikalar sürüyor), yani görüntü bozukluğunu yakalamaz. Masaüstü düzeni "Son hazırlık" aşamasına kadar denenir.
+
+## Üç kalite ayarı ve gereksiz üçgenler (25 Aralık 2026)
+
+Harita dosyalarına ve bina, zemin koduna dokunulmadı. Ayarlar tek tabloda: `state.js` içindeki `QUAL`.
+
+| | Hızlı | Dengeli | Yüksek |
+|---|---|---|---|
+| Park etmiş araç: tam / sade / en sade gövde (`ar`, m) | 36 / 60 / 260 | 40 / 85 / 420 | 60 / 150 / 520 |
+| İnsan ayrıntısı (`ki`) | 0,65 | 0,9 | 1,25 |
+| Küçük nesnelerin görünme mesafesi (`li`) | 1,1 | 2 | 3,5 |
+| Bina ve ağaç gölgesi (`sb`) | hazır haritadan | canlı, 60 m | canlı, 120 m |
+
+- **Her ayarda:** araç kabuğunun uç kapakları sadeleşti; uzak araca ve 60 m ötedeki insana yeni en sade model geldi. Park etmiş aracın gölgesini görünmeyen en sade gövde düşürüyor (güneş gölgesi iki kademeli olduğu için her gölge veren iki kez çizilir).
+- **"Hızlı":** sabit gölgeler telefondaki gibi hazır haritadan gelir (`uSabit`, `Lite.sabit`). İtilen araç ya da devrilen ağaç durunca `golgeYenile` haritayı bir kez yeniler (1050 Ti'de yaklaşık 40-60 ms), yoksa eski gölge yerde kalırdı.
+- **`Lite` artık masaüstünde de kurulur.** İlk aşamada Intel kartta kare süresini değiştirmediği için geri alınmıştı; bu kez üçgen ve gölge azaltmasıyla birlikte, daha uzun mesafelerle.
+
+**Ölçüm** (1050 Ti, aynı tarayıcı; çizim / bin üçgen):
+
+| Sahne | Hızlı | Dengeli | Yüksek |
+|---|---|---|---|
+| Yarış | 683 / 1084 → 465 / 652 | 696 / 1183 → 602 / 988 | 813 / 1703 → 760 / 1441 |
+| Orman | 553 / 757 → 353 / 503 | 557 / 802 → 426 / 678 | 664 / 1174 → 588 / 1080 |
+| Kampüs | 630 / 1136 → 371 / 477 | 742 / 1807 → 572 / 1105 | 752 / 1866 → 625 / 1203 |
+| Festival | 714 / 1960 → 474 / 1164 | 725 / 2021 → 611 / 1699 | 875 / 2389 → 811 / 2154 |
+
+Yansıma küpü 3 karede bir çizildiği için "Dengeli" sayıları kareye göre oynar. Kare süresi: "Hızlı" 7,3-9,8 ms'den 4,5-6,7 ms'ye (iki tur, ısınma sayılmadan), "Dengeli" 12,1-14,4'ten 9,4-10,9'a (tek tur), "Yüksek"te fark ölçüm oynaklığı içinde. Intel kartta ve gerçek telefonda ölçülmedi.
+
+## Animasyonlar, hareket tekerleği ve yaşayan kampüs (26 Aralık 2026)
+
+İstenen: emoji yok; danslar, alkış, "evet", "hayır, olmaz" gibi hareketler bir tekerlekten seçilsin; duruşlar doğal, koşma ve zıplama arcade kalsın.
+
+### Oyuncu (`src/anim.js`)
+
+- **Duruş işlemcide hesaplanır**, 40 sayı olarak küçük bir dokuya yazılır (`tPoz`, oyuncu başına bir satır), `hero.js` oradan okur. En çok birkaç oyuncu olduğu için ucuz: kişi başı karede yaklaşık 5 µs. Kalabalık eski ucuz yöntemde kaldı.
+- **Geçişler:** yeni harekete geçince eski duruşla aradaki fark sönümlenir, duruş bir karede sıçramaz.
+- **Yürüme ve koşma:** adım boyu ve temposu gerçek hızdan gelir, ayak yerde kaymaz (iki kemikli ters kinematik). Zıplama kalkış, havada, iniş olarak ayrıldı. Uzun durunca saate bakma, etrafa bakma gibi küçük hareketler gelir.
+- **Diz yumuşatması (`YUM`) yalnız yürürken ve koşarken açık.** Her yerde açıkken karakter dizleri bükük duruyordu.
+- `src/world/durus.js` yalnız sabitleri taşır: `people.js`, `hero.js` ve `anim.js` birbirini çağırdığı için geliştirme sunucusunda açılış çöküyordu.
+
+**Hareket eklemek:** `F` içine duruş işlevi yaz, `HAREKET` listesine `[ad, işlev, süre (0: yürüyene kadar), bütün beden mi, eski duruş]` ekle. Sayfa başına 8 yer var. Ağ biçimi 31 harekete kadar yer ayırır (`hareketKod`).
+
+### Tekerlek (`src/game/teker.js`)
+
+Yayayken **G** basılı tutulur, fareyle seçilir, bırakınca oynar; fare tekerleği sayfa değiştirir, kısa dokunuş son hareketi yineler. Dokunmatikte "Hareket" düğmesi, oyun kolunda R1 ve sağ çubuk. Sayı tuşları kalktı. Arabadayken G eskisi gibi haritayı açar.
+
+### Yeme ve içme
+
+Eldeki şey sol tıkla (dokunmatikte "Ye, iç") lokma lokma biter, yürürken de olur, koşarken olmaz. Her lokmada yiyecek küçülür, koşu hızı lokma başına gelir. Kalan lokma çantada saklanır.
+
+### Kampüstekiler (`src/world/people.js`)
+
+- **Yürüyenler:** `yollar()` haritadaki yaya yollarından ağ kurar, duvara değen parçaları almaz. 26 kişi (telefonda 10, gece yarısı kadar) hep oyuncunun çevresinde tutulur, görünmeyen yerde yeniden başlar. Yürüyüş temposu ve kol salınımı kişiye göre değişir. Oyuncular arasında eşitlenmez: herkes kendi yürüyenlerini görür.
+- **Sohbet grupları:** sırayla biri konuşur, ötekiler ona bakar, başını sallar ya da birlikte güler.
+- **Tepkiler (`tepki`):** yakındaki oyuncuya bir süre bakarlar, el sallayana karşılık verirler, dansı alkışlarlar, korna ve çarpmada irkilirler. Bilgi `aK` adlı dört sayıyla gider.
+- **Yük:** yalnız yürüyen ve tepki verenler yenilenir (`tazele`), bütün kalabalık her kare taranmaz. Kare başına yaklaşık 0,5 ms işlemci; dönüşümlü ölçümde FPS değişmedi (yeni 31,7 ve 30, eski 28,6 ve 30; o sırada bilgisayarda Blender da çalışıyordu).
+
+**Denenen:** 24 hareket ve yiyecekler tek tek görüntüyle, kare başına duruş sıçraması sayıyla, 30 saniyede 26 yürüyenden takılan olmadı, iki oyunculu odada hareket ve lokma karşıya geçti, dokunmatik düzen. **Denenmeyen:** gerçek telefon, gerçek oyun kolu, Intel kart. Arabaya binme ve inme animasyonu yapılmadı.
+
+## Beden ve eklemler (26 Aralık 2026)
+
+**Sorun:** Her köşe tek kemiğe sert bağlıydı. Pantolon üç ayrı parçaydı (kalça kutusu, uyluk, baldır); bacak kalkınca uyluk kalçanın içinden çıkıyor, dizde ve belde kırık görünüyordu.
+
+- **Tek parça pantolon** (`hero.js`, `pantolon`): paçadan bele iki yarı örgü, iç dikişte birleşir. Kalça kesiti `KALCA` tablosunda. Çıplak bacak da tek parça.
+- **Yumuşak eklemler** (`people.js`, `bacak`, `bel`, `dirsek`): açı eklemin çevresinde yüksekliğe göre dağılır. Eklem merkezleri değişmedi, `anim.js`'teki ters kinematik aynen geçerli. Kalabalık da aynı işlevleri kullanır.
+- **Etek ve kaban eteği** (`hero.js`, `etek`): önü öndeki, arkası gerideki bacağı izler; oturunca uyluğun üstüne serilir.
+- **Oranlar:** baş %7 büyük, omuz gövdeye akıyor, kollar dururken daha kapalı, kadında bel daha doğal, kalçada hafif dolgunluk. Paça topuğun üstüne düşer.
+- **Kural:** gövdeye sert bağlı kalması gereken eşya (çanta) grup 28 alır, yoksa bel bükülünce esner. Yeni alt giysi `pantolon` ile üretilmeli.
+- **Denetim:** `G.film` öğelerine `l` (görünüm) ve `y:'b'` (alt beden yakın çekim) eklendi.
+
+### Koşu döngüsü (26 Aralık 2026)
+
+Kullanıcı koşuyu beğenmedi: dizler yukarı çekiliyor, kollar kalkıyordu. **İstenen: komik değil, düzgün ve doğal hareket.**
+
+- **Neden:** havadaki ayak ters kinematikle kalçanın altından geçiriliyordu; ayak yükselince diz öne ve yukarı itiliyordu.
+- **Çözüm** (`anim.js`, `yuru`): yerdeki bacak ters kinematikle, havadaki bacak eklem açılarıyla (`anah`) sürülür. Topuk arkada toplanır, uyluk öne savrulur, baldır yere uzanır. Adım uzadı, yerde kalma payı kısaldı, ayak gövdenin biraz gerisinden iter.
+- **Kollar:** omuzdan sallanır, dirsek yaklaşık 70-80 derece; el kalçayla göğüs arasında kalır.
+- Zıplamada kollar ve dizler daha alçak, Halay ve Tekno daha ölçülü. Kalabalığın koşusunda diz artık yere basarken değil havadayken bükülüyor (`people.js`).
+- Kare başına en büyük sıçrama 5,6 m/sn'de .41'den .22 radyana indi.
+
+## Gerçek hareket kayıtları (26 Aralık 2026)
+
+İstenen: elle yazılan danslar çiğ duruyor, halay ve zeybek kalksın, genel ve düzgün danslar gelsin; tek daire, en önemli 10 hareket yeter.
+
+- **Kaynak:** CMU hareket arşivi (mocap.cs.cmu.edu; NSF EIA-0196217). Araştırma ve ticari kullanım serbest, teşekkür notu isteniyor; not `src/mocap.js` başında ve `gelistirme.md`'de. BVH dosyaları github.com/Shriinivas/cmubvh'den. Ham dosyalar projede yok.
+- **Neden ötekiler değil:** AIST++ oyunda kullanmak için ayrı lisans istiyor, Mixamo'nun ham dosyaları açık projeye konamaz, Quaternius'un ücretsiz paketinde dans doğrulanamadı.
+- **`tools/mocap.py <bvh klasörü>`:** kaydı karakterin eklemlerine oturtur (kol ve bacak yönleri en küçük kareler), en temiz dönen aralığı kendi bulur, 30 kare/sn ve 16 bit olarak `src/mocap.js` yazar (45 KB). `numpy` ve `scipy` ister.
+- **Kayıttan gelenler:** yürüme, koşma, el sallama, gülme ve danslar (aşağıda). Yürüme ile koşma aynı fazda, hıza göre aralarında kayar; adım boyu hıza göre açılır. Ters kinematikli eski yürüyüş kalktı.
+- **Elle yazılı kalanlar:** alkış, evet, hayır, oturma, zıplama, bekleme hareketleri. Arşivin dizininde alkış ve baş sallama yok.
+- **Duruş 40 yerine 48 sayı:** uyluğun burulması (`BL`, `BR`), kalçanın yana yatması (`YT`), öne arkaya kayma (`XX`) eklendi.
+- **Tekerlek tek sayfa, 10 dilim.** Kalkanlar: halay, zeybek, robot, disko, tekno, hip-hop, dalga ve kalan tepkiler. Müzik akışındaki danslar da kayıttan oynar. Hareket numaraları değişti: odadaki herkes aynı sürümde olmalı.
+- **Kalabalık değişmedi:** onların dansları hâlâ `people.js` içindeki formüllerle.
+
+**Kayıt eklemek:** BVH'yi klasöre koy, `tools/mocap.py` sonundaki listeye aralığıyla yaz, çalıştır, `HAREKET` listesine `k:ad` olarak ekle.
+
+### Techno, House, Hip-hop, Rahat dans (26 Aralık 2026)
+
+İstenen: Salsa, Charleston, Twist ve Macarena kalksın, yerlerine techno, house ve hip-hop'a uyan normal danslar gelsin.
+
+- **Arşivde bu adlarla dans yok**, dördü eldeki kayıtlardan kuruldu: Hip-hop `85_14`'ün ayak oyunu; Rahat dans `111_05`'in yana adımı; House `55_02`'nin kalça ve bacakları, kollar Rahat danstan; Techno `09_01` koşusunun ayak ve kolları, yerinde ve küçük adımla.
+- **Sağ-sol döngü (`cift`):** parçanın sonu başının aynasına en çok benzeyen yer bulunur, parça ile aynası art arda oynar. Kısa kayıttan kusursuz dönen dans çıkar.
+- **Ritim:** danslar müziğin vuruşuyla ilerler (`v`: döngü kaç vuruş), çöküş anı vuruşa oturur. Müzik değişip vuruş sıçrayınca duruş karışarak geçer (`S.vz`).
+- **Denenip bırakılan:** Techno için `85_14`'ten kısa parça; neredeyse kıpırdamıyordu.
+- **İleride gerçek house ve techno kaydı istenirse:** `exptech/g1-moves` (CC BY 4.0, dansçı Jasmine Coro; StepTouch, Shuffle, Party).
+
+## Blender haritasıyla birleştirme, ilk parça (26 Aralık 2026)
+
+İstenen: Blender'da yapılan kampüs oyuna parça parça girsin, eskisiyle karşılaştırılsın; NPC araçları ve bitkiler Blender'dan, ucuz üretilsin.
+
+- **Açma kapama:** `src/world/yeni.js` içindeki `PARCA` (`yurt`, `arac`, `bitki`). Adrese `?harita=eski` eklenince hepsi kapanır, eski hâl görünür. Dosya inmezse oyun kendiliğinden eskisine döner.
+- **Yurtlar ve lojmanlar (31 bina, `m/bina.z`, 187 KB):** geometri eski duvar ve cam örgülerine katılır; kapı ve vitrin oyukları, dokular, cam gölgelendiricisi ve çarpışma aynen çalışır. Yurt meydanındaki iki yurt zemin + 2 kat, altı tuğla üstü beyaz.
+- **Zemin hâlâ eski:** binalar oyunun zeminine, köşelerdeki kot farkının ortancası kadar kaydırılarak oturur.
+- **Tenteler alınmadı:** KÖPÜKLÜ ve PIAZZA tabelalarını örtüyordu. Pencere çerçeveleri de alınmadı, cam gölgelendiricisi zaten çiziyor.
+- **Parçalar (`m/parca.z`, 45 KB, `parca.js`):** servis otobüsü, minibüs, kargo aracı, kamyonet, bisiklet, skuter, gül, lavanta, çiçek tarhı, çalı, süs otu. Golf arabası dosyada var, henüz yerleştirilmedi. Yakında 130-1050, uzakta 30-220 üçgen. Hangar'daki iki kutu otobüsün yerini yeni otobüsler aldı; otoparktaki araçların bir bölümü ve trafikteki her beş araçtan ikisi minibüs ya da kargo.
+- **Trafikte yalnız görünüş değişir:** fizik ve çarpışma altındaki otomobilinkidir. 11 m'lik otobüs bu yüzden yalnız park hâlinde.
+- **Park etmiş NPC araçları sabittir,** öbür park etmiş araçlar gibi itilmez.
+- **Bitkiler** yaya yolu kenarındaki çime konur; yarış çizgisine 5 m'den yakın yere, ağaç dibine ve bina içine konmaz. Çarpışmaları yok.
+- **Orman neden Blender'dan değil:** oyunda yaklaşık 14 bin ağaç zaten var. Eksik olan çiçek ve çalıydı.
+
+Kare süresi, "Dengeli", 1600x900, beş noktanın ortalaması (eski / yeni): GTX 1050 Ti 9,4 / 9,6 ms; Intel UHD 630 34,1 / 35,9 ms. Intel tek ölçümdür; noktalar arasında -2 ile +6 ms oynuyor.
+
+**Kaynaklar yalnız Batu'nun bilgisayarında:** `bina.z` ve `parca.z`, depoda olmayan `map rnd/oyuna_aktar.py` ve `map rnd/parcalar.py` ile üretilir. `bina.z` binaları `campus.json` sırasıyla tanır; sıra kayarsa `npm test` söyler.
+
+### İkinci parça: SL, FASS, Rektörlük, SUNUM ve sütunlu çatılar (26 Aralık 2026)
+
+- **Binalar (`akademik`):** SL ve Rektörlük 2 kat, revaklı ön cephe; FASS 2 kat ve üstünde şerit kat; Rektörlük'ün basamaklı piramit çatısı yerine geniş saçaklı kule; SUNUM'da camın altında taş kaide, geniş saçak ve doğuda çizgili kolonlu laboratuvar bloğu.
+- **Üst geçitler kalktı (`gecit`):** Batu'nun bilgisi, fakülteler arasında geçit yok, yalnız çatı var. Oyundaki dört iki katlı geçidin yerine beş sütunlu çatı geldi; beşincisi FMAN ile Üniversite Merkezi arasında. Sütunların çarpışması var.
+- **Tabela yüksekliği:** `bina.z` içinde `t` (korkuluk üstü). SUNUM tabelası camın altındaki taş kuşakta.
+- **`Cam` malzemeli dik yüzler** oyunun cam örgüsüne gider, yansıma ve gece ışığı çalışır.
+- Revakların altına girilememesi üçüncü parçada düzeldi.
+- `bina.z` 305 KB (187 KB idi), 154 bin üçgen.
+
+Kare süresi, `?harita=eski` / yeni, beş nokta: Intel UHD 630 36,4 / 37,8 ms (ikişer tur ortalaması). GTX 1050 Ti 12,1 / 11,8 ms, tek tur ve oynak.
+
+### Üçüncü parça: FENS ve FMAN, içleriyle (26 Aralık 2026)
+
+- **FENS:** zemin kat 3,2 m geride (`icerde`). Hol ve derslikler o kadar içeri kaydı, kapı iki sütunun tam ortasında (`t` 30,4 yerine 33,2). Eski beton giriş saçağı yalnız eski haritada çizilir.
+- **FMAN 1099:** kapı 4,6 m kuzeyde (`t` 18,2). Eski yerinde salon, köşedeki 9 m'lik sundurmaya taşıyordu.
+- **Borsa salonu:** eski 3. kat artık yok. Salon çatıdaki geri çekik katta (kot 30,6), dış hattan 6,1 m içeride.
+- **Teras:** aynı köşede, çatı korkuluğu hizasında (31,3). Gerçekte teras yok; yeri yalnız oyuna giden kopyada açılır (`OYUN=1 python dis_cephe.py`), Blender modeli gerçekteki gibi kalır.
+- **Revaklar:** akademik binalarda (`ic`, `ayak`) çarpışma hattı içerideki gerçek duvarda, sütunlar ayrı engel. SL, Rektörlük, FASS, FENS ve FMAN'da sütunların arkasından yürünür.
+- **Plan ile çizim aynı kaynaktan:** `yeniBinalar()` bir kez yüklenir, odalar da ona bakar (`yeniBilgi`). `bina.z` inmezse odalar eski yerinde kurulur.
+- **Bilinen eksik:** revakların zemini çim, gerçekte taş. Zemin adımında düzelecek.
+- `bina.z` 398 KB.
+
+Kare süresi, `?harita=eski` / yeni (bütün parçalar), FENS ve FMAN çevresinde beş nokta: Intel UHD 630 42,2 / 43,6 ms (tek tur). GTX 1050 Ti iki turda 20,7 / 23,7 ve 13,8 / 16,5 ms: ölçüm oynak, ama yeni hâl iki turda da yaklaşık 3 ms yavaş. Nedeni araştırılmadı.
+
+### Dördüncü parça: Üniversite Merkezi ve kütüphane (26 Aralık 2026)
+
+- **Kubbeler:** ikisinin de yeri uyduyla karşılaştırıldı. Eski haritada yemekhane kubbesi 7,7 m, kütüphaneninki 5,8 m kaymıştı.
+- **Yemekhane:** salon gerçek kubbenin altında (`D0` 120,3 / -13,3; `planRooms` kaydırır) ve dıştaki kubbeye sığsın diye biraz basık. Ana kapı güneybatı kenarında, çelik saçağın altında; eski batı çıkması yalnız eski haritada çizilir. Starbucks geçidi o kadar uzadı.
+- **Kütüphane:** içi kapıdan bakınca 2 kat (`zl`). Eski haritada 3; yeni çatıdan raflar taşıyordu. Güney kapısı iki ayağın ortasına oturur.
+- **Kuzey kanat:** gerçekte kuzeybatı köşesinde sundurma var. Oyunda kapalı, çünkü arkasında dükkân duruyor.
+- **Parça adı:** `merkez`.
+
+**Yavaşlama araştırması:** aynı sayfada parçalar sırayla kapatılıp ölçüldü.
+
+- NVIDIA'daki 3 ms tekrarlanmadı. Intel'de FENS ve FMAN önünde 2-4 ms gerçek, kaynağı duvarlar.
+- Pencere denizliğinin altında kalıp görünmeyen yüzler atıldı: önceki 42 parça 175.930 yerine 162.542 üçgen.
+- **Denendi, geri alındı:** bitişik duvarları birleştirmek (yaklaşık 900 üçgen azaldı, dosya 100 KB büyüdü) ve ince pervazları gölgeye çizmemek (110 bin üçgen azaldı, süre değişmedi).
+
+Kare süresi, `?harita=eski` / yeni, altı nokta, iki tur: Intel UHD 630 35,6 ve 34,8 / 35,7 ve 35,7 ms. GTX 1050 Ti ölçümü kullanılamadı: bilgisayar başka işlerle meşguldü, aynı görüntü 15 ile 56 ms arasında oynadı.
+
+### Beşinci parça: yaya GPS'i
+
+- **Ne değişti:** yürürken GPS artık araba yollarını değil kaldırımları, yaya yollarını, geçitleri ve merdivenleri izler (`Nav.yuru`, `src/nav.js`). Arabada eskisi gibi. Ağ Blender haritasından gelir: `public/m/yaya.z`, 26 KB, açılıştan sonra iner; inmezse yaya da araba yollarını izler. `?harita=eski` eskisini gösterir.
+- **Ölçüm:** ağın her parçası oyundaki duvarlara karşı iki yönde yürütüldü, takılan 43 parça çıkarıldı (3237 -> 3194). Batıdaki yurtlardan 78 hedefe tarif baştan sona yürütüldü, 76'sı takılmadan vardı. Rota hesabı 0,9 ms.
+- **Bilinen eksik:** FASS ve stüdyo kapısında yol ağı kapıya kadar gelmiyor, son 5-15 m düz çizgi duvara değiyor. Opet, göl ve SU Tekel çevresinde yaya ağı yok, orada araba yolu çizilir.
+
+**Sırada:** zemin ve yollar.

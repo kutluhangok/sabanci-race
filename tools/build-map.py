@@ -1,7 +1,9 @@
 """OSM + yükseklik verisini oyunun haritasına çevirir (gerçek metre ölçüsünde).
 Çıktı: public/campus.json (binalar, rotalar, yol ağı), public/map.bin (örgüler, yükseklik), public/splat.png (zemin boyası)
 Koordinatlar metre: x = doğu, y = kuzey (oyunda z = -y)."""
-import json,math,os,sys,time,collections,heapq
+import json,math,os,sys,time,collections,heapq,builtins,functools
+open=functools.partial(builtins.open,encoding='utf8') if os.name=='nt' else builtins.open # Windows'ta varsayılan kodlama UTF-8 değil
+if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf8')
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy import sparse
@@ -26,6 +28,24 @@ el=json.load(open('data/raw/elevation.json'));E=np.array(el['h']).reshape(el['ny
 def dem(x,y): return map_coordinates(E,[(np.asarray(y,float)-el['y0'])/el['step'],(np.asarray(x,float)-el['x0'])/el['step']],order=3,mode='nearest')-BASE
 CAMP=Polygon(pts(W[99141973])).buffer(5);TOWN=Polygon(pts(W[664198073])).buffer(0)
 ROUND=179741824
+# Halka yol: uyduda (Haziran 2025) ölçülen asfalt OSM çizgisinden yer yer 3-4 m yanda ve daha geniş. Düğümler kaydırılır, bağlı yollar ve rotalar da gelir.
+# HKAY: (yol boyunca metre, sola kayma); CEPLER: (başlangıç, bitiş, yan +1 sol/-1 sağ) çapraz park cepleri
+HALKA=[179741843,1387817995,916673038,1387817994,916673039];HW_=9.4;CEPD=5
+HKAY=[(0,0),(35,3.4),(290,3.6),(320,4),(450,4),(500,2.8),(600,2),(650,-.3),(735,-.6),(770,-3),(890,-3.3),(1010,-3.4),(1040,-2),(1120,-2.2),(1330,-2.6),(1360,-1.5),(1470,-1),(1540,0),(1620,.5),(1700,.4),(1745,0),(1853,0)]
+CEPLER=[(306,371,-1),(382,412,1),(422,450,1),(512,580,-1),(592,620,-1)]
+_h=[]
+for i in HALKA:
+    a=[n for n in W[i]['nodes'] if n in N];_h+=a if not _h else a[1:]
+_hp=np.array([xy(n) for n in _h]);_hs=np.r_[0,np.cumsum(np.hypot(*np.diff(_hp,axis=0).T))]
+def halka(s,o):                                # yol boyunca s, OSM çizgisinden sola o metre
+    p=lambda q:np.array([np.interp(q,_hs,_hp[:,0]),np.interp(q,_hs,_hp[:,1])]);t=p(min(s+6,_hs[-1]))-p(max(s-6,0));t/=np.hypot(*t);q=p(s);return(float(q[0]-t[1]*o),float(q[1]+t[0]*o))
+kay=lambda s:float(np.interp(s,*zip(*HKAY)))
+ceps=[];CEPL=[]
+for a,b,y in CEPLER:
+    e=lambda s,d:halka(s,kay(s)+y*(HW_/2+d));ss=np.linspace(a,b,int((b-a)/4)+2)
+    ceps.append((Polygon([e(a-4,-1.5),e(a-4,0)]+[e(s,CEPD) for s in ss]+[e(b+4,0),e(b+4,-1.5)]+[e(s,-1.5) for s in ss[::-1]]).buffer(0),y))
+    CEPL.append([[round(v,2) for v in e(s,.15)+e(s+2.6,CEPD-.1)] for s in np.arange(a,b-2.4,3.05)])
+for (x,y),n in zip([halka(s,kay(s)) for s in _hs],_h):N[n]={**N[n],'lon':LO+x/KX,'lat':LA+y/KY}
 # ---------------------------------------------------------------- yollar
 WD={'motorway':15,'trunk':9.5,'trunk_link':6.5,'primary':8.2,'primary_link':6.5,'secondary':8,'tertiary':8.5,'tertiary_link':6,'unclassified':7.2,'residential':6.6,'service':5.6,'living_street':5.5,'track':3.6}
 FW={'footway':3.0,'path':2.0,'steps':3.2,'pedestrian':5}
@@ -44,6 +64,7 @@ for w in W.values():
     if h in WD:
         wd=WD[h];mid=Point(xy(ids[len(ids)//2]));camp=CAMP.contains(mid)
         if w['id']==ROUND:wd=8.4
+        elif w['id'] in HALKA:wd=HW_
         elif h=='unclassified' and t.get('oneway')=='yes':wd=5.8
         elif h=='service' and not camp:wd=6
         roads.append({'id':w['id'],'n':ids,'w':wd,'h':h,'camp':camp,'one':t.get('oneway')=='yes','name':t.get('name','')})
@@ -127,6 +148,28 @@ for b in blds:
     if b.get('man'):b['g']=P_(P_(b['g'].difference(rb).buffer(-1.2).buffer(1.2,join_style='mitre')).minimum_rotated_rectangle.intersection(P_(b['g'].difference(rb)).buffer(.6,join_style='mitre')))
 for b in blds:                               # Pizza Bulls: OSM'de 3 m derinlik var, yemek salonuyla birlikte 8 m
     if b['t'].get('name','').lower()=='pizzabulls':b['g']=P_([(18.9,-315.9),(27.3,-314.1),(25.5,-306),(17.1,-308)])
+# Uydudan ölçülen düzeltmeler: Opet çatıları ve marketi, doğudaki depolar (OSM'de yok)
+OPET={1421046465:[(-311.5,-341.9),(-279,-342.5),(-265.5,-360),(-279.4,-372),(-290,-357),(-299.4,-355.6)],1421046466:[(-314,-373),(-301.3,-364.4),(-286,-384.4),(-298.4,-395)],1421046468:[(-301.1,-364.3),(-290,-356.7),(-279.6,-372),(-289,-380.2)]}
+for b in blds:
+    if b['i'] in OPET:b['g']=P_(OPET[b['i']])
+for p in([(476,-52),(503,-70),(442.5,-157.8),(419,-137.5)],[(532.5,-63),(613.5,-110),(548,-218),(470,-174)],[(622,-121),(649,-141),(622.5,-190.6),(587.4,-171)],[(584,79),(602,76),(582,-11.5),(567.6,-7)],[(615.7,78.5),(667.5,69.5),(640.5,-38.5),(591,-31.7)],[(683,65),(736,60.5),(703.5,-52),(658.5,-43)]):
+    g=P_(p)
+    if not any(b['g'].intersects(g) for b in blds):blds.append({'g':g,'t':{'building':'industrial'},'i':0})
+depo=P_([(575,100),(725,74),(740,56),(704,-68),(655,-48),(582,-38),(560,-36),(486,-28),(496,-14),(560,82)]) # depo avlusu
+# Yola taşan binaları asfalttan 70 cm geri kırp, birbirine giren komşuları ayır. Kapı kulübesi, amfi ve kütüphane yerinde kalır; orada yol kısalır.
+KAL={'roof'};_yol=unary_union([r['l'].buffer(r['w']/2+.7) for r in chains if r['h']!='track']);kirp=0
+for b in blds:
+    if b['t']['building'] in KAL or b['i'] in(1421046466,1421046468,339357743) or CAMP.contains(b['g'].centroid):continue
+    if b['g'].intersection(_yol).area>.3:
+        g=P_(b['g'].difference(_yol).simplify(.5).buffer(-.6,join_style='mitre').buffer(.6,join_style='mitre'));kirp+=1
+        if not g.is_empty and g.area>.45*b['g'].area:b['g']=g
+        else:print('   kırpılamadı',b['i'],round(b['g'].area),round(g.area))
+_t=shapely.STRtree([b['g'] for b in blds])
+for i,b in enumerate(blds):
+    for j in _t.query(b['g'],predicate='intersects'):
+        c=blds[j]
+        if j>i and b['t']['building']!='roof' and c['t']['building']!='roof' and .3<b['g'].intersection(c['g']).area<.3*min(b['g'].area,c['g'].area):c['g']=P_(c['g'].difference(b['g'].buffer(.4,join_style='mitre')));kirp+=1
+log('kırpılan bina',kirp)
 BU=unary_union([b['g'] for b in blds if b['t']['building']!='roof'])
 # ---------------------------------------------------------------- alanlar
 def areas(f): return[P_(pts(w)) for w in W.values() if len(pts(w))>3 and f(w.get('tags',{})) and Polygon(pts(w)).buffer(0).intersects(BOX)]
@@ -149,7 +192,7 @@ shopap=P_(q_([(470,250),(570,190),(605,200),(680,150),(725,215),(700,245),(640,2
 # ---------------------------------------------------------------- yol yüzeyi poligonları
 hard=[r for r in chains if r['h']!='track'];dirt=[r for r in chains if r['h']=='track']
 buf=lambda r,e=0:r['l'].buffer(r['w']/2+e,quad_segs=6)
-A=unary_union([buf(r) for r in hard]+[p.buffer(.3) for p in parks]+apron).intersection(BOX)
+A=unary_union([buf(r) for r in hard]+[p.buffer(.3) for p in parks]+[c for c,_ in ceps]+[depo]+apron).intersection(BOX)
 A=A.buffer(2.7,quad_segs=5).buffer(-2.7,quad_segs=5)            # kavşak köşelerinde gerçek dönüş yarıçapı
 ADA=LineString([(-369.5,-215.5),(-364.8,-210),(-360.6,-205),(-356,-200),(-351.5,-195),(-347.5,-190.5)]).buffer(1.6,quad_segs=6).union(LineString([(-374.5,-220),(-371,-216)]).buffer(2.2)) # giriş adası: güvenlik kulübesi ve Starbucks terası
 A=A.difference(ADA)
@@ -158,12 +201,22 @@ A=unary_union([g for g in getattr(A,'geoms',[A]) if g.area>30]).simplify(.04)
 D=unary_union([buf(r) for r in dirt]+[Point(12,155).buffer(8.5),obdirt]).intersection(BOX).difference(A).difference(BU.buffer(.3)).difference(WU).simplify(.06)
 CURBH={'unclassified','residential','service','tertiary','primary','living_street','tertiary_link'}
 sw=unary_union([buf(r,1.75 if r['camp'] else 2.0) for r in hard if r['h'] in('unclassified','residential','primary','living_street') and not(r['h']=='unclassified' and not r['camp'] and not TOWN.buffer(60).intersects(r['l']))])
-S=unary_union([sw,shopap,ADA]).intersection(BOX).difference(A).difference(D.buffer(.3)).difference(BU.buffer(.02)).difference(WU).simplify(.05)
+S=unary_union([sw,shopap,ADA]+[c.buffer(1.75) for c,y in ceps if y<0]).intersection(BOX).difference(A).difference(D.buffer(.3)).difference(BU.buffer(.02)).difference(WU).simplify(.05)
 S=unary_union([g for g in getattr(S,'geoms',[S]) if g.area>3])
 apr=unary_union([b['g'].buffer(3.2 if b['t']['building'] in('university',) or b['t'].get('name') in('SUSAM 2','D2','D1A') else 1.3) for b in blds if CAMP.contains(b['g'].centroid)])
-plaza=[obpark,P_([(146,-24),(151,-14),(147,3),(152,6),(166,6),(172,-12),(168,-30),(153,-33)]),P_([(29,-156),(46,-150),(41,-131),(24,-137)]),Point(92,231).buffer(4.2),P_([(-134,-96),(-108,-94),(-108,-113),(-128,-114)]),P_([(-84.2,-108.3),(-93.1,-121.7),(-85.3,-131.7),(-80.3,-142.8),(-71.4,-140.6),(-80.3,-107.2)]),Point(241,27).buffer(24),Point(121.8,-5.7).buffer(34),LineString([(88,19),(131,22),(224,25)]).buffer(4.6),P_([(99,-29),(116,-37),(112,-47),(104,-46),(92,-37)]),P_([(-345,190),(-268,205),(-262,172),(-250,165),(-262,112),(-300,95),(-330,178)]),P_([(-385,-222),(-362,-203),(-350,-215),(-372,-236)]),P_([(8,-318),(36,-311),(34,-296),(6,-303)]),LineString([(-36,555),(-46,566),(-56,572)]).buffer(1.1)]
+TARH=[P_([(-343.9,179.5),(-316.4,188),(-312,173),(-339,164.4)]),P_([(-302.8,191.7),(-275,200.6),(-270.9,185.4),(-297.9,177.2)])] # iki salonun arasındaki çitli çim tarhlar (uydu)
+plaza=[obpark,P_([(146,-24),(151,-14),(147,3),(152,6),(166,6),(172,-12),(168,-30),(153,-33)]),P_([(29,-156),(46,-150),(41,-131),(24,-137)]),Point(92,231).buffer(4.2),P_([(-134,-96),(-108,-94),(-108,-113),(-128,-114)]),P_([(-84.2,-108.3),(-93.1,-121.7),(-85.3,-131.7),(-80.3,-142.8),(-71.4,-140.6),(-80.3,-107.2)]),Point(241,27).buffer(24),Point(121.8,-5.7).buffer(34),LineString([(88,19),(131,22),(224,25)]).buffer(4.6),P_([(99,-29),(116,-37),(112,-47),(104,-46),(92,-37)]),P_([(-352,194),(-349,197),(-280,219),(-268,205),(-262,172),(-250,165),(-262,112),(-300,95),(-330,150),(-342,162),(-346,178)]).difference(unary_union(TARH)),P_([(-385,-222),(-362,-203),(-350,-215),(-372,-236)]),P_([(8,-318),(36,-311),(34,-296),(6,-303)]),LineString([(-36,555),(-46,566),(-56,572)]).buffer(1.1)]
 P=unary_union([LineString(f['p']).buffer(f['w']/2,quad_segs=4) for f in foot]+[apr]+plaza).intersection(BOX).difference(A).difference(S).difference(BU).difference(WU).difference(D).buffer(-.05).buffer(.05).simplify(.05)
 P=unary_union([g for g in getattr(P,'geoms',[P]) if g.area>2])
+# Katman düzeni (alttan üste): çim, toprak, taş, kaldırım, asfalt. Kampüste iki sert yüzey ya da duvar arasında 1,6 m'den dar çim şeridi ve 30 m²'den küçük çim adası bırakma; sivri uçları törpüle.
+geo=lambda g:[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']
+_dis=unary_union([A,S,BU,WU,D]);_sert=unary_union([A,S,P,BU]);kal=_sert.buffer(.8,quad_segs=4).buffer(-.82,quad_segs=4).difference(_dis).intersection(CAMP)
+_n=P.area;P=unary_union([P]+[g for g in geo(kal) if g.area>.05]);_bos=CAMP.difference(unary_union([_dis,P]))
+P=unary_union([P]+[g for g in geo(_bos) if g.area<30 and g.distance(P)<.1]).difference(_dis)
+P=P.buffer(.02).buffer(-.32,quad_segs=4).buffer(.3,quad_segs=4).difference(_dis).simplify(.03);P=unary_union([g for g in geo(P) if g.area>2]);log('doldurulan çim kıymığı %.0f m²'%(P.area-_n))
+# asfalt ile kaldırım/taş arasında kalan 80 cm'den dar aralık en yakın kaplamaya katılır, yoksa bordürün yanında çim çizgisi çıkar
+_h=unary_union([A,S,P]);_ar=[g for g in geo(_h.buffer(.4,quad_segs=4).buffer(-.42,quad_segs=4).difference(unary_union([_h,BU,WU,D])).intersection(CAMP)) if g.area>.02]
+S=unary_union([S]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)<=g.distance(P)]);P=unary_union([P]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)>g.distance(P)]).difference(S);S=unary_union([g for g in geo(S) if g.area>.5]);P=unary_union([g for g in geo(P) if g.area>.5]);log('kapatılan aralık %.0f m²'%sum(g.area for g in _ar))
 log('asfalt %.0f m², kaldırım %.0f m², taş %.0f m², toprak %.0f m²'%(A.area,S.area,P.area,D.area))
 # ---------------------------------------------------------------- yol kotları: kavşaklarda ortak, boyunca yumuşak
 key={};PX=[];rows=[];cols=[];vals=[];rhs=[];nr=0
@@ -204,15 +257,17 @@ def raster(geoms,s,fill=1,holes=True):       # s: metre başına piksel
             g.polygon(f(p.exterior.coords),fill=fill)
             for i in p.interiors:g.polygon(f(i.coords),fill=0)
     return im
-def rasterD(geom,s):                          # delikleri diğer poligonları silmeden işler
-    a=np.zeros((int(GY*s),int(GX*s)),bool)
-    for p in getattr(geom,'geoms',[geom]):
+def rasterD(ge,s):
+    """Çokgenin içi (satır 0 = kuzey). PIL kesirli köşeleri aşağı yuvarlar ve kenarı taşırır: -.5 kaydırınca sonuç yarım piksel kuzeybatıya kayıyordu.
+    Dört kat sık çizip hücrenin en az yarısı doluysa dolu saymak kaymayı sıfıra indirir (aşağıdaki 'raster payı' satırı ölçer)."""
+    K=4;a=np.zeros((int(GY*s),int(GX*s)),bool)
+    for p in getattr(ge,'geoms',[ge]):
         if p.geom_type!='Polygon' or p.is_empty:continue
-        x0,y0,x1,y1=p.bounds;i0,i1=max(0,int((x0-X0)*s)-2),min(a.shape[1],int((x1-X0)*s)+3);j0,j1=max(0,int((Y0+GY-y1)*s)-2),min(a.shape[0],int((Y0+GY-y0)*s)+3)
+        x0,y0,x1,y1=p.bounds;i0,i1=max(0,int((x0-X0)*s)-1),min(a.shape[1],int((x1-X0)*s)+2);j0,j1=max(0,int((Y0+GY-y1)*s)-1),min(a.shape[0],int((Y0+GY-y0)*s)+2)
         if i1<=i0 or j1<=j0:continue
-        im=Image.new('1',(i1-i0,j1-j0),0);g=ImageDraw.Draw(im);f=lambda c:[((x-X0)*s-.5-i0,(Y0+GY-y)*s-.5-j0) for x,y in c];g.polygon(f(p.exterior.coords),fill=1)
+        im=Image.new('1',((i1-i0)*K,(j1-j0)*K),0);g=ImageDraw.Draw(im);f=lambda c:[(((x-X0)*s-i0)*K,((Y0+GY-y)*s-j0)*K) for x,y in c];g.polygon(f(p.exterior.coords),fill=1)
         for q in p.interiors:g.polygon(f(q.coords),fill=0)
-        a[j0:j1,i0:i1]|=np.array(im)
+        m=np.array(im);a[j0:j1,i0:i1]|=sum(m[u::K,v::K].astype(np.uint8) for u in range(K) for v in range(K))>=K*K//2
     return a                                   # satır 0 = kuzey = en küçük z
 # göller: kıyı ve taban
 lakes=[];Hz=H[::-1]                            # Hz[j]: z = -(Y0+GY)+j*CELL
@@ -266,6 +321,8 @@ Hf=lambda x,y:map_coordinates(H,[(np.asarray(y)-Y0)/CELL,(np.asarray(x)-X0)/CELL
 # ---------------------------------------------------------------- uzaklık alanları ve sınıflar
 rA=rasterD(A,2);rS=rasterD(S,2);rP=rasterD(P,2);rD=rasterD(D,2)
 def sdf(m):s=(distance_transform_edt(~m)-distance_transform_edt(m))/2;s=np.where(s>0,s-.25,s+.25);return s.reshape(GY,2,GX,2).mean((1,3))
+_pr=np.random.default_rng(1);_t=sdf(rA);_L=unary_union([g.exterior for g in geo(A)]);_q=[_L.interpolate(v) for v in _pr.uniform(0,_L.length,1500)];_v=[_t[int(Y0+GY-p.y),int(p.x-X0)]-(lambda c:(-1 if A.contains(c) else 1)*c.distance(A.boundary))(Point(X0+int(p.x-X0)+.5,Y0+GY-int(Y0+GY-p.y)-.5)) for p in _q if X0+2<p.x<X0+GX-2 and Y0+2<p.y<Y0+GY-2]
+log('raster payı: ortalama %.3f m, sapma %.3f m'%(np.mean(_v),np.std(_v)))
 sA=sdf(rA);sU=sdf(rA|rS|rP);log('uzaklık alanları')
 rough=[P_(pts(w)) for w in W.values() if w.get('tags',{}).get('natural')=='wood' and len(pts(w))>3]
 px=lambda q:Polygon([(-189+(a-545)*2.13,87-(b-346)*2.13) for a,b in q])
@@ -314,10 +371,12 @@ bin_=bytearray();meta={}
 def put(a):
     while len(bin_)%4:bin_.append(0)
     o=len(bin_);bin_.extend(a.tobytes());return[o,int(a.size)]
-for nm,ge,c in(('asphalt',A,5),('walk',S,5),('pave',P,5),('pitch',unary_union(pitch),20)):
-    T=tiles(ge,c);meta[nm]=[put(v)+put(i) for v,i in T];log(nm,len(T),'karo',sum(len(i) for _,i in T)//3,'üçgen')
+# taş yol arazi ızgarasıyla aynı köşelerde (CELL) üçgenlenir: ikisi aynı yükseklik alanını izler, çim taşın üstüne çıkamaz
+for nm,ge,c in(('asphalt',A,5),('walk',S,CELL),('pave',P,CELL),('pitch',unary_union(pitch),20)):
+    T=tiles(ge,c);meta[nm]=[put(v)+put(i) for v,i in T]
+    log(nm,len(T),'karo',sum(len(i) for _,i in T)//3,'üçgen')
 # bordür: asfaltın kaldırım/çim tarafı; otoyol, toprak yol ve plazalar hariç
-cz=unary_union([buf(r,1.2) for r in hard if r['h'] in CURBH]+[p.buffer(1.2) for p in parks]).difference(unary_union([buf(r,1.4) for r in hard if r['h'] in('motorway','trunk','trunk_link','primary_link')]+[D.buffer(.8)]+[a.buffer(1.5) for a in apron])).difference(BU.buffer(1))
+cz=unary_union([buf(r,1.2) for r in hard if r['h'] in CURBH]+[p.buffer(1.2) for p in parks]+[c.buffer(1.2) for c,_ in ceps]).difference(unary_union([buf(r,1.4) for r in hard if r['h'] in('motorway','trunk','trunk_link','primary_link')]+[D.buffer(.8)]+[a.buffer(1.5) for a in apron])).difference(BU.buffer(1))
 def lines(g):
     if g.is_empty:return[]
     m=shapely.line_merge(g) if g.geom_type!='LineString' else g
@@ -337,7 +396,7 @@ def orient(L,ge):                             # asfalt solda kalsın
         o.append(l if votes>0 else l.reverse())
     return o
 cb=orient(lines(A.boundary.intersection(cz)),A);meta['curb']=putlines(cb)
-sk=orient(lines(unary_union([S,A]).boundary.difference(cz.buffer(-.6))),unary_union([A,S]));meta['skirt']=putlines(sk);log('bordür %.0f m'%sum(l.length for l in cb))
+sk=orient(lines(unary_union([S,A]).boundary.difference(cz.buffer(-.6)).difference(P.buffer(.06))),unary_union([A,S]));meta['skirt']=putlines(sk);log('bordür %.0f m'%sum(l.length for l in cb))
 ml=[r for r in hard if r['h']=='motorway'];rail=unary_union([r['l'].buffer(r['w']/2+1.3) for r in ml]).boundary.difference(unary_union([buf(r,1.6) for r in hard if r['h']!='motorway'])).intersection(IN)
 RAIL=[f2_ for f2_ in[[[round(x,2),round(y,2)] for x,y in l.simplify(.1).segmentize(16).coords] for l in lines(rail) if l.length>8]]
 PYL=[[round(v,1) for v in xy(k)] for k,e_ in N.items() if (e_.get('tags') or {}).get('power')=='tower' and IN.contains(Point(xy(k)))]
@@ -390,11 +449,12 @@ def route(nm,way,start,desc):
     L=np.r_[Q,Q[:1]];s=np.r_[0,np.cumsum(np.hypot(*np.diff(L,axis=0).T))];LEN=s[-1];n=int(round(LEN/2));t=np.linspace(0,LEN,n,endpoint=False);Q=np.c_[np.interp(t,s,L[:,0]),np.interp(t,s,L[:,1])];wv=np.interp(t,s[:-1],wv)
     # yarı genişlik: iki yandaki asfalt kenarına gerçek uzaklık
     T_=np.roll(Q,-1,0)-np.roll(Q,1,0);T_/=np.hypot(*T_.T)[:,None];k=np.abs(np.gradient(np.unwrap(np.arctan2(T_[:,1],T_[:,0])),2))
+    cepte=shapely.distance(unary_union([c for c,_ in ceps]),shapely.points(Q[:,0],Q[:,1]))<9
     def edge(sgn):
         o=np.full(n,2.0)
         for dd_ in np.arange(2,7.01,.25):
             x,y=Q[:,0]-T_[:,1]*sgn*dd_,Q[:,1]+T_[:,0]*sgn*dd_;a=map_coordinates(sA,[(Y0+GY-y)-.5,(x-X0)-.5],order=1);o=np.where((a<0)&(o>=dd_-.26),dd_,o)
-        return np.minimum(o,wv/2+1.6)
+        return np.minimum(o,wv/2+np.where(cepte,-.35,1.6)) # park ceplerindeki araçlara doğru açılma
     l=edge(1);r=edge(-1)
     f=lambda a:-gaussian_filter1d(-np.minimum.reduce([np.roll(a,q) for q in range(-3,4)]),2,mode='wrap')
     l,r=f(l),f(r);h=Hf(Q[:,0],Q[:,1]);si=int(np.argmin(np.hypot(Q[:,0]-start[0],Q[:,1]-start[1])))
@@ -453,6 +513,7 @@ log('temsili apartman',len(fill));blds+=fill
 out=[];f2=lambda r:[[round(a,2),round(b,2)] for a,b in r]
 for b in blds:
     st,lv=classify(b);p=shapely.simplify(b['g'],.06);nm=b['t'].get('name','');lv=int(float(b['t'].get('building:levels',lv))) if st not in('sport','show') else 0
+    if st=='dorm' and lv==3 and nm!='Sabancı Lojmanları':lv=4 # yurtlar 4 katlı (Street View, Nisan 2023)
     ov=p.intersection(unary_union([buf(r) for r in hard if r['l'].distance(p)<r['w']/2])).area if st not in('canopy','opetroof') else 0
     if ov>4:print('   yolla kesişen bina',b['i'],nm,st,'%.0f m²'%ov,[round(q) for q in p.centroid.coords[0]])
     o=list(p.exterior.coords)[:-1];o=o if p.exterior.is_ccw else o[::-1];hs=[(list(h.coords)[:-1] if not h.is_ccw else list(h.coords)[:-1][::-1]) for h in p.interiors];out.append({'n':nm,'s':st,'l':lv,'o':f2(o),'h':[f2(h) for h in hs],**({'f':1} if b.get('fill') else {})})
@@ -461,7 +522,7 @@ VT={'motorway':3,'trunk':2,'trunk_link':2,'primary':2,'primary_link':2}
 ex=lambda p:[x for x in([list(map(lambda v:round(v,2),q)) for q in p])]
 rl=[]
 for r in chains:
-    g=r['l'].intersection(BOX)
+    g=r['l'].intersection(BOX).difference(BU.buffer(-.4)) # binanın içine giren çıkmaz uçlar kesilir
     for l in getattr(g,'geoms',[g]):
         if l.geom_type=='LineString' and l.length>3:rl.append({'w':r['w'],'k':3 if r['h']=='motorway' else 2 if r['h'] in('trunk','primary','trunk_link','primary_link') else 0 if r['h']!='track' else 9,'h':r['h'],'c':int(r['camp']),'o':int(r['one'] or r['h'] in('trunk','motorway','primary')),'p':f2(l.simplify(.03).segmentize(6).coords)})
 bl=[]                                         # harita sınırında biten yollar
@@ -470,8 +531,8 @@ for r in chains:
         if g.is_empty or g.geom_type!='Point':continue
         s=r['l'].project(g);a=r['l'].interpolate(max(0,s-14));b=r['l'].interpolate(min(r['l'].length,s+14));m_=a if IN.contains(a) else b;o_=b if m_ is a else a;bl.append([round(m_.x,1),round(m_.y,1),round(math.atan2(o_.y-m_.y,o_.x-m_.x),3),r['w'],int(r['h']=='motorway')])
 H16=np.round((H[::-1]-26)*500).clip(-32767,32767).astype(np.int16)
-JS.update({'rail':RAIL,'pylon':PYL,'roundabout':[round(float(c[0]),2),round(float(c[1]),2),24.5],'routes':RT,'buildings':out,'roads':rl,'closed':bl,'foot':[{'w':q['w'],'k':q['h'],'p':f2(q['p'])} for q in foot if LineString(q['p']).intersects(IN)],
+JS.update({'cep':CEPL,'rail':RAIL,'pylon':PYL,'roundabout':[round(float(c[0]),2),round(float(c[1]),2),24.5],'routes':RT,'buildings':out,'roads':rl,'closed':bl,'foot':[{'w':q['w'],'k':q['h'],'p':f2(q['p'])} for q in foot if LineString(q['p']).intersects(IN)],
  'parking':[f2(p.exterior.coords[:-1]) for p in parks if IN.contains(p)],'water':lakes,'pitch':[f2(p.exterior.coords[:-1]) for p in pitch],'forest':[f2(p.exterior.simplify(1).coords[:-1]) for p in getattr(FU,'geoms',[FU])],
  'nodes':[[round(a,1),round(b,1)] for a,b in nodes],'edges':edges,'mesh':meta,'H':put(H16),'sA':put(np.round(sA*20).clip(-127,127).astype(np.int8)),'sU':put(np.round(sU*20).clip(-127,127).astype(np.int8)),'cls':put(cls)})
-json.dump(JS,open('public/campus.json','w'),separators=(',',':'),ensure_ascii=False);open('public/map.bin','wb').write(bin_)
+json.dump(JS,open('public/campus.json','w'),separators=(',',':'),ensure_ascii=False);builtins.open('public/map.bin','wb').write(bin_)
 log(collections.Counter(b['s'] for b in out),{f:'%d KB'%(os.path.getsize('public/'+f)//1024) for f in('campus.json','map.bin','splat.png')},'kapalı uç',len(bl))

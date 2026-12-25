@@ -20,7 +20,7 @@ export class Smoke{
 /** Her karede küpün bir yüzünü çizen araç yansıması */
 export class LiveCube{
   constructor(ren,size=160){this.ren=ren;this.rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter});this.c=new THREE.CubeCamera(.4,140,this.rt);this.c.coordinateSystem=ren.coordinateSystem;this.c.updateCoordinateSystem();this.f=0;this.empty=new THREE.WebGLCubeRenderTarget(1);U.tCube.value=this.rt.texture}
-  update(scene,pos,hide,faces=1){const r=this.ren,v=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);this.c.position.copy(pos);this.c.position.y+=.75;this.c.updateMatrixWorld();const au=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;U.tCube.value=this.empty.texture; // küp kendini okumasın
+  update(scene,pos,hide,faces=1){if(!this.kucuk){this.kucuk=[];scene.traverse(o=>{if(o.isMesh&&/^(person|hedge|prop|curb|mark|fence|glow)$/.test((o.material.customProgramCacheKey?.()||'').replace(/Mesh.*$/,'')))this.kucuk.push(o)})}hide=hide.concat(this.kucuk);const r=this.ren,v=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);this.c.position.copy(pos);this.c.position.y+=.75;this.c.updateMatrixWorld();const au=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;U.tCube.value=this.empty.texture; // küp kendini okumasın
     for(let k=0;k<faces;k++){this.rt.texture.generateMipmaps=this.f===5;r.setRenderTarget(this.rt,this.f);r.clear();r.render(scene,this.c.children[this.f]);this.f=(this.f+1)%6}
     r.setRenderTarget(null);U.tCube.value=this.rt.texture;r.shadowMap.autoUpdate=au;hide.forEach((o,i)=>o.visible=v[i])}
 }

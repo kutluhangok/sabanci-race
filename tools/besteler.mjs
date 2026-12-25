@@ -143,3 +143,11 @@ KAT.klasik=[{...GEN.klasik,n:'J. S. Bach · Do majör prelüd',sr:44100},
  {n:'Satie · Gymnopédie No. 1',bpm:72,N:72,sr:44100,f(K,b,_,__,t,B){const m=Math.floor(b/3),q=b%3,g=m%2;if(q===0)pno(K,t,g?38:43,B*3.2,.20);if(q===1)for(const n of g?[57,61,66]:[59,62,66])pno(K,t+.006,n,B*2.1,.095);const s=GY[m];if(s){const L=s.split(' ');if(L[0]!=='.'&&L.length===1){if(q===0)pno(K,t,M(s)[0],B*(m===8||m===18?7:3),.27)}else if(L[q]&&L[q]!=='.')pno(K,t,M(L[q])[0],B*1.25,.27)}}},
  {n:'Beethoven · Ay Işığı Sonatı',bpm:56,N:44,sr:44100,f(K,b,bar,q,t,B){const[s,h]=MS[bar][q];if(s){const n=M(s)[0];pno(K,t,n,B*4,.19);pno(K,t,n+12,B*4,.14)}flat(h).forEach((n,k)=>pno(K,t+B*k/3,n,B*1.1,.13));let u=t;for(const[n,d]of MM[b]||[]){pno(K,u,M(n)[0],B*Math.max(d,.8),.26);u+=B*d}}},
  {n:'Pachelbel · Kanon',bpm:84,N:80,sr:44100,f(K,b,_,__,t,B){const i=(b>>1)%8,half=b%2,V=Math.floor(b/16);if(!half)K.syn(t,low(NN[CAN[i][0]]+(CAN[i][1]?1:0),38),B*1.95,.34,{w:'triangle',f0:400,f1:900,q:.7,a:.05,rev:.3});if(!half)CS.str(K,t,CQ[i].split(' ').map(n=>low(NN[n[0]]+(n[1]?1:0),57)),B*1.95,.8);for(const[o,g]of[[0,1],[1,.62]]){const k=V-1-o,m=CM[k===3?3:k];if(!m||k<0)continue;const L=m[0].split(' '),p=b%16;if(p%m[1]===0)LS.str(K,t,M(L[p/m[1]])[0],B*m[1]*.98,g*1.1)}if(V===0||V===4)M(['D4 F#4','A3 C#4','B3 D4','F#3 A3','G3 B3','D3 F#3','G3 B3','A3 C#4'][i]).forEach((n,k)=>half===k&&K.fm(t,n+12,B*1.2,.10,{r:2,i:.8,rev:.6}))}}];
+/** RadyoSU istasyon cıngılı (public/radyosu/). Üretmek için: node tools/radyosu.mjs --cingil, sonra çıkan adresi tarayıcıda aç */
+export const CINGIL={n:'RadyoSU cıngılı',bpm:112,N:11,sr:44100,f(K,b,_,__,t,B){
+  const ezgi=[[0,72],[.5,76],[1,79],[1.5,84],[2.5,83],[3,79],[4,86],[4.5,88]],akor=[[0,[53,57,60,64]],[2,[55,59,62,65]],[4,[48,55,60,64,67]]];
+  if(b===0){for(const[u,n]of ezgi){K.fm(t+B*u,n,u<4?.9:2.6,.30,{r:2,i:1.1,rev:.8,p:(n-79)*.03});K.fm(t+B*u,n-12,.7,.12,{r:1,i:.6,rev:.4})}
+    for(const[u,L]of akor){for(const n of L)K.syn(t+B*u,n,u<4?B*1.9:B*4.4,.085,{f0:500,f1:2600,q:1,det:9,a:.03,rev:.6});K.syn(t+B*u,L[0]-12,u<4?B*1.6:B*3.6,.42,{w:'triangle',f0:140,f1:600,q:1})}
+    for(let i=0;i<8;i++)K.nz(t+B*(3+i/8),'bandpass',900+i*420,1.5,.07,.10+.035*i)}
+  if(b<4){K.kick(t,.8,{d:.22,dk:.7,rel:.3});K.hat(t+B*.5,.16,.3);K.hat(t+B*.75,.09,-.3);if(b%2)K.clap(t,.45,.3)}
+  if(b===4){K.kick(t,1,{d:.34,dk:.7,rel:.3});K.open(t,.42,.9)}}};

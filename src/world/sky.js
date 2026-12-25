@@ -14,7 +14,7 @@ export const SKIES={
 function nightSky(K){const w=2048,h=1024,H=THREE.DataUtils.toHalfFloat,d=new Uint16Array(w*h*4),r=rng(1923),f=new Float32Array(w*h*3);
   for(let y=0;y<h;y++){const e=(.5-(y+.5)/h)*Math.PI,up=Math.max(0,Math.sin(e)),hz=Math.exp(-Math.abs(e)*7.5);for(let x=0;x<w;x++){const a=x/w*6.2832,o=(y*w+x)*3,c=.55+.45*Math.sin(a*1+.6)+.25*Math.sin(a*3+2),n=.5+.5*Math.sin(a*5+e*9+Math.sin(a*3+e*14)*1.7),mw=Math.exp(-((e-.75-.35*Math.sin(a+1.1))**2)*22)*(.6+.4*n);
       f[o]=.010+.012*(1-up)+hz*.115*c+mw*.010;f[o+1]=.016+.018*(1-up)+hz*.070*c+mw*.011;f[o+2]=.036+.030*(1-up)+hz*.045*c+mw*.018}}
-  for(let i=0;i<5200;i++){const u=r(),e=Math.asin(r()*.98+.015),x=u*w|0,y=(.5-e/Math.PI)*h|0,m=.10+1.9*r()**7,t=r(),o=(y*w+x)*3,k=Math.min(1,e*4);f[o]+=m*k*(t<.2?1.2:.9);f[o+1]+=m*k*.95;f[o+2]+=m*k*(t<.2?.7:1.15);if(m>.9){for(const q of[-3,3,-w*3,w*3])if(f[o+q]!==undefined){f[o+q]+=m*.3;f[o+q+1]+=m*.3;f[o+q+2]+=m*.33}}}
+  for(let i=0;i<5200;i++){const u=r(),e=Math.asin(r()*.98+.015),x=u*w|0,y=(.5-e/Math.PI)*h|0,m=.10+1.5*r()**12,t=r(),o=(y*w+x)*3,k=Math.min(1,e*4);f[o]+=m*k*(t<.2?1.2:.9);f[o+1]+=m*k*.95;f[o+2]+=m*k*(t<.2?.7:1.15);}
   const mx=K.u*w,my=(.5-K.el/180)*h,R=8.5;for(let y=-60;y<=60;y++)for(let x=-60;x<=60;x++){const X=(Math.round(mx)+x+w)%w,Y=Math.round(my)+y,D=Math.hypot(x*Math.cos(K.el*Math.PI/180),y),o=(Y*w+X)*3,m=D<R?3.2*(.80+.2*Math.sin(x*.9+y*.6)*Math.cos(y*.8)):0,g=.22*Math.exp(-D/9)+.03*Math.exp(-D/28);f[o]+=m+g*.8;f[o+1]+=m+g*.9;f[o+2]+=m*.95+g*1.2}
   for(let i=0;i<w*h;i++){d[i*4]=H(f[i*3]);d[i*4+1]=H(f[i*3+1]);d[i*4+2]=H(f[i*3+2]);d[i*4+3]=H(1)}
   const t=new THREE.DataTexture(d,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.flipY=true;t.magFilter=t.minFilter=THREE.LinearFilter;t.colorSpace=THREE.LinearSRGBColorSpace;return t}

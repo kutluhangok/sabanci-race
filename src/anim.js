@@ -34,27 +34,34 @@ function el(X,s,x,y,z,ip=[.6,.15,1.2,.3],k=1){const hx=x,hy=y-1.41,hz=z-.175;for
 const bilek=(X,s,b,c)=>{const g=s?WR:WL;X[g+1]=b;X[g+2]=c};
 
 // --- yer: durma, yürüme, koşma, havada
-const ADIM=[[0,.8],[.5,.85],[2,1.5],[3.5,2.2],[5.6,2.95],[8,3.7]],BAS=[[0,.66],[2,.6],[3.4,.44],[5.6,.34],[8,.29]];
+const ADIM=[[0,.8],[.5,.85],[2,1.5],[3.5,2.35],[5.6,3.25],[8,4.1]],BAS=[[0,.66],[2,.6],[3.4,.42],[5.6,.29],[8,.24]];
+/** [[w, değer]...] anahtarlarından yumuşak eğri */
+const anah=(T,w)=>{const n=T.length;let i=0;while(i<n-2&&w>T[i+1][0])i++;const e=j=>{const a=T[max(0,j-1)],b=T[min(n-1,j+1)];return(b[1]-a[1])/(b[0]-a[0])},a=T[i],b=T[i+1],h=b[0]-a[0],t=cl((w-a[0])/h),t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*e(i)+(3*t2-2*t3)*b[1]+(t3-t2)*h*e(i+1)};
+const G0=new Float32Array(N),G1=new Float32Array(N);
 /** bu hızda saniyede kaç tam adım çifti atılır: ayak yerde kaymasın diye boya bağlıdır */
 export const adimHiz=v=>v/tab(ADIM,v);
 function yuru(X,S){const v=S.v,ph=S.ph,b=tab(BAS,v),L=tab(ADIM,v),s=b*L/2,k=ss(2.4,4.6,v),a=TAU*(ph-b/2),c2=cos(2*a),r=cos(a);
-  X[RX]=mx(-.032,-.075,k)+mx(.018,-.040,k)*c2-S.cok;X[RY]=mx(.018,.008,k)*-r;X[PL]=0;X[RZ]=mx(.07,.13,k)*r;
+  X[RX]=mx(-.032,-.052,k)+mx(.018,-.030,k)*c2-S.cok;X[RY]=mx(.018,.008,k)*-r;X[PL]=0;X[RZ]=mx(.07,.13,k)*r;
   YUM=mx(.5,1,k);
   for(let i=0;i<2;i++){const u=fr(ph+i*.5);let x,y,p;if(u<b){const w=u/b,q=ss(.5,1,w);x=s*(1-2*w);y=q*mx(.055,.09,k);p=-q*mx(.62,.85,k)+mx(.30,.06,k)*(1-ss(0,.22,w))}
     else{const w=(u-b)/(1-b),e=w*w*(3-2*w);x=-s+2*s*e;y=mx(.055,.09,k)*(1-w)*(1-w)*(1+2*w)+mx(.075,.29,k)*Math.pow(sin(PI*Math.pow(w,mx(.95,.84,k))),mx(1,1.25,k));p=mx(mx(-.62,-.85,k),mx(.30,.06,k),ss(.1,.95,w))}
-    ayak(X,i,x+.02,y,p)}
+    const c=mx(.02,-.07,k);ayak(X,i,x+c,y,p);
+    // koşuda havadaki bacak ayağın yolunu değil eklem açılarını izler: topuk arkada toplanır, diz öne savrulur, baldır yere uzanır
+    if(u>=b&&k>0){const w=(u-b)/(1-b),j=i?LR:LL;G0[RX]=G1[RX]=X[RX];ayak(G0,i,c-s,mx(.055,.09,k),-mx(.62,.85,k));ayak(G1,i,c+s,0,mx(.30,.06,k));
+      const q0=G0[j],q1=G1[j],d0=G0[j+1],d1=G1[j+1],dm=-mx(1.25,1.75,ss(3,8,v));
+      X[j]=mx(X[j],anah([[0,q0],[.13,q0-.03],[.48,mx(q0,q1,.62)],[.80,q1+.07],[1,q1]],w),k);X[j+1]=mx(X[j+1],anah([[0,d0],[.36,dm],[.60,dm*.80],[.88,d1-.16],[1,d1]],w),k);X[AK+i]=mx(X[AK+i],mx(G0[AK+i],G1[AK+i],ss(0,.7,w)),k)}}
   YUM=0;
   // kollar bacağın tersine; gövde kalçanın tersine döner
   X[TX]=mx(-.035,-.17,k)-.004*v*k;X[TY]=-X[RZ]-mx(.07,.20,k)*r;X[TZ]=.012*r;X[HX]=mx(.02,.13,k);X[HY]=mx(.05,.10,k)*r;
-  const ge=(j,q)=>{const f=max(0,q),g=max(0,-q);v3(X,j,mx(.36,.78,k)*q+mx(.02,.05,k),mx(.065,.14,k),mx(.22+.24*f,1.45+.30*f-.35*g,k))};ge(AL,-r);ge(AR,r);X[WL]=X[WR]=mx(.05,.30,k);X[GL]=X[GR]=mx(.075,.034,k)}
+  const ge=(j,q)=>{const f=max(0,q),g=max(0,-q);v3(X,j,mx(.36,.64,k)*q+mx(.02,-.15,k),mx(.065,.08,k),mx(.22+.24*f,1.25+.18*f-.22*g,k))};ge(AL,-r);ge(AR,r);X[WL]=X[WR]=mx(.05,.20,k);X[GL]=X[GR]=mx(.075,.034,k)}
 function dur(X,S){const t=S.t*.9+S.o*40,s1=sin(t*.9),s2=sin(t*.31+1),ag=sin(t*.23)*.7+sin(t*.11+2)*.5;
   X[RX]=-.014+.004*s1-S.cok;X[RY]=.028*ag;X[PL]=1;X[RZ]=.04*s2;X[TX]=.012*s1-.01;X[TY]=.05*s2;X[TZ]=-.022*ag;X[HX]=.02*sin(t*.7);X[HY]=.12*s2;X[HZ]=.03*ag;
   v3(X,AL,.05+.02*s1,.068,.26);v3(X,AR,.03-.02*s1,.068,.30);X[WL]=X[WR]=.10;X[GL]=X[GR]=.070;ayak(X,0,.035);ayak(X,1,-.035);X[YN]=X[YN+1]=.025}
 function yer(X,S){const k=ss(.12,1.0,S.v);if(k<1)dur(X,S);if(k<=0)return;if(k>=1){yuru(X,S);return}Y.set(X);yuru(X,S);for(let i=0;i<N;i++)X[i]=mx(Y[i],X[i],k)}
 const Y=new Float32Array(N);
 function hava(X,S){const c=ss(-3.2,3.2,S.vy),r=S.sag?1:0,k=ss(1,4,S.v);dur(X,S);X[RX]=.02;X[PL]=0;X[RY]=0;X[RZ]=0;X[TX]=mx(-.20,-.06,c);X[TY]=(r?1:-1)*.18*k;X[HX]=mx(-.16,.10,c);X[HY]=0;
-  const o=r?LR:LL,a=r?LL:LR;X[o]=mx(.42,.98,c);X[o+1]=mx(-.50,-1.30,c);X[a]=mx(.12,-.28-.25*k,c);X[a+1]=mx(-.36,-.62-.35*k,c);X[AK]=X[AK+1]=mx(-.10,-.45,c);
-  const y=.5+.5*sin(S.kt*9);for(const[i,q]of[[AL,r?1:-1],[AR,r?-1:1]])v3(X,i,mx(.35,.75+.85*q*k,c),mx(1.10+.10*y,.45,c),mx(.45,1.05,c));X[GL]=X[GR]=.05}
+  const o=r?LR:LL,a=r?LL:LR;X[o]=mx(.36,.70,c);X[o+1]=mx(-.44,-.95,c);X[a]=mx(.12,-.24-.25*k,c);X[a+1]=mx(-.36,-.50-.35*k,c);X[AK]=X[AK+1]=mx(-.10,-.45,c);
+  const y=.5+.5*sin(S.kt*9);for(const[i,q]of[[AL,r?1:-1],[AR,r?-1:1]])v3(X,i,mx(.20,.25+.60*q*k,c),mx(.52+.05*y,.24,c),mx(.55,.95,c));X[GL]=X[GR]=.05}
 
 // --- hareketler: f(X, t: başlangıçtan beri sn, b: müzik vuruşu, S); X'te durma ya da yürüme duruşu hazırdır
 const zip=(x,k=3)=>Math.pow(abs(sin(x*PI)),1/k),vur=b=>.5-.5*cos(fr(b)*TAU);
@@ -69,12 +76,12 @@ const F={
   gul(X,t){const a=sin(t*19),d=ss(1.2,1.7,t)*(1-ss(2.6,3.1,t));X[RX]-=.03+.05*d-.010*a;X[TX]=mx(.16,-.55,d)+.035*a;X[HX]=mx(.24,.06,d)+.06*a;X[HY]=.12*sin(t*2.1);X[TZ]=.05*sin(t*1.7);el(X,0,.175,1.10,.02,[.3,.1,1.6,.9]);el(X,1,mx(.18,.26,d),mx(1.14,.80,d),mx(.05,.17,d),[.3,.1,1.4,.6]);X[GR]=X[GL]=.12;ayak(X,0,.06);ayak(X,1,-.06);X[YN]=X[YN+1]=.06},
   otur(X,t){const s=sin(t*.8);X[RX]=-.80;X[PL]=0;X[RY]=X[RZ]=0;X[SIT]=1;X[TX]=-.10+.02*s;X[TY]=.05*sin(t*.4);X[LL]=2.16;X[LL+1]=-1.58;X[LR]=1.62;X[LR+1]=-.32;X[AK]=.02;X[AK+1]=-.10;X[YN]=.05;X[YN+1]=.12;X[HX]=.04;X[HY]=.22*sin(t*.37);v3(X,AR,-.72,.24,.06);X[WR]=0;bilek(X,1,1.2,-1.0);X[GR]=.2;el(X,0,.44,1.10,.12,[1,.1,.8,.1])},
   // danslar
-  halay(X,t,b){dans(X);const f=b%4,h=vur(b),y=sin(b*PI/2),sk=ss(1.9,2.3,f)*(1-ss(2.7,3.1,f)),so=ss(2.95,3.3,f)*(1-ss(3.7,4,f)),om=sin(b*TAU);X[RX]=-.075+.055*h;X[RY]=.07*y;X[TY]=.13*om;X[TZ]=-.05*y;X[HX]=.08;X[HY]=-.25*y;X[TX]=.03;for(const s of[0,1]){el(X,s,.10,1.50+.045*h,.50,[.6,1,1.8,-.3]);bilek(X,s,0,.1);X[GL+s*8]=.026}ayak(X,0,.05+.34*so,.20*so+.05*sk,.15*so);ayak(X,1,-.03+.34*sk,.20*sk+.05*so,.15*sk);X[YN]=X[YN+1]=.05},
+  halay(X,t,b){dans(X);const f=b%4,h=vur(b),y=sin(b*PI/2),sk=ss(1.9,2.3,f)*(1-ss(2.7,3.1,f)),so=ss(2.95,3.3,f)*(1-ss(3.7,4,f)),om=sin(b*TAU);X[RX]=-.075+.055*h;X[RY]=.07*y;X[TY]=.13*om;X[TZ]=-.05*y;X[HX]=.08;X[HY]=-.25*y;X[TX]=.03;for(const s of[0,1]){el(X,s,.12,1.36+.04*h,.47,[.5,.8,1.7,-.3]);bilek(X,s,0,.1);X[GL+s*8]=.026}ayak(X,0,.05+.30*so,.13*so+.03*sk,.15*so);ayak(X,1,-.03+.30*sk,.13*sk+.03*so,.15*sk);X[YN]=X[YN+1]=.05},
   zeybek(X,t,b){dans(X);const u=(b/16)%1,d=ss(.60,.70,u)*(1-ss(.80,.92,u)),s=sin(b*PI/4),y=ss(0,1,fr(b/2)),st=Math.floor(b/2)%2,k=1-d;X[RZ]=TAU*ss(.05,.55,u);X[RX]=-.045-.42*d-.02*vur(b/2);X[RY]=.05*s*k;X[TX]=-.02-.12*d;X[TZ]=.09*s*k;X[HX]=.06;X[HY]=-.30*s;for(const i of[0,1]){const g=i?s:-s;v3(X,i?AR:AL,.10,1.38+.20*g,.42+.12*vur(b));X[i?WR:WL]=-.6;bilek(X,i,0,.35*vur(b*2));X[GL+i*8]=.035}
     const l=sin(PI*y)*k;ayak(X,0,.03+.36*d+(st?0:.16*l),st?0:.20*l,-.25*(st?0:l));ayak(X,1,-.03-.34*d+(st?.16*l:0),(st?.20*l:0)+.10*d,-.9*d-.25*(st?l:0))},
   robot(X,t,b){dans(X);const n=Math.floor(b),q=ss(0,.22,fr(b)),P=[[1.55,.05,1.55, .1,.05,1.5, .5,0],[.1,.05,1.5, 1.55,.05,1.55, -.5,0],[.2,1.35,1.57, .2,1.35,1.57, 0,.1],[.2,1.35,.05, .2,1.35,1.57, .7,0],[1.5,.1,.1, .2,.9,1.57, 0,-.25],[.2,1.35,1.57, .2,1.35,.05, -.7,0],[.8,.1,1.57, .8,.1,1.57, 0,.2],[0,.12,.1, 0,.12,.1, .3,-.3]],a=P[(n+7)%8],c=P[n%8],m=i=>mx(a[i],c[i],q),ti=.02*Math.exp(-fr(b)*9)*sin(fr(b)*60);v3(X,AL,m(0)+ti,m(1),m(2));v3(X,AR,m(3)+ti,m(4),m(5));X[WL]=X[WR]=0;X[HY]=m(6);X[TX]=m(7);X[TY]=m(6)*.45;X[RX]=-.03-.03*(n%2?q:1-q);X[HX]=-m(7)*.5;bilek(X,0,0,0);bilek(X,1,0,0);X[GL]=X[GR]=.2;ayak(X,0,.03);ayak(X,1,-.03)},
   disko(X,t,b){dans(X);const k=(1-cos(b*PI))/2,y=-cos(b*PI),tr=Math.floor(b/8)%2,i=tr?0:1;X[RX]=-.05-.03*vur(b);X[RY]=.09*y*(tr?-1:1);X[RZ]=.16*y;X[TY]=-.18*y;X[TZ]=-.10*y*(tr?-1:1);X[HX]=.10*k;X[HY]=(tr?1:-1)*.35*k;el(X,i,mx(.24,.30,k)+.20*sin(PI*k),mx(1.00,1.92,k),mx(-.10,.46,k),[mx(.5,2.4,k),.1,.5,.3]);X[GL+i*8]=.022;X[IS]=1;el(X,1-i,.03,1.05,.24,[-.3,.6,1.5,.5]);bas(X,.05,-.03);const q=max(0,-y)*(tr?1:1);ayak(X,i,-.03,.06*q,-.5*q)},
-  tekno(X,t,b){dans(X);const f=fr(b),n=Math.floor(b)%2,k=ss(0,.45,f),l=sin(PI*cl(f/.5)),kay=ss(.5,1,f),h=l;X[RX]=-.07+.045*h;X[TX]=-.10+.05*h;X[HX]=.06-.05*h;X[TY]=(n?1:-1)*.14*mx(-1,1,k);const O=n?0:1;ayak(X,O,mx(-.24,.24,k)-.0*kay,.27*l,-.35*l);ayak(X,1-O,mx(.24,-.24,k),0,-.45*k*(1-kay*.6));for(const s of[0,1]){const u=s===O?1-k:k;v3(X,s?AR:AL,mx(.20,.90,u),.16,mx(1.30,1.55,u));X[s?WR:WL]=.35;X[GL+s*8]=.024}},
+  tekno(X,t,b){dans(X);const f=fr(b),n=Math.floor(b)%2,k=ss(0,.45,f),l=sin(PI*cl(f/.5)),kay=ss(.5,1,f),h=l;X[RX]=-.07+.045*h;X[TX]=-.10+.05*h;X[HX]=.06-.05*h;X[TY]=(n?1:-1)*.14*mx(-1,1,k);const O=n?0:1;ayak(X,O,mx(-.24,.24,k)-.0*kay,.15*l,-.30*l);ayak(X,1-O,mx(.24,-.24,k),0,-.45*k*(1-kay*.6));for(const s of[0,1]){const u=s===O?1-k:k;v3(X,s?AR:AL,mx(.20,.90,u),.16,mx(1.30,1.55,u));X[s?WR:WL]=.35;X[GL+s*8]=.024}},
   hiphop(X,t,b){dans(X);const q=sin(b*PI),r=sin(b*PI/2),h=vur(b),cr=ss(5.7,6,b%8)*(1-ss(7.6,8,b%8));X[RX]=-.12-.05*h;X[RY]=.10*r;X[RZ]=.32*r;X[TX]=-.16-.08*h;X[TY]=.28*r;X[TZ]=.09*q;X[HX]=.02+.14*h;X[HY]=-.3*r;kar(X,AL,[.75+.6*r,.45,1.35-.45*q],1);kar(X,AR,[.75-.6*r,.45,1.35+.45*q],1);X[WL]=X[WR]=.35;if(cr>0){el(X,0,.34,1.26,-.06,[.7,.1,1.4,1],cr);el(X,1,.40,1.32,-.06,[.7,.1,1.4,1],cr)}X[GL]=X[GR]=.03;X[YN]=X[YN+1]=.14;ayak(X,0,.08+.05*r,.05*max(0,r),0);ayak(X,1,-.06-.05*r,.05*max(0,-r),0)},
   dalga(X,t,b){dans(X);const w=b*PI/2,d=j=>sin(w-j*.75);X[RX]=-.045-.025*d(3);X[RY]=.06*sin(w*.5);X[TZ]=-.09*d(3);X[TY]=.10*d(2.5);X[HZ]=.14*d(3);X[HX]=.03;v3(X,AL,.12,1.42+.30*d(1.6),.30+.34*d(.8));v3(X,AR,.12,1.42+.30*-d(4.6),.30+.34*-d(5.4));X[WL]=X[WR]=-1.25;bilek(X,0,0,.55*d(0));bilek(X,1,0,-.55*d(6.2));X[GL]=X[GR]=.2;bas(X,.04,-.04)},
   zipla(X,t,b){dans(X);const f=fr(b),u=max(0,sin((f-.12)/.76*PI)),j=f>.12&&f<.88?.17*u:0,c=1-ss(0,.16,f)*(1-ss(.84,1,f));X[RX]=-.03-.085*c;X[TX]=-.03-.06*c;X[HX]=.12;X[TY]=.10*sin(b*PI);for(const s of[0,1]){v3(X,s?AR:AL,2.60-.18*c,.22,.30+.45*c);X[GL+s*8]=.03}ayak(X,0,.02,.05*u,-.5*u);ayak(X,1,-.02,.05*u,-.5*u);X[RX]+=j},

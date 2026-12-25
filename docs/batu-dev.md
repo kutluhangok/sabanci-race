@@ -561,3 +561,13 @@ Eldeki şey sol tıkla (dokunmatikte "Ye, iç") lokma lokma biter, yürürken de
 - **Oranlar:** baş %7 büyük, omuz gövdeye akıyor, kollar dururken daha kapalı, kadında bel daha doğal, kalçada hafif dolgunluk. Paça topuğun üstüne düşer.
 - **Kural:** gövdeye sert bağlı kalması gereken eşya (çanta) grup 28 alır, yoksa bel bükülünce esner. Yeni alt giysi `pantolon` ile üretilmeli.
 - **Denetim:** `G.film` öğelerine `l` (görünüm) ve `y:'b'` (alt beden yakın çekim) eklendi.
+
+### Koşu döngüsü (26 Aralık 2026)
+
+Kullanıcı koşuyu beğenmedi: dizler yukarı çekiliyor, kollar kalkıyordu. **İstenen: komik değil, düzgün ve doğal hareket.**
+
+- **Neden:** havadaki ayak ters kinematikle kalçanın altından geçiriliyordu; ayak yükselince diz öne ve yukarı itiliyordu.
+- **Çözüm** (`anim.js`, `yuru`): yerdeki bacak ters kinematikle, havadaki bacak eklem açılarıyla (`anah`) sürülür. Topuk arkada toplanır, uyluk öne savrulur, baldır yere uzanır. Adım uzadı, yerde kalma payı kısaldı, ayak gövdenin biraz gerisinden iter.
+- **Kollar:** omuzdan sallanır, dirsek yaklaşık 70-80 derece; el kalçayla göğüs arasında kalır.
+- Zıplamada kollar ve dizler daha alçak, Halay ve Tekno daha ölçülü. Kalabalığın koşusunda diz artık yere basarken değil havadayken bükülüyor (`people.js`).
+- Kare başına en büyük sıçrama 5,6 m/sn'de .41'den .22 radyana indi.

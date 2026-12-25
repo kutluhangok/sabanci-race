@@ -127,7 +127,7 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
   else if(an<6.5){RO.x=-.03*hb;RO.y=.10*sb;RO.z=.30*sb;T=vec3(.03,.18*sb,-.14*sb);H=vec2(.05-.12*hb,-.2*sb);AL=vec3(.25,.35+.15*sb,1.0);AR=vec3(2.35+.4*hb,.22,.95-.7*hb);LL=vec2(.14*max(0.,sb),-.34*max(0.,sb));LR=vec2(.14*max(0.,-sb),-.34*max(0.,-sb));}
   else if(an<7.5){float up=step(.55,sin(uBeat*.0982+1.));RO.x=-.04*hb;T=vec3(-.16+.05*hb,.06*sb,0.);H=vec2(-.12-.18*hb,.18*s2);AL=vec3(.85+.06*s3,.12,.75);AR=mix(vec3(.85-.06*s3,.12,.75),vec3(2.7,.15,.25+.35*hb),up);LL=vec2(.1*hb,-.2*hb);LR=LL;}
   else if(an<8.5){H=vec2(-.42,.03*s1);AR=vec3(.44+.02*s1,-.06,1.75);WR=vec3(.78,-1.05,.60);AL=vec3(-.04,.13,.40);LR=vec2(.04,-.08);}
-  else if(an<9.5){float w=uTime*11.+ph*6.,a=sin(w);RO.x=.05*abs(cos(w));T=vec3(-.18,.18*a,0.);H=vec2(.1,0.);AL=vec3(.9*a,.15,1.35);AR=vec3(-.9*a,.15,1.35);LL=vec2(-.75*a+.2,-.55-.55*cos(w));LR=vec2(.75*a+.2,-.55+.55*cos(w));}
+  else if(an<9.5){float w=uTime*11.+ph*6.,a=sin(w);RO.x=.05*abs(cos(w));T=vec3(-.18,.18*a,0.);H=vec2(.1,0.);AL=vec3(.65*a-.15,.10,1.25);AR=vec3(-.65*a-.15,.10,1.25);float kd=cos(w+.3);LL=vec2(-.62*a+.14,-.25-1.15*max(0.,-kd));LR=vec2(.62*a+.14,-.25-1.15*max(0.,kd));}
   else if(an<10.5){RO.x=-.44;RO.y=0.;LL=vec2(1.42,-1.25+.22*sin(t*1.7));LR=vec2(1.42,-1.25+.22*sin(t*1.7+2.));T.x=-.08+.06*s1;AL=vec3(-.35,.22,.25);AR=mix(vec3(-.35,.22,.25),vec3(.7,.12,1.5+.3*s3),talk);}
   else if(an<11.5){T=vec3(-.14,.12*s2,0.);H=vec2(-.18+.12*s1,.2*s2);AL=vec3(.75+.18*s3,.10,.95+.2*s2);AR=vec3(.80-.20*s3,.10,.95-.2*s3);}
   else if(an<12.5){AL=vec3(.42,-.05,1.75);AR=vec3(.42,-.05,1.65);LL=vec2(.06,-.12);H.y*=1.2;}

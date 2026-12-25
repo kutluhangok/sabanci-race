@@ -20,7 +20,7 @@ function noiseTex(){
   const t=new THREE.DataTexture(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export const U={
-  uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},
+  uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},tLamba:{value:null},uLamba:{value:new THREE.Vector4(0,0,1,1)},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},
   uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
   uLit:{value:0},uWet:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
 };
@@ -64,8 +64,16 @@ C.fog_fragment=`#ifdef USE_FOG
 // Yamalanmamış malzemeler de ortak değişkenleri alsın (uzak gölge ve sis için gerekli)
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in U)s.uniforms[k]=U[k]};
 
+// Sokak lambalarının ışığı: yüklenirken bir kez hesaplanan harita (props.js). Gündüz okunmaz, gece piksel başına tek doku okumasıdır
+const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|bark|leaf|grass)$/,lambaV=[['#include <common>','#include <common>\nvarying vec2 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
+ { vec4 lw=vec4(transformed,1.);
+ #ifdef USE_INSTANCING
+ lw=instanceMatrix*lw;
+ #endif
+ vLw=(modelMatrix*lw).xz; }`]],lambaF=[['#include <common>','#include <common>\nvarying vec2 vLw; uniform sampler2D tLamba; uniform vec4 uLamba; /*LIT*/'],['#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uLit>0.){ vec2 lq=(vLw-uLamba.xy)/uLamba.zw; if(all(lessThan(abs(lq-.5),vec2(.499)))) totalEmissiveRadiance+=diffuseColor.rgb*textureLod(tLamba,lq,0.).r*uLit*vec3(1.15,.80,.44); }']];
 /** Malzemeye ortak değişkenleri bağlar ve parça değiştirmeleri uygular. */
 export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
+  if(LAMBA.test(key)){const var_=f.some(q=>/uniform float [^;]*\buLit\b/.test(q[1]));v=[...lambaV,...v];f=[...lambaF.map(([a,b])=>[a,b.replace('/*LIT*/',var_?'':'uniform float uLit;')]),...f]}
   mat.onBeforeCompile=s=>{
     for(const k in U)s.uniforms[k]=U[k];
     Object.assign(s.uniforms,uniforms);
@@ -120,6 +128,8 @@ export class Geo{
     for(let i=0;i<this.i.length;i+=3){const a=this.i[i],b=this.i[i+1],c=this.i[i+2],x=this.p[a*3],z=this.p[a*3+2];if(!near(a,b,c)||!prisms.some(q=>Math.abs(q.P[0][0]-x)<90&&Math.abs(-q.P[0][1]-z)<90)||!carve([g(a),g(b),g(c)],prisms,T=>{const k=this.count;for(const v of T)this.vert(...v.slice(0,8),v.slice(8));for(let j=1;j<T.length-1;j++)I.push(k,k+j,k+j+1)}))I.push(a,b,c)}this.i=I}
   build(){const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('uv',f(this.u,2));g.setAttribute('color',f(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}
 }
+/** örneklenmiş dizinin yalnız ilk n öğesini ekran kartına gönderir */
+export const yukle=(a,n)=>{a.clearUpdateRanges();if(n>0){a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}};
 /** Büyük bir örgüyü kare bölgelere ayırır: görünmeyen bölgeler çizilmez. Her bölge için ayrı geometri döner */
 export function tiles(g,size=110){const I=g.index.array,P=g.attributes.position.array,M=new Map();for(let i=0;i<I.length;i+=3){const a=I[i]*3,k=Math.floor(P[a]/size)*4096+Math.floor(P[a+2]/size);let L=M.get(k);if(!L)M.set(k,L=[]);L.push(I[i],I[i+1],I[i+2])}
   const out=[];for(const L of M.values()){const map=new Map(),ix=new Uint32Array(L.length);L.forEach((v,i)=>{let n=map.get(v);if(n===undefined)map.set(v,n=map.size);ix[i]=n});const q=new THREE.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize,B=new Float32Array(map.size*s);for(const[v,n]of map)for(let j=0;j<s;j++)B[n*s+j]=A.array[v*s+j];q.setAttribute(k,new THREE.BufferAttribute(B,s))}q.setIndex(new THREE.BufferAttribute(ix,1));q.computeBoundingSphere();out.push(q)}return out}

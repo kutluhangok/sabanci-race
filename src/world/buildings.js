@@ -133,15 +133,15 @@ async function materials(){
      ['#include <roughnessmap_fragment>','float roughnessFactor=gL<.5?.7:gL>3.5?.5:.88;'],
      ['#include <normal_fragment_maps>',`{ vec3 up=abs(vWN.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); vec3 T=normalize(cross(up,vWN)),B=cross(vWN,T); float k=(gL>2.5?1.1:.7)*exp(-length(vViewPosition)/60.); normal=normalize(normal+(viewMatrix*vec4((T*gNm.x+B*gNm.y)*k,0.)).xyz); }`]]});
   const gl=patch(new THREE.MeshPhysicalMaterial({roughness:.06,ior:2.0,color:0xffffff}),{key:'glass',
-    v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color; vQ=uv; vW=position;']],
-    f:[['#include <common>','#include <common>\nvarying vec4 vC; varying vec2 vQ; varying vec3 vW; uniform float uLit; uniform sampler2D tNoise; float gF; vec3 gE;'],
+    v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; flat varying float vT; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color; vT=color.z; vQ=uv; vW=position;']],
+    f:[['#include <common>','#include <common>\nvarying vec4 vC; flat varying float vT; varying vec2 vQ; varying vec3 vW; uniform float uLit; uniform sampler2D tNoise; float gF; vec3 gE;'],
      ['#include <map_fragment>',`float dark=step(5.,vC.a),pane=vC.a-dark*10.; float np=max(1.,floor(vC.x/pane+.5)),pw=vC.x/np; vec2 fw=fwidth(vQ);
        float px=mod(vQ.x,pw); float ex=min(px,pw-px),ey=min(vQ.y,vC.y-vQ.y); float tr=vC.y>1.6?abs(vQ.y-vC.y*.68):9.;
        float fr=1.-smoothstep(.045-fw.x,.045+fw.x,ex); fr=max(fr,1.-smoothstep(.06-fw.y,.06+fw.y,ey)); fr=max(fr,1.-smoothstep(.03-fw.y,.03+fw.y,tr)); gF=fr;
-       float id=floor(vQ.x/pw)+vC.z*97.; float r=fract(sin(id*12.9)*4375.5),r2=fract(sin(id*78.2)*1375.5);
-       float bl=step(.42,r)*step(vC.y*(.25+.7*r2),vQ.y); vec3 inn=mix(vec3(.012,.015,.018),vec3(.24,.23,.21)*(.8+.2*step(.5,fract(vQ.y*14.))),bl*.8);
+       float id=floor(vQ.x/pw)+vT*97.; float r=fract(sin(id*12.9)*4375.5),r2=fract(sin(id*78.2)*1375.5);
+       float bl=step(.42,r)*step(vC.y*(.25+.7*r2),vQ.y); vec3 inn=mix(vec3(.012,.015,.018),vec3(.24,.23,.21)*(.8+.2*mix(step(.5,fract(vQ.y*14.)),.5,smoothstep(.15,.45,fw.y*14.))),bl*.8);
        vec3 frame=mix(vec3(.80,.80,.78),vec3(.16,.14,.13),dark);
-       diffuseColor.rgb=mix(inn,frame,fr); float on=step(1.-uLit*.42,fract(r*7.7+vC.z)); gE=vec3(1.,.62,.28)*(.35+.65*vQ.y/vC.y)*on*(1.-fr)*(.6+.8*r2)*1.6*(1.-.45*bl);`],
+       diffuseColor.rgb=mix(inn,frame,fr); float on=step(1.-uLit*.42,fract(r*7.7+vT)); gE=vec3(1.,.62,.28)*(.35+.65*vQ.y/vC.y)*on*(1.-fr)*(.6+.8*r2)*1.6*(1.-.45*bl);`],
      ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.05,.5,gF);'],
      ['#include <normal_fragment_maps>','{float k=.012*(1.-gF); vec2 nn=texture2D(tNoise,vec2(vW.x+vW.z,vW.y)/5.+vC.z).rg-.5; normal=normalize(normal+vec3(nn*k*2.,0.));}'],
      ['#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;']]});

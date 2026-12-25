@@ -296,3 +296,7 @@ Denenenler: `npm test` (ıslak yol, skor ve tuş testleri eklendi), derleme, tar
 - **Denendi:** `npm run build`, `npm test` ("Tekel seferi" 80 temastan 3'e indi), `npm run dev` ile açılış, ayarlar, sıralama, yağmur, gece geçişi, trafik, FMAN üst kat ve teras, telefon (X), çanta (B), telefon görünümü (`?mobil`).
 - **Hız (1050 Ti, "Yüksek", gezinti başlangıcı, araba dururken):** trafik ve yağmur kapalı 30-56 ms, açık 26-31 ms. Ölçüm oynak, belirgin yavaşlama görülmedi. Intel kartta ölçülmedi.
 - **Denenmedi:** gerçek telefon, gerçek oyun kolu, birleştirme sonrası iki oyunculu Wi‑Fi, herkese açık skor sunucusu.
+
+### Arazi sesi
+
+- Çim ve topraktaki hışırtı çok yüksekti. `src/audio.js` içinde en yüksek düzeyi 0,60'tan 0,17'ye indi ve hızla daha yavaş artıyor. Ölçüm: 40-80 km/s'te 13,6 dB, 120 km/s'te 11 dB daha kısık; motorun altında kalıyor.

@@ -1,0 +1,31 @@
+// Aynı odadaki arkadaşa karşı oyun: rakip seçme, davet, kabul ve oyun içi iletiler. Aktarıcı iletileri yalnız iki oyuncu arasında taşır.
+import {el} from './oyun.js';import {PHONE,say} from '../device.js';
+const OY=['kafa','penalti'],AD={kafa:'kafa topuna',penalti:'penaltı atışlarına'},SURE=20;
+/** rakip seçme ve bekleme ekranı */
+export class Kim{
+  constructor(O,a){this.O=O;this.a=a}
+  start(){const O=this.O,{es,id}=this.a;this.L=[['Bilgisayar',()=>es.mini(id,{...this.a.arg,bot:1})],...[...es.net.peers.values()].slice(0,3).map(p=>[p.n,()=>this.cagir(p)])];const w=el('div','kc');this.L.forEach(([n,f],i)=>{const b=el('button','');b.append(el('i','',PHONE?i?'arkadaşın':'tek başına':String(i+1)),el('span','',n));b.onclick=f;w.append(b)});O.sheet(O.head(id==='kafa'?'Kafa topu':'Penaltılar'),el('h2','','Kime karşı?'),w)}
+  cagir(p){const{es,id,arg}=this.a;this.b=p;this.t=SURE;es.bek={i:p.i,id,arg};es.yolla(p.i,'davet',[OY.indexOf(id),arg?.gi??0]);this.br=el('i');const bar=el('div','bar');bar.append(this.br);this.O.sheet(this.O.head('Davet gönderildi'),el('h2','',p.n+' bekleniyor'),el('p','','Kabul edince oyun kendiliğinden başlar.'),bar)}
+  key(c,b){if(!b||this.b)return;const m=/^(?:Digit|Numpad)([1-4])$/.exec(c);if(m)this.L[m[1]-1]?.[1]()}
+  step(dt){if(!this.b)return;this.t-=dt;this.br.style.width=Math.max(0,this.t/SURE*100)+'%';if(this.t<=0){this.O.close();this.O.ui.msg('Cevap gelmedi',this.b.n+' daveti görmemiş olabilir',2.4)}}
+  stop(){const es=this.a.es;if(this.b&&es.bek){es.yolla(this.b.i,'iptal');es.bek=null}}
+}
+export class Es{
+  /** c: {net, oyun, mini, uygun(): şu an oynayabilir mi, in(): arabadan in, kale(i)} */
+  constructor(c){Object.assign(this,c);this.bek=null;this.gel=null;const e=this.e=el('div');e.id='dvl';e.hidden=true;e.append(el('b'),el('span'),el('button','go','Kabul et'),el('button','','Şimdi olmaz'));c.oyun.ui.q('#mg').after(e);e.children[2].onclick=()=>this.kabul();e.children[3].onclick=()=>this.ret('ret');if(!PHONE){e.children[2].hidden=e.children[3].hidden=true}
+    addEventListener('keydown',v=>{if(this.gel&&v.code==='KeyY'&&!/INPUT/.test(v.target.tagName)){v.preventDefault();this.kabul()}})}
+  yolla(to,k,d=[]){this.net.send({t:'mg',to,k,d})}
+  ad(i){return this.net.peers.get(i)?.n||'Arkadaşın'}
+  sor(id,arg){this.oyun.open('kim',{es:this,id,arg})}
+  kapat(){clearTimeout(this.tm);this.gel=null;this.e.hidden=true}
+  ret(k){if(this.gel)this.yolla(this.gel.i,k);this.kapat()}
+  kabul(){const g=this.gel;if(!g)return;if(!this.uygun()){this.oyun.ui.msg('Önce elindekini bitir','',1.6);return}if(!this.in()){this.oyun.ui.msg('Önce arabayı durdur','Sonra yeniden kabul et',2);return}this.kapat();this.yolla(g.i,'kabul');this.ac(g.i,g.id,g.id==='penalti'?this.kale(g.gi):{},0)}
+  ac(i,id,arg,ev){const ag={i,ev,n:this.ad(i),yolla:(k,d)=>this.yolla(i,k,d)};this.oyun.gizle=i;this.mini(id,{...arg,bot:0,ag})}
+  /** gelen ileti */
+  al(m){const O=this.oyun,{i,k,d}=m;if(k==='davet'){const id=OY[d[0]];if(!id)return;if(!this.uygun()||this.gel){this.yolla(i,'mesgul');return}this.gel={i,id,gi:d[1]|0};this.e.children[0].textContent=this.ad(i);this.e.children[1].textContent=`seni ${AD[id]} çağırıyor`+say('. Kabul: Y','');this.e.hidden=false;O.snd.beep(720,.12);setTimeout(()=>O.snd.beep(960,.16),140);this.tm=setTimeout(()=>this.kapat(),(SURE-1)*1000);return}
+    if(k==='iptal'){if(this.gel?.i===i)this.kapat();return}
+    if(this.bek?.i===i&&(k==='kabul'||k==='ret'||k==='mesgul')){const b=this.bek;this.bek=null;O.close(true);if(k==='kabul')this.ac(i,b.id,b.arg,1);else O.ui.msg(k==='ret'?this.ad(i)+' şimdi oynamıyor':this.ad(i)+' meşgul','Biraz sonra yeniden dene',2.4);return}
+    if(O.on&&O.arg?.ag?.i===i){if(k==='cik'){if(!O.res)this.gitti(i)}else if(!O.res)O.g.ag?.(k,d)}}
+  /** rakip oyunun ortasında ayrıldı */
+  gitti(i){const O=this.oyun;if(this.gel?.i===i)this.kapat();if(this.bek?.i===i){this.bek=null;O.close();return}if(O.on&&O.arg?.ag?.i===i&&!O.res){O.arg.ag.bitti=1;O.close();O.ui.msg(this.ad(i)+' oyundan çıktı','Bu sayılmaz',2.4)}}
+}

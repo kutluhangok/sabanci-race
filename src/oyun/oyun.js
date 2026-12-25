@@ -40,8 +40,8 @@ export class Oyun{
   add(id,C){this.K[id]=C}
   /** oyunu aç; full: oyun ekranı kapladığı için arkadaki kampüs çizilmez */
   open(id,arg){if(this.on)this.close(true);const g=this.g=new this.K[id](this,arg);this.id=id;this.arg=arg;this.on=true;this.res=null;this.full=!!g.full;this.root.hidden=false;this.root.className='g-'+id+(g.full?' full':'')+(g.free?' free':'');this.unlock();this.root.replaceChildren();g.start();return g}
-  close(sil){if(!this.on)return;const g=this.g;this.on=false;this.full=false;this.g=null;g.stop?.();this.root.hidden=true;this.root.replaceChildren();this.after?.(sil)}
-  again(){const{id,arg}=this;this.res=null;this.g?.stop?.(1);this.g=null;this.on=false;this.open(id,arg)}
+  close(sil){if(!this.on)return;const g=this.g,ag=this.arg?.ag;this.on=false;this.full=false;this.g=null;g.stop?.();if(ag){if(!this.res&&!ag.bitti)ag.yolla('cik',[]);this.gizle=-1}this.root.hidden=true;this.root.replaceChildren();this.after?.(sil)}
+  again(){const{id,arg}=this;if(arg?.ag){this.close(true);this.yine?.(id,arg);return}this.res=null;this.g?.stop?.(1);this.g=null;this.on=false;this.open(id,arg)}
   step(dt){if(this.on&&!this.res)this.g.step?.(dt)}
   /** true dönerse tuş oyuna gitti */
   key(e,down){if(!this.on)return false;const c=e.code;if(c==='KeyN')return false;if(down&&!e.repeat){if(c==='Escape'){this.close();return true}if(this.res){if(c==='KeyE'||c==='Enter')this.again();else if(c==='KeyF')this.close();return true}}if(!this.res&&!(e.repeat&&down))this.g.key?.(c,down);return true}

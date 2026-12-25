@@ -2,7 +2,7 @@
 import {A} from '../world/people.js';import {AMP} from '../world/ground.js';
 /** h: {oyun(ad,veri), gorev(ad), mesgul()} */
 export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=id=>w.rooms.rooms.find(r=>r.id===id),gor=(x,y)=>w.ground.surface(x,-y,0,{}).y,ic=(R,u,v)=>R.doors[0].e.at(R.doors[0].t+u,v);
-  for(const g of M.goals||[]){const d=g.hw>3?10:6.5,x=g.c[0]-Math.cos(g.a)*d,y=g.c[1]-Math.sin(g.a)*d;acts.add({x,y,r:4.5,t:'penaltı at',ok:bos,fn:()=>h.oyun('penalti',{...g,h:gor(x,y)})})}
+  w.kale=i=>{const g=M.goals[i];return g&&{...g,gi:i,h:gor(g.c[0]-Math.cos(g.a)*3,g.c[1]-Math.sin(g.a)*3)}};for(const[gi,g]of(M.goals||[]).entries()){const d=g.hw>3?10:6.5,x=g.c[0]-Math.cos(g.a)*d,y=g.c[1]-Math.sin(g.a)*d;acts.add({x,y,r:4.5,t:'penaltı at',ok:bos,fn:()=>h.oyun('penalti',{...g,gi,h:gor(x,y)})})}
   const ek=(id,u,v,r,t,fn,o={})=>{const R=oda(id),p=ic(R,u,v);acts.add({x:p[0],y:p[1],...(v>0?{h:R.y}:{}),r,t,ok:bos,fn,...o})};
   const nok=(id,k,r,t,fn)=>{const R=oda(id),p=R[k];acts.add({x:p[0],y:p[1],h:R.y,r,t,ok:bos,fn})};
   nok('ic','kayit',2.4,'SuCourse\'u aç, ders kaydına gir',()=>h.oyun('kayit'));

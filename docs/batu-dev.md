@@ -202,10 +202,12 @@ Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma
 - `src/game/kol.js`: çarpma, çim ve kayma titreşimi; yön tuşu ya da sol çubukla menü gezintisi (A seç, B geri). X etkileşim, Y kamera, LB bin ve in, RB radyo, Back harita, Start duraklat.
 
 ### Dünya
-- `src/world/hava.js`: açık, yağmur, değişken. Yol yavaşça ıslanır ve parlar, tutuş en çok %20 azalır (`HAVA.mu`); yapay zekâ buna göre yavaşlar.
-- `src/game/zaman.js`: "Aksın" seçilirse gezintide gündüz, akşam, gece ve sabah birbirini izler (tur yaklaşık 11 dakika). Gök kısa bir kararmayla değişir, güneş sürekli hareket etmez.
+- `src/world/hava.js`: açık, yağmur, ara sıra. Yol yavaşça ıslanır ve parlar, tutuş en çok %20 azalır (`HAVA.mu`); yapay zekâ buna göre yavaşlar.
+- `src/saat.js` (hesap) ve `src/game/zaman.js`: gezintide saat işler ve sol üstte yazar. Şafak 05.30, gündüz 07.30, akşam 18.30, gece 20.30. Işık saatle azalıp çoğalır, gök evre değişirken kısa bir kararmayla değişir; güneş gökte kaymaz. "Oyun saati"nde (varsayılan) bir gün 24 dakikadır, "Gerçek saat" bilgisayarın saatini kullanır, "Sabit" akışı kapatır. Süreli tur ve yarışta gök sabittir.
+- Yağmur varsayılan olarak "Ara sıra": her 24 dakikada bir, 80-150 saniye (sürenin yaklaşık %8'i), yalnız gezintide. Zamanı bilgisayar saatinden hesaplandığı için aynı anda oynayan herkese birlikte yağar.
+- `src/world/fman.js`: **FMAN üst kat**, gizli yer. FMAN 1099 girişinin solundaki "bakımda" yazan asansörle çıkılır. Kapısız oda: `R.doors` boştur, `e` ve `t` odanın kendisindedir. `PLACES` altıncı alanı (oda kimliği) doluysa yer yalnız o odanın içindeyken bulunur.
 - `src/game/trafik.js`: gezintide 5 ya da 9 araç daha (telefonda 2 ya da 4).
-- Wi‑Fi'da trafik yoktur ve ıslak yol tutuşu değiştirmez; hava ve zaman her oyuncunun kendi ayarıdır.
+- Wi‑Fi'da trafik yoktur ve ıslak yol tutuşu değiştirmez; hava ve zaman ayarı her oyuncunun kendisindedir, ama aynı ayardakiler aynı saati ve aynı yağmuru görür.
 
 ### Ölçüm (Intel Iris Xe, "Dengeli", 1440x810)
 | | Önce | Şimdi |

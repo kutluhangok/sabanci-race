@@ -7,6 +7,7 @@ import {promisify} from 'node:util';
 import {STEPS,karar} from '../src/dynres.js';
 import {AY,kod,tusVer,tusSifirla,tusYaz} from '../src/ayar.js';
 import {ac,kisa,sikistir} from '../src/skor.js';
+import {EVRE,evre,isik,kalan,nadir,yazi} from '../src/saat.js';
 import {ROTA,ekle,kisa as kisaS,temiz} from './skor.mjs';
 const run=promisify(execFile),root=new URL('..',import.meta.url),bad=[];
 const ok=(c,ad,ne)=>{console.log((c?'  tamam  ':'  HATA   ')+ad+': '+ne);if(!c)bad.push(ad)};
@@ -39,6 +40,12 @@ console.log('Skor tablosu ve ayarlar');
   for(let i=0;i<60;i++)ekle(L,g({k:'c'.repeat(20)+String(i).padStart(4,'0'),t:t0+10+i,h:'AAAA'}),'g');ok(L.length===50&&L.filter(e=>e.h).length<=10&&!L.some(e=>e.k.length!==16),'tablo boyu',L.length+' kayıt, anahtarlar özet olarak');
   const p=[];for(let i=0;i<801;i++)p.push(i*.9-350,2,300-i*.4,3+i*.01,.03,-.02,0);const q=ac(sikistir(p));let m=0;for(let i=0;i<q.length;i++){let d=q[i]-p[i];if(i%7===3)d=Math.atan2(Math.sin(d),Math.cos(d));m=Math.max(m,Math.abs(d))}ok(q.length===5600&&m<.06,'hayalet',`en çok ${m.toFixed(3)} sapma`);
   tusVer('KeyE','KeyX');const a=kod('KeyX')==='KeyE'&&kod('KeyE')===''&&tusYaz('E: bin')==='X: bin';tusVer('KeyF','KeyX');const b=kod('KeyX')==='KeyF'&&kod('KeyF')==='KeyE',c=!tusVer('KeyE','Escape');tusSifirla();ok(a&&b&&c&&kod('KeyE')==='KeyE'&&!Object.keys(AY.tus).length,'tuş atama','değişir, yer değiştirir, sıfırlanır')}
+
+console.log('Saat ve yağmur');
+{const g=s=>EVRE[evre(s)][1];ok(g(12)==='day'&&g(19)==='sunset'&&g(0)==='night'&&g(5.4)==='night'&&g(6)==='sunset'&&g(23.99)==='night','gökler','gündüz, akşam, gece, sabah');
+  let alt=9,ust=0;for(let s=0;s<24;s+=.01){const v=isik(s);alt=Math.min(alt,v);ust=Math.max(ust,v)}ok(alt>=.5-1e-9&&ust<=1&&isik(12)===1&&isik(20.4)<isik(18.6)&&isik(7.4)>isik(5.6),'gün ışığı',`${alt.toFixed(2)}-${ust.toFixed(2)}, akşam kararır, sabah açılır`);
+  ok(yazi(9.5)==='09:30'&&yazi(23.999)==='23:59'&&yazi(24)==='00:00'&&Math.abs(kalan(21)-8.5)<1e-9,'saat yazısı','09:30, 23:59, 00:00');
+  let y=0,bas=0,on=0;const N=1440*200;for(let t=0;t<N;t++){const v=nadir(1.76e9+t)>0?1:0;y+=v;if(v&&!on)bas++;on=v}ok(y/N>.05&&y/N<.12&&bas>=199&&bas<=201,'seyrek yağmur',`sürenin %${(100*y/N).toFixed(1)}'i, 200 oyun gününde ${bas} kez`)}
 
 console.log('Akıllı çözünürlük');
 // yapay ekran kartları: sabit yük + piksel yükü (ms, tam boyda); 60 sn oynanınca nerede durur, kaç kez değişir

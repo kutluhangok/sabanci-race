@@ -4,7 +4,7 @@ import {U,patch,Geo,rng,canvasTex,lerp,clamp,inPoly} from '../core.js';
 import {prism,taper,Signs} from './landmarks.js';
 import {clean,convex} from './buildings.js';
 import {A,FL as PF} from './people.js';
-import {planVenues,buildVenues} from './venues.js';import {planFens,buildFens} from './fens.js';
+import {planVenues,buildVenues} from './venues.js';import {planFens,buildFens} from './fens.js';import {planFman,buildFman} from './fman.js';
 const TAU=6.2832;
 // iç malzeme katmanları (renk.a)
 export const K={PAINT:0,WOOD:1,TILE:2,CARPET:3,BRICK:4,BOOK:5,PANEL:6,FAB:7,METAL:8,LAMP:9,CEIL:10,STRIPE:11,DIA:12,RUB:13,SUBT:14};
@@ -103,7 +103,7 @@ export function planRooms(m,G){
   // B2 yurdu: kuzeybatı ucundan girilen ilk kat
   {const P=clean(m.buildings.find(b=>b.s==='dorm'&&b.o.some(p=>Math.hypot(p[0]-130.4,p[1]-124.2)<3)).o),e=nearEdge(P,135,129.4),R={name:'B2 Yurdu',H:2.75,shop:1};const hs=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...hs),mx=Math.max(...hs);door(R,e,e.l/2,2.2,2.4,{main:1,ramp:5});R.y=Math.min(R.y+.75,mn+(mx-mn)*.6-.2-3.05+.06);R.front=[[e,e.l/2-1.5,e.l/2+1.5]];R.P=[e.at(.3,.3),e.at(e.l-.3,.3),e.at(e.l-.3,26.6),e.at(.3,26.6)];cut(R,e,e.l/2-1.5,e.l/2+1.5,2.65,-1.2);R.e=e;fin('b2',R)}
   planFens(m,{door,cut,fin,nearEdge});
-  planVenues(m,G,{door,cut,fin,edge,nearEdge,inset,rooms});
+  planVenues(m,G,{door,cut,fin,edge,nearEdge,inset,rooms});planFman(m,G,{cut,fin,nearEdge});
   G.setZones(Z);
   // engel çizgilerinde kapı boşlukları
   const segs=S=>S.flatMap(([a,b,c,d])=>{let L=[[0,1]];const cu=rooms.dine.solid?[{P:[[90,-10.4],[106,-10.4],[106,-5],[90,-5]]}]:[];for(const R of Object.values(rooms))for(const q of R.doors){const h=q.w/2-.05;cu.push({P:[q.e.at(q.t-h,-1.3),q.e.at(q.t+h,-1.3),q.e.at(q.t+h,1.6),q.e.at(q.t-h,1.6)]})}
@@ -408,7 +408,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     S.done();E.sounds.push({x:f.at(0,36)[0],y:f.at(0,36)[1],k:null,n:14})}
 
   // ================================================================ KÜÇÜK MEKÂNLAR
-  const shop=(id,o)=>{const R=rooms[id],S=new RB(E,R),d=R.doors[0],e=d.e;R.D=46;R.rot=e.ang;const f=S.fr(...e.at(d.t,0),e.ang);S.shell({wall:o.wall||CREAM,win:o.win});S.slab(o.fp?.(f)||R.P,0,o.floor||WOOD,true);S.slab(R.P,R.H,o.ceil||[.93,.92,.90,10],false,o.holes?.(f)||[]);S.front(o.front||{});o.fill(S,f,R,d);S.done();E.sounds.push({x:f.at(0,3)[0],y:f.at(0,3)[1],k:null,n:o.n||12});return S};
+  const shop=(id,o)=>{const R=rooms[id],S=new RB(E,R),d=R.doors[0]||R,e=d.e;/* kapısız oda (asansörlü kat): e ve t odanın kendisinde */R.D=46;R.rot=e.ang;const f=S.fr(...e.at(d.t,0),e.ang);S.shell({wall:o.wall||CREAM,win:o.win});S.slab(o.fp?.(f)||R.P,0,o.floor||WOOD,true);S.slab(R.P,R.H,o.ceil||[.93,.92,.90,10],false,o.holes?.(f)||[]);S.front(o.front||{});o.fill(S,f,R,d);S.done();E.sounds.push({x:f.at(0,3)[0],y:f.at(0,3)[1],k:null,n:o.n||12});return S};
   const gsign=(S,d,t,z,w,h,o,t2=d.t,v=-.36)=>{const p=d.e.at(t2,v);E.signs.add(t,[p[0],S.R.y+z,p[1]],d.n,w,h,o)};
   /** iki yüzlü iç duvar; gaps: [t0,t1] kapı aralıkları */
   const iwall=(S,f,p,q,H,c,gaps=[],hd=2.4,z=0)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),at=t=>[lerp(p[0],q[0],t/l),lerp(p[1],q[1],t/l)],y={y0:f.h+z-.4,y1:f.h+z+H};let x=0;const n=[(q[1]-p[1])/l*.05,-(q[0]-p[0])/l*.05],o=(t,s)=>{const a=at(t);return[a[0]+n[0]*s,a[1]+n[1]*s]};for(const[a,b]of[...gaps,[l,l]]){if(a>x+.01){f.quad(S.w,o(x,1),o(a,1),z,z+H,c);f.quad(S.w,o(a,-1),o(x,-1),z,z+H,c);f.wall(at(x),at(a),y)}if(b>a){f.quad(S.w,o(a,1),o(b,1),z+hd,z+H,c);f.quad(S.w,o(b,-1),o(a,-1),z+hd,z+H,c);const ra=Math.atan2(q[1]-p[1],q[0]-p[0]);for(const t of[a,b]){const k=at(t);f.box(k[0],z+hd/2,k[1],.07,hd,.16,[.55,.56,.57,8],ra)}const k=at((a+b)/2);f.box(k[0],z+hd+.03,k[1],b-a,.07,.16,[.55,.56,.57,8],ra)}x=b}};
@@ -542,6 +542,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     gsign(S,d,'SUSAM',5.4,4.2,1.0,{fg:'#1b1b1d',em:.35});f.sign('SERGİ: KAMPÜSTEN İZLER',-8.2,5.2,3.2,1,0,3.6,.4,{fg:'#1b1b1d'})}});}
 
   buildVenues(E,rooms,{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
+  buildFman(E,rooms,{shop,sofa,plant,art,buy,espresso,chair,OAK,STEEL,BLK,WHT,pick});
   buildFens(E,rooms,{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
 
   // B2 yurdu: krem koridor, turuncu kayın kapılar, yüksek yataklı odalar

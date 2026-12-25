@@ -24,7 +24,7 @@ import * as THREE from 'three';
 export const Q=new URLSearchParams(location.search),DEV=Q.has('dev');
 export const store={get(k,d){try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}}};
 ayarYukle(store);export const skor=new Skor(store);
-export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:0,hava:0,trafik:1,cam:0,laps:3,route:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4}$/.test(location.hash))opt.mode='net';
+export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,cam:0,laps:3,route:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4}$/.test(location.hash))opt.mode='net';
 export const QUAL=[{px:.85,mp:.7,grass:.3,sm:1024,far:40,q:.7,cube:0,ms:2},{px:1.1,mp:1.25,grass:.7,sm:1536,far:60,q:.8,cube:3,ms:2},{px:1.6,mp:2.1,grass:1,sm:2048,far:120,q:1.1,cube:1,ms:4}];
 // telefon: gölge yalnız araç ve insanlar için, yansıma küpü yok, mx en çok kaç piksel çizileceği
 if(PHONE)QUAL.splice(0,3,{px:1.15,grass:.09,sm:512,far:24,q:.34,cube:0,ms:2,mx:5e5},{px:1.5,grass:.17,sm:1024,far:34,q:.42,cube:0,ms:2,mx:8e5},{px:2,grass:.30,sm:1024,far:46,q:.6,cube:0,ms:4,mx:13e5});

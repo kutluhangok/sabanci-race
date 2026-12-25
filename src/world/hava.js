@@ -4,13 +4,14 @@ import * as THREE from 'three';
 import {U,clamp,lerp} from '../core.js';
 import {PHONE} from '../device.js';
 import {HAVA} from '../car/physics.js';
-export const HAVALAR=[[0,'Açık'],[1,'Yağmur'],[2,'Değişken']];
+import {nadir} from '../saat.js';
+export const HAVALAR=[[0,'Açık'],[1,'Yağmur'],[2,'Ara sıra']];
 export const TUTUS=.80; // tam ıslak yolda tutuş
 /** bulutun ve yağmur pusunun rengi, göğe göre */
 const GRI={day:[.43,.47,.51],sunset:[.36,.31,.30],night:[.020,.024,.034]};
 const KUTU=26,HIZ=13;
 export class Hava{
-  constructor(scene,sky){this.scene=scene;this.sky=sky;this.r=0;this.hedef=0;this.islak=0;this.isik=1;this.kip=0;this.t=0;this.gri=new THREE.Color();
+  constructor(scene,sky){this.scene=scene;this.sky=sky;this.r=0;this.hedef=0;this.islak=0;this.isik=1;this.kip=0;this.gri=new THREE.Color();
     const n=this.n=PHONE?420:1500,P=new Float32Array(n*12),K=new Float32Array(n*8),I=new Uint16Array(n*6);
     for(let i=0;i<n;i++){const x=Math.random()*KUTU,y=Math.random()*KUTU,z=Math.random()*KUTU;for(let j=0;j<4;j++){P.set([x,y,z],(i*4+j)*3);K[(i*4+j)*2]=j%2?1:-1;K[(i*4+j)*2+1]=j>1?1:0}const a=i*4;I.set([a,a+1,a+2,a+1,a+3,a+2],i*6)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('k',new THREE.BufferAttribute(K,2));g.setIndex(new THREE.BufferAttribute(I,1));
@@ -28,11 +29,11 @@ export class Hava{
         gl_FragColor=vec4(renk*mix(1.,.66+.62*n,smoothstep(0.,.25,e.y)),r*.97);}`}));
     this.kubbe.renderOrder=-10;
     for(const m of[this.damla,this.kubbe]){m.frustumCulled=false;m.visible=false;m.userData.dyn=1;m.castShadow=false;scene.add(m)}}
-  /** kip: 0 açık, 1 yağmur, 2 değişken. aninda: menüde ya da yüklemede beklemeden geç */
-  ayarla(kip,aninda){if(kip!==this.kip||aninda){this.kip=kip;this.hedef=kip===1?1:0;this.t=kip===2?50+Math.random()*60:0}if(aninda){this.r=this.hedef;this.islak=this.hedef}}
-  /** k: {cam, vx, vz: kameranın hızı, ic: kapalı yerde mi, fizik: ıslak yol tutuşu değiştirsin mi} */
-  adim(dt,{cam,vx=0,vz=0,ic=false,fizik=true}){
-    if(this.kip===2&&(this.t-=dt)<0){this.hedef=this.hedef?0:.55+.45*Math.random();this.t=this.hedef?70+Math.random()*70:110+Math.random()*120}
+  /** kip: 0 açık, 1 yağmur, 2 ara sıra (yalnız gezintide yağar). aninda: menüde ya da yüklemede beklemeden geç */
+  ayarla(kip,aninda){this.kip=kip;this.hedef=kip===1?1:0;if(aninda){this.r=this.hedef;this.islak=this.hedef}}
+  /** k: {cam, vx, vz: kameranın hızı, ic: kapalı yerde mi, fizik: ıslak yol tutuşu değiştirsin mi, gez: gezinti mi} */
+  adim(dt,{cam,vx=0,vz=0,ic=false,fizik=true,gez=false}){
+    if(this.kip===2)this.hedef=gez?nadir(Date.now()/1000):0;
     this.r+=clamp(this.hedef-this.r,-dt/9,dt/7);this.islak+=clamp((this.r>.05?1:0)-this.islak,-dt/45,dt*this.r/14);
     const r=this.r,v=r>.01;U.uWet.value=this.islak;HAVA.mu=fizik?lerp(1,TUTUS,this.islak):1;
     this.damla.visible=v&&!ic;this.kubbe.visible=v;

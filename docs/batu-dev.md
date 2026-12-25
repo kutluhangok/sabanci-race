@@ -484,19 +484,6 @@ Yazılımsal çizimde kare süresi aynı kaldı (9 ölçümün ortancası 1396'y
 - **Kare süresi** (1050 Ti, "Dengeli", 6 bakış): birleştirmeden önce 8,1-18,7 ms, sonra 6,0-13,6 ms. Birer oturumda ölçüldü.
 - **Denenmedi:** gerçek telefon, Intel kart, haftanın yarışını bitirip ödül alma, garajda onarım, öbür sahneler, RadyoSU'yu kulakla dinleme.
 
-## Blender kampüs modeli, 1. adım: kaba model (25 Aralık 2026)
-
-Oyundan bağımsız, `map rnd/` altında. Oyunun koduna ve haritasına dokunulmadı.
-
-- **Üretim:** `python prepare.py` (shapely) `data/blockout.json` yazar, `build_blockout.py` Blender içinde sahneyi kurup `sabanci-kampus-blockout.blend` olarak kaydeder. `.blend` ve `data/` depoya girmez, betikler yeniden üretir. `build_blockout.py` içindeki `HERE` yolu bilgisayara göre değiştirilir. Taze OSM dosyası yoksa `data/raw/osm.json` kullanılır.
-- **Koordinat oyunla aynı:** 1 birim 1 m, x doğu, y kuzey, z=0 deniz seviyesinden 130 m yukarıda. Arazi `map.bin` yüksekliğinden 4 m ızgaraya seyreltildi. Yollar ve göller `campus.json`'dan (uyduyla düzeltilmiş), gerisi OSM'den.
-- **İçerik:** kampüste 78, çevrede 52 bina; 494 bin üçgen. Yol, otopark, yaya yolu, merdiven, çim, orman, saha ayrı nesneler. Her binada `osm_id`, `kaynak`, `kat`, `yukseklik_m`, `yukseklik_kaynagi` özellikleri var.
-- **OSM ne kadar tam:** kampüsteki 78 yapının 69'u OSM'de; eksik 9'u (Arıtma Tesisi ve küçük barakalar) uydudan çizildi. Ayak izleri uydudaki çatılarla 1-2 m içinde tutuyor (gözle). Kat sayısı 9, yükseklik 2 binada var; malzeme ve çatı bilgisi hiç yok. Kampüsün yaklaşık 69 hektarı sınıfsız, içinde orman çizilmemiş; orman alanları oyunun kendi verisinden.
-- **OSM'deki yanlış ad:** "Security Center" (339364945) aslında İşletme Merkezi.
-- **Yükseklikler hesap, ölçüm değil:** kat = üniversitenin resmî brüt alan tablosu / ayak izi (43 bina). Bodrum brüt alana dahilse kat fazla çıkar. 33 yapı tahmin, 2'si OSM. Yurt B3 ve B4 iki kat çıktı, oyunda üç; yerinde bakılmalı.
-- **Kontrol:** bina örgüleri kapalı, hacimleri ayak iziyle tutuyor, üstten görüntü uyduyla üst üste kondu.
-- **Sırada:** ortak parçalarla dış cepheler, sonra iç mekânlar (kütüphane, FENS, yemekhane).
-
 ## Hata ekranı ve açılış testi (25 Aralık 2026)
 
 Çıkış noktası: mesaj rozeti yüzünden oyun "Işık hesaplanıyor"da kalmıştı; oyuncu neden olduğunu göremedi, testler de yakalamadı.

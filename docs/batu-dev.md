@@ -331,3 +331,19 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Kapanma:** "İnternete kapat", oyunun sunucusu kapanınca ya da `tools/` değişip Vite yeniden başlayınca link ölür.
 - **Ölçüm (gerçek tünel, iki uç da aynı bilgisayarda):** link 7 sn'de hazır, gidiş-dönüş ortanca 53 ms, %95 171 ms. Konuktan saniyede yaklaşık 17 konum geldi, en uzun ara 125 ms.
 - **Denendi:** telefon görünümünde linkle giriş, birlikte gezinti, kapatınca linkin ölmesi, dışarıdan dosyalara erişilememesi. **Denenmedi:** başka bir evden bağlantı, gerçek telefon, 3-4 kişi.
+- **Davet:** "Daveti kopyala" linki hazır mesajla verir. Link önizlemesi `index.html` içindeki `og:` etiketlerinden gelir, resim yayındaki siteden (`simge-512.png`).
+- **Denenip bırakılan:** linki kısaltmak. is.gd, v.gd ve da.gd `trycloudflare.com` adreslerini kara listede tutuyor, TinyURL de reddetti. Kısa ve sabit link için kendi alan adımız gerekir.
+- **Düzeltilen hata:** link gösterildiğinde adres DNS'e henüz yayılmamış olabiliyordu (üç ölçümde, tünel bağlandıktan 12-13 sn sonra bulundu); erken açan "site bulunamadı" görürdü. `tunel.mjs` artık adres yayılana kadar "hazırlanıyor" gösterir.
+
+## Arabada bakış, araç ekranı ve sohbet
+
+- **Bakış (`src/game/bakis.js`):** arabadayken sağ tuş basılıyken fare kamerayı döndürür, bırakınca yaklaşık 1,5-2 saniyede öne döner. Üç kamerada ve yolcuyken de çalışır. Dokunmatikte ekranın sağında parmak kaydırılır.
+- **Araç ekranı (`#crp`, `src/game/phone.js`):** bilgisayarda arabaya binince sağ altta açılır. Hız, vites ve devir üst şeridinde durur; `.br` öğesi buraya taşınır, inince eski yerine döner. Telefonla aynı uygulamaları kullanır ama `S.map` değişmez, yani sürüş sürer. Kamera uygulaması arabada yok, yarışta yalnız Müzik ve Sohbet var. Ekrandaki düğmeler odak almaz, yoksa Boşluk hem el frenini hem düğmeyi çalıştırırdı.
+  - **Boy:** ilk binişte Büyük mü Küçük mü diye sorulur (`opt.arac`: 0 sorulmadı, 1, 2), sonra Ayarlar'dan değişir. Uygulama açılınca boy değişmez. Tasarım 530×376 ve 420×300, pencereye göre `zoom` ile ölçeklenir.
+  - **X:** ekranı yalnız hız ve devire indirir, tekrar X kaldığı yerden açar; seçim saklanır (`aracKucuk`). Ne yapacağı ekranın üstünde yazar.
+  - **Düzen:** solda etiketli sabit düğmeler (Ana ekran, Harita, Müzik, Mesajlar ya da Sohbet, Tümü). Ana ekranda canlı harita, radyo ve son mesaj. Harita bütün alanı kaplar, yer seçimi ayrı liste.
+- **Harita neden kasıyordu:** açıkken yarım saniyede bir bütün kampüs yeniden çiziliyordu, tek çizim 1050 Ti'li bilgisayarda yaklaşık 12 ms. Hem 2 FPS ilerliyor hem takılıyordu. Şimdi `haritaCiz` çevreyi bir kez saklı tuvale çiziyor, her karede onu kaydırıp döndürüyor, kenara yaklaşınca yeniliyor. Ölçüm (5'er sn sürüş, "Hızlı"): harita açık 14,3 ms ortalama ve en kötü 25 ms, ekran küçükken 15,1 ve 26 ms, yani fark yok. Telefondaki harita da aynı kodu kullanır.
+- **Dokunmatik:** pedallar sağ altta olduğu için sabit ekran yok; telefon düğmesi arabadayken geniş ekranı açar ve araba yavaşlar.
+- **Sohbet (`src/game/sohbet.js`):** Enter yazı kutusunu açar, yazılar sol altta 9 saniye durur. Aynı liste Sohbet uygulamasında (yalnız odadayken görünür). Dokunmatikte üstteki konuşma düğmesi. Sunucuda yeni `yaz` iletisi: 160 harf, 5 saniyede 5 yazı, denetim ve yön karakterleri atılır. Yazılar yalnız `textContent` ile basılır. Kayıt tutulmaz.
+- **Dikkat:** konsoldan `import('/src/game/...')` yapmak geliştirme sunucusunda modülün ikinci kopyasını yükleyebilir ve `net.cb` işlevlerini ezer. Denemeyi ekrandan yap.
+- **Denendi:** iki oyunculu oda, telefon görünümü, yaya, direksiyon kamerası, yarış. **Denenmedi:** gerçek telefon klavyesi, yolcuyken bakış, internet üzerinden sohbet.

@@ -26,7 +26,7 @@ npm install
 npm start
 ```
 
-Oyun `http://localhost:5199` adresinde açılır. Kampüs tarayıcıda kurulduğu için ilk açılış 1-2 dakika sürebilir. Tuşların listesi oyunda Esc'ye basınca çıkar.
+Oyun `http://localhost:5199` adresinde açılır. Kampüs tarayıcıda kurulduğu için ilk açılış yavaş bilgisayarda bir dakikayı bulabilir. Tuşların listesi oyunda Esc'ye basınca çıkar.
 
 ## Yalnız gitmek istemezsen
 

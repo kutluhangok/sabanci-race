@@ -1,0 +1,50 @@
+// Sınav, ders çalışma, mini oyunlar ve süreli işler
+import {U} from '../core.js';
+import {Exam} from '../exam.js';
+import {BPM} from '../music.js';
+import {Balik} from '../oyun/balik.js';
+import {Dans} from '../oyun/dans.js';
+import {Kim,Es} from '../oyun/es.js';
+import {Gorev} from '../oyun/gorev.js';
+import {Kafa} from '../oyun/kafa.js';
+import {Kahve} from '../oyun/kahve.js';
+import {Kayit} from '../oyun/kayit.js';
+import {Kutu} from '../oyun/kutu.js';
+import {mekanlar} from '../oyun/mekan.js';
+import {Oyun,transkript} from '../oyun/oyun.js';
+import {Penalti} from '../oyun/penalti.js';
+import {Proje} from '../oyun/proje.js';
+import {Tepsi} from '../oyun/tepsi.js';
+import {Toren} from '../oyun/toren.js';
+import {Yer} from '../oyun/yer.js';
+import {PLACES} from '../world/landmarks.js';
+import {A as AN} from '../world/people.js';
+import {tc,pause} from './input.js';
+import {unlock,lock,getOut} from './onfoot.js';
+import {gpsTo,gpsStep} from './roam.js';
+import {ui,snd,D,foot,store,lec,kc,S,seen,scene,w,opt,post,who,nav,net,keys,ski,M} from './state.js';
+import * as THREE from 'three';
+
+/** E: yakındaki şeyi kullan */
+export const exam=new Exam(ui,snd,(r,done)=>{if(!done){D.S_ex=0;foot.pl=null;ui.msg('Sınavdan çıktın','Bu sayılmaz',1.8);return}const q=store.get('sinav',{n:0,g:0});q.n++;if(r.ok)q.g++;store.set('sinav',q);oyun.note('sinav',r.s)});
+export function examStart(){if(D.S_ex)return;lec.stop();study(null);for(const k in kc)kc[k]=0;D.S_ex=1;unlock();D.music?.hush(true);exam.start()}
+export function examEnd(){D.S_ex=0;exam.stop();foot.pl=null;D.music?.hush(false);if(foot.on&&S.state==='race'&&!D.paused)lock()}
+// --- mini oyunlar ve süreli işler
+export const oyun=new Oyun({ui,snd,store,gor:n=>seen.has(n),foot,scene,crowd:w.crowd,sinif:w.spots.E.sinif,mz:()=>{if(opt.mode==='free')gpsTo(PLACES.findIndex(p=>p[0]==='Sabancı Odeon'))},unlock:()=>unlock(),cut:()=>{post.first=true;w.forest.last=null},beat:()=>U.uBeat.value,bps:()=>(D.music?.cur?.d.tr?.bpm||BPM)/60,after:()=>{D.MG=0;if(foot.on&&S.state==='race'&&!D.paused)lock()}});
+for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti,balik:Balik,tepsi:Tepsi,kutu:Kutu,yer:Yer,proje:Proje,toren:Toren,kim:Kim}))oyun.add(k,C);
+export const gorev=new Gorev({O:oyun,hay:w.spots.animals,who:()=>who(),at:(x,y)=>w.rooms.at(x,y),rooms:w.rooms.rooms,places:PLACES,nav,foot,car:()=>S.me.p,gps:(n,x,y)=>{if(!n){if(S.gps?.q)S.gps=null;return}S.gps={i:null,n,q:1,R:0,x,y,p:null,t:0};gpsStep(1)}});
+export function mini(id,arg){if(oyun.on&&oyun.id==='kim')oyun.close(true);if(oyun.on||D.S_ex||S.state!=='race'||D.paused||S.pz||S.map)return;const es2=!arg?.ag&&!arg?.bot&&(id==='kafa'||id==='penalti')&&net.play&&net.peers.size;lec.stop();study(null);for(const k in kc)kc[k]=0;for(const k in keys)keys[k]=0;tc?.release();D.MG=1;foot.vx=foot.vz=0;if(es2)es.sor(id,arg);else oyun.open(id,arg)}
+export const es=new Es({net,oyun,mini,kale:i=>w.kale(i),uygun:()=>S.state==='race'&&opt.mode==='free'&&!oyun.on&&!D.S_ex&&!gorev.on&&!S.pz&&!S.map&&!S.pas&&!S.tune&&!ski.on,in:()=>{if(!foot.on)getOut();return foot.on}});net.cb.mg=m=>es.al(m);oyun.yine=(id,arg)=>{const p=net.peers.get(arg.ag.i);D.MG=0;mini(id,{...arg,ag:null,bot:0});if(p&&oyun.id==='kim')oyun.g.cagir(p)};
+export function isle(id){gorev.basla(id)}
+export function karne(v=true){const r=ui.q('#mg');if(!v){r.hidden=true;r.replaceChildren();return}transkript(r,oyun.karne,{seen,kapat:()=>karne(false),git:S.state==='race'&&opt.mode==='free'?n=>{karne(false);pause(false);gpsTo(PLACES.findIndex(p=>p[0]===n))}:null})}
+mekanlar(w,M,{mezun:()=>oyun.karne.mezun,iz:k=>store.set(k,1),oyun:mini,gorev:isle,mesgul:()=>!!gorev.on||oyun.on,hiz:()=>S.me.p.speed});
+for(const[n,d]of[['keydown',true],['keyup',false]])addEventListener(n,e=>{if(!oyun.on||D.paused||S.pz)return;if(oyun.key(e,d)&&d){e.preventDefault();e.stopImmediatePropagation()}},true);
+/** sınavdayken bütün tuşlar kağıda gider */
+addEventListener('keydown',e=>{if(!D.S_ex||D.paused)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const k=/^[a-dA-D]$/.test(e.key)?e.key.toUpperCase():/^Key[A-D]$/.test(e.code)&&!/^[a-z]$/i.test(e.key)?e.code[3]:null;if(exam.fin){if(e.code==='KeyE'||e.code==='Enter')exam.start();else if(e.code==='Escape'||e.code==='KeyF')examEnd();return}if(e.code==='Escape'){examEnd();return}if(k)exam.key(k);else if(/^Key|^Digit/.test(e.code)&&exam.k?.trap)exam.key(k||'X')},true);
+
+// --- Bilgi Merkezi'nde ders çalışma
+const SUBJ=[['MATH 101','Limit sorularını'],['NS 101','Laboratuvar raporunu'],['CS 201','Bağlı listeleri'],['SPS 101','Okuma parçasını'],['PHYS 113','Hareket denklemlerini'],['IF 100','Python döngülerini'],['ECON 201','Arz talep grafiğini']],STEPS=['açtın.','ilk kez okudun, kahve iyi gelirdi.','yarıladın. Telefonu ters çevirmen iyi fikirdi.','çözmeye başladın.','bitirdin, bir sonrakine geçtin.','anlatacak kadar öğrendin.'];
+let kit=null;
+export function study(q,say){const s=S.study;if(!q){if(!s)return;S.study=null;if(kit)kit.visible=false;ui.say(null);if(foot.pl)foot.pl=null;const T=Math.round((store.get('calisma',0)+s.t));store.set('calisma',T);if(say||s.t>4)ui.msg('Çalışma bitti',T<60?`${T} saniye`:`Toplam ${Math.floor(T/60)} dk ${T%60} sn çalıştın`,2.4);return}
+  lec.stop();if(!kit){kit=new THREE.Mesh(w.spots.kit,q.R.loose.me.ch.me.material);kit.castShadow=true;kit.userData.dyn=1;scene.add(kit)}const c=Math.cos(q.a),d=Math.sin(q.a);kit.position.set(q.x+c*.60,q.h+.765,-(q.y+d*.60));kit.rotation.y=q.a;kit.visible=true;foot.x=q.x;foot.z=-q.y;foot.yaw=-q.a;foot.pitch=.42;foot.play(AN.SIT,36000,-q.a);foot.y=q.h;foot.put();S.study={t:0,s:SUBJ[Math.random()*SUBJ.length|0],n:-1}}
+export function studyStep(dt){const s=S.study;if(!s)return;if(!foot.on||foot.pl?.an!==AN.SIT){study(null);return}s.t+=dt;const n=Math.floor(s.t/11),sec=Math.floor(s.t);if(sec!==s.sec){s.sec=sec;ui.say(`${s.s[0]} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,s.s[1]+' '+STEPS[n%STEPS.length])}if(n!==s.n){if(s.n>=0&&n%STEPS.length===0){s.s=SUBJ[Math.random()*SUBJ.length|0];snd.beep(740,.1)}s.n=n}}

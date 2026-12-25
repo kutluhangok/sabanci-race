@@ -1,0 +1,12 @@
+/* Karakter ekranı */
+#kar{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding:18px clamp(12px,3vw,46px)}
+#kar .panel{width:min(390px,92vw);max-height:100%;display:flex;flex-direction:column;padding:20px 22px}
+#kar h2{margin:0 0 2px;font-size:28px}#kar label{margin:11px 0 5px}
+#kar .ic{overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;min-height:0;padding:3px;margin:0 -3px}
+#kar .seg button{padding:9px 4px;font-size:15px}#kar .sws{padding:3px 2px;background:none}#kar .sws button{width:32px;height:32px}
+#kar input{width:100%;font:600 18px/1 var(--f);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:7px;padding:10px 12px;user-select:text;-webkit-user-select:text}#kar input:focus{outline:3px solid #8fc0ff;outline-offset:1px}
+#kar .aks{display:grid;grid-template-columns:1fr 1fr;gap:6px}#kar .aks button{padding:10px 6px;font-size:15px}#kar .aks .on{background:var(--ink);color:#101316}
+#kar .row{display:flex;gap:8px;margin-top:12px}#kar .row button{flex:1;padding:11px;font-size:16px}#kar .go{margin-top:8px;padding:13px;font-size:18px}
+#kar .don{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:10px;font-size:15px;text-shadow:0 1px 4px #000}#kar .don button{font-size:24px;padding:7px 16px 11px;background:var(--panel)}
+#krE{width:100%;margin-top:12px}
+.tel #kar{padding:var(--t) var(--r) var(--b) var(--l)}.tel #kar .panel{width:min(370px,50vw);padding:12px 15px}.tel #kar h2{font-size:21px}.tel #kar .ic{-webkit-overflow-scrolling:touch;touch-action:pan-y}.tel #kar .sws button{width:38px;height:38px}.tel #kar .seg button{padding:12px 3px;font-size:14px}.tel #kar .don{left:var(--l);bottom:var(--b)}.tel #kar .don button{padding:11px 20px 15px}

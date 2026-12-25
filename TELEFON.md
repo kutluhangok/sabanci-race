@@ -38,7 +38,7 @@ Dikey ekranda oyun durur ve telefonu yan çevirmeni ister.
 
 ## Küçük dosyalar
 
-Telefon 100 MB yerine yaklaşık 6 MB indirir. Dosyalar `public/m/` içindedir ve asıllarından üretilir. Harita, doku ya da yol verisi değişirse yeniden çalıştır:
+Telefon 100 MB yerine yaklaşık 6 MB indirir. Dosyalar `public/m/` içindedir ve asıllarından üretilir. Sıkıştırılmış haritayı ve hazır rotaları masaüstü de kullanır, "Hızlı" kalite küçük dokuları ve gökyüzünü de. Bu yüzden harita, doku ya da yol verisi değişince **mutlaka** yeniden çalıştır, yoksa oyun eski haritayı açar:
 
 ```bash
 python3 tools/build-mobile.py
@@ -48,12 +48,12 @@ python3 tools/build-mobile.py
 node tools/build-routes.mjs
 ```
 
-İlki dokuları, gökyüzünü ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi uzun yarış rotalarını hazırlar; unutulursa telefon rotaları kendisi hesaplar, açılış uzar.
+İlki dokuları, gökyüzünü ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi uzun yarış rotalarını hazırlar; unutulursa oyun rotaları kendisi hesaplar, açılış uzar.
 
 ## Bilinmesi gerekenler
 
 - **Bellek:** Dokular görünen yere yaklaşınca yüklenir, ekran kartına geçince tarayıcı belleğinden silinir. Uzaktaki parçalar çizilmez (`src/lite.js`).
-- **Hız:** Kare hızı düşerse önce çözünürlük, sonra çim ve uzak ayrıntı azalır (`adapt`, `src/main.js`).
+- **Hız:** Kare hızı düşerse önce çözünürlük, sonra çim ve uzak ayrıntı azalır (`adapt`, `src/game/quality.js`).
 - **Safari ve http:** Yeni Safari, `http://` sayfalarında JavaScript hızlandırıcısını kapatır. Wi‑Fi odası http olduğu için iPhone'da ilk açılış internetteki sürümden uzun sürer. Yüklemeye ağır döngü eklerken bunu düşün.
 - **Ses:** iPhone yalnız dokunuşla açılmış ses öğelerini çalar. Radyo ve mekânlar dört öğelik ortak bir havuz kullanır (`blessAudio`, `src/music.js`).
 - **Tam ekran:** Android'de oyun başlarken açılır. iPhone Safari buna izin vermez, Ana Ekrana Ekle yolu bunun içindir.

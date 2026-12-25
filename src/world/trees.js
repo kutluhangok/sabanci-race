@@ -7,13 +7,14 @@ import {PHONE} from '../device.js';
 const V3=THREE.Vector3;
 // tür: yaprak dokusu, boy, taç şekli
 const KINDS={
-  broad:{t:'f_broad',bark:'leaf',h:8.5,trunk:2.3,r:3.3,cy:.62,ry:3.1,n:[230,60],s:[1.75,3.1],col:[.95,1,.9]},
-  light:{t:'f_light',bark:'leaf',h:7,trunk:1.9,r:2.7,cy:.62,ry:2.6,n:[190,50],s:[1.55,2.8],col:[1.1,1.08,.85]},
-  blossom:{t:'f_blossom',bark:'leaf',h:5,trunk:1.4,r:2.3,cy:.64,ry:1.7,n:[150,42],s:[1.35,2.3],col:[1,1,1]},
-  pine:{t:'f_pine',bark:'pine_trunk_a',h:12.5,trunk:5.2,r:2.7,cy:.72,ry:3.7,n:[170,46],s:[2.0,3.5],col:[.72,.82,.72]},
-  bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34],s:[.95,1.6],col:[.62,.78,.55]},
-  fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60],s:[1.7,2.8],col:[.62,.76,.72]},
+  broad:{t:'f_broad',bark:'leaf',h:8.5,trunk:2.3,r:3.3,cy:.62,ry:3.1,n:[230,60,26],s:[1.75,3.1,3.7],col:[.95,1,.9]},
+  light:{t:'f_light',bark:'leaf',h:7,trunk:1.9,r:2.7,cy:.62,ry:2.6,n:[190,50,24],s:[1.55,2.8,3.3],col:[1.1,1.08,.85]},
+  blossom:{t:'f_blossom',bark:'leaf',h:5,trunk:1.4,r:2.3,cy:.64,ry:1.7,n:[150,42,22],s:[1.35,2.3,2.7],col:[1,1,1]},
+  pine:{t:'f_pine',bark:'pine_trunk_a',h:12.5,trunk:5.2,r:2.7,cy:.72,ry:3.7,n:[170,46,24],s:[2.0,3.5,4.0],col:[.72,.82,.72]},
+  bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34,18],s:[.95,1.6,1.9],col:[.62,.78,.55]},
+  fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60,34],s:[1.7,2.8,3.3],col:[.62,.76,.72]},
 };
+const OCT=[[.2,0],[.8,0],[1,.2],[1,.76],[.76,1],[.24,1],[0,.76],[0,.2]],CORE=.5; // CORE: iç tacın yarıçapa oranı
 function makeTree(K,lod,seed){
   const r=rng(seed),bark=new Geo,leaf=new Geo;
   const tube=(a,b,ra,rb,seg)=>{const d=new V3().subVectors(b,a),l=d.length();d.normalize();const x=new V3(Math.abs(d.y)>.9?1:0,Math.abs(d.y)>.9?0:1,0).cross(d).normalize(),z=new V3().crossVectors(d,x),k=bark.count;
@@ -25,27 +26,36 @@ function makeTree(K,lod,seed){
   const c=new V3(0,K.cone?H*.5:H*K.cy,0),card=(p,dir,size,shade,face)=>{
     // dal kartı: dir yönünde uzanan dörtgen; normaller tacın merkezinden dışarı bakar
     const up=dir.clone().normalize(),any=face||new V3(r()-.5,r()-.5,r()-.5).normalize(),x=new V3().crossVectors(up,any).normalize().multiplyScalar(size*.5),u=up.multiplyScalar(size),k=leaf.count;
-    const o=p.clone().addScaledVector(u,-.35);const cs=[[0,0],[1,0],[1,1],[0,1]];
+    const o=p.clone().addScaledVector(u,-.35),cs=lod?[[0,0],[1,0],[1,1],[0,1]]:OCT; // yakında köşeler kesik: boş piksel az, kart kenarı belli olmaz
     for(const[a,b]of cs){const q=o.clone().addScaledVector(x,a*2-1).addScaledVector(u,b);const n=K.cone?new V3(q.x,.55+(H*.2)*.1,q.z).normalize():q.clone().sub(c).multiply(new V3(1,.9,1)).normalize();n.y+=.25;n.normalize();leaf.vert(q.x,q.y,q.z,n.x,n.y,n.z,a,b,[shade*K.col[0],shade*K.col[1],shade*K.col[2],b])}
-    leaf.i.push(k,k+1,k+2,k,k+2,k+3)};
+    for(let i=2;i<cs.length;i++)leaf.i.push(k,k+i-1,k+i)};
+  if(lod<2){ // koyu iç taç: önce çizilir, arkasındaki yapraklar hiç boyanmaz
+    const A=lod?7:10,B=lod?4:6,k=leaf.count,q=K.col;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*6.2832,v=b/B,w=1+.13*Math.sin(t*3+b*1.7)+.08*Math.sin(t*5+b);let x,y,z,n;
+      if(K.cone){const R=K.r*.5*(1-v*.97)*w;x=Math.cos(t)*R;z=Math.sin(t)*R;y=K.trunk+(H*.93-K.trunk)*v;n=new V3(Math.cos(t),.4,Math.sin(t)).normalize()}
+      else{const s=Math.sin(v*Math.PI);n=new V3(s*Math.cos(t),-Math.cos(v*Math.PI),s*Math.sin(t));x=n.x*K.r*CORE*w;y=c.y+n.y*K.ry*CORE*w;z=n.z*K.r*CORE*w}
+      const e=.30+.12*v;leaf.vert(x,y,z,n.x,n.y,n.z,a%2?.86:.14,b%2?.9:.22,[e*q[0],e*q[1],e*q[2],0])}
+    for(let b=0;b<B;b++)for(let a=0;a<A;a++){const v=k+b*(A+1)+a;leaf.i.push(v,v+A+1,v+1,v+1,v+A+1,v+A+2)}}
   const n=K.n[lod],s=K.s[lod];
   for(let i=0;i<n;i++){
     if(K.cone){const f=Math.pow(r(),.75),y=K.trunk+(H-K.trunk)*(1-f*.98),R=K.r*(.12+f*.88),a=i*2.4+r(),sh=i%5<3,rr=R*(sh?.35+.35*r():.55+.4*r()),p=new V3(Math.cos(a)*rr,y,Math.sin(a)*rr);if(sh)card(p,new V3(Math.cos(a)*.5+.3*(r()-.5),-.95,Math.sin(a)*.5+.3*(r()-.5)),s*(.5+.6*f),.45+.45*rr/K.r+.12*r(),new V3(Math.cos(a+.5*(r()-.5)),.45,Math.sin(a+.5*(r()-.5))).normalize());else card(p,new V3(Math.cos(a),-.12+.25*r(),Math.sin(a)),s*(.45+.6*f),.55+.5*rr/K.r);continue}
     // kümelenmiş taç: 9 alt küre
     const g=i%9,ga=g*2.4,gy=(g/8)*2-1,gr=Math.sqrt(Math.max(0,1-gy*gy))*.62,cc=new V3(Math.cos(ga)*gr*K.r,gy*.6*K.ry,Math.sin(ga)*gr*K.r).add(c);
     const d=new V3(r()*2-1,r()*2-1,r()*2-1).normalize(),rad=Math.pow(r(),.45)*.52,p=cc.clone().add(new V3(d.x*K.r*rad,d.y*K.ry*rad,d.z*K.r*rad));
-    const out=p.clone().sub(c),e=clamp(Math.hypot(out.x/K.r,out.y/K.ry,out.z/K.r),0,1.1);card(p,out.normalize().addScaledVector(d,.5).add(new V3(0,.25,0)),s*(.75+.5*r()),(.42+.62*e)*(.85+.2*(p.y-c.y)/K.ry));
+    const out=p.clone().sub(c),e=clamp(Math.hypot(out.x/K.r,out.y/K.ry,out.z/K.r),0,1.1),dal=r();if(lod<2&&e<CORE*.9)continue;out.normalize();
+    // üç karttan biri dışa bakar: tacın ortasında boşluk kalmaz
+    const yan=lod<2&&i%3===0?new V3().crossVectors(out,d).normalize().add(new V3(0,.5,0)):null;card(p,yan||out.clone().addScaledVector(d,.5).add(new V3(0,.25,0)),s*(.75+.5*dal),(.42+.62*e)*(.85+.2*(p.y-c.y)/K.ry),yan&&out.clone().addScaledVector(d,.35).normalize());
     if(!lod&&i%9===0&&i<90)tube(mid.clone().lerp(top,.1+.7*r()),cc,th*.35,th*.08,5);
   }
   return{bark:bark.build(),leaf:leaf.build()};
 }
-const leafMat=(map)=>{const m=patch(new THREE.MeshStandardMaterial({map,roughness:1,side:THREE.DoubleSide,alphaTest:.42,vertexColors:false}),{key:'leaf',
+// yapraklar mat: parlama hesabı yok, yüzlerce üst üste kartta fark ediyor
+const leafMat=(map)=>{const m=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.42,vertexColors:false}),{key:'leaf',
   v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec3 vCol; uniform float uTime; varying float vSh;'],
      ['#include <begin_vertex>',`#include <begin_vertex>
       vCol=color.rgb; vec3 ip=vec3(instanceMatrix[3]); float ph=ip.x*.13+ip.z*.17; vCol*=.82+.36*fract(ip.x*7.31+ip.z*3.77);
       float sw=sin(uTime*1.3+ph)*.5+sin(uTime*2.7+ph*2.+position.x)*.3; transformed.xz+=sw*.012*position.y; transformed+=color.a*.035*sin(uTime*4.+position.yzx*3.+ph);`]],
   f:[['#include <common>','#include <common>\nvarying vec3 vCol; uniform vec3 uSunCol;'],
-     ['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vCol*1.55; {vec3 fnn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); float fe=abs(dot(fnn,normalize(vViewPosition))); diffuseColor.a=clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5+.42,0.,1.)*smoothstep(.12,.34,fe);}'],
+     ['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vCol*1.5; diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.85); {vec3 fnn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); float fe=abs(dot(fnn,normalize(vViewPosition))); diffuseColor.a=clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5+.42,0.,1.)*smoothstep(.12,.34,fe);}'],
      ['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'],
      ['#include <lights_fragment_end>',`#include <lights_fragment_end>
       {vec3 sd=normalize((viewMatrix*vec4(uSunDir,0.)).xyz); float tr=pow(max(dot(-geometryViewDir,sd),0.),3.)*1.1+.55; float wrap=.5+.5*dot(normal,-sd);
@@ -105,28 +115,31 @@ export class Forest{
     const map=tex(`textures/${K.t}.webp`,{rep:false}),lm=leafMat(map),bm=patch(new THREE.MeshStandardMaterial({map:tex(`textures/${K.bark}_diff.jpg`),normalMap:tex(`textures/${K.bark}_nor.jpg`,{srgb:false}),roughness:.95}),{key:'bark'}),dm=depthMat(map);
     const L=[];for(let l=0;l<2;l++){const g=makeTree(K,PHONE?1:l,7+l),cap=l?Math.min(list.length,PHONE?220:900):Math.min(list.length,PHONE?60:140),mk=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,cap);me.count=0;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me};
       const a=mk(g.bark,bm),b=mk(g.leaf,lm);b.customDepthMaterial=dm;L.push({a,b,cap,g})}
+    // gölgeyi yaprakların kendisi değil, az kartlı bir taç düşürür; yalnız gölge haritasına çizilir
+    for(const q of L)q.b.castShadow=false;const sh=new THREE.InstancedMesh(makeTree(K,2,8).leaf,lm,L[0].cap+L[1].cap);sh.count=0;sh.n=0;sh.frustumCulled=false;sh.castShadow=true;sh.userData.tree=1;sh.customDepthMaterial=dm;sh.onBeforeShadow=()=>{sh.count=sh.n};sh.onAfterShadow=()=>{sh.count=0};this.scene.add(sh);
     const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};F.b.customDepthMaterial=dm;
-    this.kinds[k]={K,list,L,F,map,lm,bm,dm};
+    this.kinds[k]={K,list,L,F,sh,map,lm,bm,dm};
   }
-  /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer */
+  /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer: her tür dört yandan, 2x2 tek dokuda */
   bakeImpostors(ren){
     const S=PHONE?256:512,scene=new THREE.Scene(),old=ren.getClearColor(new THREE.Color()).clone(),oa=ren.getClearAlpha();
     for(const k in this.kinds){const o=this.kinds[k],K=o.K,h=K.h*1.12,w=Math.max(K.r*2.9,h*.55);
-      const rt=new THREE.WebGLRenderTarget(S,S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:4});
+      const rt=new THREE.WebGLRenderTarget(S*2,S*2,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:4});
       const g=new THREE.Group(),lf=new THREE.ShaderMaterial({uniforms:{t:{value:o.map}},vertexShader:'attribute vec4 color;varying vec2 u;varying vec3 c;void main(){u=uv;c=color.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;varying vec3 c;void main(){vec4 q=texture2D(t,u);if(q.a<.4)discard;gl_FragColor=vec4(q.rgb*c*1.25,1.);}',side:THREE.DoubleSide});
       const t=makeTree(K,0,7);g.add(new THREE.Mesh(t.leaf,lf),new THREE.Mesh(t.bark,new THREE.MeshBasicMaterial({color:0x3a3026})));scene.clear();scene.add(g);
       const cam=new THREE.OrthographicCamera(-w/2,w/2,h,-.0,.1,60);cam.position.set(0,0,30);cam.updateMatrixWorld();
-      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x553344:k==='pine'||k==='fir'?0x0c140a:0x16220a,0);ren.clear();ren.render(scene,cam);ren.setRenderTarget(null);
+      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x9a6a82:k==='pine'||k==='fir'?0x22331c:0x35501a,0);ren.clear();const ac=ren.autoClear;ren.autoClear=false;for(let v=0;v<4;v++){g.rotation.y=v*Math.PI/2;rt.viewport.set(v%2*S,(v>>1)*S,S,S);ren.setRenderTarget(rt);ren.render(scene,cam)}ren.autoClear=ac;rt.viewport.set(0,0,S*2,S*2);ren.setRenderTarget(null);
       const ge=new THREE.PlaneGeometry(w,h);ge.translate(0,h/2,0);
-      const mat=patch(new THREE.MeshStandardMaterial({map:rt.texture,roughness:.9,alphaTest:.35}),{key:'imp',
+      const mat=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.35}),{key:'imp',
         v:[['#include <common>','#include <common>\nvarying float vT;'],
           ['#include <beginnormal_vertex>',`vec3 ipos=(modelMatrix*vec4(vec3(instanceMatrix[3]),1.)).xyz; vec2 tc=normalize(cameraPosition.xz-ipos.xz); if(isOrthographic) tc=normalize(vec2(viewMatrix[0][2],viewMatrix[2][2])+1e-5); vec3 bR=vec3(tc.y,0.,-tc.x); vec3 bF=vec3(tc.x,0.,tc.y);
-            vec3 objectNormal=normalize(bR*(uv.x-.5)*2.2+vec3(0.,(uv.y-.45)*1.4+.25,0.)+bF*.55); vT=.8+.4*fract(ipos.x*7.31+ipos.z*3.77);`],
+            vec3 objectNormal=normalize(bR*(uv.x-.5)*1.5+vec3(0.,(uv.y-.45)*1.4+.3,0.)+bF*.6); vT=.8+.4*fract(ipos.x*7.31+ipos.z*3.77);`],
           ['#include <defaultnormal_vertex>','vec3 transformedNormal=normalize((viewMatrix*vec4(objectNormal,0.)).xyz);'],
-          ['#include <begin_vertex>','vec3 transformed=bR*position.x+vec3(0.,position.y,0.);'],
+          ['#include <begin_vertex>',`vec3 rn=fract(ipos.x*vec3(.371,.713,.129)+ipos.z*vec3(.617,.233,.891)); vec3 transformed=bR*position.x*(.86+.28*rn.z)+vec3(0.,position.y*(.94+.12*rn.y),0.);
+            {vec2 q=uv; if(rn.y>.5)q.x=1.-q.x; float vi=floor(rn.x*4.); vMapUv=(q+vec2(mod(vi,2.),floor(vi*.5)))*.5;}`],
           ['#include <project_vertex>','float isc=length(instanceMatrix[1].xyz); vec4 mvPosition=viewMatrix*vec4(ipos+transformed*isc,1.); gl_Position=projectionMatrix*mvPosition;'],
           ['#include <worldpos_vertex>','vec4 worldPosition=vec4(ipos+transformed*isc,1.);']],
-        f:[['#include <common>','#include <common>\nvarying float vT;'],['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vT*1.2; diffuseColor.a=clamp((diffuseColor.a-.35)/max(fwidth(diffuseColor.a),.0001)+.85,0.,1.);'],
+        f:[['#include <common>','#include <common>\nvarying float vT;'],['#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv,.4); /* bir kademe yumuşak: uzakta keskin durmasın */\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.85)*vT*1.75; diffuseColor.a=clamp((diffuseColor.a-.35)/max(fwidth(diffuseColor.a)*1.6,.0001)+.6,0.,1.);'],
           ['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
       mat.alphaToCoverage=true;const me=new THREE.InstancedMesh(ge,mat,o.list.length);me.count=0;me.frustumCulled=false;me.receiveShadow=true;me.userData.imp=1;this.scene.add(me);o.imp=me;
       // dört yana bölünmüş sabit uzak ağaçlar
@@ -137,7 +150,10 @@ export class Forest{
   mat(it,m=new THREE.Matrix4()){const c=Math.cos(it.a)*it.s,s=Math.sin(it.a)*it.s;m.set(c,0,s,it.x,0,it.s,0,it.y-.05,-s,0,c,it.z,0,0,0,1);return m}
   update(cam,force,q=1){
     if(!force&&!this.dirty&&this.last&&this.yaw===VIEW.yaw&&cam.position.distanceTo(this.last)<4)return;this.dirty=false;this.yaw=VIEW.yaw;(this.last??=new V3).copy(cam.position);const M=new THREE.Matrix4(),cx=cam.position.x,cz=cam.position.z,d0=(34*q)**2,d1=(115*q)**2;
-    for(const k in this.kinds){const o=this.kinds[k],n=[0,0,0];for(const it of o.list){if(it.f||!VIEW.see(it.x,it.z,70))continue;const d=(it.x-cx)**2+(it.z-cz)**2;let l=d<d0?0:d<d1?1:2;while(l<2&&n[l]>=o.L[l].cap)l++;this.mat(it,M);if(l<2){o.L[l].a.setMatrixAt(n[l],M);o.L[l].b.setMatrixAt(n[l],M)}else o.imp?.setMatrixAt(n[2],M);n[l]++}
+    for(const k in this.kinds){const o=this.kinds[k],n=[0,0,0],N=[];let s=0;for(const it of o.list){if(it.f||!VIEW.see(it.x,it.z,70))continue;it.d=(it.x-cx)**2+(it.z-cz)**2;if(it.d<d1)N.push(it);else o.imp?.setMatrixAt(n[2]++,this.mat(it,M))}
+      N.sort((a,b)=>a.d-b.d); // yakındaki önce çizilir, arkada kalan yapraklar boşuna boyanmaz
+      for(const it of N){let l=it.d<d0?0:1;while(l<2&&n[l]>=o.L[l].cap)l++;this.mat(it,M);if(l<2){o.L[l].a.setMatrixAt(n[l],M);o.L[l].b.setMatrixAt(n[l],M);o.sh.setMatrixAt(s++,M)}else o.imp?.setMatrixAt(n[2],M);n[l]++}
+      o.sh.n=s;o.sh.instanceMatrix.needsUpdate=true;
       for(let l=0;l<2;l++)for(const me of[o.L[l].a,o.L[l].b]){me.count=n[l];me.visible=n[l]>0;me.instanceMatrix.needsUpdate=true}
       if(o.imp){o.imp.count=n[2];o.imp.instanceMatrix.needsUpdate=true}}
   }
@@ -170,7 +186,7 @@ export function buildHedges(scene,m,ground){
   scene.userData.hedgeMat=mat;for(const q of tiles(g.build(),90)){const me=new THREE.Mesh(q,mat);me.castShadow=me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}
 }
 
-/** Tek çizimde, kamerayı izleyen çim öbekleri */
+/** Tek çizimde, kamerayı izleyen çim: biçilmiş ve kısa; ormanda ve göl kıyısında uzun. Rengi zeminle aynı formülden gelir (ground.js), bu yüzden bittiği yer belli olmaz */
 export class Grass{
   constructor(scene,ground,count=PHONE?9000:26000){
     const g=new THREE.InstancedBufferGeometry(),q=[];const P=[],Uv=[],I=[],Nn=[];for(let c=0;c<2;c++){const a=c*Math.PI/2+.3,x=Math.cos(a)*.5,z=Math.sin(a)*.5,k=P.length/3;P.push(-x,0,-z,x,0,z,x,.30,z,-x,.30,-z);Uv.push(0,0,1,0,1,1,0,1);Nn.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(k,k+1,k+2,k,k+2,k+3)}
@@ -178,18 +194,23 @@ export class Grass{
     const r=rng(3),o=new Float32Array(count*4);for(let i=0;i<count;i++){o[i*4]=r();o[i*4+1]=r();o[i*4+2]=r();o[i*4+3]=r()}g.setAttribute('aO',new THREE.InstancedBufferAttribute(o,4));g.instanceCount=count;
     const ht=new THREE.DataTexture(ground.H,NX,NZ,THREE.RedFormat,THREE.FloatType);ht.needsUpdate=true;
     // bina içlerinde ve kapı önlerinde çim yok
-    const zm=new Uint8Array(GX*GZ);for(const M of[ground.zm,ground.zb])if(M)for(let i=0;i<zm.length;i++)if(M[i])zm[i]=255;const zt=new THREE.DataTexture(zm,GX,GZ,THREE.RedFormat);zt.unpackAlignment=1;zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.needsUpdate=true;
+    const zm=new Uint8Array(GX*GZ);for(const M of[ground.zm,ground.zb])if(M)for(let i=0;i<zm.length;i++)if(M[i])zm[i]=255;
+    // göl kıyısı: uzun ot kuşağı
+    for(const l of ground.lakes)for(let i=0;i<l.P.length;i++){const a=l.P[i],b=l.P[(i+1)%l.P.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))||1;for(let k=0;k<n;k++){const x=Math.round(a[0]+(b[0]-a[0])*k/n-X0),z=Math.round(a[1]+(b[1]-a[1])*k/n-Z0);for(let v=-2;v<3;v++)for(let u=-2;u<3;u++){const q=(z+v)*GX+x+u;if(u*u+v*v<6&&x+u>=0&&x+u<GX&&z+v>=0&&z+v<GZ&&!zm[q])zm[q]=100}}}
+    const zt=new THREE.DataTexture(zm,GX,GZ,THREE.RedFormat);zt.unpackAlignment=1;zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.needsUpdate=true;
     const map=tex('textures/f_grass.webp',{rep:false});
-    const mat=patch(new THREE.MeshStandardMaterial({map,roughness:.9,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt}},
+    const mat=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt},tG:{value:ground.grassTex}},
       v:[['#include <common>',`#include <common>
-        attribute vec4 aO; uniform sampler2D tH,tS,tNoise,tZ; uniform vec4 uB; uniform vec3 uCam; uniform float uTime; varying vec3 vG;
+        attribute vec4 aO; uniform sampler2D tH,tS,tNoise,tZ,tG; uniform vec4 uB; uniform vec3 uCam; uniform float uTime; varying vec3 vG;
         float hAt(vec2 w){vec2 q=(w-uB.xy)/${CELL.toFixed(2)};ivec2 b=ivec2(floor(q));vec2 f=fract(q);return mix(mix(texelFetch(tH,b,0).r,texelFetch(tH,b+ivec2(1,0),0).r,f.x),mix(texelFetch(tH,b+ivec2(0,1),0).r,texelFetch(tH,b+ivec2(1,1),0).r,f.x),f.y);}`],
-       ['#include <begin_vertex>',`const float R=33.; vec2 w=uCam.xz+(fract(aO.xy-uCam.xz/(2.*R))-.5)*2.*R; w=uCam.xz+mod(aO.xy*2.*R-uCam.xz,2.*R)-R;
-        vec4 sp=texture2D(tS,(w-uB.xy)/uB.zw); float n=texture2D(tNoise,w/31.+.3).r,n1=texture2D(tNoise,w/173.).r; float dd=distance(w,uCam.xz);
-        float sc=step(max(max(sp.r,sp.g),sp.b*1.4),.12)*(1.-smoothstep(R*.55,R*.98,dd))*(.5+.6*aO.z)*(.62+.5*n)*step(texture2D(tZ,(w-uB.xy)/uB.zw).r,.5)*step(w.y,uB.y+uB.w-1.)*step(uB.y,w.y)*step(uB.x,w.x)*step(w.x,uB.x+uB.z-1.);
-        float ca=cos(aO.w*6.28),sa=sin(aO.w*6.28); vec3 p=position*sc; p.xz=mat2(ca,-sa,sa,ca)*p.xz; p.x+=position.y*sc*.5*sin(uTime*2.+w.x*.4+w.y*.3)*.4;
-        vec3 transformed=vec3(w.x+p.x,hAt(w)+p.y-.02,w.y+p.z); vG=mix(vec3(.72,.98,.55),vec3(1.05,1.0,.62),smoothstep(.45,.8,n1*.6+n*.5))*(.75+.5*n)*mix(.6,1.1,uv.y);`]],
-      f:[['#include <common>','#include <common>\nvarying vec3 vG;'],['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vG*1.5;'],['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
+       ['#include <begin_vertex>',`const float R=24.; vec2 w=uCam.xz+(fract(aO.xy-uCam.xz/(2.*R))-.5)*2.*R; w=uCam.xz+mod(aO.xy*2.*R-uCam.xz,2.*R)-R;
+        vec4 sp=texture2D(tS,(w-uB.xy)/uB.zw); float n=texture2D(tNoise,w/31.+.3).r,n1=texture2D(tNoise,w/173.).r; float dd=distance(w,uCam.xz),zn=texture2D(tZ,(w-uB.xy)/uB.zw).r;
+        float wood=smoothstep(.3,.6,sp.b),wild=max(wood*step(.5,n)*step(.55,aO.z),step(.3,zn));
+        float sc=step(max(max(sp.r,sp.g),sp.b*1.4*(1.-wild)),.12)*(1.-smoothstep(R*.5,R*.98,dd))*step(zn,.5)*step(w.y,uB.y+uB.w-1.)*step(uB.y,w.y)*step(uB.x,w.x)*step(w.x,uB.x+uB.z-1.);
+        float ca=cos(aO.w*6.28),sa=sin(aO.w*6.28); float hh=mix(.24+.20*aO.z,.55+.65*aO.z,wild),ww=mix(.42,.6,wild); vec3 p=position*vec3(ww,hh,ww)*sc; p.xz=mat2(ca,-sa,sa,ca)*p.xz; p.x+=position.y*hh*sc*.5*sin(uTime*2.+w.x*.4+w.y*.3)*.4;
+        vec3 transformed=vec3(w.x+p.x,hAt(w)+p.y-.02,w.y+p.z); {vec3 g0=textureLod(tG,w/2.6,5.).rgb; float gl=dot(g0,vec3(.3,.55,.15)); vec3 fr=vec3(.50,.98,.22)*gl*1.42,dr=vec3(.82,.98,.36)*gl*1.36;
+          vG=mix(mix(fr,dr,smoothstep(.50,.92,n1*.6+n*.5)),g0,.14)*(.72+.5*n)*mix(1.,.62,wood)*mix(vec3(1.),vec3(.58,.68,.62),wild)*mix(mix(.86,.62,wild),mix(1.12,1.3,wild),uv.y)*(.92+.16*aO.w);}`]],
+      f:[['#include <common>','#include <common>\nvarying vec3 vG;'],['#include <map_fragment>','#include <map_fragment>\nfloat gl0=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=vG*clamp(.7+gl0*3.2,.7,1.35);'],['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
     mat.alphaToCoverage=true;const me=this.mesh=new THREE.Mesh(g,mat);me.frustumCulled=false;me.receiveShadow=true;scene.add(me);
   }
 }

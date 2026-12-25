@@ -1,0 +1,31 @@
+// Klavye, oyun kolu, dokunmatik ve duraklatma
+import {clamp} from '../core.js';
+import {PHONE} from '../device.js';
+import {blessAudio} from '../music.js';
+import {Touch} from '../touch.js';
+import {EMOTES} from '../walk.js';
+import {tuneEnd} from './garage.js';
+import {oyun,karne} from './minigames.js';
+import {getOut,summon,unlock,lock} from './onfoot.js';
+import {respawn} from './places.js';
+import {mapOpen,act,radio} from './roam.js';
+import {S,foot,post,opt,saveOpt,D,snd,kc,keys,DEV,net,ui,ski,NAMES,lec,canvas} from './state.js';
+
+// --- girdi
+const map={ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'hb',KeyC:'back'};
+/** bir kez basılan tuşların işi; dokunmatik düğmeler de bunu çağırır */
+function key(c){if(S.state==='race'||S.state==='count'){if(c==='KeyF')getOut();else if(foot.on&&/^Digit[1-4]$/.test(c))foot.emote(+c[5]-1);if(c==='KeyV'&&foot.on&&!S.pas){foot.first=!foot.first;foot.put();post.first=true}else if(c==='KeyV'){opt.cam=(opt.cam+1)%3;saveOpt()}if(c==='KeyR'&&S.state==='race')respawn();if(c==='KeyG'||c==='KeyM')mapOpen(!S.map);else if(c==='KeyE')act();else if(c==='KeyT')summon();else if(c==='KeyQ'&&(!foot.on||S.pas))radio();else if(c==='Escape'||c==='KeyP'){if(S.tune)tuneEnd(false);else if(S.map)mapOpen(false);else pause(!(D.paused||S.pz))}}if(c==='KeyN'){snd.vol=snd.vol?0:.8;snd.mute(D.paused||S.state==='menu')}return snd.vol>0}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;kc[e.code]=1;if(map[e.code]){keys[map[e.code]]=1;if(S.state!=='menu')e.preventDefault()}if(e.repeat)return;key(e.code)});
+addEventListener('keyup',e=>{kc[e.code]=0;if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;for(const k in kc)kc[k]=0;if(S.state==='race'&&!DEV&&!S.map&&!net.play)pause(true)});
+let padPrev={};
+/** telefon: dokunmatik katman hangi durumda hangi düğmeleri göstersin */
+export const tc=ui.tc=PHONE?new Touch(ui,{key,look:(x,y)=>foot.turn(x*.0062,y*.0048),emote:i=>foot.emote(i)},EMOTES.map(e=>e[1])):null;
+export const tcMode=()=>tc.mode(S.state==='menu'||S.map||S.pz||D.paused||S.tune||S.wash||S.results||D.S_ex||D.MG?'':S.pas?'pas':ski.on?'ski':foot.on?'foot':'car',opt.mode==='free');
+if(PHONE){// ses ilk dokunuşta açılır; telefon kilitlenince ya da başka uygulamaya geçince susar
+  const wake=()=>{snd.unlock(NAMES.length);lec.bless();blessAudio()};for(const n of['pointerup','touchend','click'])addEventListener(n,wake,{capture:true,passive:true});
+  let wl=null;const awake=()=>{if(S.state!=='menu'&&!wl)navigator.wakeLock?.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{})};addEventListener('pointerup',awake,{passive:true}); // yalnız https'te var
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){tc.release();if(!net.play&&!S.map)pause(true);snd.ctx?.suspend();D.hidden=performance.now()}else{D.last=performance.now();snd.ctx?.resume()}});
+  ui.on.dik=v=>{if(v){tc.release();if(!net.play&&!S.map)pause(true)}};
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ui.lostView()})}
+export function input(p){if(S.tune){p.in.steer=p.in.thr=p.in.brk=0;p.in.hb=1;return}if(S.pz||S.map){p.in.steer=p.in.thr=0;p.in.brk=p.vx>1?.35:0;p.in.hb=p.speed<1;return}let st=(keys.r?1:0)-(keys.l?1:0),th=keys.up?1:0,br=keys.dn?1:0,hb=!!keys.hb;const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(g){const x=g.axes[0]||0;if(Math.abs(x)>.08)st=Math.sign(x)*Math.pow((Math.abs(x)-.08)/.92,1.4);th=Math.max(th,g.buttons[7]?.value||0);br=Math.max(br,g.buttons[6]?.value||0);hb=hb||g.buttons[0]?.pressed;const pr=i=>{const n=g.buttons[i]?.pressed,o=padPrev[i];padPrev[i]=n;return n&&!o};if(pr(3)){opt.cam=(opt.cam+1)%3}if(pr(1))respawn();if(pr(9))pause(!(D.paused||S.pz))}if(tc){st=clamp(st+tc.steer,-1,1);th=Math.max(th,tc.gas?1:0);br=Math.max(br,tc.brk?1:0);hb=hb||tc.hb}p.in.steer=st;p.in.thr=th;p.in.brk=br;p.in.hb=hb}
+export function pause(v){if(S.state!=='race'&&S.state!=='count')return;if(!oyun.on)karne(false);if(S.tune)tuneEnd(false);if(net.play){S.pz=v;if(v)unlock();else if(foot.on&&!S.pas)lock();ui.pause(v,net);return}D.paused=v;if(v)unlock();else if(foot.on)lock();snd.mute(v);ui.pause(v);D.last=performance.now()}

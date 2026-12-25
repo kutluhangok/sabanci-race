@@ -23,9 +23,16 @@ export class Post{
         c+=texture2D(tb,vUv).rgb*.055;c*=ex;vec2 q=vUv-.5;c*=1.-dot(q,q)*.62;
         c=aces(c*1.45);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.16);
         c=mix(c,c*vec3(1.04,1.,.95)+vec3(.012,.004,0.),warm);c+=(h(gl_FragCoord.xy+fract(time)*300.)-.5)*.016;gl_FragColor=vec4(c*fade,1.);}`,depthTest:false,depthWrite:false});
+    // küçük çizilen sahneyi büyütür: kenarı koruyan bikübik süzgeç, sonra komşuların sınırını aşmayan keskinleştirme
+    this.buyut=new THREE.ShaderMaterial({uniforms:{t:{value:null},sz:{value:new THREE.Vector2()}},vertexShader:VS,fragmentShader:`varying vec2 vUv;uniform sampler2D t;uniform vec2 sz;
+      void main(){vec2 p=vUv*sz,c=floor(p-.5)+.5,f=p-c,q=1./sz;vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)*q,a=(c-1.)*q,b=(c+2.)*q;
+        vec3 M=texture2D(t,m).rgb,L=texture2D(t,vec2(a.x,m.y)).rgb,R=texture2D(t,vec2(b.x,m.y)).rgb,A=texture2D(t,vec2(m.x,a.y)).rgb,B=texture2D(t,vec2(m.x,b.y)).rgb;
+        float k=w.x*w.y,l=w0.x*w.y,r=w3.x*w.y,d=w.x*w0.y,u=w.x*w3.y;vec3 o=(M*k+L*l+R*r+A*d+B*u)/(k+l+r+d+u);
+        vec3 lo=min(M,min(min(L,R),min(A,B))),hi=max(M,max(max(L,R),max(A,B)));o+=(o-(L+R+A+B)*.25)*.24;gl_FragColor=vec4(clamp(o,lo,hi),1.);}`,depthTest:false,depthWrite:false});
     this.q=new FullScreenQuad(this.fin);
   }
-  setSize(w,h){this.w=w;this.h=h;this.rt?.dispose();this.rt?.depthTexture?.dispose();this.lv?.forEach(r=>r.dispose());
+  /** w,h: sahnenin çizildiği boy; W,H: ekrandaki tuvalin boyu, farklıysa sonda büyütülür */
+  setSize(w,h,W=w,H=h){this.w=w;this.h=h;this.ldr?.dispose();this.ldr=w!==W||h!==H?new THREE.WebGLRenderTarget(w,h,{depthBuffer:false}):null;this.rt?.dispose();this.rt?.depthTexture?.dispose();this.lv?.forEach(r=>r.dispose());
     const dt=this.lite?null:new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:this.samples,depthTexture:dt});
     this.lv=[];for(let i=0,l=this.lite?2:1,a=w>>l,b=h>>l;i<(this.lite?4:6);i++,a>>=1,b>>=1)this.lv.push(new THREE.WebGLRenderTarget(Math.max(a,2),Math.max(b,2),{type:THREE.HalfFloatType,depthBuffer:false}));this.first=true}
   pass(m,rt){this.q.material=m;this.ren.setRenderTarget(rt);this.q.render(this.ren)}
@@ -33,5 +40,5 @@ export class Post{
     let src=this.rt;this.lv.forEach((l,i)=>{this.down.uniforms.t.value=src.texture;this.down.uniforms.px.value.set(1/src.width,1/src.height);this.down.uniforms.th.value=i?0:1.1;this.pass(this.down,l);src=l});
     for(let i=this.lv.length-1;i>0;i--){const a=this.lv[i],b=this.lv[i-1];this.up.uniforms.t.value=a.texture;this.up.uniforms.px.value.set(1/a.width,1/a.height);this.pass(this.up,b)}
     const u=this.fin.uniforms,vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);u.t.value=this.rt.texture;u.tb.value=this.lv[0].texture;u.td.value=this.rt.depthTexture;u.inv.value.copy(vp).invert();u.prev.value.copy(this.first?vp:this.prev);u.mb.value=this.lite||this.first||!this.blur?0:this.blur*Math.min(1.6,(1/60)/Math.max(dt,.004))*.9;u.time.value=time%10;u.px.value.set(1/this.w,1/this.h);
-    this.pass(this.fin,null);r.autoClear=ac;this.prev.copy(vp);this.first=false}
+    this.pass(this.fin,this.ldr);if(this.ldr){this.buyut.uniforms.t.value=this.ldr.texture;this.buyut.uniforms.sz.value.set(this.w,this.h);this.pass(this.buyut,null)}r.autoClear=ac;this.prev.copy(vp);this.first=false}
 }

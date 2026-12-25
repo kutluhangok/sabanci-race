@@ -1,4 +1,5 @@
 // İçine girilen binalar: plan (zemin, kapı, oyma), iç malzeme, mobilya ve devrilebilir eşyalar
+import {bakiye,tl} from '../para.js';
 import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,inPoly} from '../core.js';
 import {prism,taper,Signs} from './landmarks.js';
@@ -506,7 +507,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     f.sign('AKBANK',2.50,3.5,2.86,-1,0,2.9,.46,{bg:'#d8101c',fg:'#ffffff',em:.8});for(const v of[1.05,5.75])f.glass(2.6,1.3,v,.02,2.4,.9,[1,1,1,0]);S.slab([f.at(2.7,.3),f.at(12.4,.3),f.at(12.4,6.5),f.at(2.7,6.5)],.012,[.62,.63,.64,2]);
     for(let i=0;i<3;i++){const v=1.1+i*1.15;f.box(12.0,1.0,v,.7,2.0,.95,[.75,.05,.07,8]);f.box(11.62,1.35,v,.05,.42,.52,BLK);f.box(11.59,1.36,v,.02,.34,.42,[.25,.45,.75,9]);f.box(11.55,.98,v,.18,.05,.5,STEEL);f.box(11.62,1.78,v,.04,.2,.8,[.95,.95,.94,0])}f.sign('ATM',11.60,2.25,2.3,-1,0,1.2,.34,{bg:'#d8101c',em:.6});f.solid(11.5,.4,12.4,4.1);
     f.box(7.6,.55,5.3,5,1.1,.6,[.93,.93,.92,0]);f.box(7.6,1.12,5.3,5.1,.05,.75,[.75,.05,.07,2]);f.solid(5.1,4.9,10.1,5.7,{y0:R.y-1,y1:R.y+1.4});for(const u of[6.2,9]){f.glass(u,1.6,5.05,1.6,.9,.012,[1,1,1,0]);register(f,u,5.4,1.12);f.man(u,6.1,-Math.PI/2,{an:A.SERVE,...EMP,top:0x23262e})}f.sign('AKBANK',7.6,6.52,2.4,0,-1,3.2,.6,{fg:'#d8101c'});for(let i=0;i<4;i++){f.box(4.4+i*.62,.44,1.0,.5,.06,.5,[.75,.05,.07,7]);f.box(4.4+i*.62,.75,.76,.5,.5,.05,[.75,.05,.07,7]);f.box(4.4+i*.62,.2,1.0,.05,.42,.05,STEEL)}f.man(5.05,1.05,Math.PI/2,{an:A.SITCUP});f.man(6.2,4.2,Math.PI/2,{an:A.CROSS});f.man(10.7,2.25,0,{an:A.PHONE});for(const u of[5,8.5,11])f.box(u,H-.02,3.2,1.2,.03,.3,[1,.98,.94,9]);
-    {const a=f.at(10.7,1.1);E.acts.add({x:a[0],y:a[1],h:R.y,r:1.5,t:'para çek',fn:({ui,store})=>{const b=(store.get('atm',1860))-100;store.set('atm',b<100?1860:b);ui.msg('100 ₺ çektin','Kalan bakiye '+b+' ₺',2.4)}})}
+    {const a=f.at(10.7,1.1);E.acts.add({x:a[0],y:a[1],h:R.y,r:1.5,t:'bakiyene bak',fn:({ui,store})=>ui.msg(tl(bakiye(store)),'Hesap hareketlerin telefonunda, Banka uygulamasında',2.8)})}
     // Şok Market
     f.sign('ŞOK MARKET',-9.40,8.45,2.90,1,0,3.4,.52,{bg:'#ffd400',fg:'#d8101c',em:.9});S.slab([f.at(-21.4,.3),f.at(-9.6,.3),f.at(-9.6,15.4),f.at(-21.4,15.4)],.012,[.88,.88,.87,2]);const KP=[[.90,.70,.05,7],[.80,.10,.08,7],[.10,.50,.20,7],[.60,.20,.60,7],[.95,.45,.05,7],[.15,.35,.75,7],[.92,.92,.9,7]];
     f.box(-15.5,2.98,15.3,11.8,.35,.05,[.95,.75,.02,0]);f.box(-21.3,2.98,7.8,.05,.35,15,[.95,.75,.02,0]);f.box(-9.62,2.98,7.8,.05,.35,15,[.95,.75,.02,0]);f.sign('HER GÜN UCUZ',-15.5,15.24,2.98,0,-1,4,.28,{fg:'#d8101c'});

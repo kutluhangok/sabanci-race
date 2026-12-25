@@ -8,6 +8,7 @@ import {tuneEnd,tuneStart} from './garage.js';
 import {study,examStart,mini,isle,oyun,gorev} from './minigames.js';
 import {getOut,unlock,lock} from './onfoot.js';
 import {onRoad} from './places.js';
+import {cepAc} from './phone.js';
 import {rblip} from './sim.js';
 import {w,S,ui,snd,D,raid,who,store,opt,nav,seen,foot,smoke,ski,lec,bulgu,M,net,camD,skids,post} from './state.js';
 
@@ -31,7 +32,8 @@ export function freeStep(dt){const p=S.me.p,wh=who();gpsStep(dt);let n=null;for(
   const ws=WASHES.reduce((a,b)=>Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-a.x,p.z-a.z)?b:a),wd=Math.hypot(p.x-ws.x,p.z-ws.z);S.ws=ws;if(!foot.on)gate(dt);S.canWash=!foot.on&&!S.wash&&wd<9&&p.speed<4;if(S.wash){const q=S.wash;q.t+=dt;const k=q.t;S.me.dirt=q.d*(1-smooth(1.5,6.2,k));p.vx=p.vy=p.r=0;const c=Math.cos(p.psi),s=Math.sin(p.psi);
       if(k<6.6)for(let i=0;i<3;i++){const u=(Math.random()-.5)*5,sd=Math.random()<.5?-1.35:1.35,h=.3+Math.random()*1.7;smoke.emit(p.x+c*u-s*sd,p.y+h,p.z+s*u+c*sd,s*sd*1.2,-c*sd*1.2,k>1.2&&k<3.6?.42:.20,0)}snd.spray(k<6.4?1:0);if(k>7.4){S.wash=null;S.me.dirt=0;store.set('dirt_'+opt.car,0);snd.spray(0);ui.msg('Pırıl pırıl!','',2);snd.beep(880,.14)}}}
 /** radyo: Q ile kanal değişir; tercih saklanır */
-export function radio(){D.station=D.station+1>=STATIONS.length?-1:D.station+1;store.set('radio',D.station);const k=D.station<0?null:STATIONS[D.station][0];D.music?.radio(k);ui.msg(k?STATIONS[D.station][1]:'Radyo kapalı',k?D.music?.place?'Buranın müziği çalıyor, uzaklaşınca duyulur':D.music?.ready&&D.music.deck(k).name||'Radyo':'',1.5)}
+export function radio(){kanal(D.station+1>=STATIONS.length?-1:D.station+1)}
+export function kanal(i){D.station=i;store.set('radio',D.station);const k=D.station<0?null:STATIONS[D.station][0];D.music?.radio(k);ui.msg(k?STATIONS[D.station][1]:'Radyo kapalı',k?D.music?.place?'Buranın müziği çalıyor, uzaklaşınca duyulur':D.music?.ready&&D.music.deck(k).name||'Radyo':'',1.5)}
 /** yaya bir etkinliğin içindeyse oranın müzik kaynağı */
 export function event(){if(!foot.on||S.wash)return null;const h=w.rooms.at(foot.x,-foot.z);let b=null,bd=1e9;for(const q of w.spots.sounds){if(!q.k||!q.v||q.studio||q.room&&q.room!==h||!q.room&&h)continue;const d=Math.hypot(q.x-foot.x,q.y+foot.z);if((q.room||d<(q.zone||q.R*1.7))&&d<bd){bd=d;b=q}}return b}
 const keyOf=q=>typeof q.k==='function'?q.k():q.k;
@@ -41,6 +43,6 @@ export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.
 /** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar, en iyi notuyla */
 const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null}))};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
-export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);D.last=performance.now()}
+export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);D.last=performance.now()}
 /** haritadaki hedefe en yakın yola geç */
 export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;if(gorev.on)gorev.iptal('Işınlanmak yok');S.pas=null;study(null);if(foot.on){foot.leave();S.cy=undefined}onRoad(S.me,g.x,g.y);S.gps=null;S.stk=0;camD.set(Math.cos(S.me.p.psi),0,Math.sin(S.me.p.psi));S.cy=undefined;skids.last.clear();post.first=true;w.forest.last=null;mapOpen(false)}

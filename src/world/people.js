@@ -57,6 +57,8 @@ export function personGeo(q){
     loft([[.795,.050,.050,.066,.238],[.812,.056,.056,.066,.238]],6,9,21,{seg:12});loft([[.812,.060,.060,.066,.238],[.819,.060,.060,.066,.238]],6,14,21,{seg:12});loft([[.819,.055,.055,.066,.238],[.833,.055,.055,.066,.238]],6,5,21,{seg:12});loft([[.833,.057,.057,.066,.238],[.852,.052,.052,.066,.238],[.866,.030,.030,.066,.238]],6,9,21,{seg:12});
     box(.075,.835,.155,.075,.035,.16,6,13,22);for(const s of[.085,.225])box(.045,.825,s,.10,.034,.036,6,13,22);
     loft([[.50,.060,.095,.03,.240],[.56,.075,.115,.03,.240],[.72,.070,.105,.03,.240],[.80,.016,.030,.02,.240]],6,12,23,{seg:8,pw:.7})}
+  // telefon: grup 25, yalnız telefona bakma duruşunda görünür
+  if(!q){box(.036,.800,.238,.011,.142,.070,6,5,25);box(.0425,.802,.238,.004,.124,.061,6,6,25)}
   // kalça, bacaklar
   loft([[.80,.108,.150],[.88,.128,.172],[.96,.126,.170],[1.02,.115,.160]],0,2);
   loft(T([[.52,.225,.235],[.62,.215,.228],[.80,.165,.200],[.95,.130,.176],[1.02,.116,.162]]),0,2,8);
@@ -83,6 +85,7 @@ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:
    if(ctx<1.5)an=h<.30?4.:h<.48?5.:h<.70?6.:h<.80?14.:0.;            // sahne önü: zıpla, eller, salın, el salla, dinlen
    else if(ctx<2.5)an=h<.24?6.:h<.32?5.:h<.62?0.:cup?1.:h<.80?12.:8.; // arkalar: çoğu durur, içer, telefona bakar
    else an=h<.45?0.:cup?1.:h<.75?12.:8.;}                              // sohbet
+  if(aB.z>24.5&&(an<7.5||an>8.5)){p=vec3(0.,-9.,0.);return;}
   float t=uTime*(.8+.4*fract(ph*3.7))+ph*40.,bt=(uBeat+floor(ph*3.)*.0+(fract(ph*7.)-.5)*.16)*3.14159;
   float s1=sin(t*.7),s2=sin(t*1.13+2.),s3=sin(t*2.6+ph*9.),hb=.5-.5*cos(bt*2.),sb=sin(bt),big=.75+.5*fract(ph*5.3);
   // [gövde eğim, dön, yan] [baş eğim, dön] [omuz ileri, omuz yana, dirsek]x2 [kalça, diz]x2 [kök y, kök yan, kök dön]
@@ -126,7 +129,7 @@ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:
   if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5)jz(p,n,vec3(0.,.505,sd*.096),q.y); jz(p,n,vec3(0.,.915,sd*.092),q.x);
    if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
-  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */
+  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */
   if(et&&(an>1.5&&an<3.5||an>9.5&&an<10.5)){float k=clamp((.95-p.y)/.45,0.,1.);p.x+=k*.42;p.y=mix(p.y,.93+n.y*.05,k*.75);}
   jy(p,n,vec3(0.),RO.z);p.y+=RO.x;p.z+=RO.y; if(an>21.5&&an<22.5){p.xy=rt(p.xy,1.5708);n.xy=rt(n.xy,1.5708);p.x+=.86;p.y+=.13;}
  }`;

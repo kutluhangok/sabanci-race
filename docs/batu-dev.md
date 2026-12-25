@@ -196,9 +196,27 @@ Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma
 
 Denenenler: 6 çanta önden, yandan, arkadan; tişört, gömlek, kapüşonlu, mont ve elbiseyle (her birleşim değil). Satın alma, yeme, dolu çanta, yetmeyen yer, bozuk kayıt, eski kayıt, kapı, 780x360 telefon düzeni, iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
 
+### Oyun içi telefon (ilk beş uygulama bitti)
+
+| Parça | Dosya |
+|---|---|
+| Telefon ekranı ve uygulamalar | `src/game/phone.js`, `src/cep.css` |
+| Bakiye ve hareketler | `src/para.js` (`atm`, `hesap`) |
+| Eldeki telefon modeli | `people.js`, grup 25: yalnız `A.PHONE` duruşunda görünür, kalabalıkta da |
+
+- X ile açılır, dokunmatikte üst sıradaki telefon düğmesi. `S.map===3` demektir: oyuncu durur, **dünya akar** (süreli iş, müzik). Harita ve çanta tek oyuncuda durdurur, telefon durdurmaz.
+- **Uygulamalar:** Harita (yol, yakındaki yerler), Müzik, Banka, Görevler (kuryelik buradan da başlar), SuCourse (notlar, bilinen derse yol tarifi). Yenisi `UYG` listesine bir satırdır.
+- **Kulaklık:** `D.kulak` açıkken radyo yürürken de duyulur. Yanında durulan mekânın müziği yine öne geçer.
+- **Para değiştiren her yer `islem()` kullanır**, yoksa Banka'da görünmez.
+- Akbank'taki ATM artık para çekmiyor, bakiyeyi gösteriyor. Eskiden 100 ₺ siliyor, bakiye bitince 1.860 ₺'ye dönüyordu; yiyecek paralı olunca bu bedava paraydı.
+- `foot.done` iki dosyada tanımlıydı, `multi.js`'teki kaldırıldı.
+- Fare kilidi geç gelirse (kapat, hemen aç) oyun kendini duraklatıyordu; harita ve çanta için de düzeldi.
+
+Denenenler: beş uygulama, kurye başlatma ve bırakma, para hareketi, X, B, M, Esc birlikte, arabada açma, 780x360 telefon düzeni. Gerçek telefon ve Wi‑Fi'da telefonla iki oyuncu denenmedi.
+
 ### Sırada
 
-1. **Oyun içi telefon:** X ile açılır. Önce harita, müzik, banka, görevler, transkript; sonra kamera ve mesajlar.
+1. **Telefon, ikinci bölüm:** kamera (galeri, indirme) ve mesajlar (Mete, Onat, Alper: yarış daveti, iş, ipucu).
 
 ## Sonrası (öneri, başlanmadı)
 

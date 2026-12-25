@@ -1,6 +1,6 @@
 // Çantaya giren eşyalar: fiyat, tür, etki. Yalnız veri ve saf işlevler; ekranı src/game/bag.js
 import {FL} from './world/people.js';
-export const GOZ=12,PARA0=1860;
+export const GOZ=12;
 // etki: [koşu çarpanı, saniye]
 const KAHVE=[1.32,75],ENERJI=[1.4,60],CAY=[1.15,75],YEMEK=[1.12,150],ATIS=[1.08,75],SU=[1.05,45];
 // ad: fiyat, etki (verilmezse türünden)

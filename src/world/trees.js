@@ -7,12 +7,12 @@ import {PHONE} from '../device.js';
 const V3=THREE.Vector3;
 // tür: yaprak dokusu, boy, taç şekli
 const KINDS={
-  broad:{t:'f_broad',bark:'leaf',h:8.5,trunk:2.3,r:3.3,cy:.62,ry:3.1,n:[230,60],s:[1.75,3.1],col:[.95,1,.9]},
-  light:{t:'f_light',bark:'leaf',h:7,trunk:1.9,r:2.7,cy:.62,ry:2.6,n:[190,50],s:[1.55,2.8],col:[1.1,1.08,.85]},
-  blossom:{t:'f_blossom',bark:'leaf',h:5,trunk:1.4,r:2.3,cy:.64,ry:1.7,n:[150,42],s:[1.35,2.3],col:[1,1,1]},
-  pine:{t:'f_pine',bark:'pine_trunk_a',h:12.5,trunk:5.2,r:2.7,cy:.72,ry:3.7,n:[170,46],s:[2.0,3.5],col:[.72,.82,.72]},
-  bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34],s:[.95,1.6],col:[.62,.78,.55]},
-  fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60],s:[1.7,2.8],col:[.62,.76,.72]},
+  broad:{t:'f_broad',bark:'leaf',h:8.5,trunk:2.3,r:3.3,cy:.62,ry:3.1,n:[230,60,26],s:[1.75,3.1,3.7],col:[.95,1,.9]},
+  light:{t:'f_light',bark:'leaf',h:7,trunk:1.9,r:2.7,cy:.62,ry:2.6,n:[190,50,24],s:[1.55,2.8,3.3],col:[1.1,1.08,.85]},
+  blossom:{t:'f_blossom',bark:'leaf',h:5,trunk:1.4,r:2.3,cy:.64,ry:1.7,n:[150,42,22],s:[1.35,2.3,2.7],col:[1,1,1]},
+  pine:{t:'f_pine',bark:'pine_trunk_a',h:12.5,trunk:5.2,r:2.7,cy:.72,ry:3.7,n:[170,46,24],s:[2.0,3.5,4.0],col:[.72,.82,.72]},
+  bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34,18],s:[.95,1.6,1.9],col:[.62,.78,.55]},
+  fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60,34],s:[1.7,2.8,3.3],col:[.62,.76,.72]},
 };
 function makeTree(K,lod,seed){
   const r=rng(seed),bark=new Geo,leaf=new Geo;
@@ -105,8 +105,10 @@ export class Forest{
     const map=tex(`textures/${K.t}.webp`,{rep:false}),lm=leafMat(map),bm=patch(new THREE.MeshStandardMaterial({map:tex(`textures/${K.bark}_diff.jpg`),normalMap:tex(`textures/${K.bark}_nor.jpg`,{srgb:false}),roughness:.95}),{key:'bark'}),dm=depthMat(map);
     const L=[];for(let l=0;l<2;l++){const g=makeTree(K,PHONE?1:l,7+l),cap=l?Math.min(list.length,PHONE?220:900):Math.min(list.length,PHONE?60:140),mk=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,cap);me.count=0;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me};
       const a=mk(g.bark,bm),b=mk(g.leaf,lm);b.customDepthMaterial=dm;L.push({a,b,cap,g})}
+    // gölgeyi yaprakların kendisi değil, az kartlı bir taç düşürür; yalnız gölge haritasına çizilir
+    for(const q of L)q.b.castShadow=false;const sh=new THREE.InstancedMesh(makeTree(K,2,8).leaf,lm,L[0].cap+L[1].cap);sh.count=0;sh.n=0;sh.frustumCulled=false;sh.castShadow=true;sh.userData.tree=1;sh.customDepthMaterial=dm;sh.onBeforeShadow=()=>{sh.count=sh.n};sh.onAfterShadow=()=>{sh.count=0};this.scene.add(sh);
     const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};F.b.customDepthMaterial=dm;
-    this.kinds[k]={K,list,L,F,map,lm,bm,dm};
+    this.kinds[k]={K,list,L,F,sh,map,lm,bm,dm};
   }
   /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer */
   bakeImpostors(ren){
@@ -137,7 +139,10 @@ export class Forest{
   mat(it,m=new THREE.Matrix4()){const c=Math.cos(it.a)*it.s,s=Math.sin(it.a)*it.s;m.set(c,0,s,it.x,0,it.s,0,it.y-.05,-s,0,c,it.z,0,0,0,1);return m}
   update(cam,force,q=1){
     if(!force&&!this.dirty&&this.last&&this.yaw===VIEW.yaw&&cam.position.distanceTo(this.last)<4)return;this.dirty=false;this.yaw=VIEW.yaw;(this.last??=new V3).copy(cam.position);const M=new THREE.Matrix4(),cx=cam.position.x,cz=cam.position.z,d0=(34*q)**2,d1=(115*q)**2;
-    for(const k in this.kinds){const o=this.kinds[k],n=[0,0,0];for(const it of o.list){if(it.f||!VIEW.see(it.x,it.z,70))continue;const d=(it.x-cx)**2+(it.z-cz)**2;let l=d<d0?0:d<d1?1:2;while(l<2&&n[l]>=o.L[l].cap)l++;this.mat(it,M);if(l<2){o.L[l].a.setMatrixAt(n[l],M);o.L[l].b.setMatrixAt(n[l],M)}else o.imp?.setMatrixAt(n[2],M);n[l]++}
+    for(const k in this.kinds){const o=this.kinds[k],n=[0,0,0],N=[];let s=0;for(const it of o.list){if(it.f||!VIEW.see(it.x,it.z,70))continue;it.d=(it.x-cx)**2+(it.z-cz)**2;if(it.d<d1)N.push(it);else o.imp?.setMatrixAt(n[2]++,this.mat(it,M))}
+      N.sort((a,b)=>a.d-b.d); // yakındaki önce çizilir, arkada kalan yapraklar boşuna boyanmaz
+      for(const it of N){let l=it.d<d0?0:1;while(l<2&&n[l]>=o.L[l].cap)l++;this.mat(it,M);if(l<2){o.L[l].a.setMatrixAt(n[l],M);o.L[l].b.setMatrixAt(n[l],M);o.sh.setMatrixAt(s++,M)}else o.imp?.setMatrixAt(n[2],M);n[l]++}
+      o.sh.n=s;o.sh.instanceMatrix.needsUpdate=true;
       for(let l=0;l<2;l++)for(const me of[o.L[l].a,o.L[l].b]){me.count=n[l];me.visible=n[l]>0;me.instanceMatrix.needsUpdate=true}
       if(o.imp){o.imp.count=n[2];o.imp.instanceMatrix.needsUpdate=true}}
   }

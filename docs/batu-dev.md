@@ -331,3 +331,6 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Kapanma:** "İnternete kapat", oyunun sunucusu kapanınca ya da `tools/` değişip Vite yeniden başlayınca link ölür.
 - **Ölçüm (gerçek tünel, iki uç da aynı bilgisayarda):** link 7 sn'de hazır, gidiş-dönüş ortanca 53 ms, %95 171 ms. Konuktan saniyede yaklaşık 17 konum geldi, en uzun ara 125 ms.
 - **Denendi:** telefon görünümünde linkle giriş, birlikte gezinti, kapatınca linkin ölmesi, dışarıdan dosyalara erişilememesi. **Denenmedi:** başka bir evden bağlantı, gerçek telefon, 3-4 kişi.
+- **Davet:** "Daveti kopyala" linki hazır mesajla verir. Link önizlemesi `index.html` içindeki `og:` etiketlerinden gelir, resim yayındaki siteden (`simge-512.png`).
+- **Denenip bırakılan:** linki kısaltmak. is.gd, v.gd ve da.gd `trycloudflare.com` adreslerini kara listede tutuyor, TinyURL de reddetti. Kısa ve sabit link için kendi alan adımız gerekir.
+- **Düzeltilen hata:** link gösterildiğinde adres DNS'e henüz yayılmamış olabiliyordu (üç ölçümde, tünel bağlandıktan 12-13 sn sonra bulundu); erken açan "site bulunamadı" görürdü. `tunel.mjs` artık adres yayılana kadar "hazırlanıyor" gösterir.

@@ -39,8 +39,12 @@ export async function buildBuildings(scene,m,ground,col,plan){
       const ledge=(t0,t1,h,o0,o1,up,layer,col)=>{const y=up?1:-1,q=up?[Q(t0,h,o1),Q(t1,h,o1),Q(t1,h,o0),Q(t0,h,o0)]:[Q(t0,h,o0),Q(t1,h,o0),Q(t1,h,o1),Q(t0,h,o1)];W.quad(...q,[0,y,0],[[t0,0],[t1,0],[t1,o1-o0],[t0,o1-o0]],[...col,layer])};
       const side=(t,h0,h1,o0,o1,right,layer,col)=>{const s=right?1:-1,q=right?[Q(t,h0,o1),Q(t,h0,o0),Q(t,h1,o0),Q(t,h1,o1)]:[Q(t,h0,o0),Q(t,h0,o1),Q(t,h1,o1),Q(t,h1,o0)];W.quad(...q,[u[0]*s,0,-u[1]*s],[[0,h0-base],[o1-o0,h0-base],[o1-o0,h1-base],[0,h1-base]],[...col,layer])};
       const band=(t0,t1,h0,h1,o,layer,col)=>{rect(t0,t1,h0,h1,o,layer,col);ledge(t0,t1,h1,0,o,true,layer,col);ledge(t0,t1,h0,0,o,false,layer,col)};
+      // çatı korkuluğunun içe bakan yüzü: yoksa yukarıdan bakınca kenar havada tel gibi görünür
+      const ic=(h0,h1,layer,col)=>W.quad(Q(len,h0,0),Q(0,h0,0),Q(0,h1,0),Q(len,h1,0),[-N[0],0,-N[2]],[[0,0],[len,0],[len,h1-h0],[0,h1-h0]],[...col,layer]);
       const glass=(t0,t1,h0,h1,o,pane,dark=0)=>{const w=t1-t0,h=h1-h0;const r=R();G.quad(Q(t0,h0,o),Q(t1,h0,o),Q(t1,h1,o),Q(t0,h1,o),N,[[0,0],[w,0],[w,h],[0,h]],[w,h,r,pane+dark*10])};
-      const gmin=Math.min(gh(a),gh(c));fn({len,rect,ledge,side,band,glass,gmin,Q,n,u})};
+      const gmin=Math.min(gh(a),gh(c));fn({len,rect,ledge,side,band,glass,ic,gmin,Q,n,u})};
+    // çatıya konan şeyin yeri: nokta binanın içinde ve kenardan d uzakta değilse en yakın uygun nokta (L ve U planlarda ağırlık merkezi avluya düşer)
+    const ust=(q,d)=>{const ok=p=>inP(p[0],p[1],P)&&!rings.slice(1).some(h=>inP(p[0],p[1],h))&&rings.every(r=>r.every((a,i)=>segDist(p[0],p[1],a,r[(i+1)%r.length])>=d));if(ok(q))return q;for(let r=1;r<60;r+=1)for(let k=0;k<16;k++){const p=[q[0]+r*Math.cos(k*.3927),q[1]+r*Math.sin(k*.3927)];if(ok(p))return p}return null};
     const floorsFrom=gmin=>{let k=0;while(base+k*fh>gmin-.4&&k>-4)k--;return k};
 
     const ctx={m,onRoad:(x,y,d)=>m.roads.some(R=>R.k!==9&&R.p.some((p,i)=>i&&Math.abs(p[0]-x)<60&&segDist(x,y,R.p[i-1],p)<d)),b,P,cx,cy,W,G,V,wall:(a,c,f)=>wall(a,c,f),flat,hipRoof,cone,gh,mn,mx,base,top,R,signs,col,rings,convex,ground,area,dome,solar};
@@ -56,9 +60,12 @@ export async function buildBuildings(scene,m,ground,col,plan){
             if(!blank){w.glass(t0,t1,h0,h1,-.28,1.35);w.ledge(t0,t1,h0,-.28,.06,true,L.stone,S);w.ledge(t0,t1,h1,-.28,0,false,L.flat,[.6,.6,.58]);w.side(t0,h0,h1,-.28,0,true,ly,lc);w.side(t1,h0,h1,-.28,0,false,ly,lc)}
             w.rect(t0,t1,y+3.25,y+fh,.05,L.stone,S);w.ledge(t0,t1,y+3.25,0,.05,false,L.stone,S)}
           for(let j=0;j<=nb;j++){const c=j*bw,o=.3,p0=Math.max(-o,c-pil),p1=Math.min(w.len+o,c+pil);w.rect(p0,p1,y,y+fh,o,L.stone,S);if(p0>0)w.side(p0,y,y+fh,0,o,false,L.stone,S);if(p1<w.len)w.side(p1,y,y+fh,0,o,true,L.stone,S)}}
-        w.band(-.3,w.len+.3,top,top+.95,.34,L.stone,[1.02,1,.96]);w.band(-.42,w.len+.42,top+.95,top+1.12,.46,L.flat,[.83,.81,.76])});
+        w.band(-.3,w.len+.3,top,top+.95,.34,L.stone,[1.02,1,.96]);w.band(-.42,w.len+.42,top+.95,top+1.12,.46,L.flat,[.83,.81,.76]);w.ic(top,top+1.12,L.stone,[1.02,1,.96])});
+      // SL'nin kuzey yüzü: otoparka bakan çizgili taş kolonlar ve kiriş (Street View)
+      if(b.n==='SL')wall([-49.3,63.4],[-118.6,43.3],w=>{const h=w.gmin+5.6,T=[1.02,1,.95];for(let t=.5;t<=w.len;t+=6.86){const y=w.gmin-1;w.rect(t-.5,t+.5,y,h-1.3,.5,L.stone,T);w.side(t-.5,y,h-1.3,-.5,.5,false,L.stone,T);w.side(t+.5,y,h-1.3,-.5,.5,true,L.stone,T);w.rect(t+.5,t+.72,y,h-1.3,.3,L.brick,[1,1,1]);w.side(t+.72,y,h-1.3,-.3,.3,true,L.brick,[1,1,1]);w.rect(t-.72,t-.5,y,h-1.3,.3,L.brick,[1,1,1]);w.side(t-.72,y,h-1.3,-.3,.3,false,L.brick,[1,1,1])}
+        w.rect(-.2,w.len+.7,h-1.3,h,.6,L.stone,T);w.ledge(-.2,w.len+.7,h,-.6,.6,true,L.flat,[.8,.78,.73]);w.ledge(-.2,w.len+.7,h-1.3,-.6,.6,false,L.flat,[.7,.68,.64]);w.side(-.2,h-1.3,h,-.6,.6,false,L.stone,T);w.side(w.len+.7,h-1.3,h,-.6,.6,true,L.stone,T)});
       flat(P,b.h,top+.15,[.44,.43,.41]);
-      solar(P,b.h,top+.2);for(let i=0;i<Math.min(9,area(P)/260);i++){const t=R()*P.length|0,p=P[t],q=[p[0]+(cx-p[0])*(.12+.16*R()),p[1]+(cy-p[1])*(.12+.16*R())];const bos=b.n==='FMAN'&&terasta(P,...q);if(i%3===0){if(!bos)cone(q[0],q[1],2.1,top+.2,3.3,[.13,.16,.19],[.20,.24,.28],.9);continue}const bu=2+3*R(),bv=1.6+2*R(),ba=R()*.4;if(!bos)W.box(q[0],top+1,-q[1],bu,1.7,bv,ba,[.62,.63,.64,L.flat])}
+      solar(P,b.h,top+.2);for(let i=0;i<Math.min(9,area(P)/260);i++){const t=R()*P.length|0,p=P[t],q=ust([p[0]+(cx-p[0])*(.12+.16*R()),p[1]+(cy-p[1])*(.12+.16*R())],2.8)||[p[0],p[1]];const bos=b.n==='FMAN'&&terasta(P,...q);if(i%3===0){if(!bos)cone(q[0],q[1],2.1,top+.2,3.3,[.13,.16,.19],[.20,.24,.28],.9);continue}const bu=2+3*R(),bv=1.6+2*R(),ba=R()*.4;if(!bos)W.box(q[0],top+1,-q[1],bu,1.7,bv,ba,[.62,.63,.64,L.flat])}
     }else if(st==='dorm'||st==='generic'||st==='house'||st==='apt'){
       const apt=st==='apt',hip=st==='dorm'||(st!=='generic'&&(!apt||R()<.45))||(st==='generic'&&area(P)<500&&b.n!=='SuCool'&&b.n!=='Coffy'),wc=st==='dorm'?WHITE:apt?[[.86,.79,.68],[.80,.78,.75],[.88,.84,.76],[.74,.66,.58],[.80,.72,.55],[.83,.80,.80]][R()*6|0]:st==='house'?[[.86,.78,.66],[.82,.80,.76],[.78,.68,.58]][R()*3|0]:[.80,.78,.74],str=st==='dorm'?TERRA:[.6,.58,.54];
       // yurtlar: beyaz sıva, her katta ince bordo şerit, en kısa cephede açık merdiven kulesi; tuğla zemin kat yalnız lojman bloklarında
@@ -74,13 +81,13 @@ export async function buildBuildings(scene,m,ground,col,plan){
             w.rect(t0,t1,y,h0,0,ly,wc);w.rect(t0,t1,h1,y+fh,0,ly,wc);w.rect(t0,a,h0,h1,0,ly,wc);w.rect(d,t1,h0,h1,0,ly,wc);
             w.glass(a,d,h0,h1,st==='dorm'?-.12:-.2,.98);if(apt&&k>(b.n==='SU TEKEL'?1:0)&&w.len>9&&(j+i)%3===0){const o=1.15,q=[a-.35,d+.35];w.band(q[0],q[1],y+.02,y+.16,o,L.flat,[.8,.79,.76]);w.glass(q[0],q[1],y+.16,y+1.05,o-.03,1.2);w.side(q[0],y+.16,y+1.05,0,o-.03,false,L.flat,[.35,.45,.55]);w.side(q[1],y+.16,y+1.05,0,o-.03,true,L.flat,[.35,.45,.55])};w.ledge(a,d,h0,-.2,.05,true,L.flat,[.8,.78,.74]);w.ledge(a,d,h1,-.2,0,false,ly,wc);w.side(a,h0,h1,-.2,0,true,ly,wc);w.side(d,h0,h1,-.2,0,false,ly,wc)}
           if(!far&&!br&&!mer)w.band(-.05,w.len+.05,y+(st==='dorm'?-.06:.02),y+.2,.05,L.flat,apt?[.9,.89,.86]:str)}
-        if(st==='dorm'&&!blok&&!far)w.band(-.04,w.len+.04,base+k0*fh-.3,Math.min(Math.max(w.gmin,base-.3)+.45,w.gmin+.95),.05,L.brick,[.9,.85,.82]);
-        if(!hip)w.band(-.1,w.len+.1,top,top+.7,.1,L.plaster,wc)})}
-      if(hip&&!b.h.length){for(const q of convex(P))hipRoof(q,top,.95,.40);if(st==='dorm'){for(let i=0;i<2;i++){const e=i?P[0]:P[P.length>>1],q=[e[0]+(cx-e[0])*.3,e[1]+(cy-e[1])*.3];W.box(q[0],top+2.6,-q[1],.9,3.2,.7,.3,[...WHITE,L.plaster])}}}
-      else{flat(P,b.h,top+.1,[.5,.49,.47]);if(apt)W.box(cx,top+1.1,-cy,2.4,2,2.8,R()*3,[...wc,L.plaster])}
+        if(st==='dorm'&&!blok&&!far)w.band(-.04,w.len+.04,base+k0*fh-.3,Math.min(Math.max(w.gmin,base-.3)+.45,w.gmin+.95),.09,L.brick,[.9,.85,.82]);
+        if(!hip){w.band(-.1,w.len+.1,top,top+.7,.1,L.plaster,wc);w.ic(top,top+.7,L.plaster,wc)}})}
+      if(hip&&!b.h.length){for(const q of convex(P))hipRoof(q,top,.95,.40);if(st==='dorm'){for(let i=0;i<2;i++){const e=i?P[0]:P[P.length>>1],q=ust([e[0]+(cx-e[0])*.3,e[1]+(cy-e[1])*.3],.8);if(q)W.box(q[0],top+2.6,-q[1],.9,3.2,.7,.3,[...WHITE,L.plaster])}}}
+      else{flat(P,b.h,top+.1,[.5,.49,.47]);if(apt){const q=ust([cx,cy],2),a=R()*3;if(q)W.box(q[0],top+1.1,-q[1],2.4,2,2.8,a,[...wc,L.plaster])}}
     }else if(st==='industrial'){
       const g=.55+.3*R(),c=[g,g*(.97+.05*R()),g*(.95+.1*R())];
-      for(let i=0;i<P.length;i++)wall(P[i],P[(i+1)%P.length],w=>{w.rect(0,w.len,mn-1,top+.8,0,L.plaster,c);w.rect(0,w.len,top+.2,top+.8,.04,L.flat,[.35,.4,.45]);if(w.len>12)w.glass(2,w.len-2,top-2.2,top-1,.03,3)});flat(P,b.h,top+.3,R()<.5?[.78,.78,.77]:[.60,.61,.62]);if(area(P)>1500)solar(P,b.h,top+.32,R()<.6);
+      for(let i=0;i<P.length;i++)wall(P[i],P[(i+1)%P.length],w=>{w.rect(0,w.len,mn-1,top+.8,0,L.plaster,c);w.rect(0,w.len,top+.2,top+.8,.04,L.flat,[.35,.4,.45]);w.ic(top+.2,top+.8,L.plaster,c);if(w.len>12)w.glass(2,w.len-2,top-2.2,top-1,.03,3)});flat(P,b.h,top+.3,R()<.5?[.78,.78,.77]:[.60,.61,.62]);if(area(P)>1500)solar(P,b.h,top+.32,R()<.6);
     }else if(st==='canopy'){const h=mx+4.6;flat(P,[],h+.45,[.75,.76,.78]);const Q=[...P].reverse();W.poly(Q.map(p=>V(p[0],h,p[1])),[0,-1,0],p=>[p[0],p[2]],[.6,.6,.6,L.flat]);
       for(let i=0;i<P.length;i++)wall(P[i],P[(i+1)%P.length],w=>w.rect(0,w.len,h,h+.5,0,L.flat,[.8,.2,.12]));for(const p of P)W.box(p[0]*.9+cx*.1,(h+gh(p))/2,-(p[1]*.9+cy*.1),.35,h-gh(p)+.4,.35,0,[.8,.8,.8,L.flat]);
     }
@@ -137,13 +144,13 @@ async function materials(){
      ['#include <roughnessmap_fragment>','float roughnessFactor=gL<.5?.7:gL>3.5?.5:.88;'],
      ['#include <normal_fragment_maps>',`{ vec3 up=abs(vWN.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); vec3 T=normalize(cross(up,vWN)),B=cross(vWN,T); float k=(gL>2.5?1.1:.7)*exp(-length(vViewPosition)/60.); normal=normalize(normal+(viewMatrix*vec4((T*gNm.x+B*gNm.y)*k,0.)).xyz); }`]]});
   const gl=patch(new THREE.MeshPhysicalMaterial({roughness:.06,ior:2.0,color:0xffffff}),{key:'glass',
-    v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color; vQ=uv; vW=position;']],
-    f:[['#include <common>','#include <common>\nvarying vec4 vC; varying vec2 vQ; varying vec3 vW; uniform float uLit; uniform sampler2D tNoise; float gF; vec3 gE;'],
+    v:[['#include <common>','#include <common>\nattribute vec4 color; flat varying vec4 vC; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color; vQ=uv; vW=position;']],
+    f:[['#include <common>','#include <common>\nflat varying vec4 vC; varying vec2 vQ; varying vec3 vW; uniform float uLit; uniform sampler2D tNoise; float gF; vec3 gE;'],
      ['#include <map_fragment>',`float dark=step(5.,vC.a),pane=vC.a-dark*10.; float np=max(1.,floor(vC.x/pane+.5)),pw=vC.x/np; vec2 fw=fwidth(vQ);
        float px=mod(vQ.x,pw); float ex=min(px,pw-px),ey=min(vQ.y,vC.y-vQ.y); float tr=vC.y>1.6?abs(vQ.y-vC.y*.68):9.;
        float fr=1.-smoothstep(.045-fw.x,.045+fw.x,ex); fr=max(fr,1.-smoothstep(.06-fw.y,.06+fw.y,ey)); fr=max(fr,1.-smoothstep(.03-fw.y,.03+fw.y,tr)); gF=fr;
        float id=floor(vQ.x/pw)+vC.z*97.; float r=fract(sin(id*12.9)*4375.5),r2=fract(sin(id*78.2)*1375.5);
-       float bl=step(.42,r)*step(vC.y*(.25+.7*r2),vQ.y); vec3 inn=mix(vec3(.012,.015,.018),vec3(.24,.23,.21)*(.8+.2*step(.5,fract(vQ.y*14.))),bl*.8);
+       float bl=step(.42,r)*smoothstep(-fw.y,fw.y,vQ.y-vC.y*(.25+.7*r2)); vec3 inn=mix(vec3(.012,.015,.018),vec3(.24,.23,.21)*(.9+.1*sin(vQ.y*88.)*(1.-smoothstep(.02,.05,fw.y))),bl*.8);
        vec3 frame=mix(vec3(.80,.80,.78),vec3(.16,.14,.13),dark);
        diffuseColor.rgb=mix(inn,frame,fr); float on=step(1.-uLit*.42,fract(r*7.7+vC.z)); gE=vec3(1.,.62,.28)*(.35+.65*vQ.y/vC.y)*on*(1.-fr)*(.6+.8*r2)*1.6*(1.-.45*bl);`],
      ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.05,.5,gF);'],

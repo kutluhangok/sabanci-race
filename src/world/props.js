@@ -16,7 +16,7 @@ export function buildProps(scene,m,G,col){
   const strip=(ax,ay,bx,by,w,c)=>{const l=Math.hypot(bx-ax,by-ay);if(l<.05)return;const n=Math.max(1,Math.ceil(l/2.2)),ux=(bx-ax)/l,uy=(by-ay)/l,px=-uy*w/2,py=ux*w/2,g=mark.at(ax,-ay);for(let i=0;i<n;i++){const x0=ax+ux*l*i/n,y0=ay+uy*l*i/n,x1=ax+ux*l*(i+1)/n,y1=ay+uy*l*(i+1)/n,q=(x,y)=>[x,G.h(x,-y)+.014,-y];g.quad(q(x0-px,y0-py),q(x1-px,y1-py),q(x1+px,y1+py),q(x0+px,y0+py),[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)}};
   const inJ=(x,y,w,o=0)=>{const d=G.dA(x,-y);return d>-.15||d<-(w/2-Math.abs(o)+.75)};
   for(const R of m.roads){if(R.k===9)continue;const w=R.w,P=R.p;
-    const lane=(o,on,off,wd,c=W)=>walk(P,on+off,(x,y,ux,uy)=>{const ax=x-uy*o,ay=y+ux*o,bx=ax+ux*on,by=ay+uy*on;if(w<8.9&&(inJ(x,y,w)||inJ(x+ux*on,y+uy*on,w)))return;if(G.dA(ax,-ay)>-.12||G.dA(bx,-by)>-.12)return;strip(ax,ay,bx,by,wd,c)});
+    const lane=(o,on,off,wd,c=W)=>walk(P,on+off,(x,y,ux,uy)=>{const ax=x-uy*o,ay=y+ux*o,bx=ax+ux*on,by=ay+uy*on;if((w<8.9||R.c)&&(inJ(x,y,w)||inJ(x+ux*on,y+uy*on,w)))return;if(G.dA(ax,-ay)>-.12||G.dA(bx,-by)>-.12)return;strip(ax,ay,bx,by,wd,c)});
     if(R.k===3){for(const o of[-3.6,0,3.6])lane(o-.9,3,6,.14);for(const o of[-6.6,5.4])lane(o,8,0,.18)}
     else if(R.h==='trunk'){lane(0,3,5,.13);lane(-w/2+.55,6,0,.14);lane(w/2-.55,6,0,.14)}
     else if(R.k===2){if(w>8)lane(0,3,5,.13);lane(-w/2+.35,5,0,.12);lane(w/2-.35,5,0,.12)}
@@ -35,6 +35,8 @@ export function buildProps(scene,m,G,col){
     const rows=[];const D=v1-v0;if(D<9)rows.push([v0+.2,1]);else for(let v=v0+.3;v+4.8<=v1+.2;){rows.push([v,1]);v+=4.8+6.2;if(v+4.8<=v1+.2){rows.push([v,-1]);v+=4.9}}
     for(const[v,dir]of rows){let run=null;for(let u=u0+.4;u+2.5<=u1;u+=2.5){const C=[[u+.1,v+.2],[u+2.4,v+.2],[u+2.4,v+4.6],[u+.1,v+4.6],[u+1.25,v+2.4]];const good=C.every(q=>ok(...q))&&C.every(q=>!near(...X(...q),.75));if(!good){run=null;continue}
       const a=X(u,v),b=X(u,v+4.8);if(!run)strip(...a,...b,.1,W);const a2=X(u+2.5,v),b2=X(u+2.5,v+4.8);strip(...a2,...b2,.1,W);run=1;if(r()<(camp?.40:.30)){const q=X(u+1.25,v+2.4+(r()-.5)*.4);put(q[0],q[1],A+Math.PI/2+(r()<.4?Math.PI:0)+(r()-.5)*.04,r()<.55?'hatch':'sedan')}}}}
+  // halka yoldaki çapraz park cepleri (tools/build-map.py CEPLER)
+  for(const C of m.cep||[])C.forEach((q,i)=>{strip(...q,.1,W);const n=C[i+1];if(!n||r()>.58)return;const a=Math.atan2(q[3]-q[1],q[2]-q[0]);put((q[0]+n[2])/2+(r()-.5)*.2,(q[1]+n[3])/2+(r()-.5)*.2,a+(r()<.85?0:Math.PI)+(r()-.5)*.04,r()<.55?'hatch':'sedan')});
   // ana kapının içi: iki yandaki boş park yerleri (yalnız çizgi, araç yok; yarış ve trafik buradan geçiyor)
   for(const[ax,ay,bx,by,sd]of[[-372,-199,-332,-156,-1],[-352,-209,-322,-177,1],[-346,-215,-316,-183,-1]]){const l=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/l,uy=(by-ay)/l,nx=-uy*sd,ny=ux*sd;for(let t=0;t<=l;t+=2.5){const x=ax+ux*t,y=ay+uy*t;let ok=true;for(let k=0;k<=5;k++)if(G.dA(x+nx*k,-(y+ny*k))>-.15)ok=false;if(ok)strip(x,y,x+nx*4.8,y+ny*4.8,.1,W)}}
   // mahallede yol kenarına park etmiş araçlar

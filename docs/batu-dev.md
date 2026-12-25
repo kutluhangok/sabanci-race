@@ -361,4 +361,18 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 
 **Hız** (1050 Ti, "Dengeli", 7 bakış): çizim çağrısı aynı (en çok 30 fark), üçgen %4-9 az. Kare süresi 9-14 ms'den 9-15 ms'ye; fark ölçüm oynaklığı içinde. Intel kartta ölçülmedi.
 
-**Yapılmadı, harita yeniden üretilmeli (`shapely` ister, yarış rotalarını etkileyebilir):** yurtların önündeki çapraz park cepleri, yol genişlikleri, göl yolundaki setler ve duvarlar, doğudaki büyük depolar, Opet'in ayak izi.
+**O gün yapılmadı, sonraki bölümde yapıldı (`shapely` ister, yarış rotalarını etkileyebilir):** yurtların önündeki çapraz park cepleri, yol genişlikleri, göl yolundaki setler ve duvarlar, doğudaki büyük depolar, Opet'in ayak izi.
+
+## Harita yeniden üretildi, çakışmalar ve cam pikselleri (25 Aralık 2026)
+
+Hepsi `tools/build-map.py` içinde, yani yeniden üretince silinmez. Gerekenler: `pip install shapely` ve sırasıyla `build-map.py`, `build-mobile.py`, `node tools/build-routes.mjs`. Değişiklik yapmadan üretince bina, yol ve rotalar eskisiyle birebir aynı çıktı. Windows'ta dosya kodlaması hatası düzeltildi.
+
+- **Halka yol:** uyduda asfalt OSM çizgisinden yer yer 3-4 m yanda ve daha geniş. `HKAY` tablosu yolun düğümlerini kaydırır; bağlı yollar, yol tarifi ve rotalar birlikte gelir. Genişlik 7,2 → 9,4 m.
+- **Park cepleri:** `CEPLER`, yurtların önünde 5 çapraz cep. `campus.json` içindeki `cep` park çizgileridir, `props.js` çizer ve araç koyar. Rotanın yarı genişliği ceplerin yanında asfaltın içinde tutulur, yoksa rakipler park etmiş araca açılır.
+- **Opet** uydudaki yerine alındı, **doğuya 6 depo** eklendi (haritanın sınırı x=760; ötesindekiler yok). **SL'nin** kuzey yüzüne çizgili taş kolonlar.
+- **Çakışmalar:** yola taşan bina 19 → 3 (kütüphane, amfi ve kapı kulübesi; bilerek bırakıldı), iç içe bina 3 → 0 (Opet çatısı marketin kenarına 1 m² biner). 14.304 ağaç, 623 park etmiş araç ve 15.640 engel tarandı: binaya giren ya da yarış çizgisinde duran yok.
+- **Rotalar:** yol ortasından ortalama sapma 3-10 cm, boylar en çok 3 m değişti.
+- **Camlarda pikselleşme:** pencerenin rastgele sayısı köşeler arasında ara değerleniyordu; milyonda birlik oynama `sin` ile büyüyüp perdeyle siyah camı piksel piksel karıştırıyordu. Çözüm `flat varying`. **Kural:** gölgelendiricide `sin(x*büyük)` ile rastgele sayı üretilecekse girdi `flat` olmalı. Dış kamerada yakın düzlem .14 → .3 (uzak cephe şeritleri titremesin); iç kamera ve yürüyüşte .14.
+- **Çatılar:** kutu ve bacalar artık hep binanın üstünde (U planlı binalarda avlunun üstünde asılı kalıyordu), korkulukların iç yüzü kapatıldı.
+
+**Bilerek dokunulmadı:** gölün kuzeybatı kıyısı. Uydu 9-12 m daha içeride gösteriyor ama eldeki çizgi elle ölçülmüş.

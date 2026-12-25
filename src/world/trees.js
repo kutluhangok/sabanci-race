@@ -1,6 +1,6 @@
 // Ağaçlar (3 detay kademesi), çalılar, çit ve kameranın çevresinde dolaşan çim
 import * as THREE from 'three';
-import {U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist} from '../core.js';
+import {U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,clamp,segDist,tiles} from '../core.js';
 import {X0,Z0,GX,GZ,CELL,NX,NZ} from './ground.js';
 
 const V3=THREE.Vector3;
@@ -49,7 +49,7 @@ const leafMat=(map)=>{const m=patch(new THREE.MeshStandardMaterial({map,roughnes
      ['#include <lights_fragment_end>',`#include <lights_fragment_end>
       {vec3 sd=normalize((viewMatrix*vec4(uSunDir,0.)).xyz); float tr=pow(max(dot(-geometryViewDir,sd),0.),3.)*1.1+.55; float wrap=.5+.5*dot(normal,-sd);
        reflectedLight.directDiffuse+=uSunCol*diffuseColor.rgb*vec3(1.,1.05,.45)*tr*wrap*.16*(.25+.75*vLitS); reflectedLight.indirectDiffuse*=1.25;}`],
-     ['#include <lights_fragment_begin>','#include <lights_fragment_begin>\nfloat vLitS=1.;\n#if NUM_SUN_LIGHT_SHADOWS>0\n vLitS=getSunShadow(sunShadowMap[0],sunLightShadows[0],0);\n#endif']]});
+     ['#include <lights_fragment_begin>','float vLitS=1.;\n#if NUM_SUN_LIGHT_SHADOWS>0\n vLitS=getSunShadow(sunShadowMap[0],sunLightShadows[0],0);\n#endif\n#define getSunShadow(a,b,c) vLitS\n#include <lights_fragment_begin>\n#undef getSunShadow']]});
   m.alphaToCoverage=true;return m};
 const depthMat=map=>new THREE.MeshDepthMaterial({map,alphaTest:.45,side:THREE.DoubleSide});
 
@@ -166,7 +166,7 @@ export function buildHedges(scene,m,ground){
   // yol kenarı öbekleri (kampüs içi)
   let ac=0;for(const R of m.roads){if(!R.c||R.k)continue;for(let i=0;i+1<R.p.length;i++){const a=R.p[i],b=R.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(;ac<l;ac+=2.6)for(const side of[-1,1]){const x0=a[0]+ux*ac,y0=a[1]+uy*ac;if(Math.sin(x0*.045+side*1.7+y0*.031)+.5*Math.sin(x0*.11-y0*.09)<.35)continue;const o=side*(R.w/2+2.9+r()*.9),x=x0-uy*o,z=-(y0+ux*o);if(ground.kind(x,z)||ground.kind(x+1.1,z)||ground.kind(x-1.1,z)||ground.kind(x,z+1.1)||ground.kind(x,z-1.1)||ground.dA(x,z)<1.9)continue;blob(x,z,.7+.5*r(),.5+.45*r(),.7+.5*r(),r()<.22?[1.7,.62,.5]:[.95,1.05,.8])}ac-=l}}
   const mat=patch(new THREE.MeshStandardMaterial({map:tex('textures/hedge.jpg'),roughness:.9}),{key:'hedge',v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;']],f:[['#include <common>','#include <common>\nvarying vec4 vC;'],['#include <map_fragment>','#include <map_fragment>\nfloat hl=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=diffuseColor.rgb*vC.rgb*1.9; '],['#include <normal_fragment_maps>','normal=normalize(normal+(vec3(diffuseColor.r,hl,diffuseColor.g)-hl)*3.);']]});
-  scene.userData.hedgeMat=mat;const me=new THREE.Mesh(g.build(),mat);me.castShadow=me.receiveShadow=true;scene.add(me);
+  scene.userData.hedgeMat=mat;for(const q of tiles(g.build(),90)){const me=new THREE.Mesh(q,mat);me.castShadow=me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}
 }
 
 /** Tek çizimde, kamerayı izleyen çim öbekleri */

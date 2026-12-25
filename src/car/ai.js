@@ -5,7 +5,7 @@ export function racingLine(T){
   const X=i=>T.x[i]-T.tz[i]*o[i],Z=i=>T.z[i]+T.tx[i]*o[i];
   for(let step=16;step>=1;step>>=1)for(let it=0;it<(step>1?260:140);it++)for(let i=0;i<n;i++){const a=(i+n-step)%n,b=(i+step)%n,mx=(X(a)+X(b))/2,mz=(Z(a)+Z(b))/2,d=(mx-T.x[i])*-T.tz[i]+(mz-T.z[i])*T.tx[i];o[i]=clamp(lerp(o[i],d,.5),lo[i],hi[i])}
   const k=new Float64Array(n);for(let i=0;i<n;i++){const a=(i+n-4)%n,b=(i+4)%n,x1=X(i)-X(a),z1=Z(i)-Z(a),x2=X(b)-X(i),z2=Z(b)-Z(i);k[i]=Math.atan2(x1*z2-z1*x2,x1*x2+z1*z2)/((Math.hypot(x1,z1)+Math.hypot(x2,z2))/2)}
-  return{o,k,lo,hi,profile(mu,brake=8.6,vmax=78,soft=null){const v=new Float64Array(n);for(let i=0;i<n;i++){let q=0;for(let j=-2;j<=2;j++)q+=Math.abs(k[(i+j+n)%n])/5;v[i]=Math.min(vmax,Math.sqrt(mu*(soft?soft[i]:1)*9.81/Math.max(q,1e-4)))}
+  return{o,k,lo,hi,profile(mu,brake=8.6,vmax=78,soft=null){const v=new Float64Array(n);for(let i=0;i<n;i++){let q=0;for(let j=-2;j<=2;j++)q+=Math.abs(k[(i+j+n)%n])/5;v[i]=Math.min(vmax,Math.sqrt(mu*(soft?soft[i]:1)*(q>.09?.7:1)*9.81/Math.max(q,1e-4)))}
     for(let p=0;p<2;p++)for(let i=n-1;i>=0;i--){const j=(i+1)%n;v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*(brake*(soft?soft[i]:1)+9.81*T.g[i])*T.step))}return v}}
 }
 export class Driver{

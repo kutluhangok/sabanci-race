@@ -1,0 +1,580 @@
+{
+ "su": [
+  {
+   "f": "su-1.m4a",
+   "n": "Çınaraltı",
+   "bpm": 112,
+   "o": 0,
+   "d": 68.571,
+   "g": 1
+  },
+  {
+   "f": "su-2.m4a",
+   "n": "Servis Beklerken",
+   "bpm": 118,
+   "o": 0,
+   "d": 65.085,
+   "g": 1
+  },
+  {
+   "f": "su-3.m4a",
+   "n": "Son Ders",
+   "bpm": 104,
+   "o": 0,
+   "d": 73.846,
+   "g": 1
+  },
+  {
+   "f": "su-4.m4a",
+   "n": "Tuzla Akşamı",
+   "bpm": 124,
+   "o": 0,
+   "d": 61.935,
+   "g": 1
+  }
+ ],
+ "party": [
+  {
+   "f": "party-1.m4a",
+   "n": "Kına Değil Parti",
+   "bpm": 106,
+   "o": 0,
+   "d": 72.453,
+   "g": 1
+  },
+  {
+   "f": "party-2.m4a",
+   "n": "Halısaha Kına",
+   "bpm": 112,
+   "o": 0,
+   "d": 68.571,
+   "g": 1
+  },
+  {
+   "f": "party-3.m4a",
+   "n": "Bagaj Açık",
+   "bpm": 98,
+   "o": 0,
+   "d": 78.367,
+   "g": 1
+  },
+  {
+   "f": "party-4.m4a",
+   "n": "Kampüste Son Gece",
+   "bpm": 120,
+   "o": 0,
+   "d": 64,
+   "g": 1
+  }
+ ],
+ "tiesto": [
+  {
+   "f": "tiesto-1.m4a",
+   "n": "Yaz Okulu",
+   "bpm": 128,
+   "o": 0,
+   "d": 60,
+   "g": 1
+  },
+  {
+   "f": "tiesto-2.m4a",
+   "n": "Gün Doğmadan",
+   "bpm": 136,
+   "o": 0,
+   "d": 56.471,
+   "g": 1
+  },
+  {
+   "f": "tiesto-3.m4a",
+   "n": "Kule Işıkları",
+   "bpm": 126,
+   "o": 0,
+   "d": 60.952,
+   "g": 1
+  },
+  {
+   "f": "tiesto-4.m4a",
+   "n": "Mezuniyet Kepi",
+   "bpm": 132,
+   "o": 0,
+   "d": 58.182,
+   "g": 1
+  }
+ ],
+ "gunduz": [
+  {
+   "f": "gunduz-1.m4a",
+   "n": "Güneşli Amfi",
+   "bpm": 123,
+   "o": 0,
+   "d": 62.439,
+   "g": 1
+  },
+  {
+   "f": "gunduz-2.m4a",
+   "n": "Çimde Kahve",
+   "bpm": 120,
+   "o": 0,
+   "d": 64,
+   "g": 1
+  },
+  {
+   "f": "gunduz-3.m4a",
+   "n": "Kütüphane Kaçağı",
+   "bpm": 126,
+   "o": 0,
+   "d": 60.952,
+   "g": 1
+  },
+  {
+   "f": "gunduz-4.m4a",
+   "n": "Tatil Pazartesi",
+   "bpm": 117,
+   "o": 0,
+   "d": 65.641,
+   "g": 1
+  }
+ ],
+ "hiphop": [
+  {
+   "f": "hiphop-1.m4a",
+   "n": "Öğrenci İşi",
+   "bpm": 92,
+   "o": 0,
+   "d": 62.609,
+   "g": 1
+  },
+  {
+   "f": "hiphop-2.m4a",
+   "n": "Beton Zemin",
+   "bpm": 97,
+   "o": 0,
+   "d": 59.381,
+   "g": 1
+  },
+  {
+   "f": "hiphop-3.m4a",
+   "n": "Gece Vardiyası",
+   "bpm": 86,
+   "o": 0,
+   "d": 66.977,
+   "g": 1
+  },
+  {
+   "f": "hiphop-4.m4a",
+   "n": "Sekiz Kişi Tek Hoparlör",
+   "bpm": 104,
+   "o": 0,
+   "d": 55.385,
+   "g": 1
+  }
+ ],
+ "hardgroove": [
+  {
+   "f": "hardgroove-1.m4a",
+   "n": "Turnike",
+   "bpm": 138,
+   "o": 0,
+   "d": 55.652,
+   "g": 1
+  },
+  {
+   "f": "hardgroove-2.m4a",
+   "n": "Otopark C",
+   "bpm": 141,
+   "o": 0,
+   "d": 54.468,
+   "g": 1
+  },
+  {
+   "f": "hardgroove-3.m4a",
+   "n": "Kart Bas Geç",
+   "bpm": 136,
+   "o": 0,
+   "d": 56.471,
+   "g": 1
+  },
+  {
+   "f": "hardgroove-4.m4a",
+   "n": "Ter Bandı",
+   "bpm": 143,
+   "o": 0,
+   "d": 53.706,
+   "g": 1
+  }
+ ],
+ "proper": [
+  {
+   "f": "proper-1.m4a",
+   "n": "Zemin Kat",
+   "bpm": 134,
+   "o": 0,
+   "d": 57.313,
+   "g": 1
+  },
+  {
+   "f": "proper-2.m4a",
+   "n": "Sessiz Koridor",
+   "bpm": 136,
+   "o": 0,
+   "d": 56.471,
+   "g": 1
+  },
+  {
+   "f": "proper-3.m4a",
+   "n": "Hangar İki",
+   "bpm": 132,
+   "o": 0,
+   "d": 58.182,
+   "g": 1
+  },
+  {
+   "f": "proper-4.m4a",
+   "n": "Kırmızı Işık",
+   "bpm": 138,
+   "o": 0,
+   "d": 55.652,
+   "g": 1
+  }
+ ],
+ "sert": [
+  {
+   "f": "sert-1.m4a",
+   "n": "Beton",
+   "bpm": 141,
+   "o": 0,
+   "d": 54.468,
+   "g": 1
+  },
+  {
+   "f": "sert-2.m4a",
+   "n": "Çelik Kapı",
+   "bpm": 144,
+   "o": 0,
+   "d": 53.333,
+   "g": 1
+  },
+  {
+   "f": "sert-3.m4a",
+   "n": "Final Haftası",
+   "bpm": 148,
+   "o": 0,
+   "d": 51.892,
+   "g": 1
+  },
+  {
+   "f": "sert-4.m4a",
+   "n": "Sis Makinesi",
+   "bpm": 139,
+   "o": 0,
+   "d": 55.252,
+   "g": 1
+  }
+ ],
+ "baile": [
+  {
+   "f": "baile-1.m4a",
+   "n": "Kantin Sırası",
+   "bpm": 130,
+   "o": 0,
+   "d": 59.077,
+   "g": 1
+  },
+  {
+   "f": "baile-2.m4a",
+   "n": "Sıcak Asfalt",
+   "bpm": 134,
+   "o": 0,
+   "d": 57.313,
+   "g": 1
+  },
+  {
+   "f": "baile-3.m4a",
+   "n": "Teneke Davul",
+   "bpm": 128,
+   "o": 0,
+   "d": 60,
+   "g": 1
+  },
+  {
+   "f": "baile-4.m4a",
+   "n": "Balkon Altı",
+   "bpm": 138,
+   "o": 0,
+   "d": 55.652,
+   "g": 1
+  }
+ ],
+ "dnb": [
+  {
+   "f": "dnb-1.m4a",
+   "n": "Kestirme Yol",
+   "bpm": 174,
+   "o": 0,
+   "d": 60.69,
+   "g": 1
+  },
+  {
+   "f": "dnb-2.m4a",
+   "n": "Gölde Sis",
+   "bpm": 170,
+   "o": 0,
+   "d": 62.118,
+   "g": 1
+  },
+  {
+   "f": "dnb-3.m4a",
+   "n": "Son Servis Kaçtı",
+   "bpm": 176,
+   "o": 0,
+   "d": 60,
+   "g": 1
+  },
+  {
+   "f": "dnb-4.m4a",
+   "n": "Islak Asfalt",
+   "bpm": 172,
+   "o": 0,
+   "d": 61.395,
+   "g": 1
+  }
+ ],
+ "garage": [
+  {
+   "f": "garage-1.m4a",
+   "n": "Çift Dikiş",
+   "bpm": 132,
+   "o": 0,
+   "d": 58.182,
+   "g": 1
+  },
+  {
+   "f": "garage-2.m4a",
+   "n": "Bodrum Kat",
+   "bpm": 134,
+   "o": 0,
+   "d": 57.313,
+   "g": 1
+  },
+  {
+   "f": "garage-3.m4a",
+   "n": "Kapüşon",
+   "bpm": 130,
+   "o": 0,
+   "d": 59.077,
+   "g": 1
+  },
+  {
+   "f": "garage-4.m4a",
+   "n": "İki Adım",
+   "bpm": 135,
+   "o": 0,
+   "d": 56.889,
+   "g": 1
+  }
+ ],
+ "electro": [
+  {
+   "f": "electro-1.m4a",
+   "n": "Devre Kartı",
+   "bpm": 130,
+   "o": 0,
+   "d": 59.077,
+   "g": 1
+  },
+  {
+   "f": "electro-2.m4a",
+   "n": "Kayıp Sinyal",
+   "bpm": 134,
+   "o": 0,
+   "d": 57.313,
+   "g": 1
+  },
+  {
+   "f": "electro-3.m4a",
+   "n": "Robot Kolu",
+   "bpm": 126,
+   "o": 0,
+   "d": 60.952,
+   "g": 1
+  },
+  {
+   "f": "electro-4.m4a",
+   "n": "Lab G035",
+   "bpm": 138,
+   "o": 0,
+   "d": 55.652,
+   "g": 1
+  }
+ ],
+ "acid": [
+  {
+   "f": "acid-1.m4a",
+   "n": "Limon Tuzu",
+   "bpm": 126,
+   "o": 0,
+   "d": 60.952,
+   "g": 1
+  },
+  {
+   "f": "acid-2.m4a",
+   "n": "Laboratuvar Föyü",
+   "bpm": 138,
+   "o": 0,
+   "d": 55.652,
+   "g": 1
+  },
+  {
+   "f": "acid-3.m4a",
+   "n": "pH 2",
+   "bpm": 132,
+   "o": 0,
+   "d": 58.182,
+   "g": 1
+  },
+  {
+   "f": "acid-4.m4a",
+   "n": "Asit Yağmuru",
+   "bpm": 144,
+   "o": 0,
+   "d": 53.333,
+   "g": 1
+  }
+ ],
+ "house": [
+  {
+   "f": "house-1.m4a",
+   "n": "Teras Katı",
+   "bpm": 122,
+   "o": 0,
+   "d": 62.951,
+   "g": 1
+  },
+  {
+   "f": "house-2.m4a",
+   "n": "Plak Dükkânı",
+   "bpm": 125,
+   "o": 0,
+   "d": 61.44,
+   "g": 1
+  },
+  {
+   "f": "house-3.m4a",
+   "n": "Arka Bahçe",
+   "bpm": 119,
+   "o": 0,
+   "d": 64.538,
+   "g": 1
+  },
+  {
+   "f": "house-4.m4a",
+   "n": "Pazar Kahvaltısı",
+   "bpm": 121,
+   "o": 0,
+   "d": 63.471,
+   "g": 1
+  }
+ ],
+ "caz": [
+  {
+   "f": "caz-1.m4a",
+   "n": "Amfide Caz",
+   "bpm": 120,
+   "o": 0,
+   "d": 64,
+   "g": 1
+  },
+  {
+   "f": "caz-2.m4a",
+   "n": "Duvar Dibi",
+   "bpm": 116,
+   "o": 0,
+   "d": 66.207,
+   "g": 1
+  },
+  {
+   "f": "caz-3.m4a",
+   "n": "Saksofoncu Mühendis",
+   "bpm": 126,
+   "o": 0,
+   "d": 60.952,
+   "g": 1
+  },
+  {
+   "f": "caz-4.m4a",
+   "n": "Mavi Defter",
+   "bpm": 112,
+   "o": 0,
+   "d": 68.571,
+   "g": 1
+  }
+ ],
+ "muzikus": [
+  {
+   "f": "muzikus-1.m4a",
+   "n": "Hangarda Akustik",
+   "bpm": 92,
+   "o": 0,
+   "d": 62.609,
+   "g": 1
+  },
+  {
+   "f": "muzikus-2.m4a",
+   "n": "Pencere Kenarı",
+   "bpm": 76,
+   "o": 0,
+   "d": 75.789,
+   "g": 1
+  },
+  {
+   "f": "muzikus-3.m4a",
+   "n": "Yurt Balkonu",
+   "bpm": 104,
+   "o": 0,
+   "d": 55.385,
+   "g": 1
+  },
+  {
+   "f": "muzikus-4.m4a",
+   "n": "Saz ve Çay",
+   "bpm": 84,
+   "o": 0,
+   "d": 68.571,
+   "g": 1
+  }
+ ],
+ "klasik": [
+  {
+   "f": "klasik-1.m4a",
+   "n": "J. S. Bach · Do majör prelüd",
+   "bpm": 66,
+   "o": 0,
+   "d": 58.182,
+   "g": 1
+  },
+  {
+   "f": "klasik-2.m4a",
+   "n": "Satie · Gymnopédie No. 1",
+   "bpm": 72,
+   "o": 0,
+   "d": 60,
+   "g": 1
+  },
+  {
+   "f": "klasik-3.m4a",
+   "n": "Beethoven · Ay Işığı Sonatı",
+   "bpm": 56,
+   "o": 0,
+   "d": 47.143,
+   "g": 1
+  },
+  {
+   "f": "klasik-4.m4a",
+   "n": "Pachelbel · Kanon",
+   "bpm": 84,
+   "o": 0,
+   "d": 57.143,
+   "g": 1
+  }
+ ]
+}

@@ -40,7 +40,7 @@ export class Sky{
   bakeFar(forest,size=6144){
     const ren=this.ren,d=U.uSunDir.value,cx=-100,cz=-360,R=1180;
     const cam=new THREE.OrthographicCamera(-R,R,R,-R,1,3600);cam.position.set(cx,30,cz).addScaledVector(d,1800);cam.lookAt(cx,30,cz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
-    if(!this.rt){const dt=new THREE.DepthTexture(size,size,THREE.UnsignedShortType);dt.minFilter=dt.magFilter=THREE.NearestFilter;this.rt=new THREE.WebGLRenderTarget(size,size,{depthTexture:dt})}
+    if(!this.rt){const dt=new THREE.DepthTexture(size,size,THREE.UnsignedShortType);dt.minFilter=dt.magFilter=THREE.NearestFilter;this.rt=new THREE.WebGLRenderTarget(size,size,{depthTexture:dt,format:THREE.RedFormat,type:THREE.UnsignedByteType,generateMipmaps:false})}
     this.scene.userData.parked?.bake(true);const hid=[],s=this.scene,g=forest.farCasters();s.traverse(o=>{if((o.isMesh||o.isPoints||o.isSprite)&&o.visible&&!(o.isMesh&&o.castShadow&&!o.userData.tree&&!o.userData.dyn)){o.visible=false;hid.push(o)}});
     if(!this.none){this.none=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);this.none.needsUpdate=true}U.tFarShadow.value=this.none;U.uFarOn.value=0; // harita çizilirken kendini okumasın
     s.add(g);const bg=s.background;s.background=null;const sh=this.sun.castShadow;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(this.rt);ren.clear();ren.render(s,cam);ren.setRenderTarget(null);ren.shadowMap.autoUpdate=true;s.background=bg;s.remove(g);g.children.forEach(m=>m.dispose());hid.forEach(o=>o.visible=true);s.userData.parked?.bake(false);

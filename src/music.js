@@ -3,7 +3,7 @@
 import {clamp} from './core.js';
 export const BPM=126;const hz=n=>440*2**((n-69)/12);
 /** çalgılar */
-function kit(c,sr,B){
+export function kit(c,sr,B){
   const nb=c.createBuffer(1,sr,sr),nd=nb.getChannelData(0);let s=7;for(let i=0;i<sr;i++){s=(s*16807)%2147483647;nd[i]=s/1073741823.5-1}
   const out=c.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=5;out.connect(c.destination);const duck=c.createGain();duck.connect(out);
   const dl=c.createDelay(1);dl.delayTime.value=B*.75;const fb=c.createGain();fb.gain.value=.42;const df=c.createBiquadFilter();df.type='bandpass';df.frequency.value=1600;df.Q.value=.6;dl.connect(df).connect(fb).connect(dl);const pan=c.createStereoPanner();pan.pan.value=.4;df.connect(pan).connect(duck);
@@ -11,7 +11,7 @@ function kit(c,sr,B){
   const ir=c.createBuffer(2,sr*1.8|0,sr);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++){s=(s*16807)%2147483647;d[i]=(s/1073741823.5-1)*(1-i/d.length)**3.2}}const cv=c.createConvolver();cv.buffer=ir;const cg=c.createGain();cg.gain.value=.5;cv.connect(cg).connect(duck);
   const env=(t,a,d,v)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);return g};
   const pn=p=>{const w=c.createStereoPanner();w.pan.value=p;return w};
-  const K={out,duck,env,
+  const K={out,duck,env,dl,cv,
     kick(t,v=1,{f0=170,f1=47,d=.30,dk=.25,rel=.62}={}){const o=c.createOscillator(),g=env(t,.002,d,v);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.09);o.connect(g).connect(out);o.start(t);o.stop(t+d+.1);duck.gain.setValueAtTime(dk,t);duck.gain.linearRampToValueAtTime(1,t+B*rel)},
     nz(t,type,f,q,d,v,p=0,wet=0){const n=c.createBufferSource();n.buffer=nb;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=env(t,.001,d,v);n.connect(b).connect(g).connect(pn(p)).connect(out);if(wet){const w=c.createGain();w.gain.value=wet;g.connect(w).connect(cv)}n.start(t,(t*3.7)%.6);n.stop(t+d+.05)},
     syn(t,n,d,v,{w='sawtooth',f0=400,f1=1800,q=4,wet=0,rev=0,det=0,a=.004,p=0,dry=1}={}){const b=c.createBiquadFilter();b.type='lowpass';b.Q.value=q;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f0,t+d);const g=env(t,a,d,v);for(const e of det?[-det,det]:[0]){const o=c.createOscillator();o.type=w;o.frequency.value=hz(n);o.detune.value=e;o.connect(b);o.start(t);o.stop(t+a+d+.1)}if(dry)b.connect(g).connect(pn(p)).connect(duck);else b.connect(g);for(const[k,to]of[[wet,dl],[rev,cv]])if(k){const s=c.createGain();s.gain.value=k;g.connect(s).connect(to)}},
@@ -65,21 +65,22 @@ export const GEN={
       const P=['60 64 67 72 76','60 62 69 74 77','59 62 67 74 77','60 64 67 72 76','60 64 69 76 81','60 62 66 69 74','59 62 67 74 79','59 60 64 67 72','57 60 64 67 72','50 57 62 66 72','55 59 62 67 71','55 58 64 67 73','53 57 62 69 74','53 56 62 65 71','52 55 60 67 72','52 53 57 60 65','50 53 57 60 65','43 50 55 59 65','48 52 55 60 64','48 55 58 60 64','41 53 57 60 64','42 48 57 60 63','44 53 59 60 62','43 53 55 59 62'][bar].split(' ').map(Number),S=[0,1,2,3,4,2,3,4],h=q%2;for(let k=0;k<4;k++){const j=h*4+k,n=P[S[j]],u=t+B*k/4+.006*Math.sin(b*7+k),v=.20+.03*Math.sin(b*.4)+(j?0:.05);for(const[m,g,d]of[[1,1,1.5],[2,.36,.9]])K.fm(u,n+12*Math.log2(m),d*(j<2?1.5:1),v*g,{r:1,i:m>1?.35:.2,rev:.5,p:(n-62)*.018})}
       if(q===0)for(const n of[P[0],P[2]])K.syn(t,n,B*3.7,.05,{f0:500,f1:900,q:.7,det:5,a:.9,rev:.9})}},
 };
-export async function render(sr0,kind){const g=GEN[kind],B=60/g.bpm,sr=g.sr||Math.min(sr0,44100),LEN=g.N*B,c=new OfflineAudioContext(2,Math.ceil(sr*(LEN+4)),sr),K=kit(c,sr,B);for(let b=0;b<g.N;b++)g.f(K,b,b>>2,b%4,b*B,B);
-  const a=await c.startRendering(),n=Math.round(sr*LEN),o=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});for(let k=0;k<2;k++){const s=a.getChannelData(k),d=o.getChannelData(k);d.set(s.subarray(0,n));for(let i=n;i<s.length&&i<n*2;i++)d[i-n]+=s[i]} // kuyruk başa eklenir: döngü ek yeri duyulmaz
+export async function render(sr0,kind,g=GEN[kind],file){const B=60/g.bpm,sr=g.sr||Math.min(sr0,44100),LEN=g.N*B,c=new OfflineAudioContext(2,Math.ceil(sr*(LEN+4)),sr),K=kit(c,sr,B);const put=(a,z)=>{for(let b=a;b<Math.min(z,g.N);b++)g.f(K,b,b>>2,b%4,b*B,B)};if(!file)put(0,g.N);else{put(0,8);for(let b=8;b<g.N;b+=4)c.suspend((b-4)*B).then(()=>{put(b,b+4);c.resume()})} // uzun parçalar ölçü ölçü yüklenir
+ 
+  const a=await c.startRendering(),n=Math.round(sr*LEN),o=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});for(let k=0;k<2;k++){const s=a.getChannelData(k),d=o.getChannelData(k);d.set(s.subarray(0,n));if(file)for(let i=0;i<1764;i++)d[n-1-i]*=i/1764;else for(let i=n;i<s.length&&i<n*2;i++)d[i-n]+=s[i]} // kuyruk başa eklenir: döngü ek yeri duyulmaz
   let pk=0,e=0;for(let k=0;k<2;k++)for(const v of o.getChannelData(k)){const a=Math.abs(v);if(a>pk)pk=a;e+=v*v}const G=Math.min(.155/Math.sqrt(e/n/2+1e-9),1.15/(pk||1));for(let k=0;k<2;k++){const d=o.getChannelData(k);for(let i=0;i<n;i++)d[i]*=G} // bütün türler yakın yükseklikte
   return o}
 export const STATIONS=[['gunduz','RadyoSU 102.4'],['su','Türkçe Pop'],['hardgroove','Hardgroove FM'],['proper','Ritim 137'],['sert','Berlin 141'],['baile','Baile Rádio'],['dnb','Bas 174'],['garage','Garaj FM'],['electro','Radyo Elektro'],['caz','Caz House'],['klasik','Radyo Klasik']];
-/** arşiv klasörü (muzik/) yoksa yerine çalınacak sentez türü */
+/** hiç parça dosyası yoksa yerine çalınacak sentez türü */
 const SYN={gunduz:'su',su:'dans',party:'dans',tiesto:'techno',sert:'proper',muzikus:'klasik'};
 /** sohbet uğultusu: hece hece değişen ünlü tınıları */
 async function murmur(sr){const D=9,c=new OfflineAudioContext(1,sr*D,sr);let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let v=0;v<13;v++){let t=R()*.8;const f=v%2?105+R()*45:185+R()*60;while(t<D-.5){const d=.09+R()*.17;if(R()<.72){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*(.92+R()*.2),t);o.frequency.linearRampToValueAtTime(f*(.85+R()*.2),t+d);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.025);g.gain.linearRampToValueAtTime(0,t+d);for(const[fr,q,k]of[[320+R()*480,6,1],[950+R()*1300,9,.5]]){const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fr;b.Q.value=q;const h=c.createGain();h.gain.value=k;o.connect(b).connect(h).connect(g)}g.connect(c.destination);o.start(t);o.stop(t+d+.02)}t+=d*(.9+R()*.5)+(R()<.12?.5+R():0)}}return c.startRendering()}
 /** Bir müzik kaynağı. Arşiv varsa iki <audio> dönüşümlü çalar (parçalar vuruşta birbirine karışır), yoksa sentez döngüsü. */
 class Deck{
   constructor(M,k){this.M=M;this.k=k;const c=M.c;this.f=c.createBiquadFilter();this.f.type='lowpass';this.f.frequency.value=16000;this.g=c.createGain();this.g.gain.value=0;this.p=c.createStereoPanner();this.f.connect(this.g).connect(this.p).connect(M.out);this.v=0;this.on=false;this.i=0;this.base=0;this.L=M.lib?.[k]||null;if(this.L){this.a=[this.voice(),this.voice()];this.c=0;this.cue(0,0)}else M.need(SYN[k]||k,this)}
-  voice(){const a=new Audio();a.preload='auto';a.loop=false;const g=this.M.c.createGain();this.M.c.createMediaElementSource(a).connect(g).connect(this.f);return{a,g,t:null}}
+  voice(){const a=new Audio();a.preload=this.M.dir==='muzik/'?'auto':'metadata';a.loop=false;const g=this.M.c.createGain();this.M.c.createMediaElementSource(a).connect(g).connect(this.f);return{a,g,t:null}}
   /** n. kanala i. parçayı hazırla */
-  cue(n,i){const V=this.a[n],t=this.L[i%this.L.length];if(V.t!==t){V.t=t;V.a.src='muzik/'+t.f}else V.a.currentTime=0;return V}
+  cue(n,i){const V=this.a[n],t=this.L[i%this.L.length];if(V.t!==t){V.t=t;V.a.src=this.M.dir+t.f}else V.a.currentTime=0;return V}
   get tr(){return this.L?this.a[this.c].t:null}
   get name(){return this.tr?.n||''}
   /** hemen sıradaki parça */
@@ -96,7 +97,8 @@ class Deck{
 export class Music{
   constructor(ctx,out,sounds){this.c=ctx;this.S=sounds;this.out=out;this.ready=false;this.D=new Map();this.rk=null;this.cur=null;this.Q=[]}
   mk(buf){const c=this.c,s=c.createBufferSource();s.buffer=buf;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=400;const g=c.createGain();g.gain.value=0;const p=c.createStereoPanner();s.connect(f).connect(g).connect(p).connect(this.out);s.start(c.currentTime+.05);return{s,f,g,p}}
-  async start(){const lib=fetch('muzik/liste.json',{cache:'no-cache'}).then(r=>r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():null).catch(()=>null);this.lib=await lib;this.ready=true;if(this.lib)for(const[k]of STATIONS)this.deck(k);this.mu=this.mk(await murmur(this.c.sampleRate))}
+  async start(){// önce kişisel arşiv (muzik/), yoksa oyunla gelen parçalar (parca/)
+    const get=d=>fetch(d+'liste.json',{cache:'no-cache'}).then(r=>r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():null).catch(()=>null);this.dir='muzik/';this.lib=await get(this.dir);if(!this.lib){this.dir='parca/';this.lib=await get(this.dir)}this.ready=true;if(this.lib)for(const[k]of STATIONS)this.deck(k);this.mu=this.mk(await murmur(this.c.sampleRate))}
   deck(k){let d=this.D.get(k);if(!d)this.D.set(k,d=new Deck(this,k));return d}
   /** sentez: aynı anda tek hazırlık, istenen öne alınır */
   need(k,d){this.Q.unshift([k,d]);if(!this.busy)this.work()}

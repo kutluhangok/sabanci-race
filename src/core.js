@@ -28,6 +28,9 @@ export const U={
 const C=THREE.ShaderChunk;
 // Kademeli gölgenin bittiği yerde tüm kampüsün sabit gölge haritası devreye girer.
 C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
+ // 5 örnek yerine tek dönüşle 3 örnek (her biri 2x2 süzülür): göze aynı, ekran kartına çok daha ucuz
+ .replace(/shadow = \(\s*texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample[\s\S]*?\) \* 0\.2;/,`vec2 k=vec2(cos(phi),sin(phi))*radius*.82, j=vec2(-k.y,k.x)*.866;
+				shadow=(texture(shadowMap,vec3(shadowCoord.xy+k,shadowCoord.z))+texture(shadowMap,vec3(shadowCoord.xy-k*.5+j,shadowCoord.z))+texture(shadowMap,vec3(shadowCoord.xy-k*.5-j,shadowCoord.z)))/3.;`)
  .replace('float getSunShadow(',`uniform sampler2D tFarShadow; uniform mat4 uFarMat; uniform float uFarOn;
   float farShadow(vec3 p){
     if(uFarOn<.5) return 1.;
@@ -39,7 +42,7 @@ C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
   float getSunShadow(`)
  .replace(/(int cascadeOffset = shadowIndex \* SUN_LIGHT_CASCADES;\s*)float shadow = 1\.0;/,
   (_,a)=>a+'float shadow = viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0;');
-if(!C.shadowmap_pars_fragment.includes('? farShadow('))console.error('gölge yaması uygulanamadı');
+if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragment.includes('radius*.82'))console.error('gölge yaması uygulanamadı');
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG
  varying vec3 vFogPos;
@@ -102,6 +105,9 @@ export class Geo{
     for(let i=0;i<this.i.length;i+=3){const a=this.i[i],b=this.i[i+1],c=this.i[i+2],x=this.p[a*3],z=this.p[a*3+2];if(!prisms.some(q=>Math.abs(q.P[0][0]-x)<90&&Math.abs(-q.P[0][1]-z)<90)||!carve([g(a),g(b),g(c)],prisms,T=>{const k=this.count;for(const v of T)this.vert(...v.slice(0,8),v.slice(8));for(let j=1;j<T.length-1;j++)I.push(k,k+j,k+j+1)}))I.push(a,b,c)}this.i=I}
   build(){const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('uv',f(this.u,2));g.setAttribute('color',f(this.c,4));g.setIndex(this.i);g.computeBoundingSphere();return g}
 }
+/** Büyük bir örgüyü kare bölgelere ayırır: görünmeyen bölgeler çizilmez. Her bölge için ayrı geometri döner */
+export function tiles(g,size=110){const I=g.index.array,P=g.attributes.position.array,M=new Map();for(let i=0;i<I.length;i+=3){const a=I[i]*3,k=Math.floor(P[a]/size)*4096+Math.floor(P[a+2]/size);let L=M.get(k);if(!L)M.set(k,L=[]);L.push(I[i],I[i+1],I[i+2])}
+  const out=[];for(const L of M.values()){const map=new Map(),ix=new Uint32Array(L.length);L.forEach((v,i)=>{let n=map.get(v);if(n===undefined)map.set(v,n=map.size);ix[i]=n});const q=new THREE.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize,B=new Float32Array(map.size*s);for(const[v,n]of map)for(let j=0;j<s;j++)B[n*s+j]=A.array[v*s+j];q.setAttribute(k,new THREE.BufferAttribute(B,s))}q.setIndex(new THREE.BufferAttribute(ix,1));q.computeBoundingSphere();out.push(q)}return out}
 /** Dışbükey prizmaları ({P: saat yönü tersine [x,kuzey], y0, y1}) üçgenlerden oyar. tri: köşeleri [x,y,z,...] dizileri; out(çokgen) ile döner. Dokunmuyorsa false */
 export function carve(tri,prisms,out){let L=[tri],hit=false;for(const q of prisms){const b=q.b??=[Math.min(...q.P.map(p=>p[0])),Math.max(...q.P.map(p=>p[0])),Math.min(...q.P.map(p=>-p[1])),Math.max(...q.P.map(p=>-p[1]))];
     if(!L.some(T=>{let a=1e9,c=-1e9,d=1e9,e=-1e9,f=1e9,g=-1e9;for(const v of T){a=Math.min(a,v[0]);c=Math.max(c,v[0]);d=Math.min(d,v[2]);e=Math.max(e,v[2]);f=Math.min(f,v[1]);g=Math.max(g,v[1])}return c>b[0]&&a<b[1]&&e>b[2]&&d<b[3]&&g>q.y0&&f<q.y1}))continue;

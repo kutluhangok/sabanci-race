@@ -9,7 +9,7 @@ export const harf=s=>G.find(g=>s>=g[0]);
 /** transkriptteki dersler: kimlik, kod, ad, kredi, bulunmadan önce görünen ipucu, haritadaki yer */
 export const DERS=[
  ['sinav','FIN 101','Final sınavı',4,'Arka sırada boş bir yer var.','FENS'],
- ['kayit','REG 100','Ders kaydı',3,'Kontenjan 2, bekleyen 400.','Bilgi Merkezi'],
+ ['kayit','REG 100','Ders kaydı',3,'SuCourse açılıyor, kontenjan 2, bekleyen 400.','Bilgi Merkezi'],
  ['kahve','BAR 115','Barista vardiyası',3,'Tezgâhın öbür tarafı hiç boş kalmaz.','Starbucks'],
  ['tepsi','YMK 105','Tepsi taşıma',2,'Dört kap, bir tepsi, yüz kişi.','Yemekhane'],
  ['kafa','PS 120','Kafa topu',3,'Merdiveni çık, kolu al.','Piazza'],

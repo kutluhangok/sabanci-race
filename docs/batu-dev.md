@@ -335,6 +335,25 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Denenip bırakılan:** linki kısaltmak. is.gd, v.gd ve da.gd `trycloudflare.com` adreslerini kara listede tutuyor, TinyURL de reddetti. Kısa ve sabit link için kendi alan adımız gerekir.
 - **Düzeltilen hata:** link gösterildiğinde adres DNS'e henüz yayılmamış olabiliyordu (üç ölçümde, tünel bağlandıktan 12-13 sn sonra bulundu); erken açan "site bulunamadı" görürdü. `tunel.mjs` artık adres yayılana kadar "hazırlanıyor" gösterir.
 
+### Sahnelere çıkma
+
+- **Sorun (Offtown Festival):** sahnenin çevresinde her yükseklikte duvar vardı, üstünde basılacak zemin yoktu. İki merdiven yalnızca görüntüydü, perdeye çıkıyor ve arazi orada alçak olduğu için havada bitiyordu.
+- **Şimdi:** yandaki ve arkadaki merdivenle çıkılır. Arka merdiven LED duvarın yanına alındı, perdelerde birer geçit var. DJ kürsüsüne yürüyerek, sahnedeki hoparlörlere, öndeki alt baslara ve arkadaki kasalara zıplayarak çıkılır. Alt baslardan sahneye de zıplanır.
+- **Nasıl (`src/world/spots.js`):** `yer` basılacak zemin, `kat` kenarı da olan kutu, `basamak` araziye kadar inen merdiven. Başka bir nesneyi basılır yapmak için `kat(f,u0,v0,u1,v1,üst kot)` yeter.
+- **Kamera:** yaya kamerası artık yalnız arazinin değil, basılan zeminin de altına inmez (`src/walk.js`). `Colliders` içinde `yk`: duvarın kamerayı kestiği üst kot.
+- **Yan LED ekranlar:** 2,2 m'lik yuvarlak engel, ekranın kendi dikdörtgeni oldu. Yuvarlak engel yanındaki merdivene itiyordu.
+- **Öbür sahneler:**
+
+| Sahne | Nasıl çıkılır |
+|---|---|
+| Offtown After Party | İki yandan merdiven, önden zıplayarak. Zemin ve duvarlar yalnız parti kuruluyken vardır (`GECE`), gündüz oradan geçilir |
+| Gösteri Merkezi salonu | İki koridorun ucunda ahşap merdiven |
+| FMAN 1099 paneli, Muzikus | Alçak sahne, yürüyerek. Eskiden önünde duvar vardı, zıplayan zemine gömülüyordu |
+| Açık amfi | Zaten çıkılıyordu |
+
+- Halısaha partisinde DJ masasının üstüne zıplanır.
+- **Denendi:** her sahnede yürüyerek çıkma, inme, düşme, zıplama ve rastgele gezinti; gövdenin sahneye gömüldüğü an olmadı. **Denenmedi:** gerçek telefon, birlikte oyun.
+
 ## Arabada bakış, araç ekranı ve sohbet
 
 - **Bakış (`src/game/bakis.js`):** arabadayken sağ tuş basılıyken fare kamerayı döndürür, bırakınca yaklaşık 1,5-2 saniyede öne döner. Üç kamerada ve yolcuyken de çalışır. Dokunmatikte ekranın sağında parmak kaydırılır.

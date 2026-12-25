@@ -94,7 +94,7 @@ export class Car{
   /** (px,pz) temas noktasında n yönünde darbe */
   impulse(px,pz,nx,nz,jn,jt=0){const m=this.sp.m;let wx=this.wvx+(nx*jn-nz*jt)/m,wz=this.wvz+(nz*jn+nx*jt)/m;const rx=px-this.x,rz=pz-this.z,fx=nx*jn-nz*jt,fz=nz*jn+nx*jt;this.r=clamp(this.r+(rx*fz-rz*fx)/(this.Iz*1.4),-4,4);this.setW(wx,wz)}
 }
-/** Sabit engeller: doğru parçaları ve daireler */
+/** Sabit engeller: doğru parçaları ve daireler. y0-y1: yalnız bu kotlar arasında; yk: kamerayı bu kota kadar keser; low: kamerayı kesmez */
 export class Colliders{
   constructor(){this.h=new Map();this.C=10}
   put(x,z,o){const k=Math.floor(x/this.C)*7919+Math.floor(z/this.C);let l=this.h.get(k);if(!l)this.h.set(k,l=[]);if(!l.includes(o))l.push(o)}
@@ -105,7 +105,7 @@ export class Colliders{
       if(o.s){const dx=o.c-o.a,dz=o.d-o.b,t=clamp(((p.x-o.a)*dx+(p.z-o.b)*dz)/(dx*dx+dz*dz||1),0,1);px=o.a+dx*t;pz=o.b+dz*t}else{px=o.x;pz=o.z;r=o.r*(o.tree?.6:1)}
       const nx=p.x-px,nz=p.z-pz,d=Math.hypot(nx,nz),pen=R+r-d;if(pen>0&&d>1e-4){p.x+=nx/d*pen;p.z+=nz/d*pen}}}}
   /** a'dan b'ye giden doğrunun duvara çarptığı oran (0..1) */
-  ray(ax,az,bx,bz,y){let t=1;const seen=new Set(),n=Math.ceil(Math.hypot(bx-ax,bz-az)/5)+1;for(let k=0;k<=n;k++){const X=Math.floor((ax+(bx-ax)*k/n)/this.C),Z=Math.floor((az+(bz-az)*k/n)/this.C);for(const o of this.h.get(X*7919+Z)||[]){if(!o.s||o.car||o.low||seen.has(o)||o.y1!==undefined&&(y>o.y1||y<o.y0))continue;seen.add(o);const rx=bx-ax,rz=bz-az,sx=o.c-o.a,sz=o.d-o.b,q=rx*sz-rz*sx;if(Math.abs(q)<1e-9)continue;const u=((o.a-ax)*sz-(o.b-az)*sx)/q,v=((o.a-ax)*rz-(o.b-az)*rx)/q;if(u>0&&u<t&&v>=0&&v<=1)t=u}}return t}
+  ray(ax,az,bx,bz,y){let t=1;const seen=new Set(),n=Math.ceil(Math.hypot(bx-ax,bz-az)/5)+1;for(let k=0;k<=n;k++){const X=Math.floor((ax+(bx-ax)*k/n)/this.C),Z=Math.floor((az+(bz-az)*k/n)/this.C);for(const o of this.h.get(X*7919+Z)||[]){if(!o.s||o.car||o.low||seen.has(o)||o.y1!==undefined&&(y>(o.yk??o.y1)||y<o.y0))continue;seen.add(o);const rx=bx-ax,rz=bz-az,sx=o.c-o.a,sz=o.d-o.b,q=rx*sz-rz*sx;if(Math.abs(q)<1e-9)continue;const u=((o.a-ax)*sz-(o.b-az)*sx)/q,v=((o.a-ax)*rz-(o.b-az)*rx)/q;if(u>0&&u<t&&v>=0&&v<=1)t=u}}return t}
   resolve(car){let hit=0;const c=Math.cos(car.psi),s=Math.sin(car.psi);
     for(const lx of[1.42,.1,-1.32]){const R=.93,x=car.x+c*lx,z=car.z+s*lx,seen=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of this.h.get(Math.floor(x/this.C+i)*7919+Math.floor(z/this.C+j))||[]){if(seen.has(o))continue;seen.add(o);let px,pz,r=0;
       if(o.s){const dx=o.c-o.a,dz=o.d-o.b,t=clamp(((x-o.a)*dx+(z-o.b)*dz)/(dx*dx+dz*dz||1),0,1);px=o.a+dx*t;pz=o.b+dz*t}else{px=o.x;pz=o.z;r=o.r}

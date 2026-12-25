@@ -342,6 +342,8 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
       f.quad(W,[19.6,15.22],[-19.6,15.22],9.1,10.6,PN);
       // sahne ağzı ve kadife perde
       for(const s of[-1,1]){f.box(s*16,2.8,47.2,7.2,11.4,.5,PN);f.box(s*12.4,2.2,47.4,.4,8.6,.7,[.45,.24,.10,6])}f.box(0,7.9,47.2,39,5.4,.5,PN);for(let i=0;i<46;i++){const u=-12.2+i*.543,o=i%2;if(Math.abs(u)<9.4)continue;f.box(u,1.6,50+(o?.10:0),.55,7.4,.3,o?[.42,.012,.02,7]:[.26,.008,.012,7])}
+      // salondan sahneye iki yanda merdiven; ağzın iki yanındaki panolar geçirmez
+      for(const s of[-1,1]){const m=s*11,rh=.21,rd=.32,top=-2.05;f.wall([s*12.3,47.2],[s*19.6,47.2]);for(let k=1;k<5;k++){const v=46-(k-.5)*rd,h=top-k*rh;f.box(m,(h-3.1)/2-.02,v,1.7,h+3.1-.04,rd,[.42,.23,.10,6]);f.box(m,h-.02,v,1.7,.04,rd+.02,[.66,.44,.22,1]);f.box(m,h+.004,v-rd/2+.02,1.6,.012,.03,[1,.85,.55,9]);for(const q of[-.85,.85])f.wall([m+q,v-rd/2],[m+q,v+rd/2],{low:1,y0:R.y-3.2,y1:R.y+h-.47})}deck(f,m-.85,46-5*rd,m+.85,46,(u,v)=>top-rh/2-(46-v)/rd*rh)}
       // arka perde: ışıklı yazı ve şeritler
       f.box(0,1.7,57.9,24,7.6,.2,[.03,.015,.05,0]);for(let i=0;i<31;i++){const h=.5+3.9*Math.abs(Math.sin(i*1.7)*Math.cos(i*.43)),c=[[1,.18,.55,9],[.55,.2,1,9],[.1,.65,1,9]][i%3];f.box(-9+i*.6,-.1+h/2,57.72,.36,h,.04,c)}for(let i=0;i<17;i++){const c=[[1,.15,.5,9],[.35,.2,1,9],[.1,.6,1,9]][i%3];f.box(-11.6+i*1.45,-1.2,57.6,.10,1.5,.08,c)}for(let i=0;i<24;i++)f.box(-12+i*1.04,-2.12,45.96,.8,.07,.05,[[1,.5,.8,9],[.6,.5,1,9]][i%2]);f.wall([-12.4,57.4],[12.4,57.4]);
       // tavan yelkenleri ve ışık köprüsü
@@ -542,7 +544,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     for(const u of[-6,2.5,11]){f.box(u,7.45,20,.55,.5,38,[.42,.43,.45,8]);f.box(u+1.6,7.65,20,.12,.12,38,[.6,.18,.12,8])}for(let i=0;i<9;i++)for(const u of[-7,-2,3.5,8.5]){f.box(u,7.25,3+i*4.5,.10,.24,.10,BLK);f.box(u,7.12,3+i*4.5,.13,.03,.13,[1,.94,.82,9])}
     gsign(S,d,'SUSAM',5.4,4.2,1.0,{fg:'#1b1b1d',em:.35});f.sign('SERGİ: KAMPÜSTEN İZLER',-8.2,5.2,3.2,1,0,3.6,.4,{fg:'#1b1b1d'})}});}
 
-  buildVenues(E,rooms,{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
+  buildVenues(E,rooms,{deck,shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
   buildFman(E,rooms,{shop,sofa,plant,art,buy,espresso,chair,OAK,STEEL,BLK,WHT,pick});
   buildFens(E,rooms,{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
 

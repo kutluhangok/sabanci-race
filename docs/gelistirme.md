@@ -52,6 +52,8 @@ Gerçek telefon henüz denenmedi.
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
 | `src/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
+| `src/world/yeni.js`, `public/m/bina.z` | Blender haritasından gelen binalar ve hangi parçaların açık olduğu (`PARCA`). `?harita=eski` hepsini kapatır |
+| `src/world/parca.js`, `public/m/parca.z` | Blender'da üretilen NPC araçları, bisiklet, skuter, çiçek ve çalılar: kopyalanarak çizilir, uzakta sadeleşir |
 | `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |

@@ -1,0 +1,24 @@
+// Blender'da Street View'a bakılarak modellenen bina dış cepheleri (public/m/bina.z). Oyunun kendi ürettiği cephenin yerine, parça parça geçer.
+// Kapı ve vitrin boşluklarını, dokuları ve camı oyunun ortak yolu verir (buildings.js). ?harita=eski: hiçbiri, ?harita=yeni: hazır olmayanlar da.
+import {unzip} from '../device.js';
+/** açık: herkes görür. Yeni parça önce false ile eklenir, ?harita=yeni ile karşılaştırılır */
+export const PARCA={yurt:true,arac:true,bitki:true};
+const SEC=new URLSearchParams(globalThis.location?.search||'').get('harita');
+export const acik=p=>SEC==='eski'?false:SEC==='yeni'||!!PARCA[p];
+// malzeme -> [renk, doku katmanı]: 1 tuğla, 2 sıva, 3 kiremit, 4 düz (buildings.js L)
+const M={Tas:[.93,.90,.82,2],Tugla:[1,1,1,1],Siva:[.93,.91,.87,2],Kiremit:[1,1,1,3],Beton:[.62,.61,.58,2],Panel:[.88,.88,.86,2],Celik:[.42,.46,.49,4],Metal:[.55,.57,.58,4],Sacak:[.86,.84,.80,4],Cati:[.44,.43,.41,2],Tavan:[.78,.77,.73,4],Cam:[.10,.17,.22,4],Cam_cati:[.62,.72,.75,4],Denizlik:[.80,.78,.73,4],Korkuluk:[.80,.80,.79,4],Koyu:[.05,.05,.05,4],Tente:[.42,.06,.10,4],Ahsap:[.40,.28,.18,4],Mozaik:[.40,.24,.30,4],Su:[.05,.22,.34,4],Dograma:[.8,.81,.8,4]};
+/** bina sırası -> kur({W,G,gh}) */
+export async function yeniBinalar(){
+  const out=new Map();if(SEC==='eski')return out;const buf=await unzip('m/bina.z');if(!buf)return out;
+  const n=new DataView(buf).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),{nv,nf,nc}=J,o=4+n,V=new Int16Array(buf,o,nv*3),C=new Int16Array(buf,o+nv*6,nc*7),F=new Uint8Array(buf,o+nv*6+nc*14,nf*2);
+  let v0=0;const bas=J.b.map(b=>{const s=v0;for(let i=b.f[0];i<b.f[0]+b.f[1];i++)v0+=F[nf+i];return s});
+  J.b.forEach((b,bi)=>{if(acik(b.p))out.set(b.b,({W,G,gh})=>{
+    // iki haritanın zemini yol kenarlarında birkaç santim ayrılır: köşelerdeki ortanca fark kadar kaydır
+    const D=b.P.map((p,i)=>gh(p)-b.y[i]).sort((a,c)=>a-c),dz=D[D.length>>1],yer=Math.min(...b.P.map(gh));let v=bas[bi];
+    for(let i=b.f[0];i<b.f[0]+b.f[1];i++){const c=M[J.mat[F[i]]],k=F[nf+i],P=[];for(let j=0;j<k;j++,v++)P.push([b.c[0]+V[v]/50,V[2*nv+v]/50+dz,-(b.c[1]+V[nv+v]/50)]);
+      let x=0,y=0,z=0;for(let j=0;j<k;j++){const a=P[j],q=P[(j+1)%k];x+=(a[1]-q[1])*(a[2]+q[2]);y+=(a[2]-q[2])*(a[0]+q[0]);z+=(a[0]-q[0])*(a[1]+q[1])}const l=Math.hypot(x,y,z);if(l<1e-5)continue;x/=l;y/=l;z/=l;
+      const h=Math.hypot(x,z),dik=h>.1,tx=dik?z/h:1,tz=dik?-x/h:0,uv=Math.abs(y)>.95?p=>[p[0],p[2]]:c[3]===3?p=>[p[0]*tx+p[2]*tz,(p[1]-yer)/Math.max(h,.2)]:p=>[p[0]*tx+p[2]*tz,p[1]-yer];W.poly(P,[x,y,z],uv,c)}
+    for(let i=b.g[0];i<b.g[0]+b.g[1];i++){const q=k=>C[k*nc+i],a=q(3)/5000,w=q(4)/100,h=q(5)/100,X=b.c[0]+q(0)/50,Y=b.c[1]+q(1)/50,y=q(2)/50+dz,ca=Math.cos(a),sa=Math.sin(a),p=(u,z)=>[X+u*ca+sa*.04,z,-(Y+u*sa-ca*.04)];
+      G.quad(p(-w/2,y),p(w/2,y),p(w/2,y+h),p(-w/2,y+h),[sa,0,ca],[[0,0],[w,0],[w,h],[0,h]],[w,h,(Math.abs(Math.sin(i*12.9898))*43758.5453)%1,q(6)/100])}})});
+  return out;
+}

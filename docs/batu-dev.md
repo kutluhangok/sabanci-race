@@ -596,3 +596,23 @@ Kullanıcı koşuyu beğenmedi: dizler yukarı çekiliyor, kollar kalkıyordu. *
 - **Ritim:** danslar müziğin vuruşuyla ilerler (`v`: döngü kaç vuruş), çöküş anı vuruşa oturur. Müzik değişip vuruş sıçrayınca duruş karışarak geçer (`S.vz`).
 - **Denenip bırakılan:** Techno için `85_14`'ten kısa parça; neredeyse kıpırdamıyordu.
 - **İleride gerçek house ve techno kaydı istenirse:** `exptech/g1-moves` (CC BY 4.0, dansçı Jasmine Coro; StepTouch, Shuffle, Party).
+
+## Blender haritasıyla birleştirme, ilk parça (26 Aralık 2026)
+
+İstenen: Blender'da yapılan kampüs oyuna parça parça girsin, eskisiyle karşılaştırılsın; NPC araçları ve bitkiler Blender'dan, ucuz üretilsin.
+
+- **Açma kapama:** `src/world/yeni.js` içindeki `PARCA` (`yurt`, `arac`, `bitki`). Adrese `?harita=eski` eklenince hepsi kapanır, eski hâl görünür. Dosya inmezse oyun kendiliğinden eskisine döner.
+- **Yurtlar ve lojmanlar (31 bina, `m/bina.z`, 187 KB):** geometri eski duvar ve cam örgülerine katılır; kapı ve vitrin oyukları, dokular, cam gölgelendiricisi ve çarpışma aynen çalışır. Yurt meydanındaki iki yurt zemin + 2 kat, altı tuğla üstü beyaz.
+- **Zemin hâlâ eski:** binalar oyunun zeminine, köşelerdeki kot farkının ortancası kadar kaydırılarak oturur.
+- **Tenteler alınmadı:** KÖPÜKLÜ ve PIAZZA tabelalarını örtüyordu. Pencere çerçeveleri de alınmadı, cam gölgelendiricisi zaten çiziyor.
+- **Parçalar (`m/parca.z`, 45 KB, `parca.js`):** servis otobüsü, minibüs, kargo aracı, kamyonet, bisiklet, skuter, gül, lavanta, çiçek tarhı, çalı, süs otu. Golf arabası dosyada var, henüz yerleştirilmedi. Yakında 130-1050, uzakta 30-220 üçgen. Hangar'daki iki kutu otobüsün yerini yeni otobüsler aldı; otoparktaki araçların bir bölümü ve trafikteki her beş araçtan ikisi minibüs ya da kargo.
+- **Trafikte yalnız görünüş değişir:** fizik ve çarpışma altındaki otomobilinkidir. 11 m'lik otobüs bu yüzden yalnız park hâlinde.
+- **Park etmiş NPC araçları sabittir,** öbür park etmiş araçlar gibi itilmez.
+- **Bitkiler** yaya yolu kenarındaki çime konur; yarış çizgisine 5 m'den yakın yere, ağaç dibine ve bina içine konmaz. Çarpışmaları yok.
+- **Orman neden Blender'dan değil:** oyunda yaklaşık 14 bin ağaç zaten var. Eksik olan çiçek ve çalıydı.
+
+Kare süresi, "Dengeli", 1600x900, beş noktanın ortalaması (eski / yeni): GTX 1050 Ti 9,4 / 9,6 ms; Intel UHD 630 34,1 / 35,9 ms. Intel tek ölçümdür; noktalar arasında -2 ile +6 ms oynuyor.
+
+**Kaynaklar yalnız Batu'nun bilgisayarında:** `bina.z` ve `parca.z`, depoda olmayan `map rnd/oyuna_aktar.py` ve `map rnd/parcalar.py` ile üretilir. `bina.z` binaları `campus.json` sırasıyla tanır; sıra kayarsa `npm test` söyler.
+
+**Sırada:** içi olmayan binalar (SL, FASS, Rektörlük, SUNUM), sonra FENS, FMAN, Üniversite Merkezi ve kütüphane, en son zemin, yollar ve GPS.

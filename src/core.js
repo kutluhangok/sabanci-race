@@ -67,7 +67,7 @@ C.fog_fragment=`#ifdef USE_FOG
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in U)s.uniforms[k]=U[k]};
 
 // Sokak lambalarının ışığı: yüklenirken bir kez hesaplanan harita (props.js). Gündüz okunmaz, gece piksel başına tek doku okumasıdır
-const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|bark|leaf|grass)$/,lambaV=[['#include <common>','#include <common>\nvarying vec2 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
+const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|bark|leaf|grass|parcaB?)$/,lambaV=[['#include <common>','#include <common>\nvarying vec2 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
  { vec4 lw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  lw=instanceMatrix*lw;

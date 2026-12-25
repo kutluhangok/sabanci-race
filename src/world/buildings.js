@@ -5,6 +5,7 @@ import {U,patch,Geo,rng,clamp,segDist} from '../core.js';
 import {LM,POST,extras,Signs} from './landmarks.js';
 import {PHONE,asset} from '../device.js';
 import {terasta} from './fman.js';
+import {yeniBinalar} from './yeni.js';
 
 export const L={stone:0,brick:1,plaster:2,roof:3,flat:4};
 const WHITE=[.93,.91,.87],TERRA=[.47,.17,.11];
@@ -19,11 +20,11 @@ function offset(P,e){return P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],c=P
 
 const inP=(x,y,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
 export async function buildBuildings(scene,m,ground,col,plan){
-  const mats=await materials();
+  const[mats,yeni]=await Promise.all([materials(),yeniBinalar()]);
   const cells=new Map(),R=rng(42),segs=[],signs=new Signs(scene);
   const cell=(x,y)=>{const k=Math.floor(x/170)+','+Math.floor(y/170);let c=cells.get(k);if(!c)cells.set(k,c={w:new Geo,g:new Geo});return c};
   const V=(x,h,y)=>[x,h,-y];
-  Object.assign(LM,{sucool,susimit});for(const b of m.buildings){
+  Object.assign(LM,{sucool,susimit});for(const[sira,b]of m.buildings.entries()){
     if(b.n==='SuCool'){b.s='sucool';b.o=[coolAt(0,0),coolAt(COOL.w,0),coolAt(COOL.w,COOL.d),coolAt(0,COOL.d)]}else if(b.n==='Sabanci Simit'){b.s='susimit';b.o=SIMIT.o}else if(b.n==='Hangar')b.l=1;
     const P=clean(b.o);if(P.length<3)continue;
     const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length,C=cell(cx,cy),W=C.w,G=C.g;
@@ -48,6 +49,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
     const floorsFrom=gmin=>{let k=0;while(base+k*fh>gmin-.4&&k>-4)k--;return k};
 
     const ctx={m,onRoad:(x,y,d)=>m.roads.some(R=>R.k!==9&&R.p.some((p,i)=>i&&Math.abs(p[0]-x)<60&&segDist(x,y,R.p[i-1],p)<d)),b,P,cx,cy,W,G,V,wall:(a,c,f)=>wall(a,c,f),flat,hipRoof,cone,gh,mn,mx,base,top,R,signs,col,rings,convex,ground,area,dome,solar};
+    if(yeni.has(sira)){yeni.get(sira)({W,G,gh});POST(ctx);continue}
     if(LM[st]){LM[st](ctx);if(st==='uc')POST(ctx);continue}
     if(st==='academic'){
       const S=[1,.985,.94];

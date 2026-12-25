@@ -158,6 +158,8 @@ Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yi
 | Kayıt | `store` `karakter`: her harf `OPT` sırasındaki bir seçim. **Yeni satır ve yeni seçenek hep sona eklenir**, yoksa eski kayıtlar kayar. Ekrandaki sıra `SEKME`'dedir. Sınır 40 seçim (`tools/mp.mjs` de keser), şu an 36 |
 | Wi‑Fi | `net.g`, `hi` iletisinde `g`; aktarıcı (`tools/mp.mjs`) süzüp dağıtır |
 
+**Yer:** seçim ekranı B2 yurdunun 004 numaralı odasında geçer (`character.js` `oda()`), ana menü göl kıyısında kalır. Odanın perde, ışık, flama gibi eşyaları `interiors.js` içinde `no==='004'` koşulunda; rastgele sayı çekmezler, yoksa öbür odaların dağılımı kayar. Kamera oda küçük olduğu için 46 derece açıyla yakından bakar, kapı duvarını geçmemesi için boy görünümü 2,76 m'yi aşmamalı. Ölçüm (1050 Ti): oda 13,9 ms, menü 23,9 ms.
+
 **İki ayrı insan modeli var.** Kalabalık `people.js`'teki ucuz, tek örgülü modeli kullanır. Oyuncular (`p.look` dolu olanlar) 30 metreye (telefonda 15) kadar `hero.js` ile çizilir, daha uzakta kalabalığın modeline döner; `giydir()` bu yüzden eski bayrakları da doldurur.
 
 - `hero.js` her görünüm için **yalnız seçilen parçaları** üretir. Aynı görünümdekiler (aynadaki kopya) örgüyü paylaşır, kullanılmayanlar silinir.

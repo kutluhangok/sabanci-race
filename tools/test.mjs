@@ -4,6 +4,7 @@ import {execFile} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {promisify} from 'node:util';
+import {STEPS,karar} from '../src/dynres.js';
 const run=promisify(execFile),root=new URL('..',import.meta.url),bad=[];
 const ok=(c,ad,ne)=>{console.log((c?'  tamam  ':'  HATA   ')+ad+': '+ne);if(!c)bad.push(ad)};
 const sim=async a=>(await run(process.execPath,['src/car/test-sim.mjs',String(a)],{cwd:root,timeout:300000})).stdout;
@@ -26,6 +27,10 @@ const n=camp.routes.length;
 const TEMAS={4:100};
 for(const[i,s]of(await Promise.all([...Array(n).keys()].map(sim))).entries()){const ad=s.slice(0,16).trim(),ilk=s.match(/ilk tur (.*?) \|/)?.[1]??'',t=num(s,/temas (\d+)/),r=num(s,/sıfırlama (\d+)/),c=num(s,/çimde %([\d.]+)/),mx=TEMAS[i]??35;
   ok(/^[\d. ]+$/.test(ilk)&&t<=mx&&r<=2&&c<=4,ad,`tur ${ilk||'?'} | temas ${t}/${mx} | sıfırlama ${r}/2 | çimde %${c}/4`)}
+
+console.log('Akıllı çözünürlük');
+// yapay ekran kartları: sabit yük + piksel yükü (ms, tam boyda); 60 sn oynanınca nerede durur, kaç kez değişir
+for(const[ad,f,p,en,encok]of[['güçlü kart',2,5,0,0],['sınırda kart',5,13,1,3],['zayıf kart',16,34,3,3]]){const st={i:0};let n=0;for(let t=0;t<60;t+=.4){const s=STEPS[st.i];if(karar(st,(f+p*s*s)*(1+.04*Math.sin(t*7)),.4,t))n++}ok(st.i>=en&&(en>0||st.i===0)&&n<=encok,ad,`ölçek ${STEPS[st.i]}, ${n} değişim (en çok ${encok})`)}
 
 if(bad.length){console.error('\nBaşarısız: '+bad.join(', '));process.exit(1)}
 console.log('\nHepsi geçti');

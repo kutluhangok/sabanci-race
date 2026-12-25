@@ -5,7 +5,7 @@ import {Post} from './post.js';import {loadWorld} from './world/index.js';import
 import {buildRouteProps} from './world/props.js';import {buildCar} from './car/model.js';import {Car,SPECS,Colliders,carVsCar} from './car/physics.js';
 import {racingLine,Driver} from './car/ai.js';import {Skids,Smoke,LiveCube} from './fx.js';import {Sound} from './audio.js';import {UI,fmt,cleanPlate} from './ui.js';
 import {Nav} from './nav.js';import {Music,BPM,blessAudio} from './music.js';import {PLACES,WASH,WASHES,GATEP} from './world/landmarks.js';import {Walker,EMOTES,avatar} from './walk.js';import {Raid,TARGETS} from './raid.js';import {Net,COLORS} from './net.js';import {STATIONS} from './music.js';import {FL,A as AN} from './world/people.js';
-import {Ski,skiMesh} from './ski.js';import {Planes} from './plane.js';import {Lecture} from './lecture.js';import {decode,encode,spec,none,PARTS} from './tune.js';import {BAY} from './world/garage.js';import {foodRoutes} from './world/gidis.js';import {Exam} from './exam.js';import {card,weak,frameTime,pick} from './advice.js';import {Oyun,transkript,DERS,harf} from './oyun/oyun.js';import {Kayit} from './oyun/kayit.js';import {Kafa} from './oyun/kafa.js';import {Kahve} from './oyun/kahve.js';import {Dans} from './oyun/dans.js';import {Penalti} from './oyun/penalti.js';import {Tepsi} from './oyun/tepsi.js';import {Toren} from './oyun/toren.js';import {Es,Kim} from './oyun/es.js';import {Yer} from './oyun/yer.js';import {Proje} from './oyun/proje.js';import {Kutu} from './oyun/kutu.js';import {Balik} from './oyun/balik.js';import {Gorev} from './oyun/gorev.js';import {mekanlar} from './oyun/mekan.js';
+import {Ski,skiMesh} from './ski.js';import {Planes} from './plane.js';import {Lecture} from './lecture.js';import {decode,encode,spec,none,PARTS} from './tune.js';import {BAY} from './world/garage.js';import {foodRoutes} from './world/gidis.js';import {Exam} from './exam.js';import {card,weak,frameTime,pick} from './advice.js';import {DynRes} from './dynres.js';import {Oyun,transkript,DERS,harf} from './oyun/oyun.js';import {Kayit} from './oyun/kayit.js';import {Kafa} from './oyun/kafa.js';import {Kahve} from './oyun/kahve.js';import {Dans} from './oyun/dans.js';import {Penalti} from './oyun/penalti.js';import {Tepsi} from './oyun/tepsi.js';import {Toren} from './oyun/toren.js';import {Es,Kim} from './oyun/es.js';import {Yer} from './oyun/yer.js';import {Proje} from './oyun/proje.js';import {Kutu} from './oyun/kutu.js';import {Balik} from './oyun/balik.js';import {Gorev} from './oyun/gorev.js';import {mekanlar} from './oyun/mekan.js';
 
 import './telefon.css';import './oyun/oyun.css';import {PHONE,APP,FILES,say} from './device.js';import {Touch,full} from './touch.js';
 
@@ -18,9 +18,10 @@ if(PHONE)QUAL.splice(0,3,{px:1.15,grass:.09,sm:512,far:24,q:.34,cube:0,ms:2,mx:5
 const canvas=document.getElementById('c'),ui=new UI(opt,store);
 const ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;ren.info.autoReset=false;ren.setPixelRatio(1);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.14,9000),post=new Post(ren);scene.add(cam);
+const dyn=PHONE?{ok:false,scale:1,reset(){},begin(){},end(){}}:new DynRes(ren);
 let scale=1,RW=1,RH=1,tier=0;const AD={f:0,s:1,t:0}; // uyarlanabilir çözünürlük: denemeden önceki kare süresi ve ölçek
-function fit(){const q=QUAL[opt.quality],p=Math.min(devicePixelRatio,q.px,Math.sqrt((PHONE?q.mx:q.mp*1e6)/(innerWidth*innerHeight)))*scale; // mp: en çok kaç milyon piksel çizilir
-  RW=Math.max(320,Math.round(innerWidth*p));RH=Math.max(200,Math.round(innerHeight*p));ren.setSize(RW,RH,false);post.samples=q.ms;post.setSize(RW,RH);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function fit(){const q=QUAL[opt.quality],p=Math.min(devicePixelRatio,q.px,Math.sqrt((PHONE?q.mx:q.mp*1e6)/(innerWidth*innerHeight)))*(dyn.ok?1:scale); // mp: en çok kaç milyon piksel çizilir
+  RW=Math.max(320,Math.round(innerWidth*p));RH=Math.max(200,Math.round(innerHeight*p));ren.setSize(RW,RH,false);post.samples=q.ms;post.setSize(Math.round(RW*dyn.scale),Math.round(RH*dyn.scale),RW,RH);dyn.reset();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);
 
 /** yükleme çubuğu; aşama süreleri performans testi için işaretlenir (src/perf.js) */
@@ -45,7 +46,7 @@ const LIV=[0x0f5e3a,0xe9e9e6,0x3d1f66],NAMES=['Alper','Mete','Onat'];
 let S={state:'menu',cars:[],t:0},last=performance.now(),acc=0,time=0,shake=0,camP=new THREE.Vector3(),camD=new THREE.Vector3(1,0,0),fovS=62,orbit=0,frameAvg=16,stable=0,lowered=0,ghostRec=[],paused=false;
 const keys={};
 
-function applyQuality(){const q=QUAL[opt.quality];w.sky.setHaze(opt.haze);scale=1;AD.f=AD.t=0;lowered=0;w.grass.mesh.geometry.instanceCount=26000*q.grass|0;const sh=w.sky.sun.shadow;if(sh.mapSize.x!==q.sm){sh.mapSize.set(q.sm,q.sm);sh.map?.dispose();sh.map=null}sh.camera.far=q.far;tier=0;if(w.lite)w.lite.far=[.75,1,1.25][opt.quality];fit();w.forest.last=null}
+function applyQuality(){const q=QUAL[opt.quality];w.sky.setHaze(opt.haze);scale=1;dyn.st={i:0};AD.f=AD.t=0;lowered=0;w.grass.mesh.geometry.instanceCount=26000*q.grass|0;const sh=w.sky.sun.shadow;if(sh.mapSize.x!==q.sm){sh.mapSize.set(q.sm,q.sm);sh.map?.dispose();sh.map=null}sh.camera.far=q.far;tier=0;if(w.lite)w.lite.far=[.75,1,1.25][opt.quality];fit();w.forest.last=null}
 /** masaüstünde kalite değişti: oyun açık kalır, dokular ve gökyüzü arkada inip yerinde değişir */
 async function refresh(){if(PHONE)return;const small=FILES.small=opt.quality===0;await Promise.all([w.sky.set(opt.sky),swapTextures(ren,small,()=>FILES.small===small)]).catch(e=>console.warn('kalite dosyaları inmedi',e))}
 /** bütün gölgelendiriciler yükleme ekranında, tarayıcının izin verdiği kadar paralel derlenir; yoksa ilk saniyeler donar */
@@ -274,9 +275,9 @@ function frame(now){
     if(gl){const y=G.h(BAY.x,BAY.z);lamp.position.set(BAY.x+Math.cos(BAY.psi)*1.3,y+2.95,BAY.z+Math.sin(BAY.psi)*1.3);lamp.target.position.set(BAY.x-Math.cos(BAY.psi)*.6,y,BAY.z-Math.sin(BAY.psi)*.6)}
     else{lamp.position.set(2.1,.75,0).applyQuaternion(g.quaternion).add(g.position);lamp.target.position.set(22,-.6,0).applyQuaternion(g.quaternion).add(g.position)}}
   snd.update(ski.on?ski:S.me.p,S.cars.filter(e=>e!==S.me).map(e=>e.p),cam,foot.on&&!ski.on);snd.siren(raid.on&&raid.siren&&S.state!=='menu'?raid.p:null,cam);
-  if(!oyun.full)render(dt);if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
+  if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
   // uyarlanabilir çözünürlük
-  if(PHONE)adapt(real);else if(real<.2){frameAvg+=(real*1000-frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(frameAvg>20.5&&(scale>.62||AD.f)&&time>AD.t){S.adj=0;lowered=time;if(AD.f&&frameAvg>AD.f*.92){scale=AD.s;AD.f=0;AD.t=time+120;fit()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
+  if(PHONE)adapt(real);else if(dyn.ok){if((!DEV||Q.has('adapt'))&&dyn.update(real,time))fit()}else if(real<.2){frameAvg+=(real*1000-frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(frameAvg>20.5&&(scale>.62||AD.f)&&time>AD.t){S.adj=0;lowered=time;if(AD.f&&frameAvg>AD.f*.92){scale=AD.s;AD.f=0;AD.t=time+120;fit()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
     else{AD.f=scale>.62?frameAvg:0;AD.s=AD.f?scale:AD.s;if(AD.f){scale=Math.max(.6,scale*.78);fit()}}}else if(frameAvg<=20.5&&AD.f)AD.f=0;else if(frameAvg<17.2&&scale<1&&time-lowered>25){scale=Math.min(1,scale*1.07);S.adj=0;fit()}}}}
 }
 /** telefon: 30 karenin altına inince önce çözünürlük, sonra çim ve uzaktaki ayrıntılar azalır */
@@ -300,5 +301,6 @@ if(DEV){window.G={M,quality:async q=>{opt.quality=q;ui.sync();await ui.on.change
   view(x,y,h,tx,ty,th=2,fov=55){paused=true;const p=new THREE.Vector3(x,G.h(x,-y)+h,-y);cam.position.copy(p);cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(tx,G.h(tx,-ty)+th,-ty);cam.updateMatrixWorld();VIEW.set(cam,true);w.lite?.update(cam,true);U.uCam.value.copy(p);G.lod(p);scene.userData.parked.update(p,true);w.forest.update(cam,true);w.crowd.here=w.rooms.at(cam.position.x,-cam.position.z);w.crowd.last=null;w.rooms.update(0,cam.position,[]);w.spots.update(0,cam,[]);post.first=true;for(let i=0;i<6;i++)render(.016);return ren.info.render.calls+' çizim '+(ren.info.render.triangles/1e6).toFixed(2)+' M üçgen'},
   /** bir odanın içinden bak: konumlar kapıya göre (u: kapı boyunca, v: içeri) ya da dünya koordinatı; yükseklik oda zemininden */
   room(id,u,v,h,tu,tv,th,fov=66,world=false){paused=true;const R=w.rooms.rooms.find(r=>r.id===id),d=R.doors[0],at=(a,b)=>world?[a,b]:d.e.at(d.t+a,b),p=at(u,v),q=at(tu,tv);cam.position.set(p[0],R.y+h,-p[1]);cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(q[0],R.y+th,-q[1]);cam.updateMatrixWorld();VIEW.set(cam,true);w.lite?.update(cam,true);U.uCam.value.copy(cam.position);G.lod(cam.position);scene.userData.parked.update(cam.position,true);w.forest.update(cam,true);w.crowd.here=w.rooms.at(cam.position.x,-cam.position.z);w.crowd.last=null;w.rooms.update(0,cam.position,[]);w.spots.update(0,cam,[]);post.first=true;for(let i=0;i<6;i++)render(.016);return ren.info.render.calls+' çizim '+(ren.info.render.triangles/1e6).toFixed(2)+' M'},
+  dyn,
   bench(n=40){const gl=ren.getContext(),px=new Uint8Array(4),t=performance.now();for(let i=0;i<n;i++){render(1/60)}gl.readPixels(0,0,1,1,6408,5121,px);return((performance.now()-t)/n).toFixed(2)+' ms/kare '+RW+'x'+RH}};
   if(Q.has('go')){await start()}window.READY=1;if(Q.has('perf'))window.G.perf()}

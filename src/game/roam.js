@@ -3,10 +3,13 @@ import {smooth} from '../core.js';
 import {STATIONS} from '../music.js';
 import {DERS,harf} from '../oyun/oyun.js';
 import {GATEP,PLACES,WASHES} from '../world/landmarks.js';
+import {cantaAc,cantali} from './bag.js';
 import {tuneEnd,tuneStart} from './garage.js';
 import {study,examStart,mini,isle,oyun,gorev} from './minigames.js';
 import {getOut,unlock,lock} from './onfoot.js';
 import {onRoad} from './places.js';
+import {fotoKapat} from './foto.js';
+import {cepAc} from './phone.js';
 import {rblip} from './sim.js';
 import {w,S,ui,snd,D,raid,who,store,opt,nav,seen,foot,smoke,ski,lec,bulgu,M,net,camD,skids,post} from './state.js';
 
@@ -18,10 +21,11 @@ function gate(dt){const g=w.spots.gate,p=S.me.p,c=Math.cos(GATEP.a),s=Math.sin(G
   if(u>-3.6&&u<1&&p.wvx*c-p.wvz*s>GSPD){g.smash(p.wvx,p.wvz);g.ok=1;g.st=0;g.near=0;snd.hit(1);setTimeout(()=>snd.hit(.45),120);D.shake=1;p.vx*=.86;S.me.dirt=Math.min(1,(S.me.dirt||0)+.05);raid.me=who();raid.chase();store.set('kapi',store.get('kapi',0)+1);ui.msg('Kapıyı kırdın!','Güvenlik peşinde, izini kaybettir',3.2);return}
   if(u>-2.75&&u<1){const k=u+2.75;p.x-=c*k;p.z+=s*k;const f=p.vx*Math.cos(p.psi-0);if(Math.abs(p.speed)>5)snd.beep(150,.12);if(f)p.vx*=-.12;p.vy*=.2;p.r*=.3}
   g.can=g.st===1&&u>-8.5&&p.speed<2.2;
-  if(g.st===2&&(g.t+=dt)>1.5){if(g.trunk){g.st=3;g.t=0;ui.msg('Güvenlik','Bagaja da bir bakalım',2.4)}else done()}
-  else if(g.st===3&&(g.t+=dt)>5.4)done();
+  if(g.st===2&&(g.t+=dt)>1.5*g.kz){if(g.trunk){g.st=3;g.t=0;ui.msg('Güvenlik','Bagaja da bir bakalım',2.4)}else done()}
+  else if(g.st===3&&(g.t+=dt)>5.4*g.kz)done();
   function done(){g.ok=1;g.st=0;snd.beep(980,.10);ui.msg('Geçebilirsin',g.trunk?'Bagaj temiz, iyi günler':'İyi günler',2)}}
-function showId(){const g=w.spots.gate;g.st=2;g.t=0;g.can=0;g.trunk=opt.sky==='night'||Math.random()<.38;ui.msg('Öğrenci kimliği','Güvenlik kontrol ediyor',1.4);snd.beep(660,.07)}
+function showId(){const g=w.spots.gate;g.kz=cantali()?.45:1; // kimlik çantanın ön gözünde hazır
+  g.st=2;g.t=0;g.can=0;g.trunk=opt.sky==='night'||Math.random()<.38;ui.msg('Öğrenci kimliği','Güvenlik kontrol ediyor',1.4);snd.beep(660,.07)}
 export function gpsTo(i,x,y){S.gps=i==null&&x===undefined?null:{i,n:i==null?'İşaret':PLACES[i][0],R:i==null?14:Math.max(20,PLACES[i][3]*.8),x:x??PLACES[i][1],y:y??PLACES[i][2],p:null,t:0};if(S.gps)gpsStep(1)}
 export function gpsStep(dt){const g=S.gps,p=who();if(!g)return;g.t-=dt;if(g.t<=0){g.t=.7;g.p=nav.path(p.x,-p.z,g.x,g.y);g.d=0;if(g.p)for(let i=1;i<g.p.length;i++)g.d+=Math.hypot(g.p[i][0]-g.p[i-1][0],g.p[i][1]-g.p[i-1][1])}const r=Math.hypot(p.x-g.x,-p.z-g.y);if(!g.q&&(r<g.R||g.d<12&&g.p)){ui.msg('Hedefe vardın',g.i==null?'':g.n,2.6);snd.beep(740,.12);S.gps=null}}
 export function freeStep(dt){const p=S.me.p,wh=who();gpsStep(dt);let n=null;for(const q of PLACES){const d=Math.hypot(wh.x-q[1],-wh.z-q[2]);if(d<q[3]&&(!n||d/q[3]<n[1]))n=[q,d/q[3]]}const nm=n?n[0][0]:null;if(nm!==S.near){S.near=nm;if(nm){const nw=!seen.has(nm);if(nw){seen.add(nm);store.set('seen',[...seen])}const eg=n[0][4],H=PLACES.filter(q=>q[4]);ui.place(nm,nw?eg?`Gizli yer bulundu: ${H.filter(q=>seen.has(q[0])).length}/${H.length}`:`Keşfedildi: ${PLACES.filter(q=>!q[4]&&seen.has(q[0])).length}/${PLACES.length-H.length}`:'');if(nw)snd.beep(eg?1180:660,.12)}}
@@ -29,16 +33,17 @@ export function freeStep(dt){const p=S.me.p,wh=who();gpsStep(dt);let n=null;for(
   const ws=WASHES.reduce((a,b)=>Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-a.x,p.z-a.z)?b:a),wd=Math.hypot(p.x-ws.x,p.z-ws.z);S.ws=ws;if(!foot.on)gate(dt);S.canWash=!foot.on&&!S.wash&&wd<9&&p.speed<4;if(S.wash){const q=S.wash;q.t+=dt;const k=q.t;S.me.dirt=q.d*(1-smooth(1.5,6.2,k));p.vx=p.vy=p.r=0;const c=Math.cos(p.psi),s=Math.sin(p.psi);
       if(k<6.6)for(let i=0;i<3;i++){const u=(Math.random()-.5)*5,sd=Math.random()<.5?-1.35:1.35,h=.3+Math.random()*1.7;smoke.emit(p.x+c*u-s*sd,p.y+h,p.z+s*u+c*sd,s*sd*1.2,-c*sd*1.2,k>1.2&&k<3.6?.42:.20,0)}snd.spray(k<6.4?1:0);if(k>7.4){S.wash=null;S.me.dirt=0;store.set('dirt_'+opt.car,0);snd.spray(0);ui.msg('Pırıl pırıl!','',2);snd.beep(880,.14)}}}
 /** radyo: Q ile kanal değişir; tercih saklanır */
-export function radio(){D.station=D.station+1>=STATIONS.length?-1:D.station+1;store.set('radio',D.station);const k=D.station<0?null:STATIONS[D.station][0];D.music?.radio(k);ui.msg(k?STATIONS[D.station][1]:'Radyo kapalı',k?D.music?.place?'Buranın müziği çalıyor, uzaklaşınca duyulur':D.music?.ready&&D.music.deck(k).name||'Radyo':'',1.5)}
+export function radio(){kanal(D.station+1>=STATIONS.length?-1:D.station+1)}
+export function kanal(i){D.station=i;store.set('radio',D.station);const k=D.station<0?null:STATIONS[D.station][0];D.music?.radio(k);ui.msg(k?STATIONS[D.station][1]:'Radyo kapalı',k?D.music?.place?'Buranın müziği çalıyor, uzaklaşınca duyulur':D.music?.ready&&D.music.deck(k).name||'Radyo':'',1.5)}
 /** yaya bir etkinliğin içindeyse oranın müzik kaynağı */
 export function event(){if(!foot.on||S.wash)return null;const h=w.rooms.at(foot.x,-foot.z);let b=null,bd=1e9;for(const q of w.spots.sounds){if(!q.k||!q.v||q.studio||q.room&&q.room!==h||!q.room&&h)continue;const d=Math.hypot(q.x-foot.x,q.y+foot.z);if((q.room||d<(q.zone||q.R*1.7))&&d<bd){bd=d;b=q}}return b}
 const keyOf=q=>typeof q.k==='function'?q.k():q.k;
 function flow(q){foot.flow(q?keyOf(q):null);if(q)ui.msg('Müziğin akışındasın',D.music?.now||'Yürüyünce çıkarsın',2)}
-export function act(){if(S.state!=='race'||D.paused||S.pz||S.map||S.pas)return;if(S.tune){tuneEnd(true);return}if(ski.on){getOut();return}if(S.study){study(null,1);return}if(lec.label(foot)&&(lec.on||!S.act||foot.pl)){lec.toggle(foot);return}if(!foot.on&&w.spots.gate.can&&w.spots.gate.near){showId();return}if(!foot.on&&S.canWash){wash();return}if(foot.on&&foot.fl){foot.flow(null);return}const a=S.act;if(!a){if(S.ev)flow(S.ev);return}if(a.items){const[n,k]=a.items[a.i++%a.items.length];foot.give(n,k);snd.beep(980,.07);setTimeout(()=>snd.beep(1310,.09),90);ui.msg(n,a.n||'',1.7)}else a.fn({foot,ui,snd,S,store,wash,music:D.music,lec,study,tune:tuneStart,exam:examStart,oyun:mini,gorev:isle})}
+export function act(){if(S.state!=='race'||D.paused||S.pz||S.map||S.pas)return;if(S.tune){tuneEnd(true);return}if(ski.on){getOut();return}if(S.study){study(null,1);return}if(lec.label(foot)&&(lec.on||!S.act||foot.pl)){lec.toggle(foot);return}if(!foot.on&&w.spots.gate.can&&w.spots.gate.near){showId();return}if(!foot.on&&S.canWash){wash();return}if(foot.on&&foot.fl){foot.flow(null);return}const a=S.act;if(!a){if(S.ev)flow(S.ev);return}if(a.items)cantaAc(true,a);else a.fn({foot,ui,snd,S,store,wash,music:D.music,lec,study,tune:tuneStart,exam:examStart,oyun:mini,gorev:isle})}
 export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.wash={t:0,d:S.me.dirt};let a=S.ws.a;if(Math.cos(a-p.psi)<0)a+=Math.PI;p.place(S.ws.x,S.ws.z,a);S.cy=undefined}
 /** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar, en iyi notuyla */
 const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null}))};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
-export function mapOpen(v){if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);D.last=performance.now()}
+export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(S.map===4){fotoKapat(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);D.last=performance.now()}
 /** haritadaki hedefe en yakın yola geç */
 export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;if(gorev.on)gorev.iptal('Işınlanmak yok');S.pas=null;study(null);if(foot.on){foot.leave();S.cy=undefined}onRoad(S.me,g.x,g.y);S.gps=null;S.stk=0;camD.set(Math.cos(S.me.p.psi),0,Math.sin(S.me.p.psi));S.cy=undefined;skids.last.clear();post.first=true;w.forest.last=null;mapOpen(false)}

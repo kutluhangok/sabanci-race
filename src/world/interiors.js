@@ -1,4 +1,5 @@
 // İçine girilen binalar: plan (zemin, kapı, oyma), iç malzeme, mobilya ve devrilebilir eşyalar
+import {bakiye,tl} from '../para.js';
 import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,inPoly} from '../core.js';
 import {prism,taper,Signs} from './landmarks.js';
@@ -506,7 +507,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     f.sign('AKBANK',2.50,3.5,2.86,-1,0,2.9,.46,{bg:'#d8101c',fg:'#ffffff',em:.8});for(const v of[1.05,5.75])f.glass(2.6,1.3,v,.02,2.4,.9,[1,1,1,0]);S.slab([f.at(2.7,.3),f.at(12.4,.3),f.at(12.4,6.5),f.at(2.7,6.5)],.012,[.62,.63,.64,2]);
     for(let i=0;i<3;i++){const v=1.1+i*1.15;f.box(12.0,1.0,v,.7,2.0,.95,[.75,.05,.07,8]);f.box(11.62,1.35,v,.05,.42,.52,BLK);f.box(11.59,1.36,v,.02,.34,.42,[.25,.45,.75,9]);f.box(11.55,.98,v,.18,.05,.5,STEEL);f.box(11.62,1.78,v,.04,.2,.8,[.95,.95,.94,0])}f.sign('ATM',11.60,2.25,2.3,-1,0,1.2,.34,{bg:'#d8101c',em:.6});f.solid(11.5,.4,12.4,4.1);
     f.box(7.6,.55,5.3,5,1.1,.6,[.93,.93,.92,0]);f.box(7.6,1.12,5.3,5.1,.05,.75,[.75,.05,.07,2]);f.solid(5.1,4.9,10.1,5.7,{y0:R.y-1,y1:R.y+1.4});for(const u of[6.2,9]){f.glass(u,1.6,5.05,1.6,.9,.012,[1,1,1,0]);register(f,u,5.4,1.12);f.man(u,6.1,-Math.PI/2,{an:A.SERVE,...EMP,top:0x23262e})}f.sign('AKBANK',7.6,6.52,2.4,0,-1,3.2,.6,{fg:'#d8101c'});for(let i=0;i<4;i++){f.box(4.4+i*.62,.44,1.0,.5,.06,.5,[.75,.05,.07,7]);f.box(4.4+i*.62,.75,.76,.5,.5,.05,[.75,.05,.07,7]);f.box(4.4+i*.62,.2,1.0,.05,.42,.05,STEEL)}f.man(5.05,1.05,Math.PI/2,{an:A.SITCUP});f.man(6.2,4.2,Math.PI/2,{an:A.CROSS});f.man(10.7,2.25,0,{an:A.PHONE});for(const u of[5,8.5,11])f.box(u,H-.02,3.2,1.2,.03,.3,[1,.98,.94,9]);
-    {const a=f.at(10.7,1.1);E.acts.add({x:a[0],y:a[1],h:R.y,r:1.5,t:'para çek',fn:({ui,store})=>{const b=(store.get('atm',1860))-100;store.set('atm',b<100?1860:b);ui.msg('100 ₺ çektin','Kalan bakiye '+b+' ₺',2.4)}})}
+    {const a=f.at(10.7,1.1);E.acts.add({x:a[0],y:a[1],h:R.y,r:1.5,t:'bakiyene bak',fn:({ui,store})=>ui.msg(tl(bakiye(store)),'Hesap hareketlerin telefonunda, Banka uygulamasında',2.8)})}
     // Şok Market
     f.sign('ŞOK MARKET',-9.40,8.45,2.90,1,0,3.4,.52,{bg:'#ffd400',fg:'#d8101c',em:.9});S.slab([f.at(-21.4,.3),f.at(-9.6,.3),f.at(-9.6,15.4),f.at(-21.4,15.4)],.012,[.88,.88,.87,2]);const KP=[[.90,.70,.05,7],[.80,.10,.08,7],[.10,.50,.20,7],[.60,.20,.60,7],[.95,.45,.05,7],[.15,.35,.75,7],[.92,.92,.9,7]];
     f.box(-15.5,2.98,15.3,11.8,.35,.05,[.95,.75,.02,0]);f.box(-21.3,2.98,7.8,.05,.35,15,[.95,.75,.02,0]);f.box(-9.62,2.98,7.8,.05,.35,15,[.95,.75,.02,0]);f.sign('HER GÜN UCUZ',-15.5,15.24,2.98,0,-1,4,.28,{fg:'#d8101c'});
@@ -565,6 +566,12 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
         f.box(X(u+.05),.74,v+q*.08,1.8,.04,.68,BE);f.box(X(u+.85),.37,v+q*.08,.04,.74,.66,BE);f.box(X(u+.1),1.18,v+q*.36,1.7,.03,.22,BE);for(let i=0;i<9;i++)f.box(X(u-.5+i*.09),1.31,v+q*.36,.06,.2+.05*r(),.16,pick([[.7,.15,.1,0],[.1,.3,.5,0],[.85,.8,.7,0],[.15,.4,.25,0]]));f.box(X(u+.1),.87,v+q*.12,.34,.22,.02,BLK);f.box(X(u+.1),.87,v+q*.105,.31,.19,.01,[.35,.55,.85,9]);chair(f,X(u+.05),v-q*.42,q*Math.PI/2,RD,GM);f.solid(X(u-1.05),v-.5,X(u+1.05),v+.5);f.shade(X(u),v,2.6,1.5);if(!o5&&!ps&&(k*2+q+s)%3===0)f.man(X(u+.05),v-q*.42,q*Math.PI/2,{an:A.SIT});
         // dolaplar
         const wv=q<0?va+.36:vb-.36;if(q<0){f.box(X(2.35),1.05,wv,1.4,2.1,.58,WR);for(const a of[-.35,.35])f.box(X(2.35+a),1.05,wv+.30,.02,2.0,.01,GM);for(const a of[-.08,.08])f.box(X(2.35+a),1.05,wv+.31,.02,.16,.02,GM);f.solid(X(1.6),va+.05,X(3.1),va+.68)}}
+      if(no==='004'){// karakter ekranı burada geçer: ışık zinciri, flama, kaykay, terlik (rastgele sayı çekmez, öbür odalar kaymasın)
+        for(let i=0;i<20;i++)f.box(hw-.12-.03*(i%2),1.62,vm+(i-9.5)*.098,.03,1.66,.104,i%2?[.36,.50,.56,7]:[.31,.45,.52,7]);f.box(hw-.13,2.47,vm,.04,.03,2.1,GM);
+        for(let i=0;i<15;i++){const t=i/14,z=2.52-.16*Math.sin(t*Math.PI*3)**2;f.box(hw-.19,z+.04,lerp(va+.2,vb-.2,t),.025,.036,.025,i%3?[1,.74,.38,9]:[1,.52,.30,9])}
+        for(const q of[-1,1])for(let i=0;i<7;i++)f.box(hw-2.16,1.50-.035*(i%2),(q<0?va+.58:vb-.58)+(i-3)*.14,.018,.026,.018,[1,.78,.42,9]);
+        f.sign('SABANCI',2.35,vb-.06,1.86,0,-1,.95,.30,{bg:'#14306e'});f.box(4.50,.42,vb-.13,.20,.80,.03,[.75,.20,.12,7]);for(const z of[.14,.70])f.box(4.50,z,vb-.17,.16,.06,.05,[.92,.90,.84,0]);
+        for(const b of[-.07,.07])f.box(4.28,.035,va+.62+b,.26,.05,.10,[.10,.22,.42,7])}
       f.box(X(3.0),.012,vm,1.7,.02,1.2,pick([[.55,.12,.12,3],[.12,.22,.40,3],[.35,.33,.30,3]]));{const p=f.at(X(3.3),vm);prism(S.w,p[0],p[1],R.y+H-.10,R.y+H-.01,.17,.19,18,0,[1,.96,.86,9])}for(let i=0;i<3;i++)f.box(X(3.2+i*.55),1.75+jig(.1),vb-.06,.42,.58,.01,pick([[.15,.2,.4,0],[.8,.3,.2,0],[.9,.8,.5,0],[.1,.45,.4,0]]));if(o5){// 005: çalan saat, yatağın altında eski bir kutu
         const cu=hw-1.12+.05+.55;f.box(X(cu),.86,va+.72,.16,.18,.26,[.62,.08,.06,8]);f.sign('07.58',X(cu)-s*.085,va+.72,.86,-s,0,.22,.12,{bg:'#1a0705',fg:'#ff5a3c',em:1.6});for(const b of[-.09,.09])f.box(X(cu),.97,va+.72+b,.07,.05,.07,STEEL);R.alarm=f.at(X(hw-1.7),vm-.15);
         f.box(X(hw-1.55),.17,vb-.42,.62,.32,.42,[.46,.30,.16,6]);f.box(X(hw-1.55),.34,vb-.42,.66,.05,.46,[.36,.22,.11,6]);f.box(X(hw-1.55),.26,vb-.64,.12,.08,.02,[.80,.65,.25,8]);f.sign('açma',X(hw-1.32),vb-.645,.20,0,-1,.20,.09,{bg:'#efe6cf',fg:'#5a3a1a'});R.kutu=f.at(X(hw-2.5),vb-.75)}

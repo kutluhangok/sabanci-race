@@ -10,7 +10,7 @@ export const AKS=[['Siyah',0x17181b],['Beyaz',0xe2e0da],['Kırmızı',0xa8161c],
 export const GOZ=[['Kahve',0x4a2a14],['Koyu',0x1c110b],['Ela',0x7a5a26],['Yeşil',0x3f6f45],['Mavi',0x3a6fa8],['Gri',0x71808c]];
 export const DUDAK=[['Doğal',0],['Pembe',0xc4606f],['Kırmızı',0xa81420],['Bordo',0x5e1620]];
 export const BASKI=[['Otomatik',0],['Beyaz',0xe9e7e1],['Siyah',0x111214],['Kırmızı',0xc0141c],['Sarı',0xe8b93a],['Mavi',0x2f6fd0],['Yeşil',0x2f8a55],['Pembe',0xe08aa8]];
-/** [anahtar, başlık, tür, seçenekler, bakılan yer h yüz | b boy | u üst | a ayak, sekme, koşul]
+/** [anahtar, başlık, tür, seçenekler, bakılan yer h yüz | b boy | u üst | a ayak | s sırt (ya da L=>yer), koşul]
  *  Sıra kayıt biçimidir: yeni satır da yeni seçenek de hep SONA eklenir, yoksa eski kayıtlar kayar. Ekrandaki sıra SEKME'dedir */
 export const OPT=[
   ['cins','Karakter','seg',['Kadın','Erkek'],'b'],
@@ -29,8 +29,8 @@ export const OPT=[
   ['gozluk','Gözlük','seg',['Yok','Güneş','Yuvarlak','Numaralı','Damla'],'h'],
   ['kolye','Kolye','seg',['Yok','Zincir','İnci','Künye'],'u'],
   ['kulak','Kulaklık','seg',['Yok','Kafada','Boyunda','Kablosuz'],'h'],
-  ['capraz','Çanta','seg',['Yok','Çapraz','Bel'],'u'],
-  ['sirt','Sırt çantası','seg',['Yok','Okul','Deri'],'s'],
+  ['canta','Çanta','seg',['Yok','Çapraz','Bel','Okul sırt','Deri sırt','Bez','Spor'],L=>L.canta===2?'u':'s'],
+  ['sirt','','seg',['Yok','Okul','Deri'],'s'], // eski kayıtlar için: oku() bunu canta'ya çevirir, ekranda yok
   ['aksR','Şapka rengi','renk',AKS,'h',L=>L.sapka],
   ['boy','Boy','seg',['Kısa','Orta','Uzun'],'b'],
   ['yapi','Yapı','seg',['İnce','Orta','Geniş'],'b'],
@@ -47,12 +47,12 @@ export const OPT=[
   ['kupe','Küpe','seg',['Yok','Halka','Taş'],'h'],
   ['saat','Saat','seg',['Yok','Metal','Akıllı'],'u'],
   ['atki','Atkı','seg',['Yok','Var'],'u'],
-  ['cantaR','Çanta rengi','renk',AKS,'s',L=>L.capraz||L.sirt],
+  ['cantaR','Çanta rengi','renk',AKS,L=>L.canta===2?'u':'s',L=>L.canta],
   ['atkiR','Atkı rengi','renk',AKS,'u',L=>L.atki]];
 /** ekran sekmeleri ve içlerindeki sıra */
 export const SEKME=[['Kişi',['cins','boy','yapi','ten','yuz','goz','kas','burun','dudak','cil','sac','sacR','sakal']],
   ['Kıyafet',['ust','ustR','icR','desen','desenR','alt','altR','ayakT','ayak','serit','corap']],
-  ['Aksesuar',['sapka','aksR','gozluk','kupe','kulak','kolye','atki','atkiR','saat','capraz','sirt','cantaR']]];
+  ['Aksesuar',['sapka','aksR','gozluk','kupe','kulak','kolye','atki','atkiR','saat','canta','cantaR']]];
 /** yalnız kadın karakterde seçilenler */
 const KADIN={ust:[12],alt:[1,7,8]};
 export const acik=(L,k,i)=>!L.cins||!KADIN[k]?.includes(i);
@@ -62,13 +62,13 @@ export const ilk=()=>Object.fromEntries(OPT.map(o=>[o[0],ILK[o[0]]||0]));
 export function uygun(L){for(const k in KADIN)if(!acik(L,k,L[k]))L[k]=0;return L}
 export const yaz=L=>OPT.map(o=>(L[o[0]]|0).toString(36)).join('');
 /** metinden karakter; boşsa null. Eksik ya da tanınmayan değer varsayılana döner */
-export function oku(t){if(!/^[0-9a-z]{1,40}$/.test(t||''))return null;const L=ilk();OPT.forEach((o,i)=>{const v=parseInt(t[i],36);if(v>=0&&v<adet(o))L[o[0]]=v});return uygun(L)}
+export function oku(t){if(!/^[0-9a-z]{1,40}$/.test(t||''))return null;const L=ilk();OPT.forEach((o,i)=>{const v=parseInt(t[i],36);if(v>=0&&v<adet(o))L[o[0]]=v});if(L.sirt){L.canta||=2+L.sirt;L.sirt=0}return uygun(L)}
 export function rastgele(){const r=n=>Math.floor(Math.random()*n),L=ilk(),az=(k,p)=>L[k]=Math.random()<p?1+r(OPT.find(o=>o[0]===k)[3].length-1):0;for(const o of OPT)L[o[0]]=r(adet(o));
-  if(L.sac===3&&r(4))L.sac=0;if(L.sacR>5&&r(3))L.sacR=r(6);L.boy=r(3);for(const[k,p]of[['sakal',.45],['desen',.45],['sapka',.28],['gozluk',.3],['kolye',.25],['kulak',.2],['capraz',.18],['sirt',.2],['cil',.18],['kupe',L.cins?.12:.45],['saat',.35],['atki',.12],['serit',.5],['dudak',L.cins?0:.45]])az(k,p);L.desenR=r(2)?0:r(BASKI.length);while(!acik(L,'ust',L.ust))L.ust=r(12);while(!acik(L,'alt',L.alt))L.alt=r(9);return uygun(L)}
+  if(L.sac===3&&r(4))L.sac=0;if(L.sacR>5&&r(3))L.sacR=r(6);L.boy=r(3);for(const[k,p]of[['sakal',.45],['desen',.45],['sapka',.28],['gozluk',.3],['kolye',.25],['kulak',.2],['canta',.5],['sirt',0],['cil',.18],['kupe',L.cins?.12:.45],['saat',.35],['atki',.12],['serit',.5],['dudak',L.cins?0:.45]])az(k,p);L.desenR=r(2)?0:r(BASKI.length);while(!acik(L,'ust',L.ust))L.ust=r(12);while(!acik(L,'alt',L.alt))L.alt=r(9);return uygun(L)}
 /** karakter seçmemiş oyuncular: oda sırasına göre */
-export const HAZIR=[{...ilk(),sac:7},{...ilk(),cins:0,ten:1,sac:6,sacR:3,ust:7,ustR:4,desen:0,alt:2,altR:3,ayak:0},{...ilk(),ten:4,sac:0,ust:4,ustR:8,desen:5,gozluk:3,altR:6,ayakT:3,ayak:4,sakal:1},{...ilk(),cins:0,ten:3,sac:4,ust:0,ustR:7,desen:8,alt:4,altR:5,ayakT:1,ayak:1,sirt:1}];
+export const HAZIR=[{...ilk(),sac:7},{...ilk(),cins:0,ten:1,sac:6,sacR:3,ust:7,ustR:4,desen:0,alt:2,altR:3,ayak:0},{...ilk(),ten:4,sac:0,ust:4,ustR:8,desen:5,gozluk:3,altR:6,ayakT:3,ayak:4,sakal:1},{...ilk(),cins:0,ten:3,sac:4,ust:0,ustR:7,desen:8,alt:4,altR:5,ayakT:1,ayak:1,canta:3}];
 /** kişiye giydir. Yakında hero.js'in ayrıntılı modeli çizilir; f, c, bd uzaktaki sade modelin benzeridir */
 export function giydir(p,L){const kadin=!L.cins,u=L.ust,elb=u===12;let f=L.sac===3||L.sac===10?0:[1,5,6,8,9].includes(L.sac)?FL.LONG:L.sac===2?FL.BUN:FL.SHORT;
   f|=[0,5,10,12].includes(u)?0:u===2?FL.HOOD|FL.SLEEVE:u===3?FL.PUFF|FL.SLEEVE:FL.SLEEVE;if(L.desen===1)f|=FL.STRIPE;if(elb||[1,7,8].includes(L.alt))f|=FL.SKIRT;
-  if(L.sapka){f|=FL.CAP;if(f&FL.BUN)f=f&~FL.BUN|FL.LONG}if(L.gozluk)f|=FL.GLASS;if(L.kulak===1)f|=FL.PHONES;if(L.capraz===1)f|=FL.BAG;if(L.sirt)f|=FL.PACK;
+  if(L.sapka){f|=FL.CAP;if(f&FL.BUN)f=f&~FL.BUN|FL.LONG}if(L.gozluk)f|=FL.GLASS;if(L.kulak===1)f|=FL.PHONES;if([1,5,6].includes(L.canta))f|=FL.BAG;if(L.canta===3||L.canta===4)f|=FL.PACK;
   p.look=yaz(L);p.f=f;p.bd=kadin?.4:.2;p.c=[KUMAS[L.ustR][1],elb?KUMAS[L.ustR][1]:ALT[L.altR][1],SAC[L.sacR][1],TEN[L.ten][1]];p.sc=(kadin?.945:1.015)*[.96,1,1.035][L.boy];p.w=(kadin?.95:1.02)*[.94,1.01,1.09][L.yapi];p.ph=.37;return p}

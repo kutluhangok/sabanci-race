@@ -11,6 +11,7 @@ import {start,menu,roam} from './game/flow.js';
 import {hud} from './game/hud.js';
 import {tc,tcMode,pause} from './game/input.js';
 import {studyStep,exam,oyun,gorev,examEnd,karne} from './game/minigames.js';
+import {mesajStep} from './game/mesaj.js';
 import {ride,netState,tags} from './game/multi.js';
 import {footInput} from './game/onfoot.js';
 import {dyn,render,adapt,fit,AD,applySky,derle,applyQuality,refresh,warm} from './game/quality.js';
@@ -25,20 +26,20 @@ import {spec} from './tune.js';
 import {BAY} from './world/garage.js';
 
 function frame(now){
-  requestAnimationFrame(frame);if(tc)tcMode();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(false);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);gorev.step(dt)}
+  requestAnimationFrame(frame);if(tc)tcMode();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(false);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);gorev.step(dt);mesajStep(dt)}
   if(S.state==='count'){const n=3-Math.floor(S.t-1);if(S.t>1&&n!==S.cn){S.cn=n;if(n>0){ui.count(n);snd.beep(440)}else{ui.count(0);snd.beep(880,.5);S.state='race';S.raceT=0}}}
   if(S.state==='finish'){S.fin+=dt;if(S.fin>3.2&&!S.results)showResults()}
   D.acc+=dt;const H=1/240;let it=0;while(D.acc>=H&&it++<16){step(H);D.acc-=H}if(it>16)D.acc=0;
   if(foot.on&&!S.pas)foot.step(dt,footInput(),S.pcars,snd);if(S.state!=='menu')ski.step(dt,ski.on?footInput():{f:0,s:0},snd,smoke);if(ski.on){ski.carry(foot);if((ski.nt=(ski.nt||0)+1)%12===0)ski.near=!!ski.land()}ride();planes.update(dt,cam,S.state==='menu'?null:snd,!!w.crowd.here);
   hideNear();S.cars.forEach(e=>{if(e.ai&&!e.hero&&opt.mode!=='free'){const g=S.me.prog-e.prog;e.ai.rubber=clamp(1+g*.00055,.93,1.055)}sync(e,e.net?0:D.acc)});record();ghost();camera(dt,D.acc);cam.updateMatrixWorld();effects(dt);if(net.on&&net.play)net.tick(dt,netState);
-  VIEW.set(cam);U.uCam.value.copy(cam.position);G.lod(cam.position);scene.userData.parked.update(cam.position);w.lite?.update(cam);w.forest.fell(dt);w.forest.update(cam,false,QUAL[opt.quality].q);U.uBeat.value=D.music?.beat()??D.time*BPM/60;{const h=w.rooms.update(dt,cam.position,S.pcars);if(h)snd.hit(.12+.05*h)}w.ayna(foot);w.spots.update(dt,cam,S.pcars);{const h=w.rooms.at(cam.position.x,-cam.position.z);if(w.crowd.here!==h){w.crowd.here=h;w.crowd.last=null}if(D.music)D.music.here=h}D.music?.radio(D.station<0||S.state==='menu'?null:STATIONS[D.station][0]);D.music?.update(cam,S.me&&S.state!=='menu'?{in:!foot.on||!!S.pas,d:Math.hypot(S.me.p.x-cam.position.x,S.me.p.z-cam.position.z)}:null);
+  VIEW.set(cam);U.uCam.value.copy(cam.position);G.lod(cam.position);scene.userData.parked.update(cam.position);w.lite?.update(cam);w.forest.fell(dt);w.forest.update(cam,false,QUAL[opt.quality].q);U.uBeat.value=D.music?.beat()??D.time*BPM/60;{const h=w.rooms.update(dt,cam.position,S.pcars);if(h)snd.hit(.12+.05*h)}w.ayna(foot);w.spots.update(dt,cam,S.pcars);{const h=w.rooms.at(cam.position.x,-cam.position.z);if(w.crowd.here!==h){w.crowd.here=h;w.crowd.last=null}if(D.music)D.music.here=h}D.music?.radio(D.station<0||S.state==='menu'?null:STATIONS[D.station][0]);D.music?.update(cam,S.me&&S.state!=='menu'?{in:!foot.on||!!S.pas||!!D.kulak,d:Math.hypot(S.me.p.x-cam.position.x,S.me.p.z-cam.position.z)}:null);
   if(lamp.visible){const g=(S.pas||S.me).v.group,q=S.me.p,dc=Math.hypot(q.x-BAY.x,q.z-BAY.z),n=opt.sky==='night',
     // tek ışığımız var: garajın önündeyken tavan lambası olur, yoksa farlar
     gl=!S.pas&&(S.tune||Math.hypot(cam.position.x-BAY.x,cam.position.z-BAY.z)<45&&(dc>35||dc<4&&q.speed<1));lamp.angle=gl?1.28:.52;lamp.intensity=gl?(n?32:16):n?420:260;
     if(gl){const y=G.h(BAY.x,BAY.z);lamp.position.set(BAY.x+Math.cos(BAY.psi)*1.3,y+2.95,BAY.z+Math.sin(BAY.psi)*1.3);lamp.target.position.set(BAY.x-Math.cos(BAY.psi)*.6,y,BAY.z-Math.sin(BAY.psi)*.6)}
     else{lamp.position.set(2.1,.75,0).applyQuaternion(g.quaternion).add(g.position);lamp.target.position.set(22,-.6,0).applyQuaternion(g.quaternion).add(g.position)}}
   snd.update(ski.on?ski:S.me.p,S.cars.filter(e=>e!==S.me).map(e=>e.p),cam,foot.on&&!ski.on);snd.siren(raid.on&&raid.siren&&S.state!=='menu'?raid.p:null,cam);
-  if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
+  if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();if(S.map===true&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
   // uyarlanabilir çözünürlük
   if(PHONE)adapt(real);else if(dyn.ok){if((!DEV||Q.has('adapt'))&&dyn.update(real,D.time))fit()}else if(real<.2){D.frameAvg+=(real*1000-D.frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(D.frameAvg>20.5&&(D.scale>.62||AD.f)&&D.time>AD.t){S.adj=0;D.lowered=D.time;if(AD.f&&D.frameAvg>AD.f*.92){D.scale=AD.s;AD.f=0;AD.t=D.time+120;fit()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
     else{AD.f=D.scale>.62?D.frameAvg:0;AD.s=AD.f?D.scale:AD.s;if(AD.f){D.scale=Math.max(.6,D.scale*.78);fit()}}}else if(D.frameAvg<=20.5&&AD.f)AD.f=0;else if(D.frameAvg<17.2&&D.scale<1&&D.time-D.lowered>25){D.scale=Math.min(1,D.scale*1.07);S.adj=0;fit()}}}}

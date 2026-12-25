@@ -289,3 +289,10 @@ Denenenler: `npm test` (ıslak yol, skor ve tuş testleri eklendi), derleme, tar
 ## Sonrası (öneri, başlanmadı)
 
 1. **Çizim yükü:** uzaktaki insanları düz resme çevirmek, uzak binaları birleştirme.
+
+### PR #3 incelemesi ve birleştirme (25 Aralık 2026)
+
+- adasarabil'in PR #3'ü (5. aşama) incelendi ve `batu-dev`'e birleştirildi. Yeni paket yok; skor paylaşımı oyuncu açmadıkça kapalı.
+- **Denendi:** `npm run build`, `npm test` ("Tekel seferi" 80 temastan 3'e indi), `npm run dev` ile açılış, ayarlar, sıralama, yağmur, gece geçişi, trafik, FMAN üst kat ve teras, telefon (X), çanta (B), telefon görünümü (`?mobil`).
+- **Hız (1050 Ti, "Yüksek", gezinti başlangıcı, araba dururken):** trafik ve yağmur kapalı 30-56 ms, açık 26-31 ms. Ölçüm oynak, belirgin yavaşlama görülmedi. Intel kartta ölçülmedi.
+- **Denenmedi:** gerçek telefon, gerçek oyun kolu, birleştirme sonrası iki oyunculu Wi‑Fi, herkese açık skor sunucusu.

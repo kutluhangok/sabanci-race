@@ -48,13 +48,14 @@ function makeTree(K,lod,seed){
   }
   return{bark:bark.build(),leaf:leaf.build()};
 }
-const leafMat=(map)=>{const m=patch(new THREE.MeshStandardMaterial({map,roughness:1,side:THREE.DoubleSide,alphaTest:.42,vertexColors:false}),{key:'leaf',
+// yapraklar mat: parlama hesabı yok, yüzlerce üst üste kartta fark ediyor
+const leafMat=(map)=>{const m=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.42,vertexColors:false}),{key:'leaf',
   v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec3 vCol; uniform float uTime; varying float vSh;'],
      ['#include <begin_vertex>',`#include <begin_vertex>
       vCol=color.rgb; vec3 ip=vec3(instanceMatrix[3]); float ph=ip.x*.13+ip.z*.17; vCol*=.82+.36*fract(ip.x*7.31+ip.z*3.77);
       float sw=sin(uTime*1.3+ph)*.5+sin(uTime*2.7+ph*2.+position.x)*.3; transformed.xz+=sw*.012*position.y; transformed+=color.a*.035*sin(uTime*4.+position.yzx*3.+ph);`]],
   f:[['#include <common>','#include <common>\nvarying vec3 vCol; uniform vec3 uSunCol;'],
-     ['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vCol*1.55; {vec3 fnn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); float fe=abs(dot(fnn,normalize(vViewPosition))); diffuseColor.a=clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5+.42,0.,1.)*smoothstep(.12,.34,fe);}'],
+     ['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vCol*1.5; diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.85); {vec3 fnn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); float fe=abs(dot(fnn,normalize(vViewPosition))); diffuseColor.a=clamp((diffuseColor.a-.42)/max(fwidth(diffuseColor.a),.0001)+.5+.42,0.,1.)*smoothstep(.12,.34,fe);}'],
      ['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'],
      ['#include <lights_fragment_end>',`#include <lights_fragment_end>
       {vec3 sd=normalize((viewMatrix*vec4(uSunDir,0.)).xyz); float tr=pow(max(dot(-geometryViewDir,sd),0.),3.)*1.1+.55; float wrap=.5+.5*dot(normal,-sd);
@@ -129,7 +130,7 @@ export class Forest{
       const cam=new THREE.OrthographicCamera(-w/2,w/2,h,-.0,.1,60);cam.position.set(0,0,30);cam.updateMatrixWorld();
       ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x553344:k==='pine'||k==='fir'?0x0c140a:0x16220a,0);ren.clear();ren.render(scene,cam);ren.setRenderTarget(null);
       const ge=new THREE.PlaneGeometry(w,h);ge.translate(0,h/2,0);
-      const mat=patch(new THREE.MeshStandardMaterial({map:rt.texture,roughness:.9,alphaTest:.35}),{key:'imp',
+      const mat=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.35}),{key:'imp',
         v:[['#include <common>','#include <common>\nvarying float vT;'],
           ['#include <beginnormal_vertex>',`vec3 ipos=(modelMatrix*vec4(vec3(instanceMatrix[3]),1.)).xyz; vec2 tc=normalize(cameraPosition.xz-ipos.xz); if(isOrthographic) tc=normalize(vec2(viewMatrix[0][2],viewMatrix[2][2])+1e-5); vec3 bR=vec3(tc.y,0.,-tc.x); vec3 bF=vec3(tc.x,0.,tc.y);
             vec3 objectNormal=normalize(bR*(uv.x-.5)*2.2+vec3(0.,(uv.y-.45)*1.4+.25,0.)+bF*.55); vT=.8+.4*fract(ipos.x*7.31+ipos.z*3.77);`],
@@ -194,7 +195,7 @@ export class Grass{
     // bina içlerinde ve kapı önlerinde çim yok
     const zm=new Uint8Array(GX*GZ);for(const M of[ground.zm,ground.zb])if(M)for(let i=0;i<zm.length;i++)if(M[i])zm[i]=255;const zt=new THREE.DataTexture(zm,GX,GZ,THREE.RedFormat);zt.unpackAlignment=1;zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.needsUpdate=true;
     const map=tex('textures/f_grass.webp',{rep:false});
-    const mat=patch(new THREE.MeshStandardMaterial({map,roughness:.9,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt}},
+    const mat=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt}},
       v:[['#include <common>',`#include <common>
         attribute vec4 aO; uniform sampler2D tH,tS,tNoise,tZ; uniform vec4 uB; uniform vec3 uCam; uniform float uTime; varying vec3 vG;
         float hAt(vec2 w){vec2 q=(w-uB.xy)/${CELL.toFixed(2)};ivec2 b=ivec2(floor(q));vec2 f=fract(q);return mix(mix(texelFetch(tH,b,0).r,texelFetch(tH,b+ivec2(1,0),0).r,f.x),mix(texelFetch(tH,b+ivec2(0,1),0).r,texelFetch(tH,b+ivec2(1,1),0).r,f.x),f.y);}`],

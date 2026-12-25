@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {U,patch,Geo,rng,clamp,segDist} from '../core.js';
 import {LM,POST,extras,Signs} from './landmarks.js';
 import {PHONE,asset} from '../device.js';
+import {terasta} from './fman.js';
 
 export const L={stone:0,brick:1,plaster:2,roof:3,flat:4};
 const WHITE=[.93,.91,.87],TERRA=[.62,.27,.17];
@@ -57,7 +58,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
           for(let j=0;j<=nb;j++){const c=j*bw,o=.3,p0=Math.max(-o,c-pil),p1=Math.min(w.len+o,c+pil);w.rect(p0,p1,y,y+fh,o,L.stone,S);if(p0>0)w.side(p0,y,y+fh,0,o,false,L.stone,S);if(p1<w.len)w.side(p1,y,y+fh,0,o,true,L.stone,S)}}
         w.band(-.3,w.len+.3,top,top+.95,.34,L.stone,[1.02,1,.96]);w.band(-.42,w.len+.42,top+.95,top+1.12,.46,L.flat,[.83,.81,.76])});
       flat(P,b.h,top+.15,[.44,.43,.41]);
-      solar(P,b.h,top+.2);for(let i=0;i<Math.min(9,area(P)/260);i++){const t=R()*P.length|0,p=P[t],q=[p[0]+(cx-p[0])*(.12+.16*R()),p[1]+(cy-p[1])*(.12+.16*R())];if(i%3===0)cone(q[0],q[1],2.1,top+.2,3.3,[.13,.16,.19],[.20,.24,.28],.9);else W.box(q[0],top+1,-q[1],2+3*R(),1.7,1.6+2*R(),R()*.4,[.62,.63,.64,L.flat])}
+      solar(P,b.h,top+.2);for(let i=0;i<Math.min(9,area(P)/260);i++){const t=R()*P.length|0,p=P[t],q=[p[0]+(cx-p[0])*(.12+.16*R()),p[1]+(cy-p[1])*(.12+.16*R())];const bos=b.n==='FMAN'&&terasta(P,...q);if(i%3===0){if(!bos)cone(q[0],q[1],2.1,top+.2,3.3,[.13,.16,.19],[.20,.24,.28],.9);continue}const bu=2+3*R(),bv=1.6+2*R(),ba=R()*.4;if(!bos)W.box(q[0],top+1,-q[1],bu,1.7,bv,ba,[.62,.63,.64,L.flat])}
     }else if(st==='dorm'||st==='generic'||st==='house'||st==='apt'){
       const apt=st==='apt',hip=st==='dorm'||(st!=='generic'&&(!apt||R()<.45))||(st==='generic'&&area(P)<500&&b.n!=='SuCool'&&b.n!=='Coffy'),wc=st==='dorm'?WHITE:apt?[[.86,.79,.68],[.80,.78,.75],[.88,.84,.76],[.74,.66,.58],[.80,.72,.55],[.83,.80,.80]][R()*6|0]:st==='house'?[[.86,.78,.66],[.82,.80,.76],[.78,.68,.58]][R()*3|0]:[.80,.78,.74],str=st==='dorm'?TERRA:[.6,.58,.54];
       wall_(rings);

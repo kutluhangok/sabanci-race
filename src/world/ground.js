@@ -76,7 +76,7 @@ export class Ground{
       uniforms:{tS:{value:st},tG:{value:this.grassTex=tex('textures/grass_diff.jpg')},tGn:{value:tex('textures/grass_nor.jpg',{srgb:false})},tA:{value:tex('textures/asphalt_diff.jpg')},tP:{value:tex('textures/paving_diff.jpg')},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)}},
       v:[['#include <common>','#include <common>\nvarying vec3 vW;'+(out?' attribute vec2 aLand; varying vec2 vL;':'')],['#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+(out?'vL=aLand;':'')]],
       f:[['#include <common>',`#include <common>
-        varying vec3 vW; uniform sampler2D tS,tG,tGn,tA,tP,tNoise; uniform vec4 uB; float gHard; vec3 gN; ${out?'varying vec2 vL; float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}':''}`],
+        varying vec3 vW; uniform sampler2D tS,tG,tGn,tA,tP,tNoise; uniform vec4 uB; uniform float uWet; float gHard; vec3 gN; ${out?'varying vec2 vL; float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}':''}`],
        ['#include <map_fragment>',`
         vec2 w=vW.xz; vec4 sp=texture2D(tS,(w-uB.xy)/uB.zw); if(any(greaterThan(abs((w-uB.xy)/uB.zw-.5),vec2(.499)))) sp=vec4(0.);
         float dist=length(vViewPosition);
@@ -94,8 +94,8 @@ export class Ground{
         float dl=dot(texture2D(tA,w/2.9).rgb,vec3(.33)),dl2=dot(texture2D(tA,wr/9.).rgb,vec3(.33)); vec3 drt=mix(vec3(.56,.44,.31),vec3(.70,.60,.46),n2)*(.45+1.6*mix(dl,dl2,.4))*mix(.8,1.15,n3)*.95;
         vec3 col=mix(grass,floorC,aB); ${out?`{vec2 fq=mat2(.94,.34,-.34,.94)*w+18.*vec2(n1,n2),fs=vec2(150.,92.),fc=floor(fq/fs),ff=abs(fract(fq/fs)-.5)*fs; float fh=h2(fc),row=.92+.08*sin((fh>.5?fq.x:fq.y)*2.2)*exp(-dist/160.);
           vec3 fl=(fh<.34?vec3(.36,.29,.13):fh<.52?vec3(.17,.115,.07):fh<.70?vec3(.24,.27,.09):vec3(.12,.19,.05))*(.75+.6*n2)*row; float ed=smoothstep(2.,5.,min(fs.x*.5-ff.x,fs.y*.5-ff.y)); col=mix(col,mix(grass*.55,fl,ed),vL.y*step(.18,fh)*.9); col=mix(col,vec3(.055,.085,.025)*(.7+.7*n2),smoothstep(.25,.7,vL.x)*.85);}`:''} col=mix(col,drt,dirt*.96); col=mix(col,pav,aP); col=mix(col,asp,aA);
-        diffuseColor.rgb=col; gHard=aA+aP; gN=texture2D(tGn,w/2.6).xyz*2.-1.;`],
-       ['#include <roughnessmap_fragment>','float roughnessFactor=mix(1.,.86,gHard);'],
+        diffuseColor.rgb=col*(1.-uWet*mix(.22,.42,aA+aP)); gHard=aA+aP; gN=texture2D(tGn,w/2.6).xyz*2.-1.;`],
+       ['#include <roughnessmap_fragment>','float roughnessFactor=mix(1.,.86,gHard)-uWet*gHard*.45;'],
        ['#include <normal_fragment_maps>','{float k=(1.-gHard)*.55*exp(-length(vViewPosition)/45.); normal=normalize(normal+(viewMatrix*vec4(gN.x*k,0.,-gN.y*k,0.)).xyz);}']]});
     const mat=this.mat=mk('');
     const cs=PHONE?80:40,g=new THREE.Group(),H=this.H;this.chunks=[];
@@ -124,7 +124,7 @@ export class Ground{
     const vs=[['#include <common>','#include <common>\nvarying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvW=position;']],nf=['#include <normal_fragment_maps>','{float k=gNk*exp(-length(vViewPosition)/30.); normal=normalize(normal+(viewMatrix*vec4(gNt.x*k,0.,-gNt.y*k,0.)).xyz);}'];
     const road=out=>patch(new THREE.MeshStandardMaterial(),{key:'road2'+(out?'d':''),uniforms:{...T,tSd:{value:ts},uB},v:out?[[vs[0][0],vs[0][1]+' attribute float aE; varying float vE;'],[vs[1][0],vs[1][1]+'vE=aE;']]:vs,
       f:[['#include <common>',`#include <common>
-        varying vec3 vW; ${out?'varying float vE;':''} uniform sampler2D tA,tAn,tSd,tNoise; uniform vec4 uB; float gR; vec3 gNt; float gNk;
+        varying vec3 vW; ${out?'varying float vE;':''} uniform sampler2D tA,tAn,tSd,tNoise; uniform vec4 uB; uniform float uWet; float gR; vec3 gNt; float gNk;
         float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`],
        ['#include <map_fragment>',`vec2 w=vW.xz; float e=${out?'vE':'(128.-texture2D(tSd,(w-uB.xy)/uB.zw).r*255.)/20.'};
         float n1=texture2D(tNoise,w/61.).r,n2=texture2D(tNoise,w/13.).r,n3=texture2D(tNoise,w/2.3).g,n4=texture2D(tNoise,w/310.).r;
@@ -133,14 +133,14 @@ export class Ground{
         vec2 cr=mat2(.766,.643,-.643,.766)*w; vec2 pc=floor(cr/19.); float ph=h2(pc); if(ph>.72){vec2 q=abs(cr-(pc+.3+.4*vec2(h2(pc+3.),h2(pc+7.)))*19.)-vec2(.8+3.*h2(pc+1.),.5+1.4*h2(pc+5.)); float mm=max(q.x,q.y),fw=fwidth(mm); asp=mix(asp,asp*(.68+.14*h2(pc+9.)),1.-smoothstep(-fw,fw,mm)); asp*=1.-.4*(1.-smoothstep(.03,.05+fw,abs(mm)));}
         float crack=smoothstep(.006,.0,abs(texture2D(tNoise,w/9.+texture2D(tNoise,w/3.).rg*.05).r-.5))*smoothstep(.60,.74,n1); asp*=1.-.45*crack;
         asp*=mix(.72,1.,smoothstep(0.,.5,e+(n3-.5)*.2));
-        diffuseColor.rgb=asp; gR=mix(.93,.80,band*.8); gNt=(texture2D(tAn,w/3.1).xyz*2.-1.); gNk=.75;`],
+        diffuseColor.rgb=asp; gR=mix(.93,.80,band*.8); gNt=(texture2D(tAn,w/3.1).xyz*2.-1.); gNk=.75; if(uWet>0.){float gol=smoothstep(.40,.66,n2*.55+n1*.45+band*.10)*uWet; diffuseColor.rgb*=1.-.40*uWet-.12*gol; gR=mix(mix(gR,.42,uWet),.07,gol); gNk*=1.-.92*gol;}`],
        ['#include <roughnessmap_fragment>','float roughnessFactor=gR;'],nf]});this.roadMat=road(0);this.south?.asphalt(scene,road(1));
     const pav=(key,sc,red)=>patch(new THREE.MeshStandardMaterial(),{key,uniforms:T,v:vs,
-      f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform sampler2D tP,tPn,tNoise; vec3 gNt; float gNk;'],
+      f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform sampler2D tP,tPn,tNoise; uniform float uWet; vec3 gNt; float gNk;'],
        ['#include <map_fragment>',`vec2 w=mat2(.966,.259,-.259,.966)*vW.xz; float n1=texture2D(tNoise,w/47.).r,n2=texture2D(tNoise,w/9.).r,n3=texture2D(tNoise,w/1.7).g;
         vec3 p=texture2D(tP,w/${sc}).rgb*mix(.84,1.14,n1)*mix(.92,1.06,n2); ${red?'float b=mod(w.x+w.y*0.,6.),fw=fwidth(w.x); vec3 brk=vec3(.40,.15,.10)*(.6+.7*n3); p=mix(p,brk,(1.-smoothstep(.17-fw,.17+fw,abs(b-3.)))*(1.-smoothstep(.2,.6,fw)));':''}
-        diffuseColor.rgb=p; gNt=texture2D(tPn,w/${sc}).xyz*2.-1.; gNk=.8;`],
-       ['#include <roughnessmap_fragment>','float roughnessFactor=.85;'],nf]});
+        diffuseColor.rgb=p*(1.-.34*uWet); gNt=texture2D(tPn,w/${sc}).xyz*2.-1.; gNk=.8;`],
+       ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.85,.40,uWet);'],nf]});
     this.drape(m.mesh.asphalt,this.roadMat,0,scene);this.drape(m.mesh.walk,pav('walk','1.9',false),CURB,scene);this.drape(m.mesh.pave,pav('pave','2.4',true),.04,scene);
     this.pitchMat=patch(new THREE.MeshStandardMaterial({roughness:.95}),{key:'pitch',v:vs,f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform sampler2D tNoise;'],['#include <map_fragment>',`vec2 w=mat2(.978,.208,-.208,.978)*vW.xz; float s=smoothstep(-.05,.05,sin(w.y*3.14159/5.)); float n=texture2D(tNoise,vW.xz*1.7).b,n2=texture2D(tNoise,vW.xz/19.).r;
         diffuseColor.rgb=mix(vec3(.045,.16,.05),vec3(.07,.22,.065),s)*(.75+.5*n)*(.8+.4*n2);`]]});

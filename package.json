@@ -11,6 +11,7 @@
     "preview": "vite preview --port 5199",
     "test": "node tools/test.mjs",
     "wifi": "vite build && node server.mjs",
+    "oda": "node tools/oda.mjs",
     "map": "python3 tools/build-map.py",
     "deploy": "sh tools/deploy.sh"
   },

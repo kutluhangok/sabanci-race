@@ -3,6 +3,7 @@ import {lerp,clamp,inPoly} from '../core.js';
 import {prism} from './landmarks.js';
 import {clean} from './buildings.js';
 import {A,FL as PF} from './people.js';
+import {fmanKapi} from './fman.js';
 const PL=2,FL=4;
 /** FMAN 1099 ölçüleri: sıra sayısı, ilk sıra, sıra aralığı, basamak */
 const AM={n:10,v0:6.9,dv:1.02,dz:.28,hu:8.9,v1:23.6},stepZ=v=>-AM.dz*clamp(Math.floor((v-AM.v0)/AM.dv)+1,0,AM.n);
@@ -118,7 +119,7 @@ export function buildVenues(E,rooms,K){
 
   // ------------------------------------------------------------------ FMAN 1099: 200 kişilik amfi
   shop('fman',{floor:[.62,.60,.56,2],wall:[.86,.83,.77,0],ceil:[.80,.79,.76,10],front:{cl:[.07,.07,.075,4],bc:[.07,.07,.075,4],step:1.5},n:22,fp:f=>[f.at(-AM.hu,.3),f.at(AM.hu,.3),f.at(AM.hu,5.25),f.at(-AM.hu,5.25)],fill(S,f,R,d){const H=3.4,hu=AM.hu,PN=[.60,.40,.24,6],SE=[.10,.20,.38,7],zf=-AM.n*AM.dz;R.D=34;
-    gsign(S,d,'FMAN 1099',2.98,2.6,.42,{bg:'#1b2430',em:.7},d.t,-.42);
+    fmanKapi(f,hu,{BLK,STEEL});gsign(S,d,'FMAN 1099',2.98,2.6,.42,{bg:'#1b2430',em:.7},d.t,-.42);
     // giriş holü
     iwall(S,f,[-hu,5.2],[hu,5.2],H,PN,[[hu-5.1,hu-3.7],[hu+3.7,hu+5.1]],2.3);f.sign('FMAN 1099',0,5.08,2.55,0,-1,2.6,.5,{fg:'#f3e7cf'});f.box(-5.8,1.0,2.4,.10,2,1.5,BLK);f.sign('',-5.73,2.4,1.05,1,0,1.4,1.9,{bg:'#0d1b3a',lines:[['IES',1.6,'#5fd0ff'],['PANEL',.9,'#ffffff'],['Yapay zekânın',.5,'#ffd23a'],['oyun sektörüne etkisi',.5,'#ffd23a'],['giriş serbest',.4,'#c9d6f0']],em:.9});f.solid(-5.9,1.6,-5.7,3.2);
     f.box(4.6,.38,1.9,2.4,.76,.7,WHT);f.box(4.6,.77,1.9,2.5,.04,.8,[.05,.16,.55,7]);f.solid(3.4,1.5,5.8,2.3);for(let i=0;i<6;i++)f.box(3.8+i*.32,.84,1.9,.09,.12,.09,WHT);f.man(4.2,2.7,-Math.PI/2,{an:A.SERVE,flags:0});f.man(5.2,2.8,-Math.PI/2,{an:A.CROSS});for(const[u,v,a,an]of[[-2.6,2.4,.5,A.DRINK],[-1.7,2.9,3.6,A.IDLE],[7.4,3.6,2.4,A.PHONE],[1.9,3.6,1.2,A.DRINK]])f.man(u,v,a,{an});for(const u of[-6,0,6])f.box(u,H-.02,2.7,1.4,.03,.4,LIT);buy(f,4.6,1.2,'IES ikramı',[['Kahve',CUP],['Poğaça',SAND]],1.5);

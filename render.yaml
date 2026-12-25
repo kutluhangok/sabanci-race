@@ -1,0 +1,20 @@
+# İnternet odaları sunucusu (tools/oda.mjs). Kurulum: docs/sunucu.md
+# Oyunun kendisi burada çalışmaz, yalnızca oyuncular arasında ileti taşınır.
+services:
+  - type: web
+    name: sabanci-race-oda
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: batu-dev
+    autoDeployTrigger: "off" # her commit'te odalar kapanmasın, güncelleme elle yapılır
+    buildCommand: node --check tools/oda.mjs # paket kurmak gerekmez
+    startCommand: node tools/oda.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ODA_VEKIL
+        value: cf-connecting-ip
+      - key: ODA_EN
+        value: "20"

@@ -9,3 +9,6 @@ tools/build-music.py
 .claude/
 __pycache__/
 *.local
+
+# skor tablosu (kişisel veri)
+skor/

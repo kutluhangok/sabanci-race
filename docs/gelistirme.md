@@ -24,15 +24,15 @@
 - **Çanta:** B ile 12 göz. Yiyecek içecek artık paralı (ATM bakiyesi) ve koşuyu bir süre hızlandırır; hatıralar bulunan yerlerden gelir.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
+- **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama). Ortak sıralama için ayrı bir sunucu gerekir.
 
 ### Sırada
 
 Öneri, henüz başlanmadı:
 
-1. Rakip yapay zekâ: "Tekel seferi" rotasında arabalar çok çarpışıyor (testte 80 temas, öbür rotalarda 2-19).
-2. Ayarlar menüsü: müzik, motor ve radyo için ayrı ses ayarı.
-3. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
-4. Yağmur ve ıslak yol.
+1. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
+2. Sürekli açık oda sunucusu (isteğe bağlı): kod hazır (`batu-dev.md`, "İnternet odaları"), sunucu henüz bir yerde çalışmıyor.
+3. Ortak sıralama için sunucu: `tools/skor.mjs` hazır, bir yerde çalıştırılması gerekiyor.
 
 Gerçek telefon henüz denenmedi.
 
@@ -48,6 +48,7 @@ Gerçek telefon henüz denenmedi.
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/canta.js`, `src/game/bag.js` | Eşyalar, fiyatlar, etkiler; çanta ve dükkân ekranı |
+| `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/tunel.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, odayı internete açan tünel, çok odalı sunucu |
 | `src/oyun/` | Mini oyunlar ve transkript |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
 | `src/post.js`, `src/dynres.js`, `src/perf.js` | Görüntü sonrası işlemler, akıllı çözünürlük, performans testi |

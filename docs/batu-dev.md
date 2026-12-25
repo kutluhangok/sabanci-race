@@ -238,6 +238,7 @@ Eşyalar elin yanında, parmaklar açıkken havada duruyordu; bardak yudumda ağ
 - **Mete** yarışa çağırır (birinciye 200 ₺). `D.davet` eski mod ve rotayı saklar, menüye dönünce geri gelir. **Onat** kurye işi, **Alper** fotoğraf ister (80 ₺; yer yakın ve karede mi bakılır). Onat ve Alper keşfedilmemiş yer de önerir.
 - **Ölçüm (festival, "Dengeli", 1050 Ti, ikişer tur):** eski 13,6-17,2 ms, yeni 12,7-17,7 ms; ölçülebilir fark yok.
 - **Denenmedi:** gerçek telefon, Wi‑Fi'da ikinci oyuncunun yeni duruşları görmesi.
+- **Düzelen hata:** `phone.js` en üst düzeyde `mesaj.js`'ten bir işlev okuyordu; `npm run dev` açılışta "Işık hesaplanıyor"da kalıyordu. Derlenmiş sürümde dosya sırası farklı olduğu için görünmedi. **Yeni dosya ekleyince oyunu `npm run dev` ile de aç**, derleme ve `npm test` bunu yakalamaz.
 
 ### Sırada
 

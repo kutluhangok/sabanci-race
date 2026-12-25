@@ -75,7 +75,7 @@ async function galeri(ic){const kap=el('div');ic.append(kap);const L=await fotol
   if(!L.length){kap.append(el('p','al','Henüz fotoğraf yok.'),dug('Kamerayı aç',()=>fotoAc(false),'go',!fotoOlur()));return}
   const g=el('div','fgr');for(const f of L){const b=dug('',()=>{resim=f.id;yenile()});b.setAttribute('aria-label',`${f.yer}, ${tarih(f)}`);b.style.backgroundImage=`url(${adres(f.blob)})`;g.append(b)}kap.append(el('p','al',`${L.length} fotoğraf. Yalnız bu tarayıcıda durur, saklamak istediğini indir.`),g)}
 const UYG=[
-  {ad:'Mesajlar',renk:'#1f9d8a',d:'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H11l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6 7v2h12V7zM6 11v2h8v-2z',kur:mesajlar,rozet:okunmamis},
+  {ad:'Mesajlar',renk:'#1f9d8a',d:'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H11l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6 7v2h12V7zM6 11v2h8v-2z',kur:mesajlar,rozet:()=>okunmamis()},
   {ad:'Kamera',renk:'#495057',d:'M9 4h6l1.500 2.500H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.500a2 2 0 0 1 2-2h3.500zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 10.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z',kur:kamera},
   {ad:'Galeri',renk:'#7048e8',d:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4.500 17.500h15l-5-7-3.500 4.500-2.500-3zM7.500 7a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z',kur:galeri},
   {ad:'Harita',renk:'#2f9e5b',d:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 5.200v11.900l6 2V7.200z',kur:harita},

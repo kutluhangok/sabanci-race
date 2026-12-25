@@ -23,8 +23,8 @@ Bu dosya `batu-dev` dalındaki işin özetidir. Koda sonradan bakan kişi ya da 
 | Cihaz ve dosya boyu ayrıldı | `src/device.js` | `PHONE` yalnız cihazı anlatır. Küçük dosya kullanımı `FILES.small`: telefonda hep, masaüstünde yalnız "Hızlı"da |
 | Sıkıştırılmış harita | `src/world/index.js` | `m/map.z` ve `m/guney.z` her cihazda kullanılır, açılamazsa `.bin` asılları iner. Açılmış hâlleri asıllarıyla bayt bayt aynı |
 | Hazır yemek rotaları | `src/world/index.js` | `m/yemek.z` masaüstünde de okunur. İmza tutmazsa rotalar eskisi gibi hesaplanır |
-| Kaliteye anında geçiş | `core.js` `swapTextures`, `sky.js`, `main.js` `refresh` | Sayfa yenilenmez. Dosyalar arkada iner, dokular sırayla yerinde değişir |
-| Paralel derleme | `main.js` `derle` | Masaüstünde de `compileAsync`, uzak gölge haritasından önce çalışır |
+| Kaliteye anında geçiş | `core.js` `swapTextures`, `sky.js`, `game/quality.js` `refresh` | Sayfa yenilenmez. Dosyalar arkada iner, dokular sırayla yerinde değişir |
+| Paralel derleme | `game/quality.js` `derle` | Masaüstünde de `compileAsync`, uzak gölge haritasından önce çalışır |
 | Tabela dokuları | `core.js` `canvasTex` | Tuval `willReadFrequently:true` ile işlemcide çizilir. 330 tuvalin yüklenmesi yaklaşık 5 sn'den 1,4 sn'ye indi |
 | Kalite önerisi | `src/advice.js`, `ui.js` `advice` | Menüde bir kez çıkan kutu: uygun kalite ve tümleşik kart uyarısı |
 
@@ -36,7 +36,7 @@ Bu dosya `batu-dev` dalındaki işin özetidir. Koda sonradan bakan kişi ya da 
 
 ### Dikkat
 
-- **Harita, doku ya da yol verisi değişince** `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştırılmalı. `map.z` için imza denetimi yok: unutulursa masaüstü de eski haritayı açar.
+- **Harita, doku ya da yol verisi değişince** `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştırılmalı. Unutulursa masaüstü de eski haritayı açar; `npm test` bunu yakalar.
 - Telefon yalnız `?mobil` ile bilgisayarda denendi, gerçek telefonda denenmedi.
 - Açılışta oluşan WebGL 1281 hatası bu daldan önce de vardı (yayındaki sürümde de görülüyor). Nedeni araştırılmadı.
 
@@ -99,8 +99,48 @@ Bir yarış karesi, "Dengeli", Intel UHD 630, normal hâli yaklaşık 50 ms. Tek
 
 Bunlar `perf.js`'ten önce, farklı bir kamerayla ölçüldü; yukarıdaki 107-111 ms ile karşılaştırılmaz. Fizik ve gösterge paneli ihmal edilecek kadar ucuz. Chrome, çift kartlı dizüstünde `powerPreference` isteğine rağmen tümleşik kartı seçebiliyor.
 
+## 3. Aşama: çözünürlük, kalabalık, test, `main.js` (25 Aralık 2026)
+
+`?dev&perf`, Intel UHD 630, ms/kare (tam çözünürlükte):
+
+| Sahne | Dengeli önce | Dengeli sonra | Hızlı önce | Hızlı sonra |
+|---|---|---|---|---|
+| festival | 227 | 179-185 | 130 | 93-97 |
+
+Öbür sahneler gürültü sınırında aynı. Akıllı çözünürlük bu testte kapalıdır; etkisi oyunda ölçüldü: yarış başlangıcı, "Dengeli", ölçek 1 iken 18-19 FPS, 0,64 iken 28,6 FPS.
+
+| Ne | Nerede |
+|---|---|
+| Akıllı çözünürlük: ekran kartının kare süresi ölçülür, sahne 1 / 0,86 / 0,74 / 0,64 ölçekle çizilip keskinleştirilerek büyütülür. Yazılar ve göstergeler hep nettir | `src/dynres.js`, `post.js` `buyut` |
+| Kart süresi ölçülemeyen tarayıcıda eski yol (`AD`) çalışır; telefon kendi `adapt` yolunu kullanır | `src/main.js`, `src/game/quality.js` |
+| Kalabalık: 4 model kademesi, gölge için ayrı sade model (30 m'ye kadar), takılmayan parçanın duruşu hesaplanmaz | `src/world/people.js` |
+| Hareket döngüleri: sahne önü (1), arkalar (2), sohbet (3). `add({loop})` ya da `party`'den gelir, 8-15 sn'de bir değişir | `people.js` `ctx`, `pose` |
+| `npm test`: fizik, 6 rota, harita güncelliği, çözünürlük kararı. GitHub Actions her push ve PR'da derlemeyle birlikte çalıştırır | `tools/test.mjs`, `.github/workflows/test.yml` |
+
+- **`map.z` artık denetleniyor:** harita değişip `build-mobile.py` çalıştırılmazsa test kırılır.
+- **Ölçtük:** insanların hareketi neredeyse bedava. Herkes donunca festival karesi 58 yerine 57,5 ms. Döngüler görünüm içindir, hız için değil.
+
+### `main.js` bölündü
+
+Satırların mantığı değişmedi, yalnız taşındı. `src/main.js` açılış ve ana döngüdür, gerisi `src/game/` altında:
+
+| Dosya | İçinde |
+|---|---|
+| `state.js` | Ayarlar, sahne, dünya, `S` ve `D`. Öbür `game/` dosyalarını import etmez, etmemeli: hepsinden önce hazır olması gerekir |
+| `quality.js`, `camera.js`, `hud.js`, `input.js` | Kalite ve çizim, kamera, göstergeler, girdi ve duraklatma |
+| `race.js`, `route.js`, `cars.js`, `setup.js`, `sim.js` | Yarış kuralları, rota, araçlar, sıfırdan kurma, fizik adımı |
+| `roam.js`, `places.js`, `onfoot.js`, `garage.js`, `minigames.js` | Gezinti, boş yer bulma, yaya, modifiye, sınav ve mini oyunlar |
+| `multi.js`, `flow.js`, `dev.js` | Wi‑Fi, başlat ve menü, `window.G` (yalnız `?dev`) |
+
+- **`D`:** import edilen değişkene atama yapılamadığı için birden çok dosyanın değiştirdiği değerler buradadır. Eski `paused`, `time`, `music`, `T`, `MG` artık `D.paused`, `D.time`...
+- `game/` dosyaları birbirini döngüsel import eder. En üst düzeyde başka dosyanın sabitini kullanma, yalnız fonksiyon içinde kullan.
+- **`main` ile birleştirirken** `main.js`'teki yeni satırlar çakışır; ilgili `game/` dosyasına elle taşınmalı.
+
+Denenenler: yarış, süreli tur, gezinti, arabadan inme ve binme, harita, garaj, sınav, 9 mini oyunun açılışı, kalite geçişi, `?mobil`, yayın sürümünün menüsü ve aynı bilgisayarda iki oyunculu Wi‑Fi. Denenmeyenler: gerçek telefon, penaltı, mezuniyet töreni, arkadaşa karşı mini oyun.
+
+**Bilinen eski kusur:** Wi‑Fi'da oyuncu sırası (`net.slot`) gelmeden `start()` çağrılırsa `look2` hata verir. Menüden mod seçilince bağlantı önceden kurulduğu için görülmez.
+
 ## Sırada (öneri, başlanmadı)
 
-1. **Çizim yükü:** festival kalabalığı (sahnede 3,6 milyon üçgen), düşük çözünürlükte çizip büyütme, uzak binaları birleştirme.
-2. **`main.js`'i bölmek:** durum, girdi, kamera, yarış, serbest gezinti, çok oyunculu, garaj, kalite, döngü. Davranış değişmeden, parça parça. Çakışmaması için o sırada `main.js`'e başka iş girmemeli.
-3. **Oynanış:** "Tekel seferi" rotasında yapay zekâ arabaları çok çarpışıyor (simülasyonda 80 temas, öbür rotalarda 2-19).
+1. **Çizim yükü:** uzaktaki insanları düz resme çevirmek, uzak binaları birleştirme.
+2. **Oynanış:** "Tekel seferi" rotasında yapay zekâ arabaları çok çarpışıyor (simülasyonda 80 temas, öbür rotalarda 2-19). Düzelince `tools/test.mjs` `TEMAS` sınırı inmeli.

@@ -53,7 +53,7 @@ node tools/build-routes.mjs
 ## Bilinmesi gerekenler
 
 - **Bellek:** Dokular görünen yere yaklaşınca yüklenir, ekran kartına geçince tarayıcı belleğinden silinir. Uzaktaki parçalar çizilmez (`src/lite.js`).
-- **Hız:** Kare hızı düşerse önce çözünürlük, sonra çim ve uzak ayrıntı azalır (`adapt`, `src/main.js`).
+- **Hız:** Kare hızı düşerse önce çözünürlük, sonra çim ve uzak ayrıntı azalır (`adapt`, `src/game/quality.js`).
 - **Safari ve http:** Yeni Safari, `http://` sayfalarında JavaScript hızlandırıcısını kapatır. Wi‑Fi odası http olduğu için iPhone'da ilk açılış internetteki sürümden uzun sürer. Yüklemeye ağır döngü eklerken bunu düşün.
 - **Ses:** iPhone yalnız dokunuşla açılmış ses öğelerini çalar. Radyo ve mekânlar dört öğelik ortak bir havuz kullanır (`blessAudio`, `src/music.js`).
 - **Tam ekran:** Android'de oyun başlarken açılır. iPhone Safari buna izin vermez, Ana Ekrana Ekle yolu bunun içindir.

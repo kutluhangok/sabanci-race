@@ -334,3 +334,12 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Davet:** "Daveti kopyala" linki hazır mesajla verir. Link önizlemesi `index.html` içindeki `og:` etiketlerinden gelir, resim yayındaki siteden (`simge-512.png`).
 - **Denenip bırakılan:** linki kısaltmak. is.gd, v.gd ve da.gd `trycloudflare.com` adreslerini kara listede tutuyor, TinyURL de reddetti. Kısa ve sabit link için kendi alan adımız gerekir.
 - **Düzeltilen hata:** link gösterildiğinde adres DNS'e henüz yayılmamış olabiliyordu (üç ölçümde, tünel bağlandıktan 12-13 sn sonra bulundu); erken açan "site bulunamadı" görürdü. `tunel.mjs` artık adres yayılana kadar "hazırlanıyor" gösterir.
+
+## Arabada bakış, araç ekranı ve sohbet
+
+- **Bakış (`src/game/bakis.js`):** arabadayken sağ tuş basılıyken fare kamerayı döndürür, bırakınca yaklaşık 1,5-2 saniyede öne döner. Üç kamerada ve yolcuyken de çalışır. Dokunmatikte ekranın sağında parmak kaydırılır.
+- **Araç ekranı (`#crp`, `src/game/phone.js`):** bilgisayarda arabaya binince sağ altta açılır. Hız, vites ve devir üst şeridinde durur; `.br` öğesi buraya taşınır, inince eski yerine döner. Telefonla aynı uygulamaları kullanır ama `S.map` değişmez, yani sürüş sürer. X: uygulamalar, tekrar X: ana ekran. Kamera uygulaması arabada yok, yarışta yalnız Müzik ve Sohbet var. Ekrandaki düğmeler odak almaz, yoksa Boşluk hem el frenini hem düğmeyi çalıştırırdı.
+- **Dokunmatik:** pedallar sağ altta olduğu için sabit ekran yok; telefon düğmesi arabadayken geniş ekranı açar ve araba yavaşlar.
+- **Sohbet (`src/game/sohbet.js`):** Enter yazı kutusunu açar, yazılar sol altta 9 saniye durur. Aynı liste Sohbet uygulamasında (yalnız odadayken görünür). Dokunmatikte üstteki konuşma düğmesi. Sunucuda yeni `yaz` iletisi: 160 harf, 5 saniyede 5 yazı, denetim ve yön karakterleri atılır. Yazılar yalnız `textContent` ile basılır. Kayıt tutulmaz.
+- **Dikkat:** konsoldan `import('/src/game/...')` yapmak geliştirme sunucusunda modülün ikinci kopyasını yükleyebilir ve `net.cb` işlevlerini ezer. Denemeyi ekrandan yap.
+- **Denendi:** iki oyunculu oda, telefon görünümü, yaya, direksiyon kamerası, yarış. **Denenmedi:** gerçek telefon klavyesi, yolcuyken bakış, internet üzerinden sohbet.

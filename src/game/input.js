@@ -6,12 +6,14 @@ import {blessAudio} from '../music.js';
 import {Touch} from '../touch.js';
 import {EMOTES} from '../walk.js';
 import {cantaAc} from './bag.js';
+import {bakCevir,bakTut} from './bakis.js';
 import {tuneEnd} from './garage.js';
 import {kolBul} from './kol.js';
 import {oyun,karne} from './minigames.js';
 import {getOut,summon,unlock,lock} from './onfoot.js';
 import {fotoTus} from './foto.js';
-import {cepAc} from './phone.js';
+import {cepTus} from './phone.js';
+import {yazAc} from './sohbet.js';
 import {respawn} from './places.js';
 import {mapOpen,act,radio} from './roam.js';
 import {S,foot,post,opt,saveOpt,D,snd,kc,keys,DEV,net,ui,ski,NAMES,lec,canvas} from './state.js';
@@ -19,11 +21,11 @@ import {S,foot,post,opt,saveOpt,D,snd,kc,keys,DEV,net,ui,ski,NAMES,lec,canvas} f
 // --- girdi
 const map={ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'hb',KeyC:'back'};
 /** bir kez basılan tuşların işi; dokunmatik düğmeler de bunu çağırır */
-export function key(c){if(S.map===4){fotoTus(c);return snd.vol>0}if(S.state==='race'||S.state==='count'){if(c==='KeyF')getOut();else if(foot.on&&!S.map&&/^Digit[1-4]$/.test(c))foot.emote(+c[5]-1);if(c==='KeyV'&&foot.on&&!S.pas){foot.first=!foot.first;foot.put();post.first=true}else if(c==='KeyV'){opt.cam=(opt.cam+1)%3;saveOpt()}if(c==='KeyR'&&S.state==='race')respawn();if(c==='KeyG'||c==='KeyM')mapOpen(!S.map);else if(c==='KeyX')cepAc(S.map!==3);else if(c==='KeyB')cantaAc(S.map!==2);else if(c==='KeyE')S.map===2?cantaAc(false):act();else if(c==='KeyT')summon();else if(c==='KeyQ'&&(!foot.on||S.pas))radio();else if(c==='Escape'||c==='KeyP'){if(S.tune)tuneEnd(false);else if(S.map)mapOpen(false);else pause(!(D.paused||S.pz))}}if(c==='KeyN'){snd.kis=!snd.kis;snd.mute(D.paused||S.state==='menu')}return snd.vol>0}
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const c=kod(e.code);kc[c]=1;if(map[c]){keys[map[c]]=1;if(S.state!=='menu'&&!D.paused)e.preventDefault()}if(e.repeat)return;key(c)});
+export function key(c){if(S.map===4){fotoTus(c);return snd.vol>0}if(S.state==='race'||S.state==='count'){if(c==='KeyF')getOut();else if(foot.on&&!S.map&&/^Digit[1-4]$/.test(c))foot.emote(+c[5]-1);if(c==='KeyV'&&foot.on&&!S.pas){foot.first=!foot.first;foot.put();post.first=true}else if(c==='KeyV'){opt.cam=(opt.cam+1)%3;saveOpt()}if(c==='KeyR'&&S.state==='race')respawn();if(c==='KeyG'||c==='KeyM')mapOpen(!S.map);else if(c==='KeyX')cepTus();else if(c==='KeyB')cantaAc(S.map!==2);else if(c==='KeyE')S.map===2?cantaAc(false):act();else if(c==='KeyT')summon();else if(c==='KeyQ'&&(!foot.on||S.pas))radio();else if(c==='Escape'||c==='KeyP'){if(S.tune)tuneEnd(false);else if(S.map)mapOpen(false);else pause(!(D.paused||S.pz))}}if(c==='KeyN'){snd.kis=!snd.kis;snd.mute(D.paused||S.state==='menu')}return snd.vol>0}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const c=kod(e.code);kc[c]=1;if(map[c]){keys[map[c]]=1;if(S.state!=='menu'&&!D.paused)e.preventDefault()}if(e.repeat)return;if(/Enter$/.test(c)){if(S.state==='race'||S.state==='count'){if(!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();yazAc()}}return}key(c)});
 addEventListener('keyup',e=>{const c=kod(e.code);kc[c]=0;if(map[c])keys[map[c]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;for(const k in kc)kc[k]=0;if(S.state==='race'&&!DEV&&!S.map&&!net.play)pause(true)});
 /** telefon: dokunmatik katman hangi durumda hangi düğmeleri göstersin */
-export const tc=ui.tc=PHONE?new Touch(ui,{key,look:(x,y)=>foot.turn(x*.0062,y*.0048),emote:i=>foot.emote(i)},EMOTES.map(e=>e[1])):null;
+export const tc=ui.tc=PHONE?new Touch(ui,{key,yaz:yazAc,look:(x,y)=>foot.on&&!S.pas||ski.on?foot.turn(x*.0062,y*.0048):bakCevir(x*.0075,y*.006),tut:bakTut,emote:i=>foot.emote(i)},EMOTES.map(e=>e[1])):null;
 export const tcMode=()=>tc.mode(S.state==='menu'||S.map||S.pz||D.paused||S.tune||S.wash||S.results||D.S_ex||D.MG?'':S.pas?'pas':ski.on?'ski':foot.on?'foot':'car',opt.mode==='free');
 if(PHONE){// ses ilk dokunuşta açılır; telefon kilitlenince ya da başka uygulamaya geçince susar
   const wake=()=>{snd.unlock(NAMES.length);lec.bless();blessAudio()};for(const n of['pointerup','touchend','click'])addEventListener(n,wake,{capture:true,passive:true});

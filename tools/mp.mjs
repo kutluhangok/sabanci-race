@@ -38,6 +38,8 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
     if(m.t==='p'){send(p,{t:'p',c:num(m.c,0,1e15),s:Date.now()});return}
     if(m.t==='hi'){p.n=name(m.n);p.c=String(m.c||'').replace(/[^a-z0-9]/g,'').slice(0,16);p.pl=String(m.pl||'').replace(/[^A-Z0-9 ]/g,'').slice(0,11);p.m=String(m.m||'').replace(/[^0-9a-f]/g,'').slice(0,8);p.g=String(m.g||'').replace(/[^0-9a-z]/g,'').slice(0,40);if(!p.ok){p.ok=1;log(`${p.n} katıldı (${P.size}/${MAX})`)}list();return}
     if(m.t==='fin'){all({t:'fin',i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});return}
+    // sohbet: 5 saniyede en çok 5 yazı; denetim ve yön karakterleri atılır, gönderen de sunucudan geri alır
+    if(m.t==='yaz'){const x=[...String(m.m??'').replace(/[\p{Cc}\u2028-\u202e\u2066-\u2069]+/gu,' ').trim()].slice(0,160).join(''),z=Date.now();p.yz=(p.yz||[]).filter(t=>z-t<5000);if(!x||!p.ok||p.yz.length>=5)return;p.yz.push(z);all({t:'yaz',i:p.i,m:x});return}
     // mini oyun iletisi: yalnız hedef oyuncuya gider
     if(m.t==='mg'){const q=P.get(m.to);if(q&&q!==p&&/^[a-z]{1,8}$/.test(m.k)&&Array.isArray(m.d)&&m.d.length<=24&&m.d.every(Number.isFinite))send(q,{t:'mg',i:p.i,k:m.k,d:m.d});return}
     if(p!==host())return; // aşağıdakiler yalnız kurucunun

@@ -6,8 +6,11 @@ export const IOS=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.ma
 export const PHONE=Q.has('mobil')||!Q.has('masaustu')&&(IOS||/Android/i.test(ua)||mq('(hover:none) and (pointer:coarse)'));
 /** ana ekrandan açılmış mı (tarayıcı çubuğu yok) */
 export const APP=!!globalThis.navigator?.standalone||mq('(display-mode:standalone)')||mq('(display-mode:fullscreen)');
-/** telefonda küçültülmüş dosya, masaüstünde aslı */
-export const asset=p=>!PHONE?p:p.startsWith('textures/')?'m/t/'+p.slice(9).replace(/\.\w+$/,'.webp'):p==='splat.png'?'m/splat.webp':p;
+/** küçültülmüş doku ve gökyüzü: telefonda hep, masaüstünde yalnız "Hızlı" kalitede. Kalite değişince main.js günceller. */
+const fast=()=>{try{return+(Q.get('quality')??JSON.parse(globalThis.localStorage.getItem('sr_opt')).quality)===0}catch{return false}};
+export const FILES={small:PHONE||!!globalThis.location&&fast()};
+/** dosyanın küçültülmüş ya da asıl adı. Zemin türü haritası (splat) sürüşü etkilediği için masaüstünde hep aslıdır. */
+export const asset=(p,small=FILES.small)=>small&&p.startsWith('textures/')?'m/t/'+p.slice(9).replace(/\.\w+$/,'.webp'):PHONE&&p==='splat.png'?'m/splat.webp':p;
 /** aynı cümlenin tuşlu (masaüstü) ve dokunmatik (telefon) hâli */
 export const say=(desk,touch)=>PHONE?touch:desk;
 /** gzip'li dosya; tarayıcı açamıyorsa null */

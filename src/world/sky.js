@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {SunLight} from 'three/addons/lights/SunLight.js';
 import {U,rng} from '../core.js';
-import {PHONE} from '../device.js';
+import {PHONE,FILES} from '../device.js';
 
 export const SKIES={
   day:{file:'sky/day.hdr',u:.59497,el:47.9,sun:0xfff1dc,int:3.6,env:.95,bg:.95,ground:[.21,.23,.15],fog:[.60,.72,.88],dens:.00042,glow:[.22,.18,.1],exp:1.12,lit:0},
@@ -18,7 +18,7 @@ function nightSky(K){const w=2048,h=1024,H=THREE.DataUtils.toHalfFloat,d=new Uin
   const mx=K.u*w,my=(.5-K.el/180)*h,R=8.5;for(let y=-60;y<=60;y++)for(let x=-60;x<=60;x++){const X=(Math.round(mx)+x+w)%w,Y=Math.round(my)+y,D=Math.hypot(x*Math.cos(K.el*Math.PI/180),y),o=(Y*w+X)*3,m=D<R?3.2*(.80+.2*Math.sin(x*.9+y*.6)*Math.cos(y*.8)):0,g=.22*Math.exp(-D/9)+.03*Math.exp(-D/28);f[o]+=m+g*.8;f[o+1]+=m+g*.9;f[o+2]+=m*.95+g*1.2}
   for(let i=0;i<w*h;i++){d[i*4]=H(f[i*3]);d[i*4+1]=H(f[i*3+1]);d[i*4+2]=H(f[i*3+2]);d[i*4+3]=H(1)}
   const t=new THREE.DataTexture(d,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.flipY=true;t.magFilter=t.minFilter=THREE.LinearFilter;t.colorSpace=THREE.LinearSRGBColorSpace;return t}
-/** telefon: logaritmik eğriyle sıkıştırılmış gökyüzü (tools/build-mobile.py) */
+/** telefon ve "Hızlı" kalite: logaritmik eğriyle sıkıştırılmış gökyüzü (tools/build-mobile.py) */
 async function smallSky(file){const im=new Image;await new Promise((y,n)=>{im.onload=y;im.onerror=()=>n(new Error('gökyüzü okunamadı'));im.src='m/'+file.replace(/^.*\/|\.hdr$/g,'')+'.jpg'});const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const p=g.getImageData(0,0,w,h).data;c.width=c.height=0;
   const L=new Uint16Array(256),K=Math.log2(1+60*64);for(let i=0;i<256;i++)L[i]=THREE.DataUtils.toHalfFloat((2**(i/255*K)-1)/64);const d=new Uint16Array(w*h*4),one=THREE.DataUtils.toHalfFloat(1);for(let i=0;i<d.length;i+=4){d[i]=L[p[i]];d[i+1]=L[p[i+1]];d[i+2]=L[p[i+2]];d[i+3]=one}
   const t=new THREE.DataTexture(d,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.flipY=true;t.magFilter=t.minFilter=THREE.LinearFilter;t.colorSpace=THREE.LinearSRGBColorSpace;return t}
@@ -27,8 +27,9 @@ export class Sky{
     const s=this.sun=new SunLight(0xffffff,3);s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.camera.far=120;s.shadow.camera.near=.5;s.shadow.bias=-.00025;s.shadow.normalBias=.035;s.shadow.radius=1.6;scene.add(s);
     scene.fog=new THREE.FogExp2(0xffffff,.0005);this.pm=new THREE.PMREMGenerator(ren)}
   async set(name){
-    const K=SKIES[name];let c=this.cache[name];
-    if(!c){const t=K.gen?nightSky(K):PHONE?await smallSky(K.file):await new HDRLoader().loadAsync(K.file),d=t.image.data,w=t.image.width,h=t.image.height,H=THREE.DataUtils.toHalfFloat;
+    const K=SKIES[name],small=PHONE||FILES.small,key=K.gen||PHONE?name:name+(small?'-k':'-b');this.want=key;let c=this.cache[key];
+    if(!c){const t=K.gen?nightSky(K):small?await smallSky(K.file):await new HDRLoader().loadAsync(K.file);if(this.want!==key){t.dispose();return} // yüklenirken başka gökyüzü istendi
+      const d=t.image.data,w=t.image.width,h=t.image.height,H=THREE.DataUtils.toHalfFloat;
       // güneş diskini kıs: doğrudan ışığı SunLight veriyor
       const cap=H(60);for(let i=0;i<d.length;i++)if((i&3)!==3&&d[i]>cap)d[i]=cap;
       t.mapping=THREE.EquirectangularReflectionMapping;t.generateMipmaps=false;t.needsUpdate=true;
@@ -38,10 +39,10 @@ export class Sky{
       const et=new THREE.DataTexture(e,ew,eh,THREE.RGBAFormat,THREE.HalfFloatType);et.mapping=THREE.EquirectangularReflectionMapping;et.flipY=t.flipY;et.magFilter=et.minFilter=THREE.LinearFilter;et.needsUpdate=true;
       const rt=this.pm.fromEquirectangular(et),env=rt.texture;et.dispose();
       const a=(K.u-.5)*Math.PI*2,el=K.el*Math.PI/180;let bg=t,cb=null;if(PHONE){for(const k in this.cache){const q=this.cache[k];q.cb.dispose();q.rt.dispose();delete this.cache[k]}cb=new THREE.WebGLCubeRenderTarget(640);cb.fromEquirectangularTexture(this.ren,t);t.dispose();bg=cb.texture} // telefonda tek gökyüzü saklanır
-      c=this.cache[name]={bg,rt,cb,env,dir:new THREE.Vector3(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el))}}
-    const s=this.scene;s.background=c.bg;s.environment=c.env;s.environmentIntensity=K.env;s.backgroundIntensity=K.bg;
+      c=this.cache[key]={bg,rt,cb,env,dir:new THREE.Vector3(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el))}}
+    const s=this.scene,o=!PHONE&&!K.gen&&name+(small?'-b':'-k');s.background=c.bg;s.environment=c.env;s.environmentIntensity=K.env;s.backgroundIntensity=K.bg;
     this.sun.position.copy(c.dir).multiplyScalar(100);this.sun.color.set(K.sun);this.sun.intensity=K.int;U.uSunDir.value.copy(c.dir);U.uSunCol.value.set(K.sun).multiplyScalar(K.int);
-    s.fog.color.setRGB(...K.fog);s.fog.density=K.dens;U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit;this.K=K;this.name=name;
+    s.fog.color.setRGB(...K.fog);s.fog.density=K.dens;U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit;this.K=K;this.name=name;if(o&&this.cache[o]){this.cache[o].bg.dispose();this.cache[o].rt.dispose();delete this.cache[o]} // aynı göğün öbür boyu bellekte kalmasın
   }
   bakeFar(forest,size=PHONE?3072:6144){
     const ren=this.ren,d=U.uSunDir.value,cx=-100,cz=-360,R=1180;

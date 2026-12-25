@@ -1,6 +1,6 @@
 // Ortak yardımcılar, paylaşılan shader değişkenleri ve malzeme yamaları
 import * as THREE from 'three';
-import {PHONE,asset} from './device.js';
+import {PHONE,FILES,asset} from './device.js';
 
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -78,8 +78,13 @@ export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
 
 const TL=new THREE.TextureLoader();
 const SH=new Map(); // telefonda aynı dosya tek doku olur
+const TEX=new Set(); // masaüstünde kalite değişince yerinde yenilenecek dokular
+/** Oyun açıkken dokuların küçük ya da asıl hâline geçer: hepsi arkada iner, sonra sırayla değişir. go() false dönerse bırakır */
+export async function swapTextures(ren,small,go=()=>true){const by=new Map();for(const t of TEX)if(t.userData.small!==small)by.set(t.userData.url,[...(by.get(t.userData.url)||[]),t]);
+  const wait=n=>new Promise(r=>setTimeout(r,n)),L=await Promise.all([...by].map(async([u,ts])=>{try{const im=await new THREE.ImageLoader().loadAsync(asset(u,small));await Promise.race([im.decode(),wait(1500)]).catch(()=>{});return[im,ts]}catch{return null}})); // decode() arka plandaki sekmede hiç dönmeyebiliyor
+  for(const q of L){if(!q)continue;for(const t of q[1]){if(!go())return;t.dispose();t.image=t.userData.im=q[0];t.userData.small=small;t.needsUpdate=true;ren.initTexture(t);await wait(16)}}}
 export function tex(url,{srgb=true,rep=true,aniso=8}={}){if(PHONE){if(SH.has(url))return SH.get(url);aniso=Math.min(aniso,4)}
-  const t=TL.load(asset(url));if(PHONE){SH.set(url,t);t.onUpdate=()=>{t.source.data=null;t.onUpdate=null}}t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+  const t=TL.load(asset(url),q=>{const im=q.userData.im;if(im){q.image=im;q.needsUpdate=true}});if(!PHONE){t.userData.url=url;t.userData.small=FILES.small;TEX.add(t)}if(PHONE){SH.set(url,t);t.onUpdate=()=>{t.source.data=null;t.onUpdate=null}}t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t;
 }
 export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8,px}={}){if(PHONE)return lazyTex(w,h,draw,{srgb,rep,px});

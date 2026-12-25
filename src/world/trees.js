@@ -11,6 +11,9 @@ const KINDS={
   light:{t:'f_light',bark:'leaf',h:7,trunk:1.9,r:2.7,cy:.62,ry:2.6,n:[190,50,24],s:[1.55,2.8,3.3],col:[1.1,1.08,.85]},
   blossom:{t:'f_blossom',bark:'leaf',h:5,trunk:1.4,r:2.3,cy:.64,ry:1.7,n:[150,42,22],s:[1.35,2.3,2.7],col:[1,1,1]},
   pine:{t:'f_pine',bark:'pine_trunk_a',h:12.5,trunk:5.2,r:2.7,cy:.72,ry:3.7,n:[170,46,24],s:[2.0,3.5,4.0],col:[.72,.82,.72]},
+  // fıstık çamı: şemsiye taç; selvi (mazı): bina önlerindeki dar koni
+  cam:{t:'f_pine',bark:'pine_trunk_a',h:7.6,trunk:2.7,r:3.5,cy:.74,ry:1.75,n:[150,44,22],s:[1.7,3.0,3.5],col:[.80,.92,.72]},
+  selvi:{t:'f_fir',bark:'pine_trunk_a',h:5,trunk:.15,r:1.15,cone:1,n:[120,38,22],s:[.95,1.6,1.9],col:[.95,1.08,.62]},
   bush:{t:'f_broad',bark:'leaf',h:2.7,trunk:.35,r:1.75,cy:.46,ry:1.25,n:[110,34,18],s:[.95,1.6,1.9],col:[.62,.78,.55]},
   fir:{t:'f_fir',bark:'pine_trunk_a',h:9,trunk:.8,r:2.2,cone:1,n:[210,60,34],s:[1.7,2.8,3.3],col:[.62,.76,.72]},
 };
@@ -84,9 +87,9 @@ export class Forest{
     const add=(k,x,z,s)=>{const it={k,x,z,y:G.h(x,z),s,a:r()*6.28,lod:-1};this.items.push(it);const h=hk(x,z);if(!hash.has(h))hash.set(h,[]);hash.get(h).push([x,z]);return it};
     // yol boyu ağaçları: iç halka sık, mahalle seyrek
     const walk=(P,step,fn)=>{let acc=2;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;while(acc<=l){fn(a[0]+(b[0]-a[0])*acc/l,a[1]+(b[1]-a[1])*acc/l,(b[0]-a[0])/l,(b[1]-a[1])/l);acc+=step*(.8+.4*r())}acc-=l}};
-    for(const R of m.roads){if(R.k===3||R.k===9)continue;const ring=R.c&&R.h==='unclassified';for(const side of[-1,1])walk(R.p,ring?9.5:R.c?15:24,(x,y,ux,uy)=>{const o=side*(R.w/2+(ring?3:3.6)+r()*1.4),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.1)||G.dA(X,z)<2.2||!clear(X,z,3.2)||lake(X,z,2)||!free(X,z,5))return;const v=r(),dorm=X>110&&z<40&&R.c;const k=dorm?(v<.3?'blossom':v<.7?'light':v<.88?'broad':'fir'):R.c?(v<.40?'light':v<.78?'broad':v<.9?'fir':'pine'):(v<.6?'broad':v<.85?'light':'pine');add(k,X,z,.8+.45*r())})}
+    for(const R of m.roads){if(R.k===3||R.k===9)continue;const ring=R.c&&R.h==='unclassified';for(const side of[-1,1])walk(R.p,ring?11.5:R.c?15:24,(x,y,ux,uy)=>{const o=side*(R.w/2+(ring?3:3.6)+r()*1.4),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.1)||G.dA(X,z)<2.2||!clear(X,z,3.2)||lake(X,z,2)||!free(X,z,5))return;const v=r(),dorm=X>110&&z<40&&R.c;const k=dorm?(v<.16?'blossom':v<.72?'light':v<.93?'broad':'selvi'):R.c?(v<.52?'light':v<.94?'broad':'cam'):(v<.6?'broad':v<.85?'light':'pine');add(k,X,z,.8+.45*r())})}
     // göl yürüyüş yolu ve yaya yolları boyunca
-    for(const f of m.foot){if(f.k==='steps')continue;for(const side of[-1,1])walk(f.p,13,(x,y,ux,uy)=>{if(r()<.35)return;const o=side*(f.w/2+1.7),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.2)||!clear(X,z,3.4)||lake(X,z,1.6)||!free(X,z,6))return;const v=r();add(v<.5?'light':v<.8?'broad':v<.9?'blossom':'fir',X,z,.65+.4*r())})}
+    for(const f of m.foot){if(f.k==='steps')continue;for(const side of[-1,1])walk(f.p,13,(x,y,ux,uy)=>{if(r()<.35)return;const o=side*(f.w/2+1.7),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.2)||!clear(X,z,3.4)||lake(X,z,1.6)||!free(X,z,6))return;const v=r(),gol=X<-62&&-z>128;add(gol?(v<.48?'blossom':v<.92?'light':'cam'):v<.5?'light':v<.78?'broad':v<.86?'blossom':'selvi',X,z,.65+.4*r())})}
     // çimenlikler ve orman
     const camp=m.campus.map(p=>[p[0],-p[1]]);
     for(let gz=Z0+8;gz<Z0+GZ-8;gz+=6.8)for(let gx=X0+8;gx<X0+GX-8;gx+=6.8){
@@ -94,10 +97,12 @@ export class Forest{
       if(!w){const ic=inPoly(x,z,camp);if(v>(ic?.10:.035))continue}else if(v>.86)continue;
       if(hard(x,z,1.7)||G.dA(x,z)<3)continue;const[rx,rz]=[m.roundabout[0],-m.roundabout[1]];if(Math.hypot(x-rx,z-rz)<27)continue;
       if(!clear(x,z,3.6)||lake(x,z,3)||pitch.some(p=>inPoly(x,z,p)||polyDist(x,z,p)<4)||!free(x,z,w?3.4:6))continue;
-      const u=r();add(w?(u<.72?'pine':u<.93?'broad':'fir'):(u<.42?'broad':u<.7?'light':u<.76?'blossom':u<.9?'pine':'fir'),x,z,(w?.8:.75)+.5*r());
+      const u=r(),ic=!w&&inPoly(x,z,camp);add(w?(u<.72?'pine':u<.93?'broad':'fir'):ic?(u<.26?'broad':u<.52?'light':u<.58?'blossom':u<.86?'cam':u<.95?'selvi':'fir'):(u<.42?'broad':u<.7?'light':u<.76?'blossom':u<.9?'pine':'fir'),x,z,(w?.8:.75)+.5*r());
     }
     // çalılıklar
     for(const[P,st,tr]of THICK){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);for(let y=Math.min(...ys);y<Math.max(...ys);y+=st)for(let x=Math.min(...xs);x<Math.max(...xs);x+=st){const X=x+(r()-.5)*st*.8,Y=y+(r()-.5)*st*.8,z=-Y;if(!inPoly(X,Y,P)||hard(X,z,.6)||G.dA(X,z)<2.4||!clear(X,z,1.5)||lake(X,z,.8))continue;const big=r()<tr;if(!free(X,z,big?2.6:1.5))continue;const v=r();add(big?(v<.45?'pine':v<.8?'broad':'fir'):v<.93?'bush':'blossom',X,z,big?.62+.4*r():.75+.5*r())}}
+    // yurt ve fakülte cephelerinin önünde tek tük mazılar
+    for(const b of m.buildings){if(!(b.s==='dorm'&&b.l>2)&&b.s!=='academic')continue;for(let i=0;i<b.o.length;i++){const a=b.o[i],c=b.o[(i+1)%b.o.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<14)continue;for(const t of[.12,.88]){if(r()>.42)continue;const X=a[0]+(c[0]-a[0])*t+(c[1]-a[1])/l*3.1,z=-(a[1]+(c[1]-a[1])*t-(c[0]-a[0])/l*3.1);if(hard(X,z,.9)||!clear(X,z,1.9)||!free(X,z,3))continue;add('selvi',X,z,.75+.35*r())}}}
     add('broad',-147.4,-315.9,1.1);add('broad',-149.6,-308.2,.95); // Bulldog'un ağacı
     // amfi girişindeki sıra: iki yanda koyu selviler
     for(const[x,y]of[[101,137],[104.5,133.5],[111,142],[114,138.5],[98,141],[108,146]])if(!hard(x,-y,.7))add('fir',x,-y,.72+.2*r());
@@ -128,7 +133,7 @@ export class Forest{
       const g=new THREE.Group(),lf=new THREE.ShaderMaterial({uniforms:{t:{value:o.map}},vertexShader:'attribute vec4 color;varying vec2 u;varying vec3 c;void main(){u=uv;c=color.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;varying vec3 c;void main(){vec4 q=texture2D(t,u);if(q.a<.4)discard;gl_FragColor=vec4(q.rgb*c*1.25,1.);}',side:THREE.DoubleSide});
       const t=makeTree(K,0,7);g.add(new THREE.Mesh(t.leaf,lf),new THREE.Mesh(t.bark,new THREE.MeshBasicMaterial({color:0x3a3026})));scene.clear();scene.add(g);
       const cam=new THREE.OrthographicCamera(-w/2,w/2,h,-.0,.1,60);cam.position.set(0,0,30);cam.updateMatrixWorld();
-      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x9a6a82:k==='pine'||k==='fir'?0x22331c:0x35501a,0);ren.clear();const ac=ren.autoClear;ren.autoClear=false;for(let v=0;v<4;v++){g.rotation.y=v*Math.PI/2;rt.viewport.set(v%2*S,(v>>1)*S,S,S);ren.setRenderTarget(rt);ren.render(scene,cam)}ren.autoClear=ac;rt.viewport.set(0,0,S*2,S*2);ren.setRenderTarget(null);
+      ren.setRenderTarget(rt);ren.setClearColor(k==='blossom'?0x9a6a82:k==='pine'||k==='fir'||k==='cam'||k==='selvi'?0x22331c:0x35501a,0);ren.clear();const ac=ren.autoClear;ren.autoClear=false;for(let v=0;v<4;v++){g.rotation.y=v*Math.PI/2;rt.viewport.set(v%2*S,(v>>1)*S,S,S);ren.setRenderTarget(rt);ren.render(scene,cam)}ren.autoClear=ac;rt.viewport.set(0,0,S*2,S*2);ren.setRenderTarget(null);
       const ge=new THREE.PlaneGeometry(w,h);ge.translate(0,h/2,0);
       const mat=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.35}),{key:'imp',
         v:[['#include <common>','#include <common>\nvarying float vT;'],
@@ -177,11 +182,11 @@ export function buildHedges(scene,m,ground){
   const g=new Geo,r=rng(5);const[cx,cyy,R]=m.roundabout,cz=-cyy;
   const blob=(x,z,rx,ry,rz,col)=>{const y=ground.h(x,z),k=g.count,A=12,B=6;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*Math.PI*2,p=b/B*Math.PI*.55,w=1+.10*Math.sin(t*5+x)*Math.sin(p*7+z)+.06*Math.sin(t*9),n=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];const s=.55+.5*n[1];g.vert(x+n[0]*rx*w,y+n[1]*ry*w-.05,z+n[2]*rz*w,...n,a/A*rx*5,b/B*ry*3,[col[0]*s,col[1]*s,col[2]*s,0])}
     for(let b=0;b<B;b++)for(let a=0;a<A;a++){const v=k+b*(A+1)+a;g.i.push(v,v+1,v+A+1,v+1,v+A+2,v+A+1)}};
-  // göbekteki halka çit (kampüste kızıl yapraklı)
-  const N=72,ring=(rad,w,h,col)=>{for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad;blob(x,z,w*(.9+.2*r()),h*(.9+.2*r()),w*(.9+.2*r()),col)}};
-  const rad=R-4.2-2.1;ring(rad-2.2,1.05,.95,[1.9,.42,.40]);ring(rad-6.2,.8,.55,[1.1,1.1,.8]);for(let i=0;i<16;i++){const a=r()*6.28,d=r()*(rad-8);blob(cx+Math.cos(a)*d,cz+Math.sin(a)*d,1+r(),.7+.6*r(),1+r(),r()<.4?[1.9,.5,.45]:[1,1.05,.8])}
-  // yol kenarı öbekleri (kampüs içi)
-  let ac=0;for(const R of m.roads){if(!R.c||R.k)continue;for(let i=0;i+1<R.p.length;i++){const a=R.p[i],b=R.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(;ac<l;ac+=2.6)for(const side of[-1,1]){const x0=a[0]+ux*ac,y0=a[1]+uy*ac;if(Math.sin(x0*.045+side*1.7+y0*.031)+.5*Math.sin(x0*.11-y0*.09)<.35)continue;const o=side*(R.w/2+2.9+r()*.9),x=x0-uy*o,z=-(y0+ux*o);if(ground.kind(x,z)||ground.kind(x+1.1,z)||ground.kind(x-1.1,z)||ground.kind(x,z+1.1)||ground.kind(x,z-1.1)||ground.dA(x,z)<1.9)continue;blob(x,z,.7+.5*r(),.5+.45*r(),.7+.5*r(),r()<.22?[1.7,.62,.5]:[.95,1.05,.8])}ac-=l}}
+  // göbek: tek sıra budanmış çit, içi düz çim
+  const N=112,ring=(rad,w,h,col)=>{for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad;blob(x,z,w*(.9+.2*r()),h*(.9+.2*r()),w*(.9+.2*r()),col)}};
+  const rad=R-4.2-2.1;ring(rad-1.6,.86,.95,[1.12,.96,.62]);
+  // yol kenarında seyrek, yayvan ardıç öbekleri (halkanın iç yanı)
+  let ac=0;for(const R of m.roads){if(!R.c||R.k)continue;for(let i=0;i+1<R.p.length;i++){const a=R.p[i],b=R.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(;ac<l;ac+=2.3)for(const side of[-1,1]){const x0=a[0]+ux*ac,y0=a[1]+uy*ac;if(Math.sin(x0*.045+side*1.7+y0*.031)+.5*Math.sin(x0*.11-y0*.09)<1.12)continue;const o=side*(R.w/2+2.9+r()*.9),x=x0-uy*o,z=-(y0+ux*o);if(ground.kind(x,z)||ground.kind(x+1.1,z)||ground.kind(x-1.1,z)||ground.kind(x,z+1.1)||ground.kind(x,z-1.1)||ground.dA(x,z)<1.9)continue;blob(x,z,1.1+.6*r(),.45+.3*r(),1.1+.6*r(),[.82,1.0,.70])}ac-=l}}
   const mat=patch(new THREE.MeshStandardMaterial({map:tex('textures/hedge.jpg'),roughness:.9}),{key:'hedge',v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;']],f:[['#include <common>','#include <common>\nvarying vec4 vC;'],['#include <map_fragment>','#include <map_fragment>\nfloat hl=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=diffuseColor.rgb*vC.rgb*1.9; '],['#include <normal_fragment_maps>','normal=normalize(normal+(vec3(diffuseColor.r,hl,diffuseColor.g)-hl)*3.);']]});
   scene.userData.hedgeMat=mat;for(const q of tiles(g.build(),90)){const me=new THREE.Mesh(q,mat);me.castShadow=me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}
 }

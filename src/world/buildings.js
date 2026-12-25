@@ -7,7 +7,7 @@ import {PHONE,asset} from '../device.js';
 import {terasta} from './fman.js';
 
 export const L={stone:0,brick:1,plaster:2,roof:3,flat:4};
-const WHITE=[.93,.91,.87],TERRA=[.62,.27,.17];
+const WHITE=[.93,.91,.87],TERRA=[.47,.17,.11];
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
 function clip(P,a,b){const o=[],s=p=>cross(sub(b,a),sub(p,a));for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],d=s(p),e=s(q);if(d>=-1e-6)o.push(p);if((d>1e-6&&e<-1e-6)||(d<-1e-6&&e>1e-6)){const t=d/(d-e);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return o}
 const area=P=>{let a=0;for(let i=0;i<P.length;i++)a+=cross(P[i],P[(i+1)%P.length]);return a/2};
@@ -61,16 +61,20 @@ export async function buildBuildings(scene,m,ground,col,plan){
       solar(P,b.h,top+.2);for(let i=0;i<Math.min(9,area(P)/260);i++){const t=R()*P.length|0,p=P[t],q=[p[0]+(cx-p[0])*(.12+.16*R()),p[1]+(cy-p[1])*(.12+.16*R())];const bos=b.n==='FMAN'&&terasta(P,...q);if(i%3===0){if(!bos)cone(q[0],q[1],2.1,top+.2,3.3,[.13,.16,.19],[.20,.24,.28],.9);continue}const bu=2+3*R(),bv=1.6+2*R(),ba=R()*.4;if(!bos)W.box(q[0],top+1,-q[1],bu,1.7,bv,ba,[.62,.63,.64,L.flat])}
     }else if(st==='dorm'||st==='generic'||st==='house'||st==='apt'){
       const apt=st==='apt',hip=st==='dorm'||(st!=='generic'&&(!apt||R()<.45))||(st==='generic'&&area(P)<500&&b.n!=='SuCool'&&b.n!=='Coffy'),wc=st==='dorm'?WHITE:apt?[[.86,.79,.68],[.80,.78,.75],[.88,.84,.76],[.74,.66,.58],[.80,.72,.55],[.83,.80,.80]][R()*6|0]:st==='house'?[[.86,.78,.66],[.82,.80,.76],[.78,.68,.58]][R()*3|0]:[.80,.78,.74],str=st==='dorm'?TERRA:[.6,.58,.54];
+      // yurtlar: beyaz sıva, her katta ince bordo şerit, en kısa cephede açık merdiven kulesi; tuğla zemin kat yalnız lojman bloklarında
+      const blok=st==='dorm'&&/Lojman$|^B13/.test(b.n);let kule=-1;if(st==='dorm'&&b.l===4&&!blok){let d=1e9;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l>7.5&&l<17&&l<d){d=l;kule=i}})}
       wall_(rings);
       function wall_(rs){for(const r of rs)for(let i=0;i<r.length;i++)wall(r[i],r[(i+1)%r.length],w=>{
-        const k0=floorsFrom(w.gmin),nb=Math.max(1,Math.floor(w.len/3.9)),bw=w.len/nb,WC=wc;
-        for(let k=k0;k<b.l;k++){const y=base+k*fh,br=st==='dorm'&&k<1&&b.l>1,ly=br?L.brick:L.plaster,wc=br?[1,1,1]:WC;if(br&&w.len>1&&!far){w.band(-.02,w.len+.02,y+.72,y+.86,.04,L.flat,[.92,.90,.86]);w.band(-.02,w.len+.02,y+2.46,y+2.72,.05,L.flat,[.92,.90,.86])}
-          if(w.len<3||far){w.rect(0,w.len,y,y+fh,0,ly,wc);if(far&&w.len>5)w.glass(.8,w.len-.8,y+1,y+2.2,.02,1.3);}
-          else for(let j=0;j<nb;j++){const c=(j+.5)*bw,ww=Math.min(bw-.9,(j+i)%3===1?1.5:2.55)/2,t0=j*bw,t1=t0+bw,a=c-ww,d=c+ww,h0=y+.95,h1=y+2.35;
+        const k0=floorsFrom(w.gmin),nb=Math.max(1,Math.floor(w.len/(st==='dorm'?4.3:3.9))),bw=w.len/nb,WC=wc,mer=i===kule&&r===rings[0],m0=w.len/2-2.3,m1=w.len/2+2.3;
+        for(let k=k0;k<b.l;k++){const y=base+k*fh,br=blok&&k<1,ly=br?L.brick:L.plaster,wc=br?[1,1,1]:WC;if(br&&w.len>1&&!far){w.band(-.02,w.len+.02,y+.72,y+.86,.04,L.flat,[.92,.90,.86]);w.band(-.02,w.len+.02,y+2.46,y+2.72,.05,L.flat,[.92,.90,.86])}
+          if(mer){w.rect(0,m0,y,y+fh,0,ly,wc);w.rect(m1,w.len,y,y+fh,0,ly,wc);w.rect(m0,m1,y,y+fh,-1.1,L.plaster,[.42,.41,.40]);w.side(m0,y,y+fh,-1.1,0,true,ly,wc);w.side(m1,y,y+fh,-1.1,0,false,ly,wc);w.ledge(m0,m1,y+.02,-1.1,0,true,L.flat,[.6,.59,.57]);w.ledge(m0,m1,y-.16,-1.1,0,false,L.flat,[.7,.69,.66]);w.band(m0,m1,y-.16,y+1.02,.06,ly,wc)}
+          else if(w.len<3||far){w.rect(0,w.len,y,y+fh,0,ly,wc);if(far&&w.len>5)w.glass(.8,w.len-.8,y+1,y+2.2,.02,1.3);}
+          else for(let j=0;j<nb;j++){const c=(j+.5)*bw,ww=Math.min(bw-.9,st==='dorm'?((j+i)%4===1?1.05:1.95):(j+i)%3===1?1.5:2.55)/2,t0=j*bw,t1=t0+bw,a=c-ww,d=c+ww,h0=y+.95,h1=y+2.35;
             if(ww<.4||((i*5+j*3)%7===6&&nb>3)){w.rect(t0,t1,y,y+fh,0,ly,wc);continue}
             w.rect(t0,t1,y,h0,0,ly,wc);w.rect(t0,t1,h1,y+fh,0,ly,wc);w.rect(t0,a,h0,h1,0,ly,wc);w.rect(d,t1,h0,h1,0,ly,wc);
-            w.glass(a,d,h0,h1,-.2,.85,st==='dorm'?1:0);if(apt&&k>(b.n==='SU TEKEL'?1:0)&&w.len>9&&(j+i)%3===0){const o=1.15,q=[a-.35,d+.35];w.band(q[0],q[1],y+.02,y+.16,o,L.flat,[.8,.79,.76]);w.glass(q[0],q[1],y+.16,y+1.05,o-.03,1.2);w.side(q[0],y+.16,y+1.05,0,o-.03,false,L.flat,[.35,.45,.55]);w.side(q[1],y+.16,y+1.05,0,o-.03,true,L.flat,[.35,.45,.55])};w.ledge(a,d,h0,-.2,.05,true,L.flat,[.8,.78,.74]);w.ledge(a,d,h1,-.2,0,false,ly,wc);w.side(a,h0,h1,-.2,0,true,ly,wc);w.side(d,h0,h1,-.2,0,false,ly,wc)}
-          if(!far&&!br)w.band(-.05,w.len+.05,y+.02,y+.24,.05,L.flat,apt?[.9,.89,.86]:str)}
+            w.glass(a,d,h0,h1,st==='dorm'?-.12:-.2,.98);if(apt&&k>(b.n==='SU TEKEL'?1:0)&&w.len>9&&(j+i)%3===0){const o=1.15,q=[a-.35,d+.35];w.band(q[0],q[1],y+.02,y+.16,o,L.flat,[.8,.79,.76]);w.glass(q[0],q[1],y+.16,y+1.05,o-.03,1.2);w.side(q[0],y+.16,y+1.05,0,o-.03,false,L.flat,[.35,.45,.55]);w.side(q[1],y+.16,y+1.05,0,o-.03,true,L.flat,[.35,.45,.55])};w.ledge(a,d,h0,-.2,.05,true,L.flat,[.8,.78,.74]);w.ledge(a,d,h1,-.2,0,false,ly,wc);w.side(a,h0,h1,-.2,0,true,ly,wc);w.side(d,h0,h1,-.2,0,false,ly,wc)}
+          if(!far&&!br&&!mer)w.band(-.05,w.len+.05,y+(st==='dorm'?-.06:.02),y+.2,.05,L.flat,apt?[.9,.89,.86]:str)}
+        if(st==='dorm'&&!blok&&!far)w.band(-.04,w.len+.04,base+k0*fh-.3,Math.min(Math.max(w.gmin,base-.3)+.45,w.gmin+.95),.05,L.brick,[.9,.85,.82]);
         if(!hip)w.band(-.1,w.len+.1,top,top+.7,.1,L.plaster,wc)})}
       if(hip&&!b.h.length){for(const q of convex(P))hipRoof(q,top,.95,.40);if(st==='dorm'){for(let i=0;i<2;i++){const e=i?P[0]:P[P.length>>1],q=[e[0]+(cx-e[0])*.3,e[1]+(cy-e[1])*.3];W.box(q[0],top+2.6,-q[1],.9,3.2,.7,.3,[...WHITE,L.plaster])}}}
       else{flat(P,b.h,top+.1,[.5,.49,.47]);if(apt)W.box(cx,top+1.1,-cy,2.4,2,2.8,R()*3,[...wc,L.plaster])}
@@ -124,7 +128,7 @@ async function materials(){
      ['#include <map_fragment>',`float lay=floor(vC.a+.5); gL=lay; vec2 q=vQ/(lay<.5?2.4:lay<1.5?1.7:lay<2.5?3.2:2.1);
        vec4 t=texture(tD,vec3(q,lay)); gNm=texture(tN,vec3(q,lay)).xyz*2.-1.; vec3 c=t.rgb;
        float n1=texture2D(tNoise,vec2(vW.x+vW.z,vW.y)/27.).r,n2=texture2D(tNoise,vec2(vW.x-vW.z,vW.y*.35)/7.).r;
-       if(lay<.5){ c=mix(vec3(dot(c,vec3(.33))),c,.40); c=mix(vec3(.62,.585,.52),c*1.5,.45); float y=mod(vQ.y,.86),fw=fwidth(vQ.y); float st=1.-smoothstep(.055-fw,.055+fw,abs(y-.43)); st*=step(abs(vWN.y),.5); c=mix(c,vec3(.36,.12,.075)*(.8+.4*n2),st*.92*(1.-smoothstep(.1,.45,fw))+st*0.);c=mix(c,mix(c,vec3(.36,.12,.075),.13),smoothstep(.1,.45,fw)); }
+       if(lay<.5){ c=mix(vec3(dot(c,vec3(.33))),c,.40); c=mix(vec3(.95,.905,.82),c*1.9,.34); float y=mod(vQ.y,1.05),fw=fwidth(vQ.y); float st=1.-smoothstep(.085-fw,.085+fw,abs(y-.525)); st*=step(abs(vWN.y),.5); c=mix(c,vec3(.36,.12,.075)*(.8+.4*n2),st*.92*(1.-smoothstep(.16,.6,fw)));c=mix(c,mix(c,vec3(.36,.12,.075),.15),smoothstep(.16,.6,fw)*step(abs(vWN.y),.5)); }
        else if(lay<1.5){ c=mix(c,vec3(.33,.125,.085),.35)*vec3(1.95,1.25,1.1); }
        else if(lay<2.5){ c=mix(vec3(1.),c/.42,.35); }
        else if(lay<3.5){ c*=vec3(1.05,.88,.8)*1.15; }

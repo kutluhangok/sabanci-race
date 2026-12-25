@@ -453,6 +453,7 @@ log('temsili apartman',len(fill));blds+=fill
 out=[];f2=lambda r:[[round(a,2),round(b,2)] for a,b in r]
 for b in blds:
     st,lv=classify(b);p=shapely.simplify(b['g'],.06);nm=b['t'].get('name','');lv=int(float(b['t'].get('building:levels',lv))) if st not in('sport','show') else 0
+    if st=='dorm' and lv==3 and nm!='Sabancı Lojmanları':lv=4 # yurtlar 4 katlı (Street View, Nisan 2023)
     ov=p.intersection(unary_union([buf(r) for r in hard if r['l'].distance(p)<r['w']/2])).area if st not in('canopy','opetroof') else 0
     if ov>4:print('   yolla kesişen bina',b['i'],nm,st,'%.0f m²'%ov,[round(q) for q in p.centroid.coords[0]])
     o=list(p.exterior.coords)[:-1];o=o if p.exterior.is_ccw else o[::-1];hs=[(list(h.coords)[:-1] if not h.is_ccw else list(h.coords)[:-1][::-1]) for h in p.interiors];out.append({'n':nm,'s':st,'l':lv,'o':f2(o),'h':[f2(h) for h in hs],**({'f':1} if b.get('fill') else {})})

@@ -347,3 +347,18 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Sohbet (`src/game/sohbet.js`):** Enter yazı kutusunu açar, yazılar sol altta 9 saniye durur. Aynı liste Sohbet uygulamasında (yalnız odadayken görünür). Dokunmatikte üstteki konuşma düğmesi. Sunucuda yeni `yaz` iletisi: 160 harf, 5 saniyede 5 yazı, denetim ve yön karakterleri atılır. Yazılar yalnız `textContent` ile basılır. Kayıt tutulmaz.
 - **Dikkat:** konsoldan `import('/src/game/...')` yapmak geliştirme sunucusunda modülün ikinci kopyasını yükleyebilir ve `net.cb` işlevlerini ezer. Denemeyi ekrandan yap.
 - **Denendi:** iki oyunculu oda, telefon görünümü, yaya, direksiyon kamerası, yarış. **Denenmedi:** gerçek telefon klavyesi, yolcuyken bakış, internet üzerinden sohbet.
+
+## Kampüsü gerçeğe yaklaştırma (25 Aralık 2026)
+
+**Karşılaştırma:** Harita, güncel OpenStreetMap ve Haziran 2025 uydu görüntüsüyle üst üste kondu. Yol ve bina yerleri birkaç metre içinde tutuyor, OSM verisi de eski değil. Fark yerden bakınca görünüyordu. Google Street View'da (çoğu Nisan 2023, birkaçı 2021) kampüs çevresinde yaklaşık 20 noktaya bakıldı; görüntüler yalnız bakmak için kullanıldı, oyuna Google görseli ya da yeni doku girmedi.
+
+- **Kaldırım** (`ground.js`, `yayaTuru`): kampüste açık beton, 3,2 metrede bir tuğla şerit. Halka yolda yalnız iç yanda; dış yan ve göl yolu çimle biter. Örgü ve fizik aynı, tür köşe başına `aW` (yol boyunca metre, tür) ile gölgelendiriciye gider. Dış yandaki eski kaldırım şeridi hâlâ kaldırım yüksekliğindedir, yalnız çim görünür.
+- **Göl çevresi:** kiremit rengi koşu yolu, kıyıda süs kirazları.
+- **Yurtlar:** 3 yerine 4 kat, beyaz sıva, ince bordo kat şeritleri, en kısa cephede açık merdiven kulesi. Tuğla zemin kat yalnız iki lojman bloğunda. Kat sayısı `campus.json` ve `build-map.py` içinde birlikte değişti.
+- **Fakülteler:** taş daha açık, tuğla çizgiler daha kalın ve uzaktan da seçiliyor.
+- **SUNUM:** kavisli yüzde baklava kafes ve geniş saçak. **Ana kapı:** bej duvarlar, çim refüj, park çizgileri.
+- **Ağaçlar:** iki yeni tür, `cam` (fıstık çamı) ve `selvi` (mazı). Yol boyunda ladin yerine geniş yapraklılar. Göbekte tek sıra budanmış çit; yol kenarındaki kızıl öbekler kalktı.
+
+**Hız** (1050 Ti, "Dengeli", 7 bakış): çizim çağrısı aynı (en çok 30 fark), üçgen %4-9 az. Kare süresi 9-14 ms'den 9-15 ms'ye; fark ölçüm oynaklığı içinde. Intel kartta ölçülmedi.
+
+**Yapılmadı, harita yeniden üretilmeli (`shapely` ister, yarış rotalarını etkileyebilir):** yurtların önündeki çapraz park cepleri, yol genişlikleri, göl yolundaki setler ve duvarlar, doğudaki büyük depolar, Opet'in ayak izi.

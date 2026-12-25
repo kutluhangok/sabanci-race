@@ -14,6 +14,7 @@ export const DERS=[
  ['kafa','PS 120','Kafa topu',3,'Merdiveni çık, kolu al.','Piazza'],
  ['penalti','FUT 130','Penaltılar',3,'On bir adım, bir kaleci.','Halı saha'],
  ['dans','DNS 140','Dans kapışması',3,'Ekip hep orada, sıra sana gelsin.','Gösteri Merkezi'],
+ ['balik','BIO 110','Balık tutma',2,'Kazların bildiği bir balkon var.','Göl balkonu'],
  ['yetis','YET 151','Derse yetişme',3,'Alarm çalmamış.','B2 Yurdu'],
  ['kurye','KUR 160','Kuryelik',3,'Paket hazır, bahşiş sana kalır.','Köpüklü'],
  ['drift','DRF 202','Drift',3,'Lastik kokusunu takip et.','Konteyner'],

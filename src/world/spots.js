@@ -427,7 +427,9 @@ export function buildSpots(scene,m,ground,col,bld){
 
   scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],[-275,386,10.5],...(E.noPark||[])];
   const S9=new Spot(E);Object.assign(E,{C,ground,signs,sounds,cafe:(x,y,um,n)=>cafe(S9,C,x,y,{um,n})});const rooms=buildInteriors(E,bld.plan);S9.done();ground.decks.push({b:[TOWER.x-5.4,TOWER.x+5.4,TOWER.y0-5.4,TOWER.y0+5.4],in:(x,y)=>Math.hypot(x-TOWER.x,y-TOWER.y0)<5.3,y:()=>TOWER.y});
-  {const S2=new Spot(E),L=ground.lakes.find(l=>l.big);buildGarage(S2,E);buildDock(S2,E,col,ground.decks,L.y);S2.done()}E.rooms=rooms;const animals=buildAnimals(E);
+  {const S2=new Spot(E),L=ground.lakes.find(l=>l.big);buildGarage(S2,E);buildDock(S2,E,col,ground.decks,L.y);S2.done();
+    // göl balkonunun üstüne çıkılabilir: basamak rampası, döşeme ve korkuluk
+    const h=L.y+.55,c=Math.cos(-.36),s=Math.sin(-.36),X=-247.5,Y=321.8,g=ground.surface(X-3.7*c,-(Y-3.7*s),0,{}).y,at=(u,v)=>[X+u*c-v*s,Y+u*s+v*c];ground.decks.push({b:[X-5,X+6,Y-5,Y+5],in:(x,y)=>{const u=(x-X)*c+(y-Y)*s,v=-(x-X)*s+(y-Y)*c;return u>-3.7&&u<4.3&&Math.abs(v)<(u<-1.9?1.25:2)},y:(x,y)=>{const u=(x-X)*c+(y-Y)*s;return u<-2?g+(h-g)*Math.max(0,(u+3.7)/1.7):h}});for(const[a,b]of[[[-1.7,-1.9],[4.15,-1.9]],[[-1.7,1.9],[4.15,1.9]],[[4.15,-1.9],[4.15,1.9]]]){const p=at(...a),q=at(...b);col.seg(p[0],-p[1],q[0],-q[1],{low:1,y0:h-2,y1:h+1})}}E.rooms=rooms;const animals=buildAnimals(E);
   C.build();
   return{E,animals,rooms,crowd:C,sounds,acts,lec:E.lec,kit:E.kit,gate:E.gate,night(v){for(const f of nights)f(v)},update(dt,cam,cars){for(const f of tick)f(dt,cam,cars);C.update(dt,cam.position,cars);const x=cam.position.x,y=-cam.position.z;for(const f of fades){const o=1-smooth(f.a,f.b,Math.hypot(x-f.x,y-f.y));f.q.material.opacity=o;f.q.visible=o>.01}
     if(E.beams)E.flash.visible=E.beams.visible=Math.hypot(x+80,y+28)<620}};

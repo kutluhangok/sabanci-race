@@ -5,7 +5,7 @@ import {Post} from './post.js';import {loadWorld} from './world/index.js';import
 import {buildRouteProps} from './world/props.js';import {buildCar} from './car/model.js';import {Car,SPECS,Colliders,carVsCar} from './car/physics.js';
 import {racingLine,Driver} from './car/ai.js';import {Skids,Smoke,LiveCube} from './fx.js';import {Sound} from './audio.js';import {UI,fmt,cleanPlate} from './ui.js';
 import {Nav} from './nav.js';import {Music,BPM,blessAudio} from './music.js';import {PLACES,WASH,WASHES,GATEP} from './world/landmarks.js';import {Walker,EMOTES,avatar} from './walk.js';import {Raid,TARGETS} from './raid.js';import {Net,COLORS} from './net.js';import {STATIONS} from './music.js';import {FL,A as AN} from './world/people.js';
-import {Ski,skiMesh} from './ski.js';import {Planes} from './plane.js';import {Lecture} from './lecture.js';import {decode,encode,spec,none,PARTS} from './tune.js';import {BAY} from './world/garage.js';import {foodRoutes} from './world/gidis.js';import {Exam} from './exam.js';import {Oyun,transkript} from './oyun/oyun.js';import {Kayit} from './oyun/kayit.js';import {Kafa} from './oyun/kafa.js';import {Kahve} from './oyun/kahve.js';import {Dans} from './oyun/dans.js';import {Penalti} from './oyun/penalti.js';import {Gorev} from './oyun/gorev.js';import {mekanlar} from './oyun/mekan.js';
+import {Ski,skiMesh} from './ski.js';import {Planes} from './plane.js';import {Lecture} from './lecture.js';import {decode,encode,spec,none,PARTS} from './tune.js';import {BAY} from './world/garage.js';import {foodRoutes} from './world/gidis.js';import {Exam} from './exam.js';import {Oyun,transkript} from './oyun/oyun.js';import {Kayit} from './oyun/kayit.js';import {Kafa} from './oyun/kafa.js';import {Kahve} from './oyun/kahve.js';import {Dans} from './oyun/dans.js';import {Penalti} from './oyun/penalti.js';import {Balik} from './oyun/balik.js';import {Gorev} from './oyun/gorev.js';import {mekanlar} from './oyun/mekan.js';
 
 import './telefon.css';import './oyun/oyun.css';import {PHONE,APP,say} from './device.js';import {Touch,full} from './touch.js';
 
@@ -127,7 +127,7 @@ function examStart(){if(S_ex)return;lec.stop();study(null);for(const k in kc)kc[
 function examEnd(){S_ex=0;exam.stop();foot.pl=null;music?.hush(false);if(foot.on&&S.state==='race'&&!paused)lock()}
 // --- mini oyunlar ve süreli işler
 let MG=0;const oyun=new Oyun({ui,snd,store,foot,scene,crowd:w.crowd,unlock:()=>unlock(),cut:()=>{post.first=true;w.forest.last=null},beat:()=>U.uBeat.value,bps:()=>(music?.cur?.d.tr?.bpm||BPM)/60,after:()=>{MG=0;if(foot.on&&S.state==='race'&&!paused)lock()}});
-for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti}))oyun.add(k,C);
+for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti,balik:Balik}))oyun.add(k,C);
 const gorev=new Gorev({O:oyun,who:()=>who(),at:(x,y)=>w.rooms.at(x,y),rooms:w.rooms.rooms,places:PLACES,nav,foot,car:()=>S.me.p,gps:(n,x,y)=>{if(!n){if(S.gps?.q)S.gps=null;return}S.gps={i:null,n,q:1,R:0,x,y,p:null,t:0};gpsStep(1)}});
 function mini(id,arg){if(oyun.on||S_ex||S.state!=='race'||paused||S.pz||S.map)return;lec.stop();study(null);for(const k in kc)kc[k]=0;for(const k in keys)keys[k]=0;tc?.release();MG=1;foot.vx=foot.vz=0;oyun.open(id,arg)}
 function isle(id){gorev.basla(id)}

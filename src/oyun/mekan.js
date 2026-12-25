@@ -9,4 +9,5 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   ek('sgm',0,-12,3.4,'dans kapışmasına katıl',()=>h.oyun('dans','hiphop'));
   ek('b2',0,2.4,1.7,'alarmı kapat, derse koş',()=>h.gorev('yetis'));
   ek('kopuklu',0,2.4,1.7,'paketleri al, kuryeliğe çık',()=>h.gorev('kurye'));
+  acts.add({x:-246.7,y:321.5,h:w.ground.lakes.find(l=>l.big).y+.55,r:3,t:'oltayı al, balık tut',ok:bos,fn:()=>h.oyun('balik')});
   const K=[-94,-343];acts.add({x:K[0],y:K[1],r:17,car:1,t:'drift gösterisine başla',ok:()=>bos()&&h.hiz()<3,fn:()=>h.gorev('drift')})}

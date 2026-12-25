@@ -7,6 +7,7 @@ import {spawn} from 'node:child_process';
 import {dirname,extname,join,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {networkInterfaces} from 'node:os';
+import {tunel} from './tunel.mjs';
 import {skorServisi,SKOR_DOSYA} from './skor.mjs';
 export const MAX=4,PATH='/mp';
 const LIMIT=4096,RATE=90,GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
@@ -15,8 +16,9 @@ export const lan=()=>Object.values(networkInterfaces()).flat().filter(i=>i&&i.fa
 const name=s=>String(s??'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,14)||'Oyuncu';
 const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):a;
 function frame(text){const b=Buffer.from(text),n=b.length;const h=n<126?Buffer.from([0x81,n]):n<65536?Buffer.from([0x81,126,n>>8,n&255]):null;return h?Buffer.concat([h,b]):Buffer.alloc(0)}
-/** istek bu bilgisayardan mı geliyor (adres ve Host birlikte bakılır) */
-const local=q=>/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(q.socket.remoteAddress||'')&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(q.headers.host||'');
+/** istek bu bilgisayardan mı geliyor (adres ve Host birlikte bakılır; tünelden gelen, adresi 127.0.0.1 olsa da konuktur) */
+const tunelden=q=>q.headers['cf-connecting-ip']||q.headers['x-forwarded-for'];
+const local=q=>!tunelden(q)&&/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(q.socket.remoteAddress||'')&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(q.headers.host||'');
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[randomInt(21)]).join('');
 /** WebSocket el sıkışması */
 const elSikis=(s,key)=>{s.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${createHash('sha1').update(key+GUID).digest('base64')}\r\n\r\n`);s.setNoDelay(true);s.setTimeout(0)};
@@ -45,7 +47,7 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
   const bind=server=>server.on('upgrade',(q,s)=>{let u;try{u=new URL(q.url,'http://x')}catch{s.destroy();return}if(u.pathname!==PATH)return;
     const key=q.headers['sec-websocket-key'],no=(c,t)=>{s.end(`HTTP/1.1 ${c} ${t}\r\nConnection: close\r\n\r\n`)};let or='';try{or=new URL(q.headers.origin||'').host}catch{}
     if(!key||q.headers.upgrade?.toLowerCase()!=='websocket')return no(400,'Bad Request');if(or!==q.headers.host)return no(403,'Forbidden'); // başka sitelerden bağlanılamaz
-    if(!local(q)){const ip=q.socket.remoteAddress,b=bad.get(ip)||{n:0,t:0};if(b.n>=8&&Date.now()-b.t<60000||!same(u.searchParams.get('k')||'',code)){bad.set(ip,{n:Date.now()-b.t<60000?b.n+1:1,t:Date.now()});return no(403,'Forbidden')}bad.delete(ip)}
+    if(!local(q)){const ad=q.socket.remoteAddress,ip=/127\.0\.0\.1$|^::1$/.test(ad)?String(tunelden(q)||ad):ad,b=bad.get(ip)||{n:0,t:0};if(b.n>=8&&Date.now()-b.t<60000||!same(u.searchParams.get('k')||'',code)){bad.set(ip,{n:Date.now()-b.t<60000?b.n+1:1,t:Date.now()});return no(403,'Forbidden')}bad.delete(ip)}
     gir(s,key,u.searchParams.get('j')||'')});
   /** el sıkışıp oyuncuyu odaya al; jet eski oyuncununsa yeri geri verilir */
   function gir(s,key,jet=''){let p=null;if(jet)for(const o of P.values())if(o.j===jet)p=o;
@@ -76,9 +78,14 @@ export async function serveDist(dist,R,port,host=process.env.HOST||'0.0.0.0'){co
 const newest=async d=>{let m=0;for(const e of await readdir(d,{withFileTypes:true})){const p=join(d,e.name);m=Math.max(m,e.isDirectory()?await newest(p):(await stat(p)).mtimeMs)}return m};
 /** vite geliştirme sunucusu eklentisi: menüdeki "Odayı Wi‑Fi'ya aç" düğmesi oyunu derleyip ağa açar */
 export const mpPlugin=()=>({name:'sabanci-mp',configurePreviewServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')))},configureServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')));{const f=skorServisi({dosya:SKOR_DOSYA});v.middlewares.use('/skor',(q,r)=>f(q,r))}if(!v.httpServer)return;const R=room(),root=join(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');R.bind(v.httpServer);let st='',srv=null;
-  const open=async()=>{if(st==='derleniyor'||st==='acik')return;st='derleniyor';try{const src=Math.max(await newest(join(root,'src')),await newest(join(root,'public')),(await stat(join(root,'index.html'))).mtimeMs),old=await stat(join(dist,'index.html')).then(s=>s.mtimeMs,()=>0);
-      if(old<src)await new Promise((ok,no)=>{const p=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'build'],{cwd:root,stdio:'ignore'});p.on('error',no);p.on('exit',c=>c?no(new Error('derleme '+c)):ok())});
+  let der=null;const derle=()=>der??=(async()=>{const src=Math.max(await newest(join(root,'src')),await newest(join(root,'public')),(await stat(join(root,'index.html'))).mtimeMs),old=await stat(join(dist,'index.html')).then(s=>s.mtimeMs,()=>0);
+      if(old<src)await new Promise((ok,no)=>{const p=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'build'],{cwd:root,stdio:'ignore'});p.on('error',no);p.on('exit',c=>c?no(new Error('derleme '+c)):ok())})})().finally(()=>der=null);
+  const open=async()=>{if(st==='derleniyor'||st==='acik')return;st='derleniyor';try{await derle();
       for(let port=5200;port<5210&&!srv;port++)srv=await serveDist(dist,R,port).catch(e=>{if(e.code!=='EADDRINUSE')throw e;return null});if(!srv)throw new Error('kapı yok');st='acik'}catch(e){console.error('Wi‑Fi odası açılamadı:',e.message);st='hata'}};
-  v.httpServer.on('close',()=>srv?.close());
-  v.middlewares.use('/mp-info',(q,r)=>{r.setHeader('content-type','application/json');r.setHeader('cache-control','no-store');const o=JSON.parse(R.info(q));if(local(q)){o.can=1;o.st=st}r.end(JSON.stringify(o))});
-  v.middlewares.use('/mp-open',(q,r)=>{let or='';try{or=new URL(q.headers.origin||'').host}catch{}if(q.method!=='POST'||!local(q)||or!==q.headers.host||q.headers['x-oda']!=='1'){r.statusCode=403;r.end();return}open();r.statusCode=202;r.end()})}});
+  // internet: ayrı bir sunucu yalnız 127.0.0.1'i dinler, dışarıya cloudflared çıkarır; Wi‑Fi'ya açmak gerekmez
+  const T={st:'',url:''};let tn=null,ts=null,tur=0;const netKapat=()=>{tur++;tn?.kapat();ts?.close();ts?.closeAllConnections();tn=ts=null;T.st=T.url=''};
+  const netAc=async()=>{if(T.st&&T.st!=='hata'&&T.st!=='yok')return;netKapat();const n=tur;T.st='hazirlaniyor';let s=null;try{await derle();for(let port=5210;port<5220&&!s;port++)s=await serveDist(dist,R,port,'127.0.0.1').catch(e=>{if(e.code!=='EADDRINUSE')throw e;return null});if(!s)throw new Error('kapı yok');if(n!==tur){s.close();return}ts=s;
+      const t=await tunel(s.address().port,()=>{if(n===tur){netKapat();T.st='hata'}});if(n!==tur){t.kapat();return}tn=t;T.url=`${t.url}/#${R.code}`;T.st='acik'}catch(e){if(n!==tur)return;console.error('İnternet odası açılamadı:',e.message);netKapat();T.st=e.code==='ENOENT'?'yok':'hata'}};
+  v.httpServer.on('close',()=>{srv?.close();netKapat()});
+  v.middlewares.use('/mp-info',(q,r)=>{r.setHeader('content-type','application/json');r.setHeader('cache-control','no-store');const o=JSON.parse(R.info(q));if(local(q)){o.can=1;o.st=st;o.net=T}r.end(JSON.stringify(o))});
+  v.middlewares.use('/mp-open',(q,r)=>{let or='';try{or=new URL(q.headers.origin||'').host}catch{}if(q.method!=='POST'||!local(q)||or!==q.headers.host||!['1','net','kapat'].includes(q.headers['x-oda'])){r.statusCode=403;r.end();return}({1:open,net:netAc,kapat:netKapat})[q.headers['x-oda']]();r.statusCode=202;r.end()})}});

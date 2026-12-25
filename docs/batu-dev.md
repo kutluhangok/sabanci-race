@@ -319,3 +319,15 @@ Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil
 - **Koruma:** yalnızca izinli siteden bağlantı; adres başına dakikada 20 yeni oda ve 20 yanlış kod, aynı anda 60 bağlantı. Kampüs tek adresten çıkabileceği için sınırlar geniş.
 - **Eksik (yabancılara açmadan önce):** isim filtresi, odadan atma, hile denetimi.
 - **Denendi:** `npm test` (10 oda denetimi), tarayıcıda iki oyuncu: oda kurma, yanlış kod, gezintide ve yarışta kopup dönme, odadan çıkma, eski Wi‑Fi odası. **Denenmedi:** gerçek internet gecikmesi, gerçek telefon.
+
+### Bilgisayardan internete açılan oda
+
+**Karar:** farklı evlerden oynamak için bir kişi PC'den oda açar, kalan herkes ona bağlanır. Render gibi sürekli açık sunucu şimdilik kurulmuyor; dosyaları (`tools/oda.mjs`, `render.yaml`) duruyor.
+
+- **Akış:** `npm start`, menüde **Birlikte > Odayı internete aç**, çıkan linki gönder. Link kodu da taşır, açan doğrudan odaya düşer. Telefondan da girilir. Telefon oda açamaz.
+- **Oda açacak kişide** proje, Node.js ve cloudflared olmalı (`winget install Cloudflare.cloudflared`). Katılanlar bir şey kurmaz.
+- **Nasıl:** `tools/tunel.mjs`, Cloudflare Quick Tunnel açar. Hesap gerekmez, link her açılışta değişir. Cloudflare bunu yalnızca deneme amaçlı sunuyor, kesintisizlik sözü yok.
+- **Güvenlik:** tünel yalnızca `dist/` sunan, 127.0.0.1'i dinleyen ayrı bir sunucuya gider; geliştirme sunucusu dışarı açılmaz. Tünelden gelen istek "bu bilgisayar" sayılmaz (`cf-connecting-ip`): kodu göremez, `muzik/` klasörüne ulaşamaz, oda açıp kapatamaz. Yanlış kod sınırı kişi başınadır.
+- **Kapanma:** "İnternete kapat", oyunun sunucusu kapanınca ya da `tools/` değişip Vite yeniden başlayınca link ölür.
+- **Ölçüm (gerçek tünel, iki uç da aynı bilgisayarda):** link 7 sn'de hazır, gidiş-dönüş ortanca 53 ms, %95 171 ms. Konuktan saniyede yaklaşık 17 konum geldi, en uzun ara 125 ms.
+- **Denendi:** telefon görünümünde linkle giriş, birlikte gezinti, kapatınca linkin ölmesi, dışarıdan dosyalara erişilememesi. **Denenmedi:** başka bir evden bağlantı, gerçek telefon, 3-4 kişi.

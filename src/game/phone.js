@@ -2,6 +2,7 @@
 // Arabada (bilgisayarda) aynı uygulamalar sağ alttaki araç ekranında (#crp) açılır; S.map değişmez, sürüş sürer.
 // Yeni uygulama: UYG listesine {ad, renk, d (simge), kur(ic, tik)} ekle; tik(f) yarım saniyede bir çalışır.
 import '../cep.css';
+import {isTus} from '../ayar.js';
 import {PHONE} from '../device.js';
 import {STATIONS} from '../music.js';
 import {DERS,harf} from '../oyun/oyun.js';
@@ -16,8 +17,8 @@ import {gpsTo,kanal,mapOpen} from './roam.js';
 import {giris,okunmamisYazi,yazilar,yaziOkundu} from './sohbet.js';
 import {S,D,foot,nav,net,opt,seen,ski,snd,store,ui,who} from './state.js';
 
-let kok=null,ic=null,icC=null,acikU=null,zam=0,tikler=[];
-let crp=null,icA=null,dk=null,aMod=false,zamA=0,panoda=true,kucuk=!!store.get('aracKucuk',false); // araç ekranı; kucuk: yalnız hız ve devir
+let kok=null,ic=null,icC=null,acikU=null,zam=0,tikler=[],canli=[]; // canli: her karede çizilenler (harita)
+let crp=null,icA=null,dk=null,aMod=false,zamA=0,panoda=true,kucuk=!!store.get('aracKucuk',false),ekr=null,ipu=null,saA=null,boyu=-1; // araç ekranı; kucuk: yalnız hız ve devir
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},yaz=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 const dug=(t,f,c='',kap=false)=>{const b=el('button',c,t);b.disabled=kap;b.onclick=f;return b};
 const yol=(p,x,y)=>Math.hypot(x-p.x,y+p.z),mesafe=d=>d>950?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d/10)*10+' m';
@@ -31,52 +32,78 @@ export function cepAc(v){if(aMod){if(S.map||S.pz||D.paused)return;if(v)boy(false
   else{S.map=false;cepKapat();if(foot.on&&!S.pas)lock()}
   if(foot.on)foot.put()}
 /** araç ekranını küçült ya da aç; seçim saklanır */
-function boy(v){if(v===kucuk)return;kucuk=v;store.set('aracKucuk',v);crp.classList.toggle('kucuk',v);if(!v)tikA();if(v&&crp.contains(document.activeElement))document.activeElement.blur()}
+function boy(v){if(v===kucuk)return;kucuk=v;store.set('aracKucuk',v);crp.classList.toggle('kucuk',v);tikA();if(v&&crp.contains(document.activeElement))document.activeElement.blur()}
 /** X tuşu ve dokunmatikteki telefon düğmesi. Arabada ekranı yalnız hız ve devire indirir, tekrar basınca kaldığı yerden açar */
 export const cepTus=()=>{if(!aMod)cepAc(S.map!==3);else if(!S.map&&!S.pz&&!D.paused)boy(!kucuk)};
 /** oyun baştan kurulunca ekranı kaldırır */
-export function cepKapat(){aracKapat();clearInterval(zam);foot.cep=false;tikler=[];sohbet=resim=null;birak();if(S.foto)fotoTemiz();if(kok)kok.hidden=true}
-/** her karede: arabaya binince ekranı açar, inince göstergeleri eski yerine koyar */
-export function arabaEkran(){const v=!PHONE&&arabada()&&(S.state==='race'||S.state==='count')&&!S.tune&&!S.wash&&!D.MG&&!D.S_ex;if(v!==aMod){if(v){kurA();aMod=true;ic=icA;crp.prepend(ui.q('.br'));pano();zamA=setInterval(tikA,500)}else aracKapat()}if(aMod&&crp.hidden!==!!S.map)crp.hidden=!!S.map}
-function aracKapat(){if(!aMod)return;aMod=false;clearInterval(zamA);tikler=[];acikU=sohbet=resim=null;birak();crp.hidden=true;ui.q('#hud').append(ui.q('.br'));icA.replaceChildren()}
-function tikA(){if(kucuk)return;yaz(dk.firstChild,saat());for(const b of dk.querySelectorAll('.rz')){const n=b.u.rozet();b.hidden=!n;yaz(b,String(n))}for(const f of tikler)f()}
-/** ekran büyüklüğüne göre ölçeklenir; düğmeler odağı almaz, yoksa el freni ve Enter düğmeye basar */
-function kurA(){if(crp)return;crp=el('div');crp.id='crp';crp.setAttribute('aria-label','Araç ekranı');crp.classList.toggle('kucuk',kucuk);crp.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});dk=el('div','dk');icA=el('div','ic');crp.append(dk,icA);ui.q('#hud').after(crp);const o=()=>crp.style.zoom=Math.max(.8,Math.min(1.6,innerWidth/1950,innerHeight/930)).toFixed(3);o();addEventListener('resize',o)}
+export function cepKapat(){aracKapat();clearInterval(zam);foot.cep=false;tikler=[];canli=[];sohbet=resim=null;birak();if(S.foto)fotoTemiz();if(kok)kok.hidden=true}
+/** her karede: arabaya binince ekranı açar, inince göstergeleri eski yerine koyar; açık haritayı çizer */
+export function arabaEkran(){const v=!PHONE&&arabada()&&(S.state==='race'||S.state==='count')&&!S.tune&&!S.wash&&!D.MG&&!D.S_ex;if(v!==aMod){if(v){kurA();aMod=true;ic=icA;ekr.prepend(ui.q('.br'));pano();zamA=setInterval(tikA,500)}else aracKapat()}
+  if(aMod){if(crp.hidden!==!!S.map)crp.hidden=!!S.map;if(boyu!==opt.arac)boyut()}if(canli.length&&(aMod?!kucuk&&!crp.hidden:S.map===3))for(const f of canli)f()}
+function aracKapat(){if(!aMod)return;aMod=false;clearInterval(zamA);tikler=[];canli=[];acikU=sohbet=resim=null;birak();crp.hidden=true;ui.q('#hud').append(ui.q('.br'));icA.replaceChildren()}
+function tikA(){yaz(ipu.firstChild,isTus('KeyX'));yaz(ipu.lastChild,kucuk?'Ekranı aç':'Yalnız hız ve devir');if(kucuk)return;yaz(saA,saat());for(const b of dk.querySelectorAll('.rz')){const n=b.u.rozet();b.hidden=!n;yaz(b,String(n))}for(const f of tikler)f()}
+/** oyuncunun seçtiği boy (opt.arac: 1 büyük, 2 küçük, 0 henüz sorulmadı), pencereye göre ölçeklenir */
+function boyut(){boyu=opt.arac;const z=Math.max(.8,Math.min(1.6,innerWidth/1950,innerHeight/930)),az=boyu===2;crp.classList.toggle('az',az);crp.style.zoom=(az?Math.max(.9,Math.min(1.2,z*.73)):z).toFixed(3)}
+/** düğmeler odağı almaz, yoksa el freni ve Enter düğmeye basar */
+function kurA(){if(crp)return;if(!opt.arac)kucuk=false;crp=el('div');crp.id='crp';crp.setAttribute('aria-label','Araç ekranı');crp.classList.toggle('kucuk',kucuk);crp.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});ipu=dug('',()=>cepTus(),'ipu');ipu.append(el('kbd'),el('span'));ekr=el('div','ek');saA=el('div','sa',saat());dk=el('div','dk');icA=el('div','ic');ekr.append(saA,dk,icA);crp.append(ipu,ekr);ui.q('#hud').after(crp);boyut();tikA();addEventListener('resize',boyut)}
 const simge=u=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="${u.d}"/></svg>`;
 /** şu an açılabilen uygulamalar: arabada kamera yok, yarışta yalnız müzik ve sohbet */
 const uygun=()=>UYG.filter(u=>(!u.oda||net.play)&&(!aMod||u.ad!=='Kamera')&&(opt.mode==='free'||u.yaris));
-function rafAc(){const L=uygun(),ad=opt.mode==='free'?['Harita','Müzik',net.play?'Sohbet':'Mesajlar']:['Müzik','Sohbet'];dk.replaceChildren(el('span','',saat()));for(const n of ad){const u=L.find(q=>q.ad===n);if(!u)continue;const b=dug('',()=>acikU===u?pano():ac(u),acikU===u?'on':'');b.style.background=u.renk;b.innerHTML=simge(u);b.setAttribute('aria-label',n);if(u.rozet){const r=el('em','rz');r.u=u;r.hidden=!u.rozet();r.textContent=u.rozet();b.append(r)}dk.append(b)}
-  const h=dug('',()=>panoda?ev():pano(),'ev');h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="'+(panoda?'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z':'M12 3l10 9h-3v8h-5v-5h-4v5H5v-8H2z')+'"/></svg>';h.setAttribute('aria-label',panoda?'Uygulamalar':'Ana ekran');dk.append(h)}
-/** araç ekranının ilk sayfası: yol, müzik ve son haber */
-function pano(){panoda=true;acikU=sohbet=resim=null;birak();tikler=[];ic.className='ic pano';ic.scrollTop=0;ic.replaceChildren();const kart=(c,f)=>{const k=el(f?'button':'div','kt '+c);if(f)k.onclick=f;ic.append(k);return k},t=f=>{tikler.push(f);f()};
-  const free=opt.mode==='free',y=kart('',free?()=>cepAc('Harita'):null),ya=el('small'),yb=el('b'),yc=el('span');y.append(ya,yb,yc);t(()=>{const g=free&&S.gps;yaz(ya,free?g?'Hedef':'Yol tarifi':'Yarış');yaz(yb,free?g?g.n:'Nereye?':`Tur ${Math.max(1,(S.me.laps||0)+(S.state==='count'?1:0))}`);yaz(yc,free?gorev.on?`${isAd(gorev.on)}: ${Math.max(0,Math.ceil(gorev.t))} sn`:g?mesafe(g.d||0):'Haritadan yer seç':S.state==='count'?'Hazır ol':'İyi yarışlar')});
-  const m=kart(''),ma=el('small'),mb=el('b'),mc=el('span'),mk=el('div','mk'),N=STATIONS.length,at=d=>{kanal(D.station<0?d>0?0:N-1:(D.station+d+N)%N);tikA()};m.append(ma,mb,mc,mk);for(const[x,ad,f]of[['‹','Önceki kanal',()=>at(-1)],['','Radyoyu aç, kapat',()=>{kanal(D.station<0?store.get('sonKanal',0):(store.set('sonKanal',D.station),-1));tikA()}],['›','Sonraki kanal',()=>at(1)]]){const b=dug(x,f);b.setAttribute('aria-label',ad);mk.append(b)}
-  t(()=>{const q=D.music,yer=q?.place;yaz(ma,yer?'Buranın müziği':'Radyo');yaz(mb,yer?q.now||'Müzik':D.station<0?'Kapalı':STATIONS[D.station][1]);yaz(mc,yer||D.station<0?'':q?.cur?.r&&q.now||'');yaz(mk.children[1],D.station<0?'Aç':'Kapat')});
-  const h=kart('gn2',()=>cepAc(net.play?'Sohbet':'Mesajlar')),ha=el('b'),hb=el('span');h.append(ha,hb);t(()=>{const s=net.play?yazilar.at(-1):null,n=okunmamis();h.disabled=!free&&!net.play;yaz(ha,net.play?s?s.ben?'Sen':s.n:'Sohbet':'Mesajlar');yaz(hb,net.play?s?s.m:'Enter ile arkadaşlarına yaz':n?`${n} okunmamış mesaj`:'Yeni mesaj yok')});rafAc()}
+const EV='M12 3l10 9h-3v8h-5v-5h-4v5H5v-8H2z',HEP='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
+/** soldaki sabit düğmeler; hangi sayfanın açık olduğunu gösterir */
+function rafAc(){const L=uygun();dk.replaceChildren();const koy=(ad,d,renk,acik,f,u)=>{const b=dug('',f,acik?'on':''),i=el('i');i.style.background=renk;i.innerHTML=simge({d});b.append(i,el('span','',ad));if(acik)b.setAttribute('aria-current','page');if(u?.rozet){const r=el('em','rz');r.u=u;r.hidden=!u.rozet();r.textContent=u.rozet();b.append(r)}dk.append(b)};
+  koy('Ana ekran',EV,'#495057',panoda,pano);for(const n of['Harita','Müzik',net.play?'Sohbet':'Mesajlar']){const u=L.find(q=>q.ad===n);if(u)koy(n,u.d,u.renk,acikU===u,()=>ac(u),u)}if(opt.mode==='free')koy('Tümü',HEP,'#495057',!panoda&&!L.some(u=>u===acikU&&['Harita','Müzik','Sohbet','Mesajlar'].includes(u.ad)),()=>ev())}
+/** ilk binişte bir kez sorulur, sonra Ayarlar'dan değişir */
+function boySor(){ic.className='ic sor';ic.append(el('b','','Araç ekranı ne kadar büyük olsun?'));const r=el('div','row');for(const[v,t]of[[1,'Büyük'],[2,'Küçük']]){const b=dug('',()=>{opt.arac=v;ui.sync();ui.on.change?.('arac');pano()});b.append(el('i','b'+v),el('span','',t));r.append(b)}ic.append(r,el('p','al','Sonra Ayarlar’dan değiştirebilirsin.'))}
+const PL='M7 4l13 8-13 8z',DUR='M6 4h4v16H6zM14 4h4v16h-4z',GERI='M5 4h3v16H5zM20 4v16L9 12z',ILERI='M16 4h3v16h-3zM4 4l11 8-11 8z';
+/** önceki, çal ya da durdur, sonraki */
+function calar(tik){const mk=el('div','mk'),N=STATIONS.length,at=d=>{kanal(D.station<0?d>0?0:N-1:(D.station+d+N)%N);tikA()},P=[];for(const[d,ad,f]of[[GERI,'Önceki kanal',()=>at(-1)],[PL,'Radyoyu aç, kapat',()=>{kanal(D.station<0?store.get('sonKanal',0):(store.set('sonKanal',D.station),-1));tikA()}],[ILERI,'Sonraki kanal',()=>at(1)]]){const b=dug('',f);b.innerHTML=simge({d});b.setAttribute('aria-label',ad);mk.append(b);P.push(b)}let son=null;tik(()=>{const c=D.station>=0;if(c!==son){son=c;P[1].innerHTML=simge({d:c?DUR:PL})}});return mk}
+const calan=()=>{const q=D.music,yer=q?.place;return[yer?q.now||'Müzik':D.station<0?'Radyo kapalı':STATIONS[D.station][1],yer?'Buranın müziği':D.station<0?'':q?.cur?.r&&q.now||'Radyo']};
+/** araç ekranının ilk sayfası: canlı harita, müzik ve son haber */
+function pano(){panoda=true;acikU=sohbet=resim=null;birak();tikler=[];canli=[];ic.className='ic pano';ic.scrollTop=0;ic.replaceChildren();if(!opt.arac){boySor();rafAc();return}
+  const kart=(c,f)=>{const k=el(f?'button':'div','kt '+c);if(f)k.onclick=f;ic.append(k);return k},t=f=>{tikler.push(f);f()},free=opt.mode==='free';
+  if(free){const y=kart('hrt',()=>cepAc('Harita')),c=el('canvas'),a=el('span','ust'),b=el('b'),d=el('span');y.setAttribute('aria-label','Haritayı aç');a.append(b,d);y.append(c,a);haritaCiz(c);t(()=>{const g=S.gps;yaz(b,g?g.n:'Nereye?');yaz(d,gorev.on?`${isAd(gorev.on)}: ${Math.max(0,Math.ceil(gorev.t))} sn`:g?mesafe(g.d||0):'Yer seçmek için dokun')})}
+  else{const y=kart('hrt yr'),a=el('small','','Yarış'),b=el('b'),d=el('span');y.append(a,b,d);t(()=>{yaz(b,`Tur ${Math.max(1,(S.me.laps||0)+(S.state==='count'?1:0))}`);yaz(d,S.state==='count'?'Hazır ol':'İyi yarışlar')})}
+  const m=kart('mz'),mb=el('b'),mc=el('span');m.append(mb,mc,calar(t));t(()=>{const[x,z]=calan();yaz(mb,x);yaz(mc,z)});
+  if(free||net.play){const h=kart('hb',()=>cepAc(net.play?'Sohbet':'Mesajlar')),ha=el('b'),hb=el('span');h.append(ha,hb);t(()=>{const s=net.play?yazilar.at(-1):null,n=okunmamis();yaz(ha,net.play?s?s.ben?'Sen':s.n:'Sohbet':'Mesajlar');yaz(hb,net.play?s?s.m:'Enter ile yaz':n?`${n} yeni mesaj`:'Yeni mesaj yok')})}rafAc()}
 const saat=()=>new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
 function tik(){if(S.map!==3){cepKapat();return}yaz(kok.querySelector('.sa'),saat());for(const f of tikler)f()}
 function kur(){if(kok)return;kok=el('section');kok.id='cep';kok.hidden=true;kok.onclick=e=>{if(e.target===kok)cepAc(false)};const g=el('div','gv'),st=el('div','st');st.append(el('b','sa',saat()),el('span','','SUWiFi'));icC=ic=el('div','ic');
   const alt=el('nav'),h=dug('',()=>acikU?ev(1):cepAc(false),'ev');h.setAttribute('aria-label','Ana ekran');alt.append(h,dug(PHONE?'Kapat':'Kapat (X)',()=>cepAc(false),'kp'));g.append(st,ic,alt);kok.append(g);document.body.append(kok)}
 /** ana ekran */
-function ev(odak){panoda=false;const son=acikU;acikU=null;sohbet=resim=null;birak();tikler=[];const t=new Date(),sa=el('div','bs',saat()),k=el('div','bl'),g=el('div','uy');ic.className='ic ana';
+function ev(odak){panoda=false;const son=acikU;acikU=null;sohbet=resim=null;birak();tikler=[];canli=[];const t=new Date(),sa=el('div','bs',saat()),k=el('div','bl'),g=el('div','uy');ic.className='ic ana';
   tikler.push(()=>yaz(sa,saat()),()=>{const m=gorev.on?`${isAd(gorev.on)}: ${Math.max(0,Math.ceil(gorev.t))} sn`:S.gps?`${S.gps.n}: ${mesafe(S.gps.d||0)}`:'';k.hidden=!m;yaz(k,m)});
   uygun().forEach(u=>{const b=el('button'),i=el('i');i.style.background=u.renk;i.innerHTML=simge(u);b.append(i,el('span','',u.ad));b.onclick=()=>ac(u);if(u.rozet){const r=el('em','rz');tikler.push(()=>{const n=u.rozet();r.hidden=!n;yaz(r,String(n))});b.append(r)}g.append(b);u.b=b});
   ic.replaceChildren(sa,el('div','gn',t.toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long'})),k,g);for(const f of tikler)f();if(aMod)rafAc();else if(odak&&son&&!PHONE)son.b?.focus({preventScroll:true})}
-function ac(u,ust=0){const yeni=acikU!==u;acikU=u;panoda=false;if(aMod)rafAc();tikler=[];ic.className='ic';birak();const h=el('header'),b=dug('‹',()=>{if(sohbet||resim){sohbet=resim=null;yenile()}else ev(1)},'gr');b.setAttribute('aria-label','Geri');h.append(b,el('h2','',sohbet?KISI[sohbet][0]:u.ad));ic.replaceChildren(h);u.kur(ic,f=>{tikler.push(f);f()});ic.scrollTop=ust;if(yeni&&!PHONE&&!aMod)b.focus({preventScroll:true})}
+function ac(u,ust=0){const yeni=acikU!==u;acikU=u;panoda=false;if(yeni)yerler=false;if(aMod)rafAc();tikler=[];canli=[];ic.className='ic';birak();const h=el('header'),b=dug('‹',()=>{if(sohbet||resim){sohbet=resim=null;yenile()}else ev(1)},'gr');b.setAttribute('aria-label','Geri');h.append(b,el('h2','',sohbet?KISI[sohbet][0]:u.ad));ic.replaceChildren(h);u.kur(ic,f=>{tikler.push(f);f()});ic.scrollTop=ust;if(yeni&&!PHONE&&!aMod)b.focus({preventScroll:true})}
 const yenile=()=>{if(acikU)ac(acikU,ic.scrollTop)};
 const isAd=id=>DERS.find(d=>d[0]===id)?.[2]||'Görev';
 
 // --- uygulamalar
-let zoom=1;
-function harita(ic,tik){const c=el('canvas'),W=aMod?410:280,H=aMod?190:250,dp=Math.min(2,devicePixelRatio||1);c.width=W*dp;c.height=H*dp;const z=el('div','zm');for(const[t,n,k]of[['+','Yakınlaş',1.6],['−','Uzaklaş',1/1.6]]){const b=dug(t,()=>{zoom=Math.max(.2,Math.min(3,zoom*k));ciz()});b.setAttribute('aria-label',n);z.append(b)}const kap=el('div','hr');kap.append(c,z);
-  const g=c.getContext('2d');function ciz(){const p=who(),k=zoom,X=p.x,Y=-p.z;g.setTransform(1,0,0,1,0,0);g.fillStyle='#4a5150';g.fillRect(0,0,c.width,c.height);g.setTransform(k*dp,0,0,-k*dp,(W/2-X*k)*dp,(H/2+Y*k)*dp);nav.paint(g,k);const L=S.gps?.p;if(L){g.beginPath();L.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.lineWidth=5/k;g.strokeStyle='#c46bff';g.stroke()}
-    g.setTransform(dp,0,0,dp,0,0);g.textBaseline='middle';g.lineJoin='round';const at=(x,y)=>[W/2+(x-X)*k,H/2-(y-Y)*k],nk=(a,b,r,cl)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=cl;g.fill();g.lineWidth=2;g.strokeStyle='#0b0d0f';g.stroke()},K=[];
-    PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).sort((a,b)=>a[2]-b[2]).forEach(([q])=>{if(q[4]&&!seen.has(q[0]))return;const[a,b]=at(q[1],q[2]);if(a<0||b<0||a>W||b>H)return;nk(a,b,4,seen.has(q[0])?'#ffd84a':'#fff');g.font='700 12px Arial';const w=g.measureText(q[0]).width;if(a+w+9>W||K.some(o=>Math.abs(o[1]-b)<14&&a<o[0]+o[2]+12&&o[0]<a+w+12))return;K.push([a,b,w]);g.lineWidth=3;g.strokeStyle='rgba(11,13,15,.9)';g.strokeText(q[0],a+8,b);g.fillStyle='#fff';g.fillText(q[0],a+8,b)});
-    if(foot.on){const[a,b]=at(S.me.p.x,-S.me.p.z);nk(a,b,5,'#ff9f2e')}if(S.gps){const[a,b]=at(S.gps.x,S.gps.y);nk(a,b,6,'#c46bff')}
-    g.translate(W/2,H/2);g.rotate(p.psi+Math.PI/2);g.beginPath();g.moveTo(0,-11);g.lineTo(8,9);g.lineTo(0,5);g.lineTo(-8,9);g.closePath();g.lineWidth=3;g.strokeStyle='#0b0d0f';g.stroke();g.fillStyle='#fff';g.fill()}
-  const h=el('p','al'),is=!!gorev.on;tik(()=>{yaz(h,S.gps?`Hedef: ${S.gps.n}, ${mesafe(S.gps.d||0)}`:'Bir yer seç, yolu çizeyim.');ciz()});const r=el('div','row');r.append(dug('Büyük harita',()=>{cepAc(false);mapOpen(true)}));if(S.gps&&!is)r.append(dug('Hedefi kaldır',()=>{gpsTo(null);yenile()}));ic.append(kap,h,r,el('h3','','Yakındaki yerler'));
-  const p=who();PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).filter(([q])=>!q[4]||seen.has(q[0])).sort((a,b)=>a[2]-b[2]).slice(0,14).forEach(([q,i,d])=>{const b=dug('',()=>{gpsTo(i);yenile();ic.scrollTop=0},'sr'+(S.gps?.i===i?' on':''),is);b.append(el('span','',q[0]),el('i','',mesafe(d)));ic.append(b)});if(is)ic.append(el('p','al','Görev bitene kadar hedef değişmez.'))}
-function muzik(ic,tik){const c=el('div','cl'),a=el('b'),b=el('span');c.append(a,b);ic.append(c);tik(()=>{const m=D.music,y=m?.place;yaz(a,y?m.now||'Müzik':D.station<0?'Kapalı':STATIONS[D.station][1]);yaz(b,y?'Buranın müziği çalıyor':D.station<0?'Bir kanal seç':foot.on&&!S.pas&&!D.kulak?'Arabanda çalıyor':m?.cur?.r&&m.now||'Radyo')});
+let zoom=1,yerler=false;
+/** canlı harita. Yollar biraz geniş bir parçaya bir kez çizilir, her karede yalnız o resim kaydırılır; parça, kenarına yaklaşınca yenilenir.
+ *  Arabada gidiş yönü yukarı bakar, telefonda kuzey yukarıdır. */
+const gen=new Map;
+function haritaCiz(c){const g=c.getContext('2d'),t=document.createElement('canvas'),tg=t.getContext('2d'),PAY=150;let W=0,H=0,o=1,tx=0,ty=0,tk=0,R=0;
+  const olc=()=>{const w=c.offsetWidth,h=c.offsetHeight,r=c.getBoundingClientRect().width/(w||1),q=Math.min(2,(devicePixelRatio||1)*(r||1));if(!w||w===W&&h===H&&q===o)return;W=w;H=h;o=q;c.width=Math.round(W*o);c.height=Math.round(H*o);tk=0};
+  const ciz=()=>{if(!W)olc();if(!W)return;const p=who(),k=zoom,X=p.x,Y=-p.z,yon=aMod,rot=yon?-p.psi-Math.PI/2:0,cx=W/2,cy=yon?H*.64:H/2,co=Math.cos(rot),si=Math.sin(rot);
+    if(k!==tk||Math.max(Math.abs(X-tx),Math.abs(Y-ty))*k>PAY){tk=k;tx=X;ty=Y;R=Math.ceil(Math.hypot(W/2,Math.max(cy,H-cy))+PAY);const n=Math.round(2*R*o);if(t.width!==n)t.width=t.height=n;tg.setTransform(1,0,0,1,0,0);tg.fillStyle='#4a5150';tg.fillRect(0,0,n,n);tg.setTransform(k*o,0,0,-k*o,(R-X*k)*o,(R+Y*k)*o);nav.paint(tg,k)}
+    const a=o*co,b=o*si;g.setTransform(a,b,-b,a,cx*o,cy*o);g.drawImage(t,(tx-X)*k-R,(Y-ty)*k-R,2*R,2*R);
+    const L=S.gps?.p;if(L){g.beginPath();g.moveTo(0,0);for(let i=1;i<L.length;i++)g.lineTo((L[i][0]-X)*k,(Y-L[i][1])*k);g.lineJoin=g.lineCap='round';g.lineWidth=9;g.strokeStyle='#5b2a86';g.stroke();g.lineWidth=5.5;g.strokeStyle='#d08bff';g.stroke()}
+    g.setTransform(o,0,0,o,0,0);g.textBaseline='middle';g.lineJoin='round';g.font='700 14px Arial';const at=(x,y)=>{const u=(x-X)*k,v=(Y-y)*k;return[cx+u*co-v*si,cy+u*si+v*co]},nk=(a,b,r,cl)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=cl;g.fill();g.lineWidth=2;g.strokeStyle='#0b0d0f';g.stroke()},K=[];
+    for(const q of PLACES){if(q[4]&&!seen.has(q[0]))continue;const[a,b]=at(q[1],q[2]);if(a<0||b<0||a>W||b>H)continue;nk(a,b,4.5,seen.has(q[0])?'#ffd84a':'#fff');let w=gen.get(q[0]);if(!w)gen.set(q[0],w=g.measureText(q[0]).width);if(a+w+9>W||K.some(o=>Math.abs(o[1]-b)<17&&a<o[0]+o[2]+12&&o[0]<a+w+12))continue;K.push([a,b,w]);g.lineWidth=3.5;g.strokeStyle='rgba(11,13,15,.9)';g.strokeText(q[0],a+9,b);g.fillStyle='#fff';g.fillText(q[0],a+9,b)}
+    if(foot.on){const[a,b]=at(S.me.p.x,-S.me.p.z);nk(a,b,5,'#ff9f2e')}if(S.gps){const[a,b]=at(S.gps.x,S.gps.y);nk(a,b,7,'#d08bff')}
+    g.translate(cx,cy);if(!yon)g.rotate(p.psi+Math.PI/2);g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.lineWidth=3.5;g.strokeStyle='#0b0d0f';g.stroke();g.fillStyle='#fff';g.fill()};
+  tikler.push(olc);canli.push(ciz)}
+function harita(ic,tik){const is=!!gorev.on;
+  const liste=n=>{const p=who();PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).filter(([q])=>!q[4]||seen.has(q[0])).sort((a,b)=>a[2]-b[2]).slice(0,n).forEach(([q,i,d])=>{const b=dug('',()=>{gpsTo(i);yerler=false;yenile();ic.scrollTop=0},'sr'+(S.gps?.i===i?' on':''),is);b.append(el('span','',q[0]),el('i','',mesafe(d)));ic.append(b)});if(is)ic.append(el('p','al','Görev bitene kadar hedef değişmez.'))};
+  if(aMod&&yerler){const h=ic.querySelector('header');h.lastChild.textContent='Nereye?';h.firstChild.onclick=()=>{yerler=false;yenile()};liste(30);return}
+  const c=el('canvas'),z=el('div','zm'),kap=el('div','hr');for(const[t,n,k]of[['+','Yakınlaş',1.6],['−','Uzaklaş',1/1.6]]){const b=dug(t,()=>zoom=Math.max(.2,Math.min(3,zoom*k)));b.setAttribute('aria-label',n);z.append(b)}kap.append(c,z);const buyuk=()=>{cepAc(false);mapOpen(true)};
+  if(aMod){ic.className='ic tam';const a=el('div','alt'),b=el('b'),d=el('span'),m=el('div');m.append(b,d);a.append(m);if(S.gps&&!is)a.append(dug('Kaldır',()=>{gpsTo(null);yenile()}));if(!is)a.append(dug(S.gps?'Değiştir':'Yer seç',()=>{yerler=true;yenile();ic.scrollTop=0},'go'));const t=dug('Büyük harita',buyuk,'bh');kap.append(t,a);ic.replaceChildren(kap);const o=!!S.gps;tik(()=>{if(!!S.gps!==o){yenile();return}yaz(b,S.gps?S.gps.n:'Hedef yok');yaz(d,S.gps?mesafe(S.gps.d||0):'Bir yer seç, yolu çizeyim')});haritaCiz(c);return}
+  const h=el('p','al');tik(()=>yaz(h,S.gps?`Hedef: ${S.gps.n}, ${mesafe(S.gps.d||0)}`:'Bir yer seç, yolu çizeyim.'));const r=el('div','row');r.append(dug('Büyük harita',buyuk));if(S.gps&&!is)r.append(dug('Hedefi kaldır',()=>{gpsTo(null);yenile()}));ic.append(kap,h,r,el('h3','','Yakındaki yerler'));haritaCiz(c);liste(14)}
+/** araçta müzik: üstte çalan ve büyük düğmeler, altta kanallar */
+function muzikA(ic,tik){ic.className='ic mza';const u=el('div','cln'),m=el('div'),a=el('b'),b=el('span'),g=el('div','kn'),B=STATIONS.map((s,i)=>dug(s[1],()=>{kanal(i);tikA()}));m.append(a,b);u.append(m,calar(tik));g.append(...B);ic.replaceChildren(u,g);tik(()=>{const[x,y]=calan();yaz(a,x);yaz(b,y);B.forEach((q,i)=>{q.classList.toggle('on',D.station===i)})})}
+function muzik(ic,tik){if(aMod){muzikA(ic,tik);return}const c=el('div','cl'),a=el('b'),b=el('span');c.append(a,b);ic.append(c);tik(()=>{const m=D.music,y=m?.place;yaz(a,y?m.now||'Müzik':D.station<0?'Kapalı':STATIONS[D.station][1]);yaz(b,y?'Buranın müziği çalıyor':D.station<0?'Bir kanal seç':foot.on&&!S.pas&&!D.kulak?'Arabanda çalıyor':m?.cur?.r&&m.now||'Radyo')});
   const k=dug('',()=>{D.kulak=!D.kulak;store.set('kulak',D.kulak);yenile()},'sr an'+(D.kulak?' on':''));k.setAttribute('role','switch');k.setAttribute('aria-checked',!!D.kulak);k.append(el('span','','Kulaklıkla dinle'),el('i','',D.kulak?'Açık':'Kapalı'));ic.append(k,el('p','al','Açıkken yürürken de duyarsın. Kapalıyken müzik arabadan gelir.'),el('h3','','Kanallar'));
   const sec=i=>{kanal(i);if(i>=0&&foot.on&&!S.pas&&!D.kulak){D.kulak=true;store.set('kulak',true)}yenile()};[...STATIONS.map(s=>s[1]),'Kapat'].forEach((n,j)=>{const i=j<STATIONS.length?j:-1;ic.append(dug(n,()=>sec(i),'sr'+(D.station===i?' on':'')))})}
 function banka(ic,tik){const c=el('div','cl'),a=el('b','bk');c.append(el('span','','Bakiyen'),a);ic.append(c,el('h3','','Son hareketler'));tik(()=>yaz(a,tl(bakiye(store))));const L=store.get('hesap',[]);if(!Array.isArray(L)||!L.length)ic.append(el('p','al','Henüz hareket yok. Kuryelik para kazandırır, büfeler harcatır.'));else for(const[n,t]of L){const r=el('div','sr');r.append(el('span','',n),el('i',t>0?'art':'',(t>0?'+':'−')+tl(Math.abs(t))));ic.append(r)}}

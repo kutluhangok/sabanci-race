@@ -5,7 +5,7 @@ import {wrapDiff,lerp} from '../core.js';
 import {fmt} from '../ui.js';
 import {oyun} from './minigames.js';
 import {LAPS,rk} from './route.js';
-import {scene,S,D,M,opt,snd,ui,store,net,Q,E} from './state.js';
+import {scene,S,D,M,opt,snd,ui,store,net,skor,DEV,Q,E} from './state.js';
 
 export function mkGhost(d){const v=buildCar({kind:'coupe',ghost:true});v.group.userData.dyn=1;v.group.traverse(o=>o.userData.dyn=1);scene.add(v.group);S.ghost={v,d}}
 
@@ -14,8 +14,9 @@ export function progress(e,dt){const c=e.p.t;if(c.i<0||c.dist>40){return}let d=w
   if(e.done)return;if(e.hero&&!e.ate&&M.routes[opt.route].half&&e.prog>M.routes[opt.route].half*D.T.L){e.ate=1;const r=M.routes[opt.route],o=order();snd.beep(880,.1);setTimeout(()=>snd.beep(1175,.14),120);ui.msg(r.eat,r.eat2,3);S.half=S.raceT}const L=Math.floor(e.prog/D.T.L);if(e.prog>=0&&e.started===undefined)e.started=1;
   if(L+1>e.laps&&e.prog>=0){if(e.laps>0){const t=S.raceT-e.lapT;e.times.push(t);if(e.hero)lapDone(t)}e.lapT=S.raceT;e.laps=L+1;if(e.hero&&opt.mode==='time')D.ghostRec=[];if(opt.mode==='race'&&e.laps>LAPS()){e.done=true;e.total=S.raceT;if(!e.ai)e.ai=new Driver(e.p,D.T,D.line,.7,9);if(e.hero)finish()}}}
 function lapDone(t){const key='best_'+rk(),b=store.get(key,null),rec=!b||t<b;if(rec){store.set(key,t);S.best=t}
+  if(!net.play&&!DEV&&!Q.has('auto')&&(rec||S.gonder!==key)){S.gonder=key;const r=M.routes[opt.route].n;skor.yolla({rota:r,car:opt.car,tune:store.get('tune_'+opt.car,''),t,p:opt.mode==='time'&&D.ghostRec.length>40?D.ghostRec.flat():null}).then(s=>{if(s)ui.msg('Kampüs sıralaması',`${r}: ${s}. sıradasın`,3)})}
   // hayalet rekordan ayrı tutulur: rekor yarışta kırılmış olabilir
-  if(opt.mode==='time'&&D.ghostRec.length>40&&(!S.ghost||t<S.ghost.d.t)){const d={t,p:D.ghostRec.flat().map(v=>+v.toFixed(2))};store.set('ghost_'+rk(),d);if(S.ghost)S.ghost.d=d;else mkGhost(d)}
+  if(opt.mode==='time'&&D.ghostRec.length>40&&t<(store.get('ghost_'+rk(),null)?.t??1e9)){const d={t,p:D.ghostRec.flat().map(v=>+v.toFixed(2))};store.set('ghost_'+rk(),d);if(D.rakip){if(t<D.rakip.t)ui.msg(D.rakip.n+' geçildi!',fmt(t),3)}else if(S.ghost)S.ghost.d=d;else mkGhost(d)}
   ui.msg(rec?'Yeni rekor tur!':'Tur tamamlandı',fmt(t)+(rec?'':'  (+'+(t-b).toFixed(2)+')'),2.4)}
 export function order(){return S.cars.filter(e=>!e.net||e.done||e.prog>-1e3).sort((a,b)=>a.done&&b.done?a.total-b.total:a.done?-1:b.done?1:b.prog-a.prog)}
 function finish(){S.state='finish';S.fin=0;if(net.play)net.send({t:'fin',T:S.me.total,b:S.me.times.length?Math.min(...S.me.times):0});const o=order(),pos=o.indexOf(S.me)+1;if(opt.mode==='race'&&!Q.has('auto'))oyun.note('yaris',([100,84,70,48][pos-1]||40)-(net.play?0:[8,0,-6][opt.diff]||0));ui.msg(pos===1?'KAZANDIN!':pos+'. OLDUN','',3)}

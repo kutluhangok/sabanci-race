@@ -7,6 +7,7 @@ import {tuneEnd,tuneStart} from './garage.js';
 import {study,examStart,mini,isle,oyun,gorev} from './minigames.js';
 import {getOut,unlock,lock} from './onfoot.js';
 import {onRoad} from './places.js';
+import {titre} from './kol.js';
 import {rblip} from './sim.js';
 import {w,S,ui,snd,D,raid,who,store,opt,nav,seen,foot,smoke,ski,lec,bulgu,M,net,camD,skids,post} from './state.js';
 
@@ -15,7 +16,7 @@ const GSPD=11.8; // 42 km/s üstünde gelen araç kolu kırar
 function gate(dt){const g=w.spots.gate,p=S.me.p,c=Math.cos(GATEP.a),s=Math.sin(GATEP.a),dx=p.x-GATEP.x,dy=-p.z-GATEP.y,u=dx*c+dy*s,v=-dx*s+dy*c;g.near=0;if(Math.hypot(dx,dy)>34){g.ok=0;g.st=0;return}if(g.broken>0){g.ok=1;return}
   if(Math.abs(v)<5&&u>1){g.ok=1;return}if(g.ok||Math.abs(v)>5.5||u<-30)return;g.near=1;
   if(g.st===0&&u>-17){g.st=1;ui.msg('Güvenlik','Kapıda dur, kimliğini hazırla',2.4)}
-  if(u>-3.6&&u<1&&p.wvx*c-p.wvz*s>GSPD){g.smash(p.wvx,p.wvz);g.ok=1;g.st=0;g.near=0;snd.hit(1);setTimeout(()=>snd.hit(.45),120);D.shake=1;p.vx*=.86;S.me.dirt=Math.min(1,(S.me.dirt||0)+.05);raid.me=who();raid.chase();store.set('kapi',store.get('kapi',0)+1);ui.msg('Kapıyı kırdın!','Güvenlik peşinde, izini kaybettir',3.2);return}
+  if(u>-3.6&&u<1&&p.wvx*c-p.wvz*s>GSPD){g.smash(p.wvx,p.wvz);g.ok=1;g.st=0;g.near=0;snd.hit(1);titre(1,320);setTimeout(()=>snd.hit(.45),120);D.shake=1;p.vx*=.86;S.me.dirt=Math.min(1,(S.me.dirt||0)+.05);raid.me=who();raid.chase();store.set('kapi',store.get('kapi',0)+1);ui.msg('Kapıyı kırdın!','Güvenlik peşinde, izini kaybettir',3.2);return}
   if(u>-2.75&&u<1){const k=u+2.75;p.x-=c*k;p.z+=s*k;const f=p.vx*Math.cos(p.psi-0);if(Math.abs(p.speed)>5)snd.beep(150,.12);if(f)p.vx*=-.12;p.vy*=.2;p.r*=.3}
   g.can=g.st===1&&u>-8.5&&p.speed<2.2;
   if(g.st===2&&(g.t+=dt)>1.5){if(g.trunk){g.st=3;g.t=0;ui.msg('Güvenlik','Bagaja da bir bakalım',2.4)}else done()}

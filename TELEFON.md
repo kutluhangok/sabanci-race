@@ -18,7 +18,7 @@ Ayrı bir oyun değil, aynı kod. `src/device.js` içindeki `PHONE` telefonda ve
 | M ya da G | Harita | Sol üstteki küçük harita |
 | Esc ya da P | Duraklat, menü | Üstteki duraklat simgesi |
 | F | İn, bin, arkadaşın arabasına bin | Ortada çıkan **Arabadan in / Arabaya bin** düğmesi |
-| E | Etkileşim: al, kullan, çal, kapıyı aç, yıkama, garaj, kimlik, ders, kedi, kule | Ortada çıkan mavi düğme, üstünde ne yapacağı yazar |
+| E | Etkileşim | Ortada çıkan mavi düğme, üstünde ne yapacağı yazar |
 | W A S D (yaya) | Yürü | Sol çubuk |
 | Shift (yaya) | Koş | Çubuğu sonuna kadar it ya da **Koş** |
 | Fare | Etrafa bak | Ekranın sağında parmağını kaydır |
@@ -26,14 +26,12 @@ Ayrı bir oyun değil, aynı kod. `src/device.js` içindeki `PHONE` telefonda ve
 | 1 2 3 4 | El salla, dans et, zıpla, otur | **Hareket** düğmesi, sonra listeden seç |
 | T | Arabayı getir | **Arabam** |
 | V (yaya) | Kendi gözünden bak | Üstteki kamera simgesi |
-| W, A D, Shift, E (jetski) | Gaz, dönüş, hızlan, in | **Gaz**, sol çubuk, **Hızlan**, **Jetskiden in** |
-| A B C D (sınav) | Şık seç | Şıkka dokun, **Çık**, **Yeni sınav**, **Kalk** |
 | Haritada sürükle | Kaydır | Tek parmakla sürükle |
 | Haritada tekerlek | Yakınlaştır | İki parmak |
 | Haritada tıkla | Hedef koy | Dokun |
 | Haritada yer listesi | Hedef seç | **Yerler**, sonra listeden seç |
 | Işınlan, işareti kaldır | | Haritanın altındaki **Hedefe ışınlan** ve **İşareti kaldır** |
-| Garajda tıklama | Boya, jant, motor | Aynı düğmelere dokun, panel kaydırılır |
+| Panellerde tıklama | | Aynı düğmelere dokun, uzun paneller kaydırılır |
 | Menü, plaka, isim, oda kodu | | Aynı alanlar, telefon klavyesi açılır |
 
 Dikey ekranda oyun durur ve telefonu yan çevirmeni ister.
@@ -50,7 +48,7 @@ python3 tools/build-mobile.py
 node tools/build-routes.mjs
 ```
 
-İlki dokuları, gökyüzünü ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi yemek yarışı rotalarını hazırlar; unutulursa telefon rotaları kendisi hesaplar, açılış uzar.
+İlki dokuları, gökyüzünü ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi uzun yarış rotalarını hazırlar; unutulursa telefon rotaları kendisi hesaplar, açılış uzar.
 
 ## Bilinmesi gerekenler
 

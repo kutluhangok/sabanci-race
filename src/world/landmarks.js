@@ -152,6 +152,7 @@ export function table(W,x,y,z,c){W.box(x,y+.74,-z,1,.05,1,.4,[...c,FL]);W.box(x,
 const NAMES={FASS:'FASS',FENS:'FENS',FMAN:'YÖNETİM BİLİMLERİ',SL:'SL','SUSAM 2':'SUSAM','Information Center':'BİLGİ MERKEZİ','Machine Shop':'MAKİNE ATÖLYESİ',Hangar:'HANGAR','Eski Spor Salonu':'ESKİ SPOR SALONU','Amazon IST2':'IST2',D2:'D2'};
 export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,g=(p,n,o)=>ground.h(p[0]+n[0]*o,-(p[1]+n[1]*o));
   if(NAMES[b.n]){const L=P.map((p,i)=>{const q=P[(i+1)%P.length];return{p,q,l:Math.hypot(q[0]-p[0],q[1]-p[1])}}).sort((a,b)=>b.l-a.l).slice(0,b.n==='University Center'?3:2);for(const{p,q,l}of L){if(l<5)continue;const n=[(q[1]-p[1])/l,-(q[0]-p[0])/l],w=Math.min(l*.7,NAMES[b.n].length*.85+1.5),ac=b.s==='academic'||b.s==='library';signs.add(NAMES[b.n],[(p[0]+q[0])/2+n[0]*.4,top+(ac?.48:-.36),(p[1]+q[1])/2+n[1]*.4],n,ac?w:w*.6,ac?.8:.62,{fg:ac?'#4b1411':'#1f2a3a'})}}
+  if(b.n==='SUNUM'){const f=face(P,-1,.2);signs.add('SUNUM',[f.m[0]+f.n[0]*.25,top-8.9,f.m[1]+f.n[1]*.25],f.n,Math.min(f.l,9),1.5,{fg:'#1b3f7a'})} // camın altındaki düz taş kuşak
   if(b.n==='Subway'){const f=face(P,-.3,.95);signs.add('SUBWAY',[f.m[0]+f.n[0]*.15,base+2.95,f.m[1]+f.n[1]*.15],f.n,Math.min(4,f.l),.7,{bg:'#0a6b35',fg:'#ffd21f',em:.45})}
   // Köşe apartman: batı yarısında SU Tekel (interiors.js), doğu yarısında Bereket 2; taş kaplama, sütunlar ve dişli korniş
   if(b.n==='SU TEKEL'){const ix=(x,y)=>P.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<.1),iA=ix(-395.4,1156.67),A=P[iA],D=P[(iA+1)%P.length],Bk=P[(iA+P.length-1)%P.length],BG=[.93,.88,.78],BRN=[.30,.20,.13],BLKK=[.03,.03,.034],r=rng(4);
@@ -170,9 +171,10 @@ export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,
 }
 
 /** Binaya bağlı olmayan yapılar */
-export function extras({W,G,V,signs,col,ground,R,scene,m}){
+export function extras({W,G,V,signs,col,ground,R,scene,m,gecit}){
   const gy=(x,y)=>ground.h(x,-y),sf=(x,y)=>ground.surface(x,-y,0,{}).y;
-  // fakülteleri bağlayan üstü kapalı beyaz geçitler
+  // fakülteler arasında üst geçit yok, yalnız sütunlu çatı var (Blender haritası); else satırı eski haritanın geçitleri
+  if(gecit)for(const q of gecit){q.kur({W,G,gh:p=>gy(p[0],p[1])});for(const[x,y]of q.sutun)col.circle(x,-y,.25)}else
   for(const[a,b]of[[[-139,22],[-113.5,30]],[[-35.6,22],[-14.7,31.5]],[[-1.5,-83],[21.9,-73.8]],[[88,-61.6],[110.5,-53.5]]]){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),A=Math.atan2(b[1]-a[1],b[0]-a[0]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=Math.max(gy(...a),gy(...b),gy(x,y))+(l>40?3.4:6.4);
     W.box(x,h,-y,l,.35,3.8,A,[.93,.93,.92,FL]);if(l<40){W.box(x,h-3.1,-y,l,.3,3.4,A,[.85,.84,.8,FL]);for(const s of[-1,1])W.box(x-Math.sin(A)*1.7*s,h-2.5,-(y+Math.cos(A)*1.7*s),l,1,.06,A,[.5,.56,.6,FL])}
     const n=Math.max(2,Math.round(l/5));for(let i=0;i<=n;i++)for(const s of[-1,1]){const t=i/n,px=lerp(a[0],b[0],t)-Math.sin(A)*1.55*s,py=lerp(a[1],b[1],t)+Math.cos(A)*1.55*s,g=gy(px,py);W.box(px,(g+h)/2-.1,-py,.36,h-g+.2,.36,A,[.95,.8,.75,BR]);col.circle(px,-py,.25)}}

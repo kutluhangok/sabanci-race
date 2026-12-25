@@ -49,7 +49,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
     const floorsFrom=gmin=>{let k=0;while(base+k*fh>gmin-.4&&k>-4)k--;return k};
 
     const ctx={m,onRoad:(x,y,d)=>m.roads.some(R=>R.k!==9&&R.p.some((p,i)=>i&&Math.abs(p[0]-x)<60&&segDist(x,y,R.p[i-1],p)<d)),b,P,cx,cy,W,G,V,wall:(a,c,f)=>wall(a,c,f),flat,hipRoof,cone,gh,mn,mx,base,top,R,signs,col,rings,convex,ground,area,dome,solar};
-    if(yeni.has(sira)){yeni.get(sira)({W,G,gh});POST(ctx);continue}
+    if(yeni.has(sira)){const t=yeni.get(sira)({W,G,gh});POST(t?{...ctx,top:t-1.2}:ctx);continue}
     if(LM[st]){LM[st](ctx);if(st==='uc')POST(ctx);continue}
     if(st==='academic'){
       const S=[1,.985,.94];
@@ -117,7 +117,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
     function solar(P,holes,h,on=true){if(!on)return;let bi=0,bl=0;for(let i=0;i<P.length;i++){const u=sub(P[(i+1)%P.length],P[i]),l=Math.hypot(...u);if(l>bl){bl=l;bi=i}}const u=sub(P[(bi+1)%P.length],P[bi]);u[0]/=bl;u[1]/=bl;const v=[-u[1],u[0]],xs=P.map(p=>p[0]*u[0]+p[1]*u[1]),ys=P.map(p=>p[0]*v[0]+p[1]*v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       const ok=(x,y)=>inP(x,y,P)&&!holes.some(q=>inP(x,y,q)),sx=5.2,sy=3.1,A=Math.atan2(u[1],u[0]);for(let a=x0+3;a<x1-3;a+=sx+.5)for(let c=y0+3;c<y1-3;c+=sy+1.1){if(Math.floor((a-x0)/28)%4===3||Math.floor((c-y0)/17)%3===2)continue;const X=(s,t)=>[(a+s)*u[0]+(c+t)*v[0],(a+s)*u[1]+(c+t)*v[1]];const Q=[X(0,0),X(sx,0),X(sx,sy),X(0,sy)],Z=[X(-1.6,-1.6),X(sx+1.6,-1.6),X(sx+1.6,sy+1.6),X(-1.6,sy+1.6)];if(!Z.every(q=>ok(...q)))continue;W.quad(V(Q[0][0],h+.12,Q[0][1]),V(Q[1][0],h+.12,Q[1][1]),V(Q[2][0],h+.5,Q[2][1]),V(Q[3][0],h+.5,Q[3][1]),[-v[0]*.12,.99,v[1]*.12],[[0,0],[1,0],[1,1],[0,1]],[.035,.05,.10,L.flat])}}
   }
-  const EX={w:new Geo,g:new Geo};extras({W:EX.w,G:EX.g,V,signs,col,ground,R,scene,m});cells.set('ex',EX);
+  const EX={w:new Geo,g:new Geo};extras({W:EX.w,G:EX.g,V,signs,col,ground,R,scene,m,gecit:yeni.gecit});cells.set('ex',EX);
   if(plan)for(const c of cells.values()){c.w.carve(plan.cuts);c.g.carve(plan.cuts)}
   let tris=0;
   for(const c of cells.values()){for(const k of['w','g']){if(!c[k].count)continue;const me=new THREE.Mesh(c[k].build(),mats[k]);me.castShadow=k==='w';me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me);tris+=c[k].i.length/3}}

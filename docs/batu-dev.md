@@ -615,4 +615,15 @@ Kare süresi, "Dengeli", 1600x900, beş noktanın ortalaması (eski / yeni): GTX
 
 **Kaynaklar yalnız Batu'nun bilgisayarında:** `bina.z` ve `parca.z`, depoda olmayan `map rnd/oyuna_aktar.py` ve `map rnd/parcalar.py` ile üretilir. `bina.z` binaları `campus.json` sırasıyla tanır; sıra kayarsa `npm test` söyler.
 
-**Sırada:** içi olmayan binalar (SL, FASS, Rektörlük, SUNUM), sonra FENS, FMAN, Üniversite Merkezi ve kütüphane, en son zemin, yollar ve GPS.
+### İkinci parça: SL, FASS, Rektörlük, SUNUM ve sütunlu çatılar (26 Aralık 2026)
+
+- **Binalar (`akademik`):** SL ve Rektörlük 2 kat, revaklı ön cephe; FASS 2 kat ve üstünde şerit kat; Rektörlük'ün basamaklı piramit çatısı yerine geniş saçaklı kule; SUNUM'da camın altında taş kaide, geniş saçak ve doğuda çizgili kolonlu laboratuvar bloğu.
+- **Üst geçitler kalktı (`gecit`):** Batu'nun bilgisi, fakülteler arasında geçit yok, yalnız çatı var. Oyundaki dört iki katlı geçidin yerine beş sütunlu çatı geldi; beşincisi FMAN ile Üniversite Merkezi arasında. Sütunların çarpışması var.
+- **Tabela yüksekliği:** `bina.z` içinde `t` (korkuluk üstü). SUNUM tabelası camın altındaki taş kuşakta.
+- **`Cam` malzemeli dik yüzler** oyunun cam örgüsüne gider, yansıma ve gece ışığı çalışır.
+- **Bilinen eksik:** çarpışma hâlâ binanın dış hattında. SL ve Rektörlük revaklarının altına görünen boşluğa rağmen girilmez.
+- `bina.z` 305 KB (187 KB idi), 154 bin üçgen.
+
+Kare süresi, `?harita=eski` / yeni, beş nokta: Intel UHD 630 36,4 / 37,8 ms (ikişer tur ortalaması). GTX 1050 Ti 12,1 / 11,8 ms, tek tur ve oynak.
+
+**Sırada:** FENS, FMAN, Üniversite Merkezi ve kütüphane (iç mekân kapıları yeni cepheye uymalı), en son zemin, yollar ve GPS.

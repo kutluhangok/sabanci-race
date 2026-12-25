@@ -74,7 +74,7 @@ Aynı kod telefonda da çalışır: yeni bir özelliğin dokunmatik karşılığ
 - **Ağaçlar, çim, pus:** yakında dolgun ve gerçekçi, uzakta sade. Çim biçilmiş görünür. "Uzak pus" menüden kapatılır.
 - **Akıllı çözünürlük:** ekran kartı zorlanınca sahne daha az pikselle çizilip keskinleştirilerek büyütülür.
 - **Kalabalık:** uzaktaki insanlar daha sade çizilir. Festivalde ve sohbet gruplarında herkes bulunduğu yere göre hareket değiştirir.
-- **Karakter ekranı:** ana menüde kadın ya da erkek, saç, giysi, renk ve aksesuar seçilir. Wi‑Fi'da arkadaşların da görür.
+- **Karakter ekranı:** ana menüde Kişi, Kıyafet ve Aksesuar sekmeleri. Oyuncuların ayrıntılı bir modeli var (`src/world/hero.js`), kalabalık ucuz modelle kalır. Wi‑Fi'da arkadaşların da görür.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
 

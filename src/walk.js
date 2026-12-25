@@ -1,16 +1,15 @@
 // Yaya: arabadan inince yürüme, koşma, zıplama, hareketler ve kamera
 import {clamp,lerp,U} from './core.js';
-import {A,FL,HELD} from './world/people.js';import {oku,giydir} from './karakter.js';
+import {A,FL,HELD} from './world/people.js';import {oku,giydir,HAZIR} from './karakter.js';
 /** akış modunda türe göre dönüşümlü hareketler */
 export const FLOW={studyo:[A.HIPHOP,A.DANCE,A.HIPHOP],hiphop:[A.HIPHOP,A.BOUNCE,A.HIPHOP,A.DANCE],party:[A.DANCE,A.SWAY,A.HANDS,A.SWAY],tiesto:[A.BOUNCE,A.HANDS,A.DANCE,A.HANDS],gunduz:[A.SWAY,A.DANCE,A.BOUNCE],caz:[A.SWAY,A.DANCE],muzikus:[A.SWAY],klasik:[A.SWAY],baile:[A.DANCE,A.HIPHOP,A.BOUNCE],house:[A.SWAY,A.BOUNCE,A.DANCE],any:[A.BOUNCE,A.SWAY,A.BOUNCE,A.HANDS]};
 const TAU=Math.PI*2,wrap=a=>a-TAU*Math.round(a/TAU),O={};
 export const EMOTES=[[A.WAVE,'El salla'],[A.SWAY,'Dans et'],[A.HANDS,'Zıpla'],[A.GROUND,'Otur']];
 /** oyuncu görünüşleri (sıra numarasına göre) */
-export const LOOKS=[{top:0x14306e,bot:0x23252a,flags:FL.HOOD|FL.SLEEVE|FL.PRINT},{top:0xb3121a,bot:0x2a3546,flags:FL.SLEEVE|FL.CAP},{top:0x1d6b3f,bot:0x4a4538,flags:FL.SLEEVE|FL.GLASS},{top:0xd98a00,bot:0x15161a,flags:FL.PRINT|FL.PACK}];
 const NO=FL.SKIRT|FL.BAG|FL.PUFF|FL.CUP|FL.STRIPE|FL.CHAIN|FL.LONG|FL.BUN;
-export const avatar=(crowd,i)=>crowd.avatar({...LOOKS[i%4],flags:LOOKS[i%4].flags|FL.SHORT,no:NO});
+export const avatar=(crowd,i)=>giyin(crowd.avatar({no:NO}),i);
 /** kişiye oyuncunun karakterini giydir; t karakter metni, yoksa sırasına göre hazır görünüm */
-export function giyin(p,i,t){const L=oku(t);p.ilk??={c:[...p.c],sc:p.sc,w:p.w,ph:p.ph};if(L)giydir(p,L);else{const o=LOOKS[i%4];Object.assign(p,p.ilk,{c:[o.top,o.bot,p.ilk.c[2],p.ilk.c[3]],f:o.flags|FL.SHORT,bd:0})}p.b0=p.f;return p}
+export function giyin(p,i,t){giydir(p,oku(t)||HAZIR[Math.max(0,i|0)%4]);p.b0=p.f;return p}
 export class Walker{
   constructor(w){this.w=w;this.p=avatar(w.crowd,0);this.on=false;this.first=false;this.x=this.z=this.y=0;this.yaw=0;this.pitch=.12;this.a=0;this.vx=this.vz=this.vy=0;this.dist=3.1;this.ph=0;this.em=0;this.look=9;this.item=null;this.base=this.p.f}
   get speed(){return Math.hypot(this.vx,this.vz)}

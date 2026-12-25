@@ -148,17 +148,27 @@ Kullanıcının kararı: telefon oyun içinde kullanılan bir telefon olacak, yi
 
 | Ne | Nerede |
 |---|---|
-| Seçenekler, kısa metne çevirme, kişiye giydirme | `src/karakter.js` |
+| Seçenekler, sekmeler, kısa metne çevirme, giydirme | `src/karakter.js` |
+| Oyuncunun ayrıntılı modeli | `src/world/hero.js` |
 | Menüdeki ekran, kamera, döndürme | `src/game/character.js`, `src/karakter.css` |
-| Kayıt | `store` `karakter`: her karakter `OPT` sırasındaki bir seçim. **Yeni seçenek hep sona eklenir**, yoksa eski kayıtlar kayar |
+| Kayıt | `store` `karakter`: her harf `OPT` sırasındaki bir seçim. **Yeni satır ve yeni seçenek hep sona eklenir**, yoksa eski kayıtlar kayar. Ekrandaki sıra `SEKME`'dedir. Sınır 40 seçim (`tools/mp.mjs` de keser), şu an 36 |
 | Wi‑Fi | `net.g`, `hi` iletisinde `g`; aktarıcı (`tools/mp.mjs`) süzüp dağıtır |
 
-- **Cinsiyet saçtan ayrıldı:** kişi `bd` taşır (.2 erkek, .4 kadın; üstüne şapka ve çanta rengi), gölgelendiriciye `aS.w` kesriyle gider. `bd` olmayan NPC'lerde eskisi gibi saç belirler.
-- Ayakkabı, sakal ve desen gölgelendiricide `ph` tohumundan türer. `tohum()` istenen birleşimi veren tohumu arar; 13, 17, 23, 29, 37, 41, 51 çarpanları `people.js` ile aynı kalmalı.
-- Karakter seçilmediyse eski hazır görünümler (`LOOKS`) kullanılır.
-- **Eski kusur düzeltildi:** `oyun.css` içindeki `.sws` kuralı garajın renk kutularını beyaza boyuyor, dar ekranda gizliyordu. Artık yalnız `#mg` altında.
+**İki ayrı insan modeli var.** Kalabalık `people.js`'teki ucuz, tek örgülü modeli kullanır. Oyuncular (`p.look` dolu olanlar) 30 metreye (telefonda 15) kadar `hero.js` ile çizilir, daha uzakta kalabalığın modeline döner; `giydir()` bu yüzden eski bayrakları da doldurur.
 
-Denenenler: menü, bütün seçim türleri, kaydet, vazgeç, gezintide yürüme, `?mobil`, aynı bilgisayarda iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
+- `hero.js` her görünüm için **yalnız seçilen parçaları** üretir. Aynı görünümdekiler (aynadaki kopya) örgüyü paylaşır, kullanılmayanlar silinir.
+- Duruşlar `people.js`'in gölgelendiricisinden gelir (`COMMON`, `BODY`), yeni duruş iki modele birden işler. Grup 24 "hep görünür, etek gibi davranır" demektir.
+- Yüz, sakal ve saç tek bir kafa fonksiyonundan (`bas`, `hat`) türer: saç bu yüzeyin şişirilmiş hâlidir, saç çizgisinin altında tenin içine girer. Sakal köşe başına yoğunluktur, kenarını gölgelendirici kıl kıl dağıtır.
+- Tişört baskıları `baski()` tuvalinde 8 göz; yenisi için göz ve `desen` seçeneği eklenir.
+- Etekler artık adımla birlikte açılır (kalabalıkta da). Kalabalığın omuzları da düzeltildi, üçgen sayısı aynı.
+
+**Denetim:** `?dev` ile menüde `G.kadro([[{ust:3},.3,'u'], ...], 6, 420, 600)` istenen seçimleri yan yana çizer (yer: `h` yüz, `u` üst, `b` boy, `a` ayak, `s` sırt). Yeni eşya eklerken önce buna bak.
+
+**Ölçüm (Intel UHD 630, menü sahnesi):** oyuncu başına 29-34 bin üçgen, kurulumu 54 ms (yalnız görünüm değişince). Kare süresi yeni modelle 36,7-39,1 ms, eskisiyle 36,2-40,8 ms: fark ölçüm oynaklığının içinde. İlk hâli 47-51 bin üçgen ve 79 ms'ydi; yüz ve saç dışındaki parçalar seyrekleştirildi (`SIK`).
+
+**Eski kusur düzeltildi:** `oyun.css` içindeki `.sws` kuralı garajın renk kutularını beyaza boyuyor, dar ekranda gizliyordu. Artık yalnız `#mg` altında.
+
+Denenenler: seçeneklerin büyük bölümü denetim tablosunda, yürüme, koşma, oturma, jetski duruşu, `?mobil`, aynı bilgisayarda iki oyunculu Wi‑Fi. Gerçek telefon denenmedi.
 
 ### Sırada
 

@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {U,VIEW,patch,rng,clamp} from '../core.js';
 import {PHONE} from '../device.js';
+import {Oyuncular} from './hero.js';
 /** ayrıntı kademeleri (m²): yakın, orta, uzak, görünme sınırı. En uzaktakiler en sade modelle çizilir; gölge DS'ye kadar */
-const D0=PHONE?16:196,D1=PHONE?200:441,DU=PHONE?500:1156,D2=PHONE?16900:78400,DS=900;
+const D0=PHONE?16:196,D1=PHONE?200:441,DU=PHONE?500:1156,D2=PHONE?16900:78400,DS=900,DH=PHONE?225:900; // DH: oyuncuların ayrıntılı modeli
 
 // kemikler: 0 kalça 1 gövde 2 baş 3/4 sol kol 5/6 sağ kol 7/8 sol bacak 9/10 sağ bacak
 // malzeme: 0 ten 1 üst 2 alt 3 saç 4 ayakkabı 5 koyu aksesuar 6 beyaz 7 kol (uzun kolluysa üst, değilse ten) 8 vurgu rengi
@@ -11,7 +12,7 @@ const D0=PHONE?16:196,D1=PHONE?200:441,DU=PHONE?500:1156,D2=PHONE?16900:78400,DS
 export const FL={SHORT:2,LONG:4,CAP:8,GLASS:16,HOOD:32,CUP:64,BAG:128,SKIRT:256,PHONES:512,PACK:1024,BUN:2048,PUFF:4096,SLEEVE:8192,PRINT:16384,STRIPE:32768,CHAIN:65536,CAN:1<<17,SAND:1<<18,PIZZA:1<<19,SIMIT:1<<20,BURGER:1<<21,PAD:1<<22,BAGP:1<<23};
 export const HELD=FL.CUP|FL.CAN|FL.SAND|FL.PIZZA|FL.SIMIT|FL.BURGER|FL.PAD|FL.BAGP;
 export const A={IDLE:0,DRINK:1,SIT:2,SITCUP:3,BOUNCE:4,HANDS:5,SWAY:6,DJ:7,PHONE:8,RUN:9,DANGLE:10,SERVE:11,CROSS:12,WALK:13,WAVE:14,JUMP:15,PLAY:16,DANCE:17,HIPHOP:18,STANCE:19,THROW:20,PAINT:21,LIE:22,RIDE:23,GROUND:24};
-function personGeo(q){
+export function personGeo(q){
   const P=[],B=[],I=[],seg=q?7:14;
   const loft=(R,bone,mat,grp=0,o={})=>{ // R: [y,rx,rz,cx,cz]
     if(q===3){if(grp===4||grp===7||grp===9)return;if(R.length>4)R=[R[0],R[R.length*.4|0],R[R.length*.75|0],R[R.length-1]]} // en sade: az halka, küçük aksesuar yok
@@ -21,7 +22,7 @@ function personGeo(q){
   const box=(x,y,z,a,b,c,bone,mat,grp)=>loft([[y-b/2,a/2*1.42,c/2*1.42,x,z],[y+b/2,a/2*1.42,c/2*1.42,x,z]],bone,mat,grp,{seg:4,pw:1});
   const T=L=>q?L.filter((_,i)=>i%(q+1)===0||i===L.length-1):L;
   // gövde: bol kesim üst
-  loft(T([[.86,.128,.176],[.90,.142,.190],[1.0,.140,.186],[1.12,.136,.184],[1.24,.142,.194],[1.33,.142,.205],[1.40,.128,.198],[1.45,.100,.150],[1.485,.066,.082],[1.50,.056,.064]]),1,1);
+  loft(T([[.86,.128,.176],[.90,.142,.190],[1.0,.140,.186],[1.12,.136,.184],[1.24,.140,.188],[1.33,.140,.194],[1.40,.124,.176],[1.45,.096,.136],[1.485,.066,.082],[1.50,.056,.064]]),1,1);
   loft([[1.44,.052,.054,.004],[1.50,.050,.050,.010],[1.57,.050,.050,.016]],2,0,0,{seg:q?5:10});
   // baş
   loft(T([[1.525,.030,.030,.040],[1.540,.055,.044,.030],[1.565,.076,.058,.020],[1.60,.088,.068,.012],[1.645,.096,.075,.004],[1.69,.098,.078,0],[1.73,.090,.073,-.004],[1.765,.064,.054,-.006],[1.782,.030,.026,-.006]]),2,0);
@@ -39,7 +40,7 @@ function personGeo(q){
   if(!q)for(const s of[1,-1])loft([[1.605,.024,.016,-.002,s*.086],[1.645,.038,.022,-.002,s*.090],[1.685,.024,.016,-.002,s*.086]],2,5,9,{seg:8});loft([[1.690,.017,.100,-.004],[1.755,.018,.098,-.004],[1.800,.018,.078,-.004],[1.818,.017,.046,-.004]],2,5,9,{seg:8});
   // kollar
   for(const s of[-1,1]){const b=s<0?3:5;
-    loft(T([[1.13,.044,.044,0,s*.232],[1.20,.053,.052,0,s*.228],[1.30,.058,.056,0,s*.218],[1.38,.062,.060,0,s*.203],[1.425,.050,.050,0,s*.186],[1.445,.026,.030,0,s*.168]]),b,1,0,{seg:q?5:10});
+    loft(T([[1.13,.044,.044,0,s*.232],[1.20,.053,.052,0,s*.228],[1.30,.056,.053,0,s*.216],[1.38,.058,.052,0,s*.193],[1.43,.048,.044,0,s*.170],[1.465,.022,.024,0,s*.140]]),b,1,0,{seg:q?5:10});
     loft([[.905,.034,.034,.004,s*.240],[.95,.041,.041,.004,s*.239],[1.06,.044,.045,.002,s*.236],[1.15,.047,.047,0,s*.232],[1.175,.030,.030,0,s*.232]],b+1,7,0,{seg:q?5:10});
     loft([[.805,.014,.010,.018,s*.238],[.83,.030,.017,.014,s*.239],[.87,.036,.020,.010,s*.240],[.91,.028,.025,.006,s*.240]],b+1,0,0,{seg:q?4:8})}
   // bardak (sağ el), çapraz çanta, sırt çantası
@@ -65,12 +66,12 @@ function personGeo(q){
     loft([[.0,.142,.052,.046,z*1.14],[.030,.148,.055,.046,z*1.14],[.062,.130,.053,.036,z*1.14],[.095,.086,.050,.006,z*1.13],[.125,.058,.046,-.010,z*1.12]],b+1,4,0,{seg:q?6:12,pw:.8})}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aB',new THREE.Float32BufferAttribute(B,3));g.setIndex(I);g.computeVertexNormals();return g;
 }
-const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat; varying vec3 vP; varying vec4 vS; flat varying vec4 vCol; flat varying float vM;
+export const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat; varying vec3 vP; varying vec4 vS; flat varying vec4 vCol; flat varying float vM;
  /* kadın bedeni: dar omuz ve bel, belirgin kalça, ince kol */
  /* aS.w kesri: 0 saça göre, .2 erkek, .4 kadın; üstüne .03, .06, .09: şapka ve çanta siyah, beyaz, kırmızı */
 void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;p.z=s*(.212+(o-.232)*.80);}}
  vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
- bool has(float g){return g<.5||(int(aS.z)>>int(g+.5)&1)==1;}
+ bool has(float g){return g<.5||g>23.5||(int(aS.z)>>int(g+.5)&1)==1;}
  void jz(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.xy=rt(p.xy,a);p+=o;n.xy=rt(n.xy,a);}
  void jx(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.yz=rt(p.yz,a);p+=o;n.yz=rt(n.yz,a);}
  void jy(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.zx=rt(p.zx,a);p+=o;n.zx=rt(n.zx,a);}
@@ -125,12 +126,15 @@ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:
   if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5)jz(p,n,vec3(0.,.505,sd*.096),q.y); jz(p,n,vec3(0.,.915,sd*.092),q.x);
    if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
-  if(aB.z>7.5&&aB.z<8.5&&(an>1.5&&an<3.5||an>9.5&&an<10.5)){float k=clamp((.95-p.y)/.45,0.,1.);p.x+=k*.42;p.y=mix(p.y,.93+n.y*.05,k*.75);}
+  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */
+  if(et&&(an>1.5&&an<3.5||an>9.5&&an<10.5)){float k=clamp((.95-p.y)/.45,0.,1.);p.x+=k*.42;p.y=mix(p.y,.93+n.y*.05,k*.75);}
   jy(p,n,vec3(0.),RO.z);p.y+=RO.x;p.z+=RO.y; if(an>21.5&&an<22.5){p.xy=rt(p.xy,1.5708);n.xy=rt(n.xy,1.5708);p.x+=.86;p.y+=.13;}
  }`;
-const unpack=`vec3 up3(float f){vec3 c=floor(mod(vec3(f/65536.,f/256.,f),256.))/255.;return c*c*(c*.305306+.682171)+c*.012523;}`;
+/** eldeki yiyeceklerin renkleri (hero.js de kullanır) */
+export const YEMEK=`if(mt>8.5){float nz=texture2D(tNoise,vP.xz*19.+vP.y*23.).b;c=mt<9.5?mix(vec3(.42,.19,.055),vec3(.62,.36,.13),nz)*(1.+.5*step(.86,nz)):mt<10.5?mix(vec3(.55,.05,.02),vec3(.80,.48,.10),step(.42,nz)):mt<11.5?(abs(vP.y-.842)<.022?vec3(.72,.05,.05):abs(vP.y-.842)<.052?vec3(.02,.08,.38):vec3(.62,.64,.68)):mt<12.5?vec3(.78,.76,.70)*(.8+.3*nz):mt<13.5?vec3(.03,.032,.04):vec3(.12,.34,.07);gRo=mt>10.5&&mt<11.5?.25:.6;}`;
+export const unpack=`vec3 up3(float f){vec3 c=floor(mod(vec3(f/65536.,f/256.,f),256.))/255.;return c*c*(c*.305306+.682171)+c*.012523;}`;
 // takılmayan parça (şapka, çanta...) için duruş hiç hesaplanmaz
-const BODY=`vec3 pP=position,pN=PN; if(has(aB.z)){fem(pP); pose(pP,pN);}else pP=vec3(0.,-9.,0.);`;
+export const BODY=`vec3 pP=position,pN=PN; if(has(aB.z)){fem(pP); pose(pP,pN);}else pP=vec3(0.,-9.,0.);`;
 function material(){
   return patch(new THREE.MeshStandardMaterial({roughness:.85}),{key:'person',
     v:[['#include <common>','#include <common>\n'+COMMON],
@@ -140,7 +144,7 @@ function material(){
       vec3 top=up3(vCol.x),bot=up3(vCol.y),hair=up3(vCol.z),skin=up3(vCol.w),c; gRo=.86;
       float w=texture2D(tNoise,vP.xy*3.1+vP.z*2.3+sd).r,w2=texture2D(tNoise,vP.zy*vec2(6.,2.2)+sd*3.).g;
       bool sl=(fl>>13&1)==1; if(mt>6.5&&mt<7.5) mt=sl?1.:0.;
-      if(mt>8.5){float nz=texture2D(tNoise,vP.xz*19.+vP.y*23.).b;c=mt<9.5?mix(vec3(.42,.19,.055),vec3(.62,.36,.13),nz)*(1.+.5*step(.86,nz)):mt<10.5?mix(vec3(.55,.05,.02),vec3(.80,.48,.10),step(.42,nz)):mt<11.5?(abs(vP.y-.842)<.022?vec3(.72,.05,.05):abs(vP.y-.842)<.052?vec3(.02,.08,.38):vec3(.62,.64,.68)):mt<12.5?vec3(.78,.76,.70)*(.8+.3*nz):mt<13.5?vec3(.03,.032,.04):vec3(.12,.34,.07);gRo=mt>10.5&&mt<11.5?.25:.6;}
+      ${YEMEK}
       else if(mt<.5){c=skin;gRo=.55; if(bone>1.5&&bone<2.5&&vP.x>.03){ vec2 f=vec2(abs(vP.z),vP.y); float cn=fract(vS.w+.001),eye=1.-smoothstep(.0075,.0105,length((f-vec2(.032,1.660))*vec2(.72,1.3))); float iris=1.-smoothstep(.0045,.0062,length(f-vec2(.032,1.660)));
          float brow=(1.-smoothstep(.0028,.0050,abs(f.y-1.683+(f.x-.03)*.14)))*step(.014,f.x)*step(f.x,.052); float mo=(1.-smoothstep(.003,.0062,abs(f.y-1.587-f.x*.12)))*step(f.x,.024);
          c=mix(c,vec3(.72),eye);c=mix(c,vec3(.03,.018,.01),iris);c=mix(c,hair*.6,brow*.85);c=mix(c,skin*vec3(.62,.32,.30),mo*.9);c*=1.-.18*smoothstep(.02,.0,f.x)*smoothstep(1.612,1.604,f.y)*step(1.592,f.y);
@@ -159,7 +163,7 @@ function material(){
      ['#include <roughnessmap_fragment>','float roughnessFactor=gRo;'],
      ['#include <emissivemap_fragment>','if(vS.w>1.5) totalEmissiveRadiance+=diffuseColor.rgb*mix(.10,.62,uLit); else if(vS.w>.5){float bb=floor(uBeat/4.); vec3 lc=clamp(abs(fract(bb*.13+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*mix(lc,vec3(1.),.25)*(.4+1.4*exp(-fract(uBeat)*3.))*mix(.05,.55,uLit);}']]});
 }
-const depth=()=>{const m=new THREE.MeshDepthMaterial();m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+COMMON).replace('#include <begin_vertex>',BODY.replace('PN','vec3(0.,1.,0.)')+'\nvec3 transformed=pP; vP=position; vS=aS; vCol=aC; vM=0.;')};m.customProgramCacheKey=()=>'personD';return m};
+export const depth=()=>{const m=new THREE.MeshDepthMaterial();m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+COMMON).replace('#include <begin_vertex>',BODY.replace('PN','vec3(0.,1.,0.)')+'\nvec3 transformed=pP; vP=position; vS=aS; vCol=aC; vM=0.;')};m.customProgramCacheKey=()=>'personD';return m};
 const hex=h=>((h>>16)*65536+((h>>8&255)*256)+(h&255));
 const SKIN=[0xf0c8a4,0xe5b48d,0xd9a47c,0xf3d2b4,0xc98f66,0xe9bd98,0xb67a52],HAIR=[0x1a120d,0x2b1b12,0x3d2717,0x0f0d0c,0x5a3a20,0x8a5f33,0xb08a52,0x241913];
 const TOPS=[0x111214,0xe9e7e1,0x2c2f36,0x8c8f94,0x3a4a34,0x6b1d22,0x1c2f55,0xb9a98c,0x7a5c43,0xd8c9ad,0x47515e,0xa7b6c4,0x5b3b63,0xc7682b],BOTS=[0x15161a,0x2a3546,0x3d5170,0x6c86a6,0x4a4538,0x8f8468,0x23252a,0xc9c2b3,0x34392d];
@@ -182,7 +186,7 @@ export class Crowd{
   /** yürüyen oyuncuyu insanların içinden geçirme */
   push(w){const gx=Math.floor(w.x/20),gz=Math.floor(w.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[]){const dx=w.x-p.x,dz=w.z-p.z,d=dx*dx+dz*dz;if(d>.2||d<1e-6||p.hide||Math.abs(p.y-w.y)>1.2)continue;const l=Math.sqrt(d),k=(.447-l)*.5;w.x+=dx/l*k;w.z+=dz/l*k}}
   near=0; // giriş ekranında kameranın dibindekiler çizilmez
-  build(){const N=this.L.length+12,mat=material(),dm=depth();const mk=(q,cap,golge)=>{const g=personGeo(q),s=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4),c=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('aS',s);g.setAttribute('aC',c);const me=new THREE.InstancedMesh(g,mat,cap);me.frustumCulled=false;me.castShadow=!!golge;me.receiveShadow=!golge;if(golge){me.n=0;me.onBeforeShadow=()=>{me.count=me.n};me.onAfterShadow=()=>{me.count=0}}me.customDepthMaterial=dm;me.userData.dyn=1;me.count=0;this.s.add(me);return{me,s,c,cap}};
+  build(){this.H=new Oyuncular(this.s);const N=this.L.length+12,mat=material(),dm=depth();const mk=(q,cap,golge)=>{const g=personGeo(q),s=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4),c=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('aS',s);g.setAttribute('aC',c);const me=new THREE.InstancedMesh(g,mat,cap);me.frustumCulled=false;me.castShadow=!!golge;me.receiveShadow=!golge;if(golge){me.n=0;me.onBeforeShadow=()=>{me.count=me.n};me.onAfterShadow=()=>{me.count=0}}me.customDepthMaterial=dm;me.userData.dyn=1;me.count=0;this.s.add(me);return{me,s,c,cap}};
     this.B=[mk(0,Math.min(N,44)),mk(1,N),mk(2,N),mk(3,N)];
     this.Sh=[mk(2,Math.min(N,44),1),mk(3,N,1)]; // yalnız gölge haritasına çizilen sade modeller: yakın, uzak
     
@@ -200,8 +204,8 @@ export class Crowd{
   put(b,i,p){const e=b.me.instanceMatrix.array,o=i*16,away=p.x!==p.hx||p.z!==p.hz,a=away?p.ca:p.a,c=Math.cos(a)*p.sc*p.w,s=Math.sin(a)*p.sc*p.w;
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
     const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=(p.lit||(p.room||p.ind?2:0))+(p.bd||0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
-  fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
-    SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true});
+  fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
+    this.H.bitir();SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true});
     BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;b.me.instanceMatrix.needsUpdate=b.s.needsUpdate=b.c.needsUpdate=true})}
 }
 const PO={};

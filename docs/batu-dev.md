@@ -1,6 +1,6 @@
 # batu-dev: ne yapıldı, neden, sırada ne var
 
-Bu dosya `batu-dev` dalındaki işin özetidir. Koda sonradan bakan kişi ya da yapay zekâ yardımcısı bağlamı buradan alsın diye tutulur. Dal `7a0795d` commit'inden ayrıldı, `main`'e henüz PR açılmadı.
+Bu dosya `batu-dev` dalındaki işin özetidir. Koda sonradan bakan kişi ya da yapay zekâ yardımcısı bağlamı buradan alsın diye tutulur. Dal `7a0795d` commit'inden ayrıldı. `d98094d`'ye kadarı `7e8c29c` ile `main`'e birleştirildi; oyuncuların ayrıntılı modeli ayrı bir PR'dır.
 
 ## 1. Aşama: açılış ve indirme (25 Aralık 2026)
 
@@ -55,6 +55,8 @@ Derleme, `test-sim.mjs` fizik testi ve 6 rota geçti. Rota sonuçları değişik
 
 Birleşince derleme, fizik testi ve 6 rota geçti, sonuçlar öncekiyle aynı. Kare süresi değişmedi (`yaris`, "Dengeli": 95 ms, ölçüm sapması 11 ms). Tarayıcıda dokuz mini oyun panelinin açılıp ilk saniyesinin çalıştığı görüldü, baştan sona oynanmadı. Penaltı, mezuniyet töreni ve arkadaşa karşı oyunlar denenmedi: yerinden ya da gereken veriyle başlatılmaları gerekiyor.
 
+**İkinci birleştirme:** `main`'deki `7e8c29c` (README oyuncuya göre sadeleşti, kod rehberi `docs/gelistirme.md`'ye taşındı) bu dala alındı. Yalnız README çakıştı, `main`'deki hâli tutuldu; karakter yenilikleri `docs/gelistirme.md`'ye yazıldı.
+
 ## 2. Aşama: ağaçlar, çim ve pus (25 Aralık 2026)
 
 Yakında gerçekçi, uzakta sade. `?dev&perf`, Intel UHD 630, ms/kare:
@@ -84,6 +86,8 @@ Göldeki fark gürültü sınırında. Festivalin yükü ağaç değil, kalabal�
 - Denenenler: gündüz, gün batımı, gece, pus düğmesi, ağaç devirme, `?mobil`. Gerçek telefon denenmedi.
 
 ## Ölçümlerden çıkanlar
+
+**Ekran kartı:** iki kartlı dizüstünde Chrome oyunu tümleşik kartla açabilir. Windows Ayarlar → Ekran → Grafik'te Chrome'a "Yüksek performans" verilip Chrome yeniden başlatılınca GTX 1050 Ti'ye geçtiği doğrulandı (kullanım %80, 2,8 GB). Bu dosyadaki bütün süreler Intel UHD 630'dandır, yeni kartta FPS ölçülmedi.
 
 Bir yarış karesi, "Dengeli", Intel UHD 630, normal hâli yaklaşık 50 ms. Tek tek kapatınca:
 

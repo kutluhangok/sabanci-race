@@ -93,12 +93,12 @@ const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTime,uBeat
   else if(an<13.5){float w=uTime*7.4+ph*6.,a=sin(w);RO.x=.016*abs(cos(w))-.012;RO.y=.012*a;T=vec3(-.045,.11*a,.02*a);H=vec2(.03,.12*s1);AL=vec3(.40*a,.08,.32+.12*a);AR=vec3(-.40*a,.08,.32-.12*a);LL=vec2(-.44*a+.10,-.26-.26*cos(w));LR=vec2(.44*a+.10,-.26+.26*cos(w));}
   else if(an<14.5){float a=sin(uTime*8.);T=vec3(.03,.05*a,.03);H=vec2(.05,.05*a);AR=vec3(2.35,.30+.12*a,.65+.40*a);AL=vec3(-.05,.14,.5);LR=vec2(.05,-.10);}
   else if(an>15.5&&an<16.5){AL=vec3(.62+.03*s3,-.10,1.18);AR=vec3(.62-.03*s3,-.10,1.18);H=vec2(.02+.04*s1,.05*s2);LR=vec2(.05,-.10);}
-  else if(an>16.5&&an<17.5){ // sahne koreografisi: herkes aynı sayıda
-   float c8=mod(uBeat,16.),k=smoothstep(7.6,8.,c8)-smoothstep(15.6,16.,c8),q=sin(uBeat*3.14159),r=sin(uBeat*1.5708),h2=.5-.5*cos(uBeat*6.28318);
+  else if(an>16.5&&an<17.5){ // sahne koreografisi: herkes aynı sayıda; mr: aynadaki kopya
+   float mr=ph>=1.?-1.:1.,c8=mod(uBeat,16.),k=smoothstep(7.6,8.,c8)-smoothstep(15.6,16.,c8),q=mr*sin(uBeat*3.14159),r=mr*sin(uBeat*1.5708),h2=.5-.5*cos(uBeat*6.28318);
    RO.x=-.05*h2;RO.y=.09*q;RO.z=mix(.25*r,-.55*r,k);T=vec3(.04-.10*h2,.22*r,.10*q);H=vec2(.10,.25*r);
    AL=mix(vec3(1.35+.9*max(0.,r),1.05-.4*max(0.,r),.35),vec3(2.5+.35*q,.35+.3*r,.35),k);AR=mix(vec3(1.35+.9*max(0.,-r),1.05-.4*max(0.,-r),.35),vec3(2.5-.35*q,.35-.3*r,.35),k);
    LL=vec2(.10+.42*max(0.,q),-.22-.75*max(0.,q));LR=vec2(.10+.42*max(0.,-q),-.22-.75*max(0.,-q));}
-  else if(an>17.5&&an<18.5){float q=sin(uBeat*3.14159),r=sin(uBeat*1.5708),h2=.5-.5*cos(uBeat*6.28318);RO.x=-.12-.05*h2;RO.y=.12*r;RO.z=.35*r;T=vec3(-.22-.08*h2,.35*r,.08*q);H=vec2(-.05+.18*h2,-.3*r);AL=vec3(.7+.8*r,.55,1.4-.5*q);AR=vec3(.7-.8*r,.55,1.4+.5*q);LL=vec2(.50+.2*q,-.85-.25*q);LR=vec2(.50-.2*q,-.85+.25*q);}
+  else if(an>17.5&&an<18.5){float mr=ph>=1.?-1.:1.,q=mr*sin(uBeat*3.14159),r=mr*sin(uBeat*1.5708),h2=.5-.5*cos(uBeat*6.28318);RO.x=-.12-.05*h2;RO.y=.12*r;RO.z=.35*r;T=vec3(-.22-.08*h2,.35*r,.08*q);H=vec2(-.05+.18*h2,-.3*r);AL=vec3(.7+.8*r,.55,1.4-.5*q);AR=vec3(.7-.8*r,.55,1.4+.5*q);LL=vec2(.50+.2*q,-.85-.25*q);LR=vec2(.50-.2*q,-.85+.25*q);}
   else if(an>18.5&&an<19.5){RO.x=-.30;T=vec3(-1.02,0.,0.);H=vec2(.80,.1*s2);AL=vec3(1.0,.2,1.0);AR=vec3(1.02,.02,.05);LL=vec2(.95,-1.45);LR=vec2(1.05,-1.30);}
   else if(an>19.5&&an<20.5){float w=fract(uTime*.22+ph),f=smoothstep(.55,.66,w)-smoothstep(.75,.95,w);T=vec3(-.04-.22*f,mix(-.45,.45,f),0.);AR=mix(vec3(1.5,1.1,1.9),vec3(1.7,.1,.25),f);AL=mix(vec3(1.35,.2,.3),vec3(-.2,.3,.9),f);LL=vec2(.28,-.20);LR=vec2(-.22,-.12);}
   else if(an>20.5&&an<21.5){AR=vec3(1.45+.30*s3,.15+.2*s2,.35+.2*s1);AL=vec3(-.05,.14,.9);T.x=-.05;}
@@ -122,7 +122,7 @@ const BODY=`vec3 pP=position,pN=PN; fem(pP); pose(pP,pN); if(!has(aB.z)||(aB.z<.
 function material(){
   return patch(new THREE.MeshStandardMaterial({roughness:.85}),{key:'person',
     v:[['#include <common>','#include <common>\n'+COMMON],
-       ['#include <beginnormal_vertex>',BODY.replace('PN','normal')+'\nvec3 objectNormal=pN; vP=position; vS=aS; vCol=aC; vM=aB.y+aB.x*16.;'],['#include <begin_vertex>','vec3 transformed=pP;']],
+       ['#include <beginnormal_vertex>',BODY.replace('PN','normal')+'\nvec3 objectNormal=pN; vP=position; vS=aS; vS.y=fract(aS.y); vCol=aC; vM=aB.y+aB.x*16.;'],['#include <begin_vertex>','vec3 transformed=pP;']],
     f:[['#include <common>','#include <common>\nvarying vec3 vP; varying vec4 vS; flat varying vec4 vCol; flat varying float vM; uniform sampler2D tNoise; uniform float uBeat,uLit; float gRo; '+unpack],
      ['#include <map_fragment>',`float bone=floor(vM/16.+.01),mt=vM-bone*16.; int fl=int(vS.z+.5); float sd=vS.y;
       vec3 top=up3(vCol.x),bot=up3(vCol.y),hair=up3(vCol.z),skin=up3(vCol.w),c; gRo=.86;
@@ -170,7 +170,7 @@ export class Crowd{
   /** yürüyen oyuncuyu insanların içinden geçirme */
   push(w){const gx=Math.floor(w.x/20),gz=Math.floor(w.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[]){const dx=w.x-p.x,dz=w.z-p.z,d=dx*dx+dz*dz;if(d>.2||d<1e-6||p.hide||Math.abs(p.y-w.y)>1.2)continue;const l=Math.sqrt(d),k=(.447-l)*.5;w.x+=dx/l*k;w.z+=dz/l*k}}
   near=0; // giriş ekranında kameranın dibindekiler çizilmez
-  build(){const N=this.L.length+8,mat=material(),dm=depth();this.B=[0,1,2].map(q=>{const cap=q?N:Math.min(N,44),g=personGeo(q),s=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4),c=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('aS',s);g.setAttribute('aC',c);const me=new THREE.InstancedMesh(g,mat,cap);me.frustumCulled=false;me.castShadow=q<2;me.receiveShadow=true;me.customDepthMaterial=dm;me.userData.dyn=1;me.count=0;this.s.add(me);return{me,s,c,cap}});
+  build(){const N=this.L.length+12,mat=material(),dm=depth();this.B=[0,1,2].map(q=>{const cap=q?N:Math.min(N,44),g=personGeo(q),s=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4),c=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('aS',s);g.setAttribute('aC',c);const me=new THREE.InstancedMesh(g,mat,cap);me.frustumCulled=false;me.castShadow=q<2;me.receiveShadow=true;me.customDepthMaterial=dm;me.userData.dyn=1;me.count=0;this.s.add(me);return{me,s,c,cap}});
     this.idx=new Map();for(const p of this.L){if(p.mv)continue;const k=Math.floor(p.hx/20)+','+Math.floor(p.hz/20);let l=this.idx.get(k);if(!l)this.idx.set(k,l=[]);l.push(p)}this.act=new Set();console.info('insan',N-8,'üçgen',this.B.map(b=>b.me.geometry.index.count/3).join('/'))}
   /** araca yer aç: kimseye çarpılmaz */
   dodge(cars,dt){const near=new Set(this.act);for(const c of cars){if(c.speed<.4&&!this.act.size)continue;const gx=Math.floor(c.x/20),gz=Math.floor(c.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[])near.add(p)}

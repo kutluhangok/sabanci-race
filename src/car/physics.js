@@ -20,7 +20,7 @@ export const SPECS={
 const WB=2.69,TR=1.60,HCG=.47,RW=.345;
 export class Car{
   constructor(spec,ground){this.sp=spec;this.g=ground;this.x=this.z=this.y=0;this.psi=0;this.speed=0;this.beta=0;this.vx=this.vy=this.r=0;this.vv=0;this.steer=0;this.thr=0;this.brk=0;this.hb=0;this.in={thr:0,brk:0,steer:0,hb:0};
-    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.hit=0;this.air=false;
+    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.kay=0;/* drift gösterisinde arka tutuş gevşer */this.hit=0;this.air=false;
     this.a=WB*(1-spec.front);this.b=WB*spec.front;this.Iz=spec.m*1.62;this.q=[{},{},{},{}];this.c={};this.t={s:0,d:0,i:-1};this.T=null;this.tcAct=0}
   track(){if(!this.T)return;const t=this.T.find(this.x,this.z,this.hint,this.t);this.hint=t?t.i:-1;if(!t)this.t.i=-1}
   place(x,z,psi){this.x=x;this.z=z;this.psi=psi;this.vx=this.vy=this.r=this.vv=this.sv=this.steer=0;this.lm=undefined;this.load=1;this.air=false;this.gear=1;const o=this.g.surface(x,z,-1,this.c);this.track();this.y=o.y;this.gp=this.gr=0;this.pitch=this.roll=this.pv=this.rv=0;for(let i=0;i<4;i++)this.wheelY(i)}
@@ -59,12 +59,12 @@ export class Car{
     // lastikler
     let Fx=0,Fy=0,Mz=0;const cs=Math.cos(this.steer),sn=Math.sin(this.steer);let act=0,gripS=0;const ez=this.easy;
     for(let i=0;i<4;i++){
-      const f=i<2,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:1.05+S.bal);const cap=mu*Fz[i];
+      const f=i<2,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:(1.05+S.bal)*(this.kay?.90:1));const cap=mu*Fz[i];
       let ux=this.vx-this.r*lz,uy=this.vy+this.r*lx;if(f){const t=ux*cs+uy*sn;uy=-ux*sn+uy*cs;ux=t}
       const al=Math.atan2(uy,Math.max(Math.abs(ux),2.2)),B=su===2?(ez?9.8:8.4):su===3?(ez?9.4:8.2):f?10.8:12.4,C=1.36;let fy=-cap*Math.sin(C*Math.atan(B*al)); // boylamsal/yanal birleşik
       const hb=!f&&this.hb;let fx=0;
       if(!f)fx+=(drive+eb)/2;const bf=(brake+(this.hb&&f&&sp<7?.7:0))*S.m*G*1.18*(f?.31:.19);if(bf>0)fx-=Math.sign(ux)*Math.min(bf,Math.abs(ux)*S.m*.25/dt*.5);
-      const lat=Math.min(.999,Math.abs(fy)/cap),room=Math.sqrt(1-lat*lat)*cap;let want=Math.abs(fx),lim=this.assist?Math.max(room*.97,cap*(fx*this.vx>0?.34:.62)):cap;if(want>lim){act+=(want-lim)/cap*(fx>0&&!f?1:0);fx=Math.sign(fx)*lim}
+      const lat=Math.min(.999,Math.abs(fy)/cap),room=Math.sqrt(1-lat*lat)*cap;let want=Math.abs(fx),lim=this.assist?Math.max(room*.97,cap*(fx*this.vx>0?this.kay&&sp>9?.60:.34:.62)):cap;if(want>lim){act+=(want-lim)/cap*(fx>0&&!f?1:0);fx=Math.sign(fx)*lim}
       if(hb){fx=-Math.sign(ux)*Math.min(cap*.62,Math.abs(ux)*S.m*.25/dt*.5);fy*=.52}
       else{const u=Math.min(.995,Math.abs(fx)/cap);fy*=Math.sqrt(1-u*u)}
       if(su===2)fx-=clamp(ux,-1,1)*Fz[i]*(ez?.026:.05);else if(su===3)fx-=clamp(ux,-1,1)*Fz[i]*.028;else fx-=clamp(ux,-1,1)*Fz[i]*.012;
@@ -73,7 +73,9 @@ export class Car{
     }
     this.tcAct+=(Math.min(1,act)-this.tcAct)*Math.min(1,dt*12);
     Fx-=S.drag*this.vx*Math.abs(this.vx)+S.m*G*this.gp;Fy-=S.m*G*this.gr*.85;
-    if(this.assist&&sp>8&&!this.hb&&Math.abs(beta)>.13){const rt=clamp(this.vx*Math.tan(this.steer)/WB,-S.mu*G/sp,S.mu*G/sp);Mz-=(this.r-rt)*S.m*1.5*smooth(.13,.32,Math.abs(beta))}
+    // drift gösterisi: direksiyon kayma açısını ister, gaz açıyı ve hızı ayakta tutar
+    if(this.kay&&sp>5&&this.vx>0&&!this.air){const k=smooth(5,10,sp)*(.35+.65*this.thr),bt=-I.steer*.66*k,rd=this.ay/Math.max(sp,6)+(beta-bt)*3.4;Mz-=(this.r-rd)*S.m*3.2*k;const g=S.m*G*S.mu*lerp(.80,.10,smooth(9,21,sp))*Math.abs(Math.sin(beta))*this.thr;Fx+=g*Math.cos(beta);Fy+=g*Math.sin(beta)}
+    else if(this.assist&&sp>8&&!this.hb&&Math.abs(beta)>.13){const rt=clamp(this.vx*Math.tan(this.steer)/WB,-S.mu*G/sp,S.mu*G/sp);Mz-=(this.r-rt)*S.m*1.5*smooth(.13,.32,Math.abs(beta))}
     if(this.air){Fx=Fy=0;Mz*=.05}
     const ax=Fx/S.m,ay=Fy/S.m;this.ax+=(ax-this.ax)*Math.min(1,dt*22);this.ay+=(ay-this.ay)*Math.min(1,dt*22);
     this.vx+=(ax+this.vy*this.r)*dt;this.vy+=(ay-this.vx*this.r)*dt;this.r+=Mz/this.Iz*dt;this.r*=1-dt*.25;

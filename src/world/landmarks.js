@@ -10,7 +10,7 @@ export const PLACES=[ // ad, x, y(kuzey), yarıçap, 1=gizli (haritada görünme
  ['AmfiBank (AB)',12,153,9,1],['Gizli göl',-24,546,13,1],['Bulldog',-138,311,12,1],['Do you want more?',248,-316,11,1],
  ['Ana kapı',-380,-222,32],['Opet',-300,-360,48],['Pizza Bulls',21,-306,24],['Araba yıkama',3,-361,15],['Hangar',5,-345,38],['Muzikus',7.6,-340,8],['Offtown After Party',-354,103,0],['Bilgi Merkezi',-112,-150,52],['Üniversite Merkezi',122,-12,48],['Göl',-205,255,72],['Sabancı Motorsports',-275,387,13],['Jetski iskelesi',-238,344,11],
  ['Halı saha',-328,358,42],['Spor Merkezi',-320,240,62],['Gösteri Merkezi',-286,137,50],['Sabancı Odeon',65,180,48],["McDonald's",12,-2944,34],['Akademi Gurme',1946,-1248,34],['Helikopter pisti',-66,220,26],['SUCool',-282,357,32],['Göbek',-190,87,36],['Çeşmeli meydan',241,27,40],['Yurtlar',300,110,95],
- ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',17,-299,9],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48]];
+ ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',17,-299,9],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48],['Dans stüdyosu',14.5,-354,9]];
 
 export class Signs{
   constructor(scene){this.s=scene}

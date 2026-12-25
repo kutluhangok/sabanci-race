@@ -49,6 +49,12 @@ Bu dosya `batu-dev` dalındaki işin özetidir. Koda sonradan bakan kişi ya da 
 
 Derleme, `test-sim.mjs` fizik testi ve 6 rota geçti. Rota sonuçları değişiklikten önceki çıktıyla birebir aynı. Tarayıcıda yarış, gün batımı, gece, serbest gezinti başlangıcı ve `?mobil` açıldı. Wi‑Fi oyunu denenmedi.
 
+## `main` ile birleştirme (25 Aralık 2026)
+
+`main`'in `df2aa02` commit'i (mini oyunlar, transkript, mezuniyet töreni) bu dala alındı. `main.js` ve `ui.js` çakıştı; hepsi aynı satıra yapılmış bağımsız eklemelerdi, iki taraf da korundu.
+
+Birleşince derleme, fizik testi ve 6 rota geçti, sonuçlar öncekiyle aynı. Kare süresi değişmedi (`yaris`, "Dengeli": 95 ms, ölçüm sapması 11 ms). Tarayıcıda dokuz mini oyun panelinin açılıp ilk saniyesinin çalıştığı görüldü, baştan sona oynanmadı. Penaltı, mezuniyet töreni ve arkadaşa karşı oyunlar denenmedi: yerinden ya da gereken veriyle başlatılmaları gerekiyor.
+
 ## Ölçümlerden çıkanlar
 
 Bir yarış karesi, "Dengeli", Intel UHD 630, normal hâli yaklaşık 50 ms. Tek tek kapatınca:

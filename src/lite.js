@@ -1,7 +1,7 @@
-// Telefon çizim yükü: ekranda birkaç piksel kalan nesneleri gizler, görünmeyen tabelaların dokusunu boşaltır,
-// sabit gölgeleri uzak gölge haritasına bırakır, ekran kartına giden örgüleri bellekten siler. Masaüstünde hiç kurulmaz.
+// Çizim yükü: ekranda birkaç piksel kalan nesneleri gizler (far: kaliteye göre mesafe çarpanı), telefonda ve "Hızlı"da sabit
+// gölgeleri uzak gölge haritasına bırakır. Yalnız telefonda: görünmeyen tabelaların dokusu boşalır, örgüler bellekten silinir.
 import * as THREE from 'three';
-import {LAZY} from './core.js';
+import {LAZY,U} from './core.js';
 /** malzemeye göre en uzak görünme mesafesi (m) */
 const FAR={curb:95,mark:170,prop:230,glass:420,hedge:260,room:90,walk:320,pave:320,pitch:420};
 const V=new THREE.Vector3();
@@ -17,9 +17,12 @@ export class Lite{
     // uzun süredir görünmeyen tabela ve afişlerin dokusu ekran kartından silinir; yaklaşınca yeniden çizilir
     let n=0;for(const t of LAZY)if(t.userData.up){n+=t.userData.px;if(t.userData.seen!==undefined&&now-t.userData.seen>40&&n>12e6){t.userData.up=0;t.dispose()}}}
   /** uzak gölge haritası çizilmeden önce: her şey görünür ve gölge verir */
-  before(cam){cam.layers.enable(1);for(const o of this.cast||[])o.castShadow=true}
+  before(cam){cam.layers.enable(1);this.geri()}
+  geri(){for(const o of this.cast||[])o.castShadow=true;this.cast=[]}
+  /** kalite: sabit gölgeler yalnız uzak haritadan mı gelsin */
+  sabit(v){this.geri();this.sb=v;U.uSabit.value=v;this.after()}
   /** sonra: sabit cisimler yakın gölgeye girmez, yalnız araçlar ve insanlar girer */
-  after(){this.cast=[];this.s.traverse(o=>{if(!o.isMesh||!o.castShadow)return;if(!o.userData.tree)for(let q=o;q;q=q.parent)if(q.userData.dyn)return;this.cast.push(o);o.castShadow=false})}
+  after(){if(!this.sb)return;this.cast=[];this.s.traverse(o=>{if(!o.isMesh||!o.castShadow||o.userData.yik)return;if(!o.userData.tree)for(let q=o;q;q=q.parent)if(q.userData.dyn)return;this.cast.push(o);o.castShadow=false})}
   /** yükleme bitince: normal ve renkleri küçült, ekran kartına giden dizileri bırak */
   pack(){const seen=new Set();this.s.traverse(o=>{const g=o.geometry;if(!g||seen.has(g)||!(o.isMesh)||g.isInstancedBufferGeometry)return;seen.add(g);let dyn=false;for(let q=o;q;q=q.parent)if(q.userData.dyn)dyn=true;if(dyn||o.isInstancedMesh)return;if(!g.boundingSphere)g.computeBoundingSphere();
       const n=g.attributes.normal,c=g.attributes.color;if(n?.array instanceof Float32Array&&!n.isInterleavedBufferAttribute){const a=new Int8Array(n.count*4);for(let i=0;i<n.count;i++){a[i*4]=n.array[i*3]*127;a[i*4+1]=n.array[i*3+1]*127;a[i*4+2]=n.array[i*3+2]*127}g.setAttribute('normal',new THREE.BufferAttribute(a,4,true))}

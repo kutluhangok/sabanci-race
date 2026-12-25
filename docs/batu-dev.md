@@ -493,3 +493,29 @@ Yazılımsal çizimde kare süresi aynı kaldı (9 ölçümün ortancası 1396'y
 - **Açılış testi (`npm run test:acilis`, önce `npm run build`):** kurulu Chrome'u görünmeden açar, yeni paket yok. Geliştirme sürümü, masaüstü düzeni, derlenmiş sürüm, gezinti, bozuk ayar ve iki hata ekranı. GitHub'da her gönderimde çalışır. Rozet hatası bilerek geri konunca testin kaldığı görüldü.
 - **Kaldırılan:** ayarlara kayıt indirme ve yükleme eklenmişti, istenmediği için aynı gün çıkarıldı.
 - **Sınırı:** çizim komutları boşa çevrilir (kartsız sunucuda gerçek çizim dakikalar sürüyor), yani görüntü bozukluğunu yakalamaz. Masaüstü düzeni "Son hazırlık" aşamasına kadar denenir.
+
+## Üç kalite ayarı ve gereksiz üçgenler (25 Aralık 2026)
+
+Harita dosyalarına ve bina, zemin koduna dokunulmadı. Ayarlar tek tabloda: `state.js` içindeki `QUAL`.
+
+| | Hızlı | Dengeli | Yüksek |
+|---|---|---|---|
+| Park etmiş araç: tam / sade / en sade gövde (`ar`, m) | 36 / 60 / 260 | 40 / 85 / 420 | 60 / 150 / 520 |
+| İnsan ayrıntısı (`ki`) | 0,65 | 0,9 | 1,25 |
+| Küçük nesnelerin görünme mesafesi (`li`) | 1,1 | 2 | 3,5 |
+| Bina ve ağaç gölgesi (`sb`) | hazır haritadan | canlı, 60 m | canlı, 120 m |
+
+- **Her ayarda:** araç kabuğunun uç kapakları sadeleşti; uzak araca ve 60 m ötedeki insana yeni en sade model geldi. Park etmiş aracın gölgesini görünmeyen en sade gövde düşürüyor (güneş gölgesi iki kademeli olduğu için her gölge veren iki kez çizilir).
+- **"Hızlı":** sabit gölgeler telefondaki gibi hazır haritadan gelir (`uSabit`, `Lite.sabit`). İtilen araç ya da devrilen ağaç durunca `golgeYenile` haritayı bir kez yeniler (1050 Ti'de yaklaşık 40-60 ms), yoksa eski gölge yerde kalırdı.
+- **`Lite` artık masaüstünde de kurulur.** İlk aşamada Intel kartta kare süresini değiştirmediği için geri alınmıştı; bu kez üçgen ve gölge azaltmasıyla birlikte, daha uzun mesafelerle.
+
+**Ölçüm** (1050 Ti, aynı tarayıcı; çizim / bin üçgen):
+
+| Sahne | Hızlı | Dengeli | Yüksek |
+|---|---|---|---|
+| Yarış | 683 / 1084 → 465 / 652 | 696 / 1183 → 602 / 988 | 813 / 1703 → 760 / 1441 |
+| Orman | 553 / 757 → 353 / 503 | 557 / 802 → 426 / 678 | 664 / 1174 → 588 / 1080 |
+| Kampüs | 630 / 1136 → 371 / 477 | 742 / 1807 → 572 / 1105 | 752 / 1866 → 625 / 1203 |
+| Festival | 714 / 1960 → 474 / 1164 | 725 / 2021 → 611 / 1699 | 875 / 2389 → 811 / 2154 |
+
+Yansıma küpü 3 karede bir çizildiği için "Dengeli" sayıları kareye göre oynar. Kare süresi: "Hızlı" 7,3-9,8 ms'den 4,5-6,7 ms'ye (iki tur, ısınma sayılmadan), "Dengeli" 12,1-14,4'ten 9,4-10,9'a (tek tur), "Yüksek"te fark ölçüm oynaklığı içinde. Intel kartta ve gerçek telefonda ölçülmedi.

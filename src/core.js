@@ -20,7 +20,7 @@ function noiseTex(){
   const t=new THREE.DataTexture(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 export const U={
-  uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},tLamba:{value:null},uLamba:{value:new THREE.Vector4(0,0,1,1)},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},
+  uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},tLamba:{value:null},uLamba:{value:new THREE.Vector4(0,0,1,1)},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},uSabit:{value:PHONE?1:0},
   uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
   uLit:{value:0},uWet:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
 };
@@ -43,8 +43,10 @@ C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
   float getSunShadow(`)
  .replace(/(int cascadeOffset = shadowIndex \* SUN_LIGHT_CASCADES;\s*)float shadow = 1\.0;/,
   (_,a)=>a+'float shadow = viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0;');
-// Telefon: duvar, ağaç gibi sabit cisimlerin gölgesi hep uzak haritadan gelir; yakın gölgede yalnız araçlar ve insanlar var
-if(PHONE){const a=C.shadowmap_pars_fragment,i=a.indexOf('float getSunShadow('),j=a.indexOf('return shadow;',i);C.shadowmap_pars_fragment=(a.slice(0,j)+'return min(shadow,farShadow(vSunShadowWorldPosition.xyz));'+a.slice(j+14)).replace('viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0','false ? farShadow(vec3(0.)) : 1.0')}
+// Telefon ve "Hızlı": duvar, ağaç gibi sabit cisimlerin gölgesi hep uzak haritadan gelir; yakın gölgede yalnız araçlar ve insanlar var
+if(!PHONE){let a=C.shadowmap_pars_fragment.replace('uniform float uFarOn;','uniform float uFarOn,uSabit;').replace('= viewDepth>sunShadowCascade[cascadeOffset+1].z ?','= uSabit<.5&&viewDepth>sunShadowCascade[cascadeOffset+1].z ?');const j=a.indexOf('return shadow;',a.indexOf('float getSunShadow('));
+  C.shadowmap_pars_fragment=a.slice(0,j)+'return uSabit>.5?min(shadow,farShadow(vSunShadowWorldPosition.xyz)):shadow;'+a.slice(j+14);if(j<0||!a.includes('uSabit<.5'))console.error('sabit gölge yaması uygulanamadı')}
+else{const a=C.shadowmap_pars_fragment,i=a.indexOf('float getSunShadow('),j=a.indexOf('return shadow;',i);C.shadowmap_pars_fragment=(a.slice(0,j)+'return min(shadow,farShadow(vSunShadowWorldPosition.xyz));'+a.slice(j+14)).replace('viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0','false ? farShadow(vec3(0.)) : 1.0')}
 if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragment.includes('radius*.82'))console.error('gölge yaması uygulanamadı');
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG

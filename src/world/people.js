@@ -4,7 +4,7 @@ import {U,VIEW,patch,rng,clamp,yukle} from '../core.js';
 import {PHONE} from '../device.js';
 import {Oyuncular} from './hero.js';
 /** ayrıntı kademeleri (m²): yakın, orta, uzak, görünme sınırı. En uzaktakiler en sade modelle çizilir; gölge DS'ye kadar */
-const D0=PHONE?16:196,D1=PHONE?200:441,DU=PHONE?500:1156,D2=PHONE?16900:78400,DS=900,DH=PHONE?225:900; // DH: oyuncuların ayrıntılı modeli
+const Y0=PHONE?16:196,Y1=PHONE?200:441,YU=PHONE?500:1156,YE=PHONE?1600:3600,Y2=PHONE?16900:78400,DS=900,DH=PHONE?225:900; // DH: oyuncuların ayrıntılı modeli
 
 // kemikler: 0 kalça 1 gövde 2 baş 3/4 sol kol 5/6 sağ kol 7/8 sol bacak 9/10 sağ bacak
 // malzeme: 0 ten 1 üst 2 alt 3 saç 4 ayakkabı 5 koyu aksesuar 6 beyaz 7 kol (uzun kolluysa üst, değilse ten) 8 vurgu rengi
@@ -17,13 +17,14 @@ const OYUN=[.27,-.04,1.06,.41,.04,.45];
 export function personGeo(q){
   const P=[],B=[],I=[],seg=q?7:14;
   const loft=(R,bone,mat,grp=0,o={})=>{ // R: [y,rx,rz,cx,cz]
-    if(q===3){if(grp===4||grp===7||grp===9)return;if(R.length>4)R=[R[0],R[R.length*.4|0],R[R.length*.75|0],R[R.length-1]]} // en sade: az halka, küçük aksesuar yok
+    if(q>2){if(grp===4||grp===7||grp===9)return;if(R.length>4)R=q>3?[R[0],R[R.length*.55|0],R[R.length-1]]:[R[0],R[R.length*.4|0],R[R.length*.75|0],R[R.length-1]]} // en sade: az halka, küçük aksesuar yok
     const k=P.length/3,n=q>1?4:o.seg||seg,pw=o.pw||1;for(const r of R)for(let i=0;i<n;i++){const a=i/n*6.28318,c=Math.cos(a),s=Math.sin(a),e=v=>Math.sign(v)*Math.pow(Math.abs(v),pw);P.push((r[3]||0)+e(c)*r[1],r[0],(r[4]||0)+e(s)*r[2]);B.push(bone,mat,grp)}
     const up=R[R.length-1][0]>R[0][0];for(let j=0;j+1<R.length;j++)for(let i=0;i<n;i++){const a=k+j*n+i,b=k+j*n+(i+1)%n,c=a+n,d=b+n;up?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}
+    if(q>3)return; // 60 m ötede uç kapakları görünmez
     for(const[j,f]of[[0,!up],[R.length-1,up]]){const r=R[j],c=P.length/3;P.push(r[3]||0,r[0],r[4]||0);B.push(bone,mat,grp);for(let i=0;i<n;i++){const a=k+j*n+i,b=k+j*n+(i+1)%n;f?I.push(c,b,a):I.push(c,a,b)}}};
   const box=(x,y,z,a,b,c,bone,mat,grp)=>loft([[y-b/2,a/2*1.42,c/2*1.42,x,z],[y+b/2,a/2*1.42,c/2*1.42,x,z]],bone,mat,grp,{seg:4,pw:1});
   // eldekiler sağ elin kendi ekseninde kurulur: x başparmak yanı (ön kol yatayken yukarı), -y parmak ucu, -z avuç içi
-  const kut=(x0,x1,y0,y1,z0,z1,mat,grp,f=p=>p)=>{const c=[x0,x1],d=[y0,y1],e=[z0,z1];for(const[a,b,h]of[[0,1,2],[1,2,0],[2,0,1]])for(const u of[0,1]){const k=P.length/3;for(const[m,n]of[[0,0],[1,0],[1,1],[0,1]]){const v=[0,0,0];v[a]=m;v[b]=n;v[h]=u;P.push(...f([c[v[0]],d[v[1]],e[v[2]]]));B.push(6,mat,grp)}u?I.push(k,k+1,k+2,k,k+2,k+3):I.push(k,k+2,k+1,k,k+3,k+2)}};
+  const kut=(x0,x1,y0,y1,z0,z1,mat,grp,f=p=>p)=>{if(q>3)return;const c=[x0,x1],d=[y0,y1],e=[z0,z1];for(const[a,b,h]of[[0,1,2],[1,2,0],[2,0,1]])for(const u of[0,1]){const k=P.length/3;for(const[m,n]of[[0,0],[1,0],[1,1],[0,1]]){const v=[0,0,0];v[a]=m;v[b]=n;v[h]=u;P.push(...f([c[v[0]],d[v[1]],e[v[2]]]));B.push(6,mat,grp)}u?I.push(k,k+1,k+2,k,k+2,k+3):I.push(k,k+2,k+1,k,k+3,k+2)}};
   const dik=(R,mat,grp,o)=>{const k=P.length/3;loft(R.map(([h,a,z])=>[h,a,a,-.850,z]),6,mat,grp,o);for(let i=k*3;i<P.length;i+=3){const x=P[i];P[i]=P[i+1];P[i+1]=-x}};
   const T=L=>q?L.filter((_,i)=>i%(q+1)===0||i===L.length-1):L;
   // gövde: bol kesim üst
@@ -212,10 +213,11 @@ export class Crowd{
   avatar(o){const p=this.add(0,0,0,{h:0,an:A.IDLE,...o,fixed:true});this.L.pop();this.L.unshift(p);p.dyn=1;p.hide=true;return p}
   /** yürüyen oyuncuyu insanların içinden geçirme */
   push(w){const gx=Math.floor(w.x/20),gz=Math.floor(w.z/20);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of this.idx.get((gx+i)+','+(gz+j))||[]){const dx=w.x-p.x,dz=w.z-p.z,d=dx*dx+dz*dz;if(d>.2||d<1e-6||p.hide||Math.abs(p.y-w.y)>1.2)continue;const l=Math.sqrt(d),k=(.447-l)*.5;w.x+=dx/l*k;w.z+=dz/l*k}}
+  k=1; // ayrıntı mesafesi çarpanı (karesi), kaliteden gelir
   near=0; // giriş ekranında kameranın dibindekiler çizilmez
   build(){this.H=new Oyuncular(this.s);const N=this.L.length+12,mat=material(),dm=depth();const mk=(q,cap,golge)=>{const g=personGeo(q),s=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4),c=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('aS',s);g.setAttribute('aC',c);const me=new THREE.InstancedMesh(g,mat,cap);me.frustumCulled=false;me.castShadow=!!golge;me.receiveShadow=!golge;if(golge){me.n=0;me.onBeforeShadow=()=>{me.count=me.n};me.onAfterShadow=()=>{me.count=0}}me.customDepthMaterial=dm;me.userData.dyn=1;me.count=0;this.s.add(me);return{me,s,c,cap}};
-    this.B=[mk(0,Math.min(N,44)),mk(1,N),mk(2,N),mk(3,N)];
-    this.Sh=[mk(2,Math.min(N,44),1),mk(3,N,1)]; // yalnız gölge haritasına çizilen sade modeller: yakın, uzak
+    this.B=[mk(0,Math.min(N,44)),mk(1,N),mk(2,N),mk(3,N),mk(4,N)];
+    this.Sh=[mk(3,Math.min(N,44),1),mk(4,N,1)]; // yalnız gölge haritasına çizilen sade modeller: yakın, uzak
     
     this.idx=new Map();for(const p of this.L){if(p.mv)continue;const k=Math.floor(p.hx/20)+','+Math.floor(p.hz/20);let l=this.idx.get(k);if(!l)this.idx.set(k,l=[]);l.push(p)}this.act=new Set();console.info('insan',N-8,'üçgen',this.B.map(b=>b.me.geometry.index.count/3).join('/'))}
   /** araca yer aç: kimseye çarpılmaz */
@@ -231,7 +233,7 @@ export class Crowd{
   put(b,i,p){const e=b.me.instanceMatrix.array,o=i*16,away=p.x!==p.hx||p.z!==p.hz,a=away?p.ca:p.a,c=Math.cos(a)*p.sc*p.w,s=Math.sin(a)*p.sc*p.w;
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
     const S=b.s.array,C=b.c.array,k=i*4;S[k]=away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:p.an;S[k+1]=p.ph;S[k+2]=p.f;S[k+3]=(p.lit||(p.room||p.ind?2:0))+(p.bd||0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
-  fill(cx,cz){const n=[0,0,0,0],g=[0,0],BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:3;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
+  fill(cx,cz){const n=[0,0,0,0,0],g=[0,0],K=this.k,D0=Y0*K,D1=Y1*K,DU=YU*K,DE=YE*K,D2=Y2*Math.min(K,1),BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:d<DE?3:4;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;this.put(SS[k],g[k]++,p)}}
     this.H.bitir();SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c])yukle(a,g[q])});
     BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c])yukle(a,n[q])})}
 }

@@ -27,9 +27,10 @@ ayarYukle(store);export const skor=new Skor(store);
 export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,hasar:1,arac:0,cam:0,laps:3,route:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
 // bozuk ya da eski bir kayıt oyunu açılmaz hâle getirmesin
 if(!SPECS[opt.car])opt.car='sahmeran';if(!['day','sunset','night'].includes(opt.sky))opt.sky='day';if(!['race','time','free','net'].includes(opt.mode))opt.mode='race';if(![0,1,2].includes(opt.quality))opt.quality=1;
-export const QUAL=[{px:.85,mp:.7,grass:.3,sm:1024,far:40,q:.7,cube:0,ms:2},{px:1.1,mp:1.25,grass:.7,sm:1536,far:60,q:.8,cube:3,ms:2},{px:1.6,mp:2.1,grass:1,sm:2048,far:120,q:1.1,cube:1,ms:4}];
+// ar: park etmiş araç tam / sade / en sade gövde sınırları (m), ki: insan ayrıntısı, li: küçük nesnelerin görünme mesafesi, sb: sabit gölgeler yalnız hazır haritadan
+export const QUAL=[{ar:[36,60,260],ki:.65,li:1.1,sb:1,px:.85,mp:.7,grass:.3,sm:1024,far:40,q:.7,cube:0,ms:2},{ar:[40,85,420],ki:.9,li:2,sb:0,px:1.1,mp:1.25,grass:.7,sm:1536,far:60,q:.8,cube:3,ms:2},{ar:[60,150,520],ki:1.25,li:3.5,sb:0,px:1.6,mp:2.1,grass:1,sm:2048,far:120,q:1.1,cube:1,ms:4}];
 // telefon: gölge yalnız araç ve insanlar için, yansıma küpü yok, mx en çok kaç piksel çizileceği
-if(PHONE)QUAL.splice(0,3,{px:1.15,grass:.09,sm:512,far:24,q:.34,cube:0,ms:2,mx:5e5},{px:1.5,grass:.17,sm:1024,far:34,q:.42,cube:0,ms:2,mx:8e5},{px:2,grass:.30,sm:1024,far:46,q:.6,cube:0,ms:4,mx:13e5});
+if(PHONE)QUAL.splice(0,3,{ar:[22,60,240],ki:1,li:0.75,sb:1,px:1.15,grass:.09,sm:512,far:24,q:.34,cube:0,ms:2,mx:5e5},{ar:[22,60,240],ki:1,li:1,sb:1,px:1.5,grass:.17,sm:1024,far:34,q:.42,cube:0,ms:2,mx:8e5},{ar:[22,60,240],ki:1,li:1.25,sb:1,px:2,grass:.30,sm:1024,far:46,q:.6,cube:0,ms:4,mx:13e5});
 /** birden çok dosyanın değiştirdiği durum: import edilen değişkene atama yapılamadığı için tek nesnede durur */
 export const D={scale:1,tier:0,RW:1,RH:1,last:performance.now(),acc:0,time:0,shake:0,fovS:62,orbit:0,frameAvg:16,lowered:0,ghostRec:[],hafta:null,paused:false,music:null,T:undefined,line:undefined,rcol:new Colliders(),rkey:'',shadowsDirty:false,S_ex:null,MG:0,freeing:0,hidden:0,station:clamp(store.get('radio',0)|0,-1,STATIONS.length-1)};
 export const canvas=document.getElementById('c'),ui=new UI(opt,store);

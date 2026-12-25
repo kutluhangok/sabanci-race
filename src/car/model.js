@@ -80,7 +80,7 @@ Object.assign(BODIES,{
   duster:mkBody({L:4.341,W:1.804,H:1.63,wb:2.673,fo:.84,ty:'suv',sh:1.06,hc:1.105,hn:.82,cw:.94,wt:.20,rt:-1.52,te:1.12,gc:.29,wr:.358,sp:5,gw:.62,st:{g:[[[-.80,.80],[.80,.80],[.76,.64],[-.76,.64]],[[-.64,.52],[.64,.52],[.58,.36],[-.58,.36]]],l:[[.50,.79],[.82,.80],[.82,.66],[.54,.65]],d:[[[.52,.72],[.66,.72],[.80,.78]],[[.66,.72],[.80,.665]]],r:[[.60,1.07],[.84,1.07],[.85,.82],[.62,.82]],rd:[[[.64,.95],[.72,.95],[.82,1.03]],[[.72,.95],[.82,.86]]],low:.46}}),
 });
 
-function shell(D,nx,nv){
+function shell(D,nx,nv,R=7){
   const f={};for(const k of['W','B','S','T','G','belt'])f[k]=spline(D[k]);
   const sec=x=>{const W=f.W(x),B=f.B(x),S=f.S(x),T=Math.max(f.T(x),S+.004),G=f.G(x),bl=f.belt(x),house=smooth(.03,.17,T-S);
     // kesit denetim noktaları: [yarı genişlik, yükseklik]
@@ -98,7 +98,7 @@ function shell(D,nx,nv){
   for(const x of X)for(let j=0;j<rows;j++)P.push(...pt(x,j));
   const I=[];for(let i=0;i<nx;i++)for(let j=0;j<rows-1;j++){const a=i*rows+j;I.push(a,a+rows,a+1,a+1,a+rows,a+rows+1)}
   // ön ve arka kapaklar: kesiti merkeze doğru hafif bombeyle kapat
-  const cap=(i0,dir)=>{const R=7;let prev=[];for(let j=0;j<rows;j++)prev.push(i0*rows+j);const base=prev.map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),B=f.B(base[0][0]),T=base[nv][1],cy=(B+T)/2;
+  const cap=(i0,dir)=>{let prev=[];for(let j=0;j<rows;j++)prev.push(i0*rows+j);const base=prev.map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),B=f.B(base[0][0]),T=base[nv][1],cy=(B+T)/2;
     for(let r=1;r<=R;r++){const s=1-r/R,cur=[];for(let j=0;j<rows;j++){const b=base[j];cur.push(P.length/3);P.push(b[0]+dir*.055*Math.sqrt(1-s*s),cy+(b[1]-cy)*s,b[2]*s)}
       for(let j=0;j<rows-1;j++){const a=prev[j],b=prev[j+1],c=cur[j],d=cur[j+1];if(dir>0)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c)}{const a=prev[rows-1],b=prev[0],c=cur[rows-1],d=cur[0];if(dir>0)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c)}prev=cur}};
   cap(nx,1);cap(0,-1);
@@ -296,7 +296,7 @@ function suvTrim(P,D,f,k,kind){const W=x=>f.W(x)+.004,B=f.B(0);for(const s of[1,
     for(const a of[D.fa,D.ra]){const n=16,q=(i,r,o)=>{const t=Math.PI*(-.02+1.04*i/n),x=a+Math.cos(t)*r;return[x,D.wr+Math.sin(t)*r,s*(W(x)+o)]},uv=[[0,0],[1,0],[1,1],[0,1]];for(let i=0;i<n;i++){const t=Math.PI*(i+.5)/n,A=q(i,D.ar-.005,.040),B=q(i+1,D.ar-.005,.040),C=q(i+1,D.ar+.062,.040),E=q(i,D.ar+.062,.040),c=q(i+1,D.ar+.075,.004),e=q(i,D.ar+.075,.004),N=[0,0,s];if(s>0){P.quad(B,A,E,C,N,uv,k);P.quad(C,E,e,c,[Math.cos(t),Math.sin(t),.3*s],uv,k)}else{P.quad(A,B,C,E,N,uv,k);P.quad(E,C,c,e,[Math.cos(t),Math.sin(t),.3*s],uv,k)}}}}
   P.box(D.front-.02,f.B(D.front)+.05,0,.10,.10,1.15,0,k);P.box(D.rear+.02,f.B(D.rear)+.07,0,.10,.14,1.25,0,k);
   if(kind==='vitara'){const y=.93,x=D.rear-.13,n=20;for(let i=0;i<n;i++){const t=i/n*Math.PI*2;P.box(x,y+Math.cos(t)*.28,Math.sin(t)*.28-.08,.19,.115,.115,0,[.02,.02,.021,0])}P.box(x-.06,y,-.08,.06,.42,.42,0,[.5,.5,.52,.7]);P.box(x-.09,y,-.08,.03,.16,.16,0,[.1,.1,.1,.3])}}
-/** Park etmiş araçlar: yakında tam gövde, uzakta sade gövde */
+/** Park etmiş araçlar: yakında tam gövde, uzakta sade, daha uzakta en sade gövde (sınırlar: ar, kaliteye göre) */
 export function parkedCars(scene,list){
   const sets=[],c=new THREE.Color(),Mx=THREE.Matrix4;
   for(const kind of new Set(list.map(l=>l.kind))){const L=list.filter(l=>l.kind===kind);if(!L.length)continue;const B=body(kind==='party'?'hatch':kind,true),D=B.D,pm=paintMaterial(D,B.mask,0xffffff);pm.userData.u.uHead.value=0;pm.metalness=.35;if(kind==='party')pm.userData.u.uOpen.value=1;
@@ -308,15 +308,18 @@ export function parkedCars(scene,list){
       const q=(d,t,z)=>[-1.70-Math.cos(.30)*d-Math.sin(.30)*t,1.43+Math.sin(.30)*d-Math.cos(.30)*t,z],n1=[-Math.sin(.3),-Math.cos(.3),0],n2=[Math.sin(.3),Math.cos(.3),0],uv=[[0,0],[1,0],[1,1],[0,1]];P.quad(q(0,.05,-.62),q(0,.05,.62),q(.98,.05,.60),q(.98,.05,-.60),n1,uv,[.05,.05,.055,.1]);P.quad(q(0,0,.62),q(0,0,-.62),q(.50,0,-.61),q(.50,0,.61),n2,uv,[.012,.014,.016,.9]);P.quad(q(.50,0,.61),q(.50,0,-.61),q(1,0,-.60),q(1,0,.60),n2,uv,[.35,.36,.38,.6]);for(const s of[1,-1])P.quad(q(0,0,s*.62),q(1,0,s*.60),q(1,.06,s*.60),q(0,.06,s*.62),[0,0,s],uv,C);P.quad(q(1,0,.6),q(1,0,-.6),q(1,.06,-.6),q(1,.06,.6),[-.95,.3,0],uv,C);for(const s of[1,-1])P.box(-1.86,1.22,s*.60,.03,.5,.03,0,[.5,.5,.52,.8])}
     const Fg=new Geo;Fg.box(0,.24,0,D.front-D.rear-.4,.12,1.4,0,[.01,.01,.01,0]);for(const a of[D.fa,D.ra])for(const r of[0,.785])Fg.box(a,D.wr,0,D.wr*1.75,D.wr*1.75*(r?.72:1),D.track*2+.16,0,[.012,.012,.013,0]);
     const mk=(g,m,n,sh)=>{const i=new THREE.InstancedMesh(g,m,n);i.castShadow=sh;i.receiveShadow=true;i.frustumCulled=false;i.count=0;scene.add(i);return i},N=Math.min(L.length,220);PM??=partMat();
-    const lo=shell(D,18,10).g,has=(g,n)=>{const y=new THREE.BufferGeometry();y.index=g.index;for(const k in g.attributes)y.setAttribute(k,g.attributes[k]);y.boundingSphere=g.boundingSphere;const H=[0,1].map(()=>new THREE.InstancedBufferAttribute(new Float32Array(n*3),3));y.setAttribute('aHa',H[0]);y.setAttribute('aHb',H[1]);return[y,H]},[gb,Hb]=has(B.geo,N),[gf]=has(lo,L.length),whl=[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]].map(([a,s])=>new Mx().makeTranslation(a,D.wr,s*D.track).multiply(new Mx().makeRotationY(s<0?Math.PI:0)));
-    const S={L:L.map(l=>l.e={l,m:l.m,c:new THREE.Color(l.color),x:l.m.elements[12],z:l.m.elements[14],n:-1,k:-1}),N,Hb,b:mk(gb,pm,N,true),w:mk(B.wheel,PM,N*4,true),u:mk(P.build(),PM,N,false),f:mk(gf,pm,L.length,false),fu:mk(Fg.build(),PM,L.length,false),whl};S.b.customDepthMaterial=golge(pm.userData.u);S.L.forEach(e=>e.s=S);sets.push(S)}
+    const lo=shell(D,18,10,2).g,enaz=shell(D,12,5,1).g,has=(g,n)=>{const y=new THREE.BufferGeometry();y.index=g.index;for(const k in g.attributes)y.setAttribute(k,g.attributes[k]);y.boundingSphere=g.boundingSphere;const H=[0,1].map(()=>new THREE.InstancedBufferAttribute(new Float32Array(n*3),3));y.setAttribute('aHa',H[0]);y.setAttribute('aHb',H[1]);return[y,H]},[gb,Hb]=has(B.geo,N),[gf]=has(lo,L.length),[ge]=has(enaz,L.length),whl=[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]].map(([a,s])=>new Mx().makeTranslation(a,D.wr,s*D.track).multiply(new Mx().makeRotationY(s<0?Math.PI:0)));
+    const S={L:L.map(l=>l.e={l,m:l.m,c:new THREE.Color(l.color),x:l.m.elements[12],z:l.m.elements[14],n:-1,k:-1}),N,Hb,b:mk(gb,pm,N,false),w:mk(B.wheel,PM,N*4,false),u:mk(P.build(),PM,N,false),f:mk(gf,pm,L.length,false),e:mk(ge,pm,L.length,false),fu:mk(Fg.build(),PM,L.length,false),whl};
+    // yakındakilerin gölgesini en sade gövde düşürür; yalnız gölge haritasına çizilir
+    S.g=[mk(ge,pm,N,true),mk(S.fu.geometry,PM,N,true)];for(const m of S.g){m.n=0;m.visible=false;m.instanceMatrix=S.b.instanceMatrix;if(!PHONE)m.userData.yik=1;m.onBeforeShadow=()=>{m.count=m.n};m.onAfterShadow=()=>{m.count=0}}S.L.forEach(e=>e.s=S);sets.push(S)}
   let last=null,yw=-1;const T=new Mx(),has=(s,n,h)=>{for(let i=0;i<3;i++){s.Hb[0].array[n*3+i]=h?h[i]:0;s.Hb[1].array[n*3+i]=h?h[i+3]:0}};
-  const fill=(x,z,near,far)=>{for(const s of sets){let n=0,k=0;for(const l of s.L){l.n=l.k=-1;if(far<1e8&&!VIEW.see(l.x,l.z,26))continue;const d=(l.x-x)**2+(l.z-z)**2;if(d<near*near&&n<s.N){s.b.setMatrixAt(n,l.m);s.b.setColorAt(n,l.c);s.u.setMatrixAt(n,l.m);has(s,n,l.l.has);for(let i=0;i<4;i++)s.w.setMatrixAt(n*4+i,T.multiplyMatrices(l.m,s.whl[i]));l.n=n++}else if(d<far*far){s.f.setMatrixAt(k,l.m);s.f.setColorAt(k,l.c);s.fu.setMatrixAt(k,l.m);l.k=k++}}
-      s.b.count=s.u.count=n;s.w.count=n*4;s.f.count=s.fu.count=k;for(const a of s.Hb)yukle(a,n);for(const i of[s.b,s.u,s.w,s.f,s.fu]){yukle(i.instanceMatrix,i.count);if(i.instanceColor)yukle(i.instanceColor,i.count);i.visible=i.count>0}}};
+  const fill=(x,z,near,mid,far)=>{for(const s of sets){let n=0,k=0,u=0;for(const l of s.L){l.n=l.k=l.u=-1;if(far<1e8&&!VIEW.see(l.x,l.z,26))continue;const d=(l.x-x)**2+(l.z-z)**2;if(d<near*near&&n<s.N){s.b.setMatrixAt(n,l.m);s.b.setColorAt(n,l.c);s.u.setMatrixAt(n,l.m);has(s,n,l.l.has);for(let i=0;i<4;i++)s.w.setMatrixAt(n*4+i,T.multiplyMatrices(l.m,s.whl[i]));l.n=n++}else if(d<mid*mid){s.f.setMatrixAt(k,l.m);s.f.setColorAt(k,l.c);s.fu.setMatrixAt(k,l.m);l.k=k++}else if(d<far*far){s.e.setMatrixAt(u,l.m);s.e.setColorAt(u,l.c);l.u=u++}}
+      s.b.count=s.u.count=n;for(const m of s.g){m.n=n;m.visible=n>0}s.w.count=n*4;s.f.count=k;s.e.count=u;
+      for(const l of s.L)if(l.u>=0)s.fu.setMatrixAt(k+l.u,l.m);s.fu.count=k+u;for(const a of s.Hb)yukle(a,n);for(const i of[s.b,s.u,s.w,s.f,s.e,s.fu]){yukle(i.instanceMatrix,i.count);if(i.instanceColor)yukle(i.instanceColor,i.count);i.visible=i.count>0}}};
   const tek=(a,i,n=1)=>{a.addUpdateRange(i*a.itemSize,n*a.itemSize);a.needsUpdate=true};
   return{/** yerinden oynayan tek araç: bütün liste yerine yalnız onun örneği yenilenir (src/car/park.js) */
-    tazele(q){const l=q.e,s=l.s;l.x=q.x;l.z=q.z;if(l.n>=0){s.b.setMatrixAt(l.n,l.m);s.u.setMatrixAt(l.n,l.m);has(s,l.n,q.has);for(let i=0;i<4;i++)s.w.setMatrixAt(l.n*4+i,T.multiplyMatrices(l.m,s.whl[i]));tek(s.b.instanceMatrix,l.n);tek(s.u.instanceMatrix,l.n);tek(s.w.instanceMatrix,l.n*4,4);for(const a of s.Hb)tek(a,l.n)}else if(l.k>=0){s.f.setMatrixAt(l.k,l.m);s.fu.setMatrixAt(l.k,l.m);tek(s.f.instanceMatrix,l.k);tek(s.fu.instanceMatrix,l.k)}},
-    update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};fill(p.x,p.z,PHONE?22:46,PHONE?240:520)},
+    tazele(q){const l=q.e,s=l.s;l.x=q.x;l.z=q.z;if(l.n>=0){s.b.setMatrixAt(l.n,l.m);s.u.setMatrixAt(l.n,l.m);has(s,l.n,q.has);for(let i=0;i<4;i++)s.w.setMatrixAt(l.n*4+i,T.multiplyMatrices(l.m,s.whl[i]));tek(s.b.instanceMatrix,l.n);tek(s.u.instanceMatrix,l.n);tek(s.w.instanceMatrix,l.n*4,4);for(const a of s.Hb)tek(a,l.n)}else if(l.k>=0){s.f.setMatrixAt(l.k,l.m);s.fu.setMatrixAt(l.k,l.m);tek(s.f.instanceMatrix,l.k);tek(s.fu.instanceMatrix,l.k)}else if(l.u>=0)this.update(last,true)},ar:[46,110,520],
+    update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};fill(p.x,p.z,...this.ar)},
     /** uzak gölge haritası çizilirken bütün araçlar gölge verir */
-    bake(on){for(const s of sets)s.f.castShadow=s.fu.castShadow=on;if(on)fill(1e6,1e6,1,1e9);else{const l=last;last=null;if(l)this.update(l,true)}}}
+    bake(on){for(const s of sets)s.f.castShadow=s.fu.castShadow=on;if(on)fill(1e6,1e6,1,1e9,1e9);else{const l=last;last=null;if(l)this.update(l,true)}}}
 }

@@ -124,7 +124,7 @@ export class Forest{
       const a=mk(g.bark,bm),b=mk(g.leaf,lm);b.customDepthMaterial=dm;L.push({a,b,cap,g})}
     // gölgeyi yaprakların kendisi değil, az kartlı bir taç düşürür; yalnız gölge haritasına çizilir
     for(const q of L)q.b.castShadow=false;const sh=new THREE.InstancedMesh(makeTree(K,2,8).leaf,lm,L[0].cap+L[1].cap);sh.count=0;sh.n=0;sh.frustumCulled=false;sh.castShadow=true;sh.userData.tree=1;sh.customDepthMaterial=dm;sh.onBeforeShadow=()=>{sh.count=sh.n};sh.onAfterShadow=()=>{sh.count=0};this.scene.add(sh);
-    const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};F.b.customDepthMaterial=dm;
+    const mf=(ge,ma)=>{const me=new THREE.InstancedMesh(ge,ma,40);me.count=0;me.visible=false;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;me.userData.tree=1;this.scene.add(me);return me},F={a:mf(L[0].g.bark,bm),b:mf(L[0].g.leaf,lm),cap:40};if(!PHONE)F.a.userData.yik=F.b.userData.yik=1;F.b.customDepthMaterial=dm;
     this.kinds[k]={K,list,L,F,sh,map,lm,bm,dm};
   }
   /** Uzak ağaçlar için kart görüntüsünü oyun açılırken çizer: her tür dört yandan, 2x2 tek dokuda */
@@ -176,7 +176,7 @@ export class Forest{
       for(const me of[F.a,F.b]){me.count=n;me.visible=n>0;me.instanceMatrix.needsUpdate=true}}
     this.stump.count=st;this.stump.visible=st>0;this.stump.instanceMatrix.needsUpdate=true}
   /** Uzak gölge haritası için bütün ağaçların orta detaylı hali */
-  farCasters(){const g=new THREE.Group(),M=new THREE.Matrix4();for(const k in this.kinds){const o=this.kinds[k],me=new THREE.InstancedMesh(o.L[1].g.leaf,o.dm,o.list.length);o.list.forEach((it,i)=>me.setMatrixAt(i,this.mat(it,M)));me.frustumCulled=false;g.add(me)}return g}
+  farCasters(){const g=new THREE.Group(),M=new THREE.Matrix4();for(const k in this.kinds){const o=this.kinds[k],D=o.list.filter(it=>!it.f),me=new THREE.InstancedMesh(o.L[1].g.leaf,o.dm,Math.max(1,D.length));me.count=D.length;D.forEach((it,i)=>me.setMatrixAt(i,this.mat(it,M)));me.frustumCulled=false;g.add(me)}return g}
 }
 
 /** Çalılar, göbekteki kırmızı çit ve yol kenarı çitleri */

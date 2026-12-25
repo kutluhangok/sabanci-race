@@ -88,7 +88,7 @@ export function tex(url,{srgb=true,rep=true,aniso=8}={}){if(PHONE){if(SH.has(url
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t;
 }
 export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8,px}={}){if(PHONE)return lazyTex(w,h,draw,{srgb,rep,px});
-  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h); // işlemcide çizilir: 330 tabelayı ekran kartından geri okumak açılışta ~4 sn alıyordu
   const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=aniso;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }

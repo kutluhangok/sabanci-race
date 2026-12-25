@@ -12,7 +12,7 @@ function scenes({w,M}){
 export const card=ren=>{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))};
 /** açılış aşamaları (ms) ve indirilen dosyaların açılmış toplamı */
 export function boot(){
-  const m=performance.getEntriesByType('mark').filter(e=>e.name.startsWith('acilis:')),end=m.at(-1)?.startTime||0;
+  const a=performance.getEntriesByType('mark').filter(e=>e.name.startsWith('acilis:')),m=a.slice(0,a.findIndex(e=>e.name==='acilis:Hazır')+1),end=m.at(-1)?.startTime||0;
   const R=performance.getEntriesByType('resource').filter(e=>e.startTime<end&&!/\/(src|node_modules|@vite)\//.test(e.name));
   return{hazir:Math.round(end),asama:m.slice(0,-1).map((e,i)=>[e.name.slice(7),Math.round(m[i+1].startTime-e.startTime)]),indirme:+(R.reduce((a,e)=>a+e.encodedBodySize,0)/1e6).toFixed(1)};
 }

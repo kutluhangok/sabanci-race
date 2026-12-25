@@ -31,7 +31,8 @@
 Öneri, henüz başlanmadı:
 
 1. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
-2. Ortak sıralama için sunucu: `tools/skor.mjs` hazır, bir yerde çalıştırılması gerekiyor.
+2. İnternet odaları: kod hazır (`batu-dev.md`, "İnternet odaları"), sunucu henüz bir yerde çalışmıyor.
+3. Ortak sıralama için sunucu: `tools/skor.mjs` hazır, bir yerde çalıştırılması gerekiyor.
 
 Gerçek telefon henüz denenmedi.
 
@@ -47,6 +48,7 @@ Gerçek telefon henüz denenmedi.
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/canta.js`, `src/game/bag.js` | Eşyalar, fiyatlar, etkiler; çanta ve dükkân ekranı |
+| `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, internet odaları sunucusu |
 | `src/oyun/` | Mini oyunlar ve transkript |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
 | `src/post.js`, `src/dynres.js`, `src/perf.js` | Görüntü sonrası işlemler, akıllı çözünürlük, performans testi |

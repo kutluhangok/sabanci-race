@@ -300,3 +300,22 @@ Denenenler: `npm test` (ıslak yol, skor ve tuş testleri eklendi), derleme, tar
 ### Arazi sesi
 
 - Çim ve topraktaki hışırtı çok yüksekti. `src/audio.js` içinde en yüksek düzeyi 0,60'tan 0,17'ye indi ve hızla daha yavaş artıyor. Ölçüm: 40-80 km/s'te 13,6 dB, 120 km/s'te 11 dB daha kısık; motorun altında kalıyor.
+
+### İnternet odaları (altyapı, henüz yayında değil)
+
+Aynı Wi‑Fi'da olmayan arkadaşlar için. **Sunucu hiçbir yerde kurulu değil.** `VITE_ODA` verilmeden derlenen oyunda hiçbir şey değişmez, Wi‑Fi odası eskisi gibi çalışır.
+
+| Parça | Ne yapar |
+|---|---|
+| `tools/mp.mjs` `room()` | Tek odanın mantığı. Wi‑Fi ve internet aynı kodu kullanır |
+| `tools/oda.mjs` | Birçok oda: `/mp?yeni=1` kurar, `/mp?k=KOD` girer, `/` yalnızca oda ve kişi sayısını söyler |
+| `src/net.js` `UZAK` | `VITE_ODA` adresi. Doluysa menüde "Wi‑Fi" yerine "Birlikte" çıkar: oda kur, kodla gir, odadan çık |
+| `src/game/multi.js` `rejoin` | Kopunca oyunu durdurmadan geri döner |
+
+- **Bilgisayarda deneme:** `npm run oda`, ayrı terminalde `VITE_ODA=http://localhost:5400 npm run dev` (PowerShell: `$env:VITE_ODA='http://localhost:5400'; npm run dev`).
+- **Yayın için:** Node 22+ çalıştıran, HTTPS veren bir yer gerekir; https sayfası şifresiz bağlantı açamaz. Oyun `VITE_ODA=https://adres npm run build` ile derlenir. Sunucunun ortam değişkenleri: `PORT`, `ODA_KAYNAK` (izinli siteler, virgülle), `ODA_EN` (en çok oda, 100), `ODA_VEKIL=1` (yalnızca ters vekil arkasındaysa).
+- **Oda:** 4 kişi, 5 harfli kod. Boş oda 1 dakika sonra kapanır. Odalar bellektedir, sunucu yeniden başlarsa silinir.
+- **Kopma:** oyuncunun yeri ve kuruculuğu 20 saniye tutulur, gizli jetonla geri alınır. Kendisi çıkanın yeri hemen boşalır. Wi‑Fi odasında da geçerli.
+- **Koruma:** yalnızca izinli siteden bağlantı; adres başına dakikada 20 yeni oda ve 20 yanlış kod, aynı anda 60 bağlantı. Kampüs tek adresten çıkabileceği için sınırlar geniş.
+- **Eksik (yabancılara açmadan önce):** isim filtresi, odadan atma, hile denetimi.
+- **Denendi:** `npm test` (10 oda denetimi), tarayıcıda iki oyuncu: oda kurma, yanlış kod, gezintide ve yarışta kopup dönme, odadan çıkma, eski Wi‑Fi odası. **Denenmedi:** gerçek internet gecikmesi, gerçek telefon.

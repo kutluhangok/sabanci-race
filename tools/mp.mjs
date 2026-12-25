@@ -1,5 +1,5 @@
 // Aynı ağdaki oyuncular için küçük WebSocket aktarıcısı (RFC 6455) ve dist/ sunucusu. Ek paket gerektirmez.
-import {createHash,randomInt,timingSafeEqual} from 'node:crypto';
+import {createHash,randomBytes,randomInt,timingSafeEqual} from 'node:crypto';
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
 import {readdir,realpath,stat} from 'node:fs/promises';
@@ -18,13 +18,19 @@ function frame(text){const b=Buffer.from(text),n=b.length;const h=n<126?Buffer.f
 /** istek bu bilgisayardan mı geliyor (adres ve Host birlikte bakılır) */
 const local=q=>/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(q.socket.remoteAddress||'')&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(q.headers.host||'');
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[randomInt(21)]).join('');
+/** WebSocket el sıkışması */
+const elSikis=(s,key)=>{s.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${createHash('sha1').update(key+GUID).digest('base64')}\r\n\r\n`);s.setNoDelay(true);s.setTimeout(0)};
+/** nedeni söyleyip kapat: tarayıcı reddedilen bağlantının nedenini göremez, o yüzden önce bağlanılır */
+export const ret=(s,key,t)=>{s.on('error',()=>{});elSikis(s,key);s.write(frame(JSON.stringify({t})));s.end(Buffer.from([0x88,0]));s.resume()};
 /** Oda: oyuncu listesi ve kod. bind() ile birden çok http sunucusuna bağlanabilir. Başka cihazlar kodu bilmeden giremez. */
-export function room({log=()=>{}}={}){const code=newCode();let lanPort=0;
+export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){let lanPort=0;
   const P=new Map(); // yer (0..3) -> oyuncu
   const send=(p,o)=>{if(p.s.writable&&p.s.writableLength<1<<18)p.s.write(frame(typeof o==='string'?o:JSON.stringify(o)))},all=(o,but)=>{const t=JSON.stringify(o);for(const p of P.values())if(p!==but)send(p,t)};
-  const host=()=>{let h=null;for(const p of P.values())if(!h||p.n0<h.n0)h=p;return h};let seq=0;
+  const host=()=>{let h=null;for(const p of P.values())if(!h||!p.uz&&h.uz||!p.uz===!h.uz&&p.n0<h.n0)h=p;return h};let seq=0;
   const list=()=>{const h=host();all({t:'list',L:[...P.values()].map(p=>({i:p.i,n:p.n,c:p.c,pl:p.pl,m:p.m||'',g:p.g||'',h:p===h?1:0}))})};
-  const drop=p=>{if(P.get(p.i)!==p)return;P.delete(p.i);clearInterval(p.tm);log(`${p.n} ayrıldı (${P.size}/${MAX})`);p.s.destroy();list()};
+  const drop=p=>{if(P.get(p.i)!==p)return;P.delete(p.i);clearInterval(p.tm);log(`${p.n} ayrıldı (${P.size}/${MAX})`);p.s.destroy();list();degis()};
+  // bağlantı koptu: yeri bir süre tutulur, aynı jetonla dönen oyuncu yerini ve kuruculuğunu geri alır
+  const kop=(p,s)=>{if(p.s!==s||p.uz)return;if(!p.ok||!sakla)return drop(p);p.uz=Date.now();s.destroy();list()};
   function message(p,m){if(!m||typeof m!=='object')return;
     if(m.t==='s'&&Array.isArray(m.d)&&m.d.length<=40&&m.d.every(Number.isFinite)){all({t:'s',i:p.i,d:m.d},p);return}
     if(m.t==='p'){send(p,{t:'p',c:num(m.c,0,1e15),s:Date.now()});return}
@@ -40,16 +46,22 @@ export function room({log=()=>{}}={}){const code=newCode();let lanPort=0;
     const key=q.headers['sec-websocket-key'],no=(c,t)=>{s.end(`HTTP/1.1 ${c} ${t}\r\nConnection: close\r\n\r\n`)};let or='';try{or=new URL(q.headers.origin||'').host}catch{}
     if(!key||q.headers.upgrade?.toLowerCase()!=='websocket')return no(400,'Bad Request');if(or!==q.headers.host)return no(403,'Forbidden'); // başka sitelerden bağlanılamaz
     if(!local(q)){const ip=q.socket.remoteAddress,b=bad.get(ip)||{n:0,t:0};if(b.n>=8&&Date.now()-b.t<60000||!same(u.searchParams.get('k')||'',code)){bad.set(ip,{n:Date.now()-b.t<60000?b.n+1:1,t:Date.now()});return no(403,'Forbidden')}bad.delete(ip)}
-    s.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${createHash('sha1').update(key+GUID).digest('base64')}\r\n\r\n`);s.setNoDelay(true);s.setTimeout(0);
-    let i=0;while(i<MAX&&P.has(i))i++;if(i>=MAX){s.on('error',()=>{});s.write(frame('{"t":"full"}'));s.end(Buffer.from([0x88,0]));return}
-    const p={s,i,n:'Oyuncu',c:'',n0:seq++,buf:Buffer.alloc(0),seen:Date.now(),rate:0};P.set(i,p);send(p,{t:'you',i});list();
-    p.tm=setInterval(()=>{p.rate=0;if(Date.now()-p.seen>20000)drop(p);else if(s.writable)s.write(Buffer.from([0x89,0]))},1000);
-    s.on('data',d=>{p.seen=Date.now();p.buf=p.buf.length?Buffer.concat([p.buf,d]):d;for(;;){const b=p.buf;if(b.length<2)return;const op=b[0]&15,fin=b[0]&128;let n=b[1]&127,o=2;if(!(b[1]&128)||!fin||n===127)return drop(p);if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);o=4}if(n>LIMIT)return drop(p);if(b.length<o+4+n)return;
-        const k=b.subarray(o,o+4),x=Buffer.from(b.subarray(o+4,o+4+n));for(let j=0;j<n;j++)x[j]^=k[j&3];p.buf=b.subarray(o+4+n);if(op===8)return drop(p);if(op===9){s.write(Buffer.concat([Buffer.from([0x8a,n&127]),x.subarray(0,125)]));continue}if(op!==1)continue;if(++p.rate>RATE)continue;let m;try{m=JSON.parse(x.toString())}catch{continue}message(p,m)}});
-    s.on('error',()=>drop(p));s.on('close',()=>drop(p));s.on('end',()=>drop(p))});
+    gir(s,key,u.searchParams.get('j')||'')});
+  /** el sıkışıp oyuncuyu odaya al; jet eski oyuncununsa yeri geri verilir */
+  function gir(s,key,jet=''){let p=null;if(jet)for(const o of P.values())if(o.j===jet)p=o;
+    if(!p){let i=0;while(i<MAX&&P.has(i))i++;if(i>=MAX)return ret(s,key,'full');p={i,n:'Oyuncu',c:'',n0:seq++,j:randomBytes(12).toString('hex')};P.set(i,p);
+      p.tm=setInterval(()=>{p.rate=0;const z=Date.now();if(p.uz){if(z-p.uz>sakla)drop(p)}else if(z-p.seen>20000)kop(p,p.s);else if(p.s.writable)p.s.write(Buffer.from([0x89,0]))},1000)}
+    const eski=p.s;Object.assign(p,{s,uz:0,buf:Buffer.alloc(0),seen:Date.now(),rate:0});if(eski)eski.destroy();
+    s.on('error',()=>kop(p,s));s.on('close',()=>kop(p,s));s.on('end',()=>kop(p,s));elSikis(s,key);send(p,{t:'you',i:p.i,j:p.j,k:code});list();degis();
+    const bit=()=>{if(p.s===s)drop(p)};
+    s.on('data',d=>{if(p.s!==s)return;p.seen=Date.now();p.buf=p.buf.length?Buffer.concat([p.buf,d]):d;for(;;){const b=p.buf;if(b.length<2)return;const op=b[0]&15,fin=b[0]&128;let n=b[1]&127,o=2;if(!(b[1]&128)||!fin||n===127)return bit();if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);o=4}if(n>LIMIT)return bit();if(b.length<o+4+n)return;
+        const k=b.subarray(o,o+4),x=Buffer.from(b.subarray(o+4,o+4+n));for(let j=0;j<n;j++)x[j]^=k[j&3];p.buf=b.subarray(o+4+n);
+        // oyuncu kendisi çıktıysa (1000, 1001 ya da kodsuz) yeri hemen boşalır, başka kapanış kopma sayılır
+        if(op===8){const c=n>1?x.readUInt16BE(0):1000;return c===1000||c===1001?bit():kop(p,s)}
+        if(op===9){s.write(Buffer.concat([Buffer.from([0x8a,n&127]),x.subarray(0,125)]));continue}if(op!==1)continue;if(++p.rate>RATE)continue;let m;try{m=JSON.parse(x.toString())}catch{continue}message(p,m)}})}
   /** /mp-info: davet bağlantıları ve kod yalnızca bu bilgisayara söylenir */
   const info=q=>{const me=local(q);return JSON.stringify({ok:1,max:MAX,n:P.size,need:me?0:1,code:me?code:'',links:me&&lanPort?lan().map(i=>`http://${i}:${lanPort}/#${code}`):[]})};
-  return{bind,info,code,count:()=>P.size,set port(v){lanPort=v},get port(){return lanPort}}}
+  return{bind,gir,/** deneme için: bağlantıyı habersiz kes */kes:i=>{const p=P.get(i);p?.s.destroy()},info,code,count:()=>P.size,set port(v){lanPort=v},get port(){return lanPort}}}
 /** Kişisel müzik klasörü (muzik/): telifli parçalar yalnız bu bilgisayardaki tarayıcıya verilir, ağdaki konuklara gitmez. */
 export async function serveMusic(q,r,root){const no=c=>{r.statusCode=c;r.end()};if(!local(q))return no(404);try{const n=decodeURIComponent(new URL(q.url,'http://x').pathname).split('/').pop();if(!/^[a-z0-9-]+\.(m4a|json)$/.test(n))return no(404);const f=join(root,'muzik',n),s=await stat(f),m=/^bytes=(\d*)-(\d*)$/.exec(q.headers.range||'');let a=0,b=s.size-1;if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,s.size-+m[2]);if(a>b){r.setHeader('content-range','bytes */'+s.size);return no(416)}r.statusCode=206;r.setHeader('content-range',`bytes ${a}-${b}/${s.size}`)}
     r.setHeader('content-type',n.endsWith('json')?'application/json':'audio/mp4');r.setHeader('accept-ranges','bytes');r.setHeader('content-length',b-a+1);r.setHeader('cache-control','no-cache');if(q.method==='HEAD')return r.end();createReadStream(f,{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)}catch{no(404)}}

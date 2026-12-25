@@ -1,10 +1,10 @@
 // Aynı odadaki arkadaşa karşı oyun: rakip seçme, davet, kabul ve oyun içi iletiler. Aktarıcı iletileri yalnız iki oyuncu arasında taşır.
 import {el} from './oyun.js';import {PHONE,say} from '../device.js';
-const OY=['kafa','penalti'],AD={kafa:'kafa topuna',penalti:'penaltı atışlarına'},SURE=20;
+const OY=['kafa','penalti','tavla'],AD={kafa:'kafa topuna',penalti:'penaltı atışlarına',tavla:'tavlaya'},BAS={kafa:'Kafa topu',penalti:'Penaltılar',tavla:'Tavla'},SURE=20;
 /** rakip seçme ve bekleme ekranı */
 export class Kim{
   constructor(O,a){this.O=O;this.a=a}
-  start(){const O=this.O,{es,id}=this.a;this.L=[['Bilgisayar',()=>es.mini(id,{...this.a.arg,bot:1})],...[...es.net.peers.values()].slice(0,3).map(p=>[p.n,()=>this.cagir(p)])];const w=el('div','kc');w.style.gridTemplateColumns=`repeat(${this.L.length},1fr)`;this.L.forEach(([n,f],i)=>{const b=el('button','');b.append(el('i','',PHONE?i?'arkadaşın':'tek başına':String(i+1)),el('span','',n));b.onclick=f;w.append(b)});O.sheet(O.head(id==='kafa'?'Kafa topu':'Penaltılar'),el('h2','','Kime karşı?'),w)}
+  start(){const O=this.O,{es,id}=this.a;this.L=[['Bilgisayar',()=>es.mini(id,{...this.a.arg,bot:1})],...[...es.net.peers.values()].slice(0,3).map(p=>[p.n,()=>this.cagir(p)])];const w=el('div','kc');w.style.gridTemplateColumns=`repeat(${this.L.length},1fr)`;this.L.forEach(([n,f],i)=>{const b=el('button','');b.append(el('i','',PHONE?i?'arkadaşın':'tek başına':String(i+1)),el('span','',n));b.onclick=f;w.append(b)});O.sheet(O.head(BAS[id]),el('h2','','Kime karşı?'),w)}
   cagir(p){const{es,id,arg}=this.a;this.b=p;this.t=SURE;es.bek={i:p.i,id,arg};es.yolla(p.i,'davet',[OY.indexOf(id),arg?.gi??0]);this.br=el('i');const bar=el('div','bar');bar.append(this.br);this.O.sheet(this.O.head('Davet gönderildi'),el('h2','',p.n+' bekleniyor'),el('p','','Kabul edince oyun kendiliğinden başlar.'),bar)}
   key(c,b){if(!b||this.b)return;const m=/^(?:Digit|Numpad)([1-4])$/.exec(c);if(m)this.L[m[1]-1]?.[1]()}
   step(dt){if(!this.b)return;this.t-=dt;this.br.style.width=Math.max(0,this.t/SURE*100)+'%';if(this.t<=0){this.O.close();this.O.ui.msg('Cevap gelmedi',this.b.n+' daveti görmemiş olabilir',2.4)}}

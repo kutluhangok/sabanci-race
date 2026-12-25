@@ -550,3 +550,14 @@ Eldeki şey sol tıkla (dokunmatikte "Ye, iç") lokma lokma biter, yürürken de
 - **Yük:** yalnız yürüyen ve tepki verenler yenilenir (`tazele`), bütün kalabalık her kare taranmaz. Kare başına yaklaşık 0,5 ms işlemci; dönüşümlü ölçümde FPS değişmedi (yeni 31,7 ve 30, eski 28,6 ve 30; o sırada bilgisayarda Blender da çalışıyordu).
 
 **Denenen:** 24 hareket ve yiyecekler tek tek görüntüyle, kare başına duruş sıçraması sayıyla, 30 saniyede 26 yürüyenden takılan olmadı, iki oyunculu odada hareket ve lokma karşıya geçti, dokunmatik düzen. **Denenmeyen:** gerçek telefon, gerçek oyun kolu, Intel kart. Arabaya binme ve inme animasyonu yapılmadı.
+
+## Beden ve eklemler (26 Aralık 2026)
+
+**Sorun:** Her köşe tek kemiğe sert bağlıydı. Pantolon üç ayrı parçaydı (kalça kutusu, uyluk, baldır); bacak kalkınca uyluk kalçanın içinden çıkıyor, dizde ve belde kırık görünüyordu.
+
+- **Tek parça pantolon** (`hero.js`, `pantolon`): paçadan bele iki yarı örgü, iç dikişte birleşir. Kalça kesiti `KALCA` tablosunda. Çıplak bacak da tek parça.
+- **Yumuşak eklemler** (`people.js`, `bacak`, `bel`, `dirsek`): açı eklemin çevresinde yüksekliğe göre dağılır. Eklem merkezleri değişmedi, `anim.js`'teki ters kinematik aynen geçerli. Kalabalık da aynı işlevleri kullanır.
+- **Etek ve kaban eteği** (`hero.js`, `etek`): önü öndeki, arkası gerideki bacağı izler; oturunca uyluğun üstüne serilir.
+- **Oranlar:** baş %7 büyük, omuz gövdeye akıyor, kollar dururken daha kapalı, kadında bel daha doğal, kalçada hafif dolgunluk. Paça topuğun üstüne düşer.
+- **Kural:** gövdeye sert bağlı kalması gereken eşya (çanta) grup 28 alır, yoksa bel bükülünce esner. Yeni alt giysi `pantolon` ile üretilmeli.
+- **Denetim:** `G.film` öğelerine `l` (görünüm) ve `y:'b'` (alt beden yakın çekim) eklendi.

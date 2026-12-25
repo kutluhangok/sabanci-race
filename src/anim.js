@@ -46,10 +46,10 @@ function yuru(X,S){const v=S.v,ph=S.ph,b=tab(BAS,v),L=tab(ADIM,v),s=b*L/2,k=ss(2
   YUM=0;
   // kollar bacağın tersine; gövde kalçanın tersine döner
   X[TX]=mx(-.035,-.17,k)-.004*v*k;X[TY]=-X[RZ]-mx(.07,.20,k)*r;X[TZ]=.012*r;X[HX]=mx(.02,.13,k);X[HY]=mx(.05,.10,k)*r;
-  const ge=(j,q)=>{const f=max(0,q),g=max(0,-q);v3(X,j,mx(.36,.78,k)*q+mx(.02,.05,k),mx(.09,.16,k),mx(.22+.24*f,1.45+.30*f-.35*g,k))};ge(AL,-r);ge(AR,r);X[WL]=X[WR]=mx(.05,.30,k);X[GL]=X[GR]=mx(.075,.034,k)}
+  const ge=(j,q)=>{const f=max(0,q),g=max(0,-q);v3(X,j,mx(.36,.78,k)*q+mx(.02,.05,k),mx(.065,.14,k),mx(.22+.24*f,1.45+.30*f-.35*g,k))};ge(AL,-r);ge(AR,r);X[WL]=X[WR]=mx(.05,.30,k);X[GL]=X[GR]=mx(.075,.034,k)}
 function dur(X,S){const t=S.t*.9+S.o*40,s1=sin(t*.9),s2=sin(t*.31+1),ag=sin(t*.23)*.7+sin(t*.11+2)*.5;
   X[RX]=-.014+.004*s1-S.cok;X[RY]=.028*ag;X[PL]=1;X[RZ]=.04*s2;X[TX]=.012*s1-.01;X[TY]=.05*s2;X[TZ]=-.022*ag;X[HX]=.02*sin(t*.7);X[HY]=.12*s2;X[HZ]=.03*ag;
-  v3(X,AL,.05+.02*s1,.105,.26);v3(X,AR,.03-.02*s1,.105,.30);X[WL]=X[WR]=.10;X[GL]=X[GR]=.070;ayak(X,0,.035);ayak(X,1,-.035);X[YN]=X[YN+1]=.025}
+  v3(X,AL,.05+.02*s1,.068,.26);v3(X,AR,.03-.02*s1,.068,.30);X[WL]=X[WR]=.10;X[GL]=X[GR]=.070;ayak(X,0,.035);ayak(X,1,-.035);X[YN]=X[YN+1]=.025}
 function yer(X,S){const k=ss(.12,1.0,S.v);if(k<1)dur(X,S);if(k<=0)return;if(k>=1){yuru(X,S);return}Y.set(X);yuru(X,S);for(let i=0;i<N;i++)X[i]=mx(Y[i],X[i],k)}
 const Y=new Float32Array(N);
 function hava(X,S){const c=ss(-3.2,3.2,S.vy),r=S.sag?1:0,k=ss(1,4,S.v);dur(X,S);X[RX]=.02;X[PL]=0;X[RY]=0;X[RZ]=0;X[TX]=mx(-.20,-.06,c);X[TY]=(r?1:-1)*.18*k;X[HX]=mx(-.16,.10,c);X[HY]=0;

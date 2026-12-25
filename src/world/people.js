@@ -83,12 +83,21 @@ export const COMMON=`attribute vec3 aB; attribute vec4 aS,aC; uniform float uTim
  /* kadın bedeni: dar omuz ve bel, belirgin kalça, ince kol */
  /* aS.w kesri: 0 saça göre, .2 erkek, .4 kadın; üstüne .03, .06, .09: şapka ve çanta siyah, beyaz, kırmızı */
 float eZ=0.; // kadında ön kol ve el bu kadar içeride
- void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b>.5&&b<1.5||b<.5){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.88,smoothstep(.95,1.12,y))*(1.-.13*w);p.x*=1.-.10*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;if(b<4.5&&b>3.5||b>5.5){eZ=.0216;bool el=p.y<.912||aB.z>5.5;p.z=s*(el?o-eZ:.2184+(o-.24)*.80);}else p.z=s*(.212+(o-.232)*.80);}}
+ void fem(inout vec3 p){int g=int(aS.z);float cn=fract(aS.w+.001);if(cn>.1?cn<.3:(g>>2&1)==0&&(g>>11&1)==0)return;float b=aB.x;if(b<1.5||b>6.5&&p.y>.92){float y=p.y,w=smoothstep(.94,1.10,y)*(1.-smoothstep(1.10,1.28,y));p.z*=mix(1.05,.91,smoothstep(.95,1.12,y))*(1.-.08*w);p.x*=1.-.07*w;p.x+=.018*smoothstep(1.20,1.27,y)*(1.-smoothstep(1.27,1.36,y))*step(.02,p.x);}else if(b>6.5){float w=smoothstep(.78,.92,p.y);p.z*=mix(1.,1.05,w);} else if(b>2.5&&b<6.5){float s=b<4.5?-1.:1.,o=p.z*s;if(b<4.5&&b>3.5||b>5.5){eZ=.0216;bool el=p.y<.912||aB.z>5.5;p.z=s*(el?o-eZ:.2184+(o-.24)*.80);}else p.z=s*(.212+(o-.232)*.80);}}
  vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
  bool has(float g){return g<.5||g>23.5||(int(aS.z)>>int(g+.5)&1)==1;}
  void jz(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.xy=rt(p.xy,a);p+=o;n.xy=rt(n.xy,a);}
  void jx(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.yz=rt(p.yz,a);p+=o;n.yz=rt(n.yz,a);}
  void jy(inout vec3 p,inout vec3 n,vec3 o,float a){p-=o;p.zx=rt(p.zx,a);p+=o;n.zx=rt(n.zx,a);}
+ /* yumuşak eklemler: açı eklemin çevresinde yüksekliğe göre dağılır, kumaş kırılmadan bükülür. Bacak, kalça ve üstün eteği aynı kuralı kullanır, birbirinin içinden çıkmaz.
+    s: hangi bacak; iç dikişte (z=0) iki bacağın ortalaması alınır */
+ void bacak(inout vec3 p,inout vec3 n,float s,vec2 L,vec2 R,float yl,float yr){
+  float y=p.y,m=.5*(1.-smoothstep(0.,.06,abs(p.z)))*smoothstep(.775,.835,y),f=smoothstep(-.07,.07,p.x);
+  vec2 q=s<0.?mix(L,R,m):mix(R,L,m); float w=1.-smoothstep(mix(.80,.865,f),mix(1.0,.985,f),y);
+  jz(p,n,vec3(0.,.505,0.),q.y*(1.-smoothstep(.435,.575,y)));
+  jz(p,n,vec3(0.,.915,0.),q.x*w); jx(p,n,vec3(0.,.915,s*.092),-s*(s<0.?yl:yr)*w*(1.-2.*m));}
+ float bel(float y){return smoothstep(.93,1.07,y);}
+ float dirsek(float y){return 1.-smoothstep(1.095,1.215,y);}
  attribute vec4 aK;
  void pose(inout vec3 p,inout vec3 n){ // aK: başın döneceği yön, ne kadar baktığı, tepki (artı el sallama, eksi alkış), irkilme
   float ctx=floor(aS.x/32.+.001),an=aS.x-ctx*32.,ph=aS.y,b=aB.x,env=1.,gy=0.; /*DONDUR*/
@@ -160,12 +169,13 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
    if(R>0.){ if(aB.z>26.5){float a=min((.850-p.y)/R,2.7),o=p.z*sd-ez; if(a>0.){p.y=.850-(R+o)*sin(a);p.z=sd*(ez-R+(R+o)*cos(a));n.yz=rt(n.yz,sd*a);}}
     else if(aB.z>25.5){float a=R>.1?.35:1.30;jx(p,n,vec3(0.,.888,sd*(ez-.002)),sd*a);if(R<.1){p.y+=min(R-.042,.008);p.x-=.018;}} }
    if(dot(w,w)>0.){jz(p,n,vec3(.004,.905,0.),w.z*(es?1.:1.-smoothstep(.900,.945,y0)));jy(p,n,vec3(.004,0.,sd*(.24-eZ)),sd*w.y*(es?1.:1.-smoothstep(.92,1.13,y0)));}}
-  if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.);
-   if(up>.5){jz(p,n,vec3(0.,1.155,sd*.232),q.z);jy(p,n,vec3(0.,1.155,sd*.232),sd*(sd<0.?WL.x:WR.x));} if(an>11.5&&an<12.5&&up>.5)jy(p,n,vec3(0.,1.155,sd*.232),sd*1.15);
+  if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.)>.5&&aB.z>5.5?1.:dirsek(p.y);
+   if(up>0.){jz(p,n,vec3(0.,1.155,sd*.232),q.z*up);jy(p,n,vec3(0.,1.155,sd*.232),sd*up*((sd<0.?WL.x:WR.x)+(an>11.5&&an<12.5?1.15:0.)));}
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
   if(b>1.5&&b<2.5){jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
-  if(b>.5&&b<6.5){jx(p,n,vec3(0.,1.,0.),T.z);jy(p,n,vec3(0.),T.y);jz(p,n,vec3(0.,.98,0.),T.x);}
-  if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5)jz(p,n,vec3(0.,.505,sd*.096),q.y); jz(p,n,vec3(0.,.915,sd*.092),q.x);
+  bool kum=b<1.5&&(aB.z<.5||aB.z>11.5&&aB.z<12.5),etk=aB.z>7.5&&aB.z<8.5; float y1=p.y; if(kum&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,0.,0.);
+  if(b<6.5){float t=kum||etk?bel(y1):1.; if(t>0.){jx(p,n,vec3(0.,1.,0.),T.z*t);jy(p,n,vec3(0.),T.y*t);jz(p,n,vec3(0.,.98,0.),T.x*t);}}
+  if(b>6.5){float sd=b<8.5?-1.:1.; bacak(p,n,sd,LL,LR,0.,0.);
    if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5&&an<24.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
   bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */

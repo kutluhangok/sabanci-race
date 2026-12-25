@@ -13,11 +13,11 @@ const PI=Math.PI,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x
 function tab(T){const n=T.length,m=T[0].length-1,E=T.map((_,j)=>{const a=T[Math.max(0,j-1)],b=T[Math.min(n-1,j+1)],r=[];for(let k=1;k<=m;k++)r.push((b[k]-a[k])/(b[0]-a[0]));return r});return x=>{let i=0;while(i<n-2&&x>T[i+1][0])i++;const a=T[i],b=T[i+1],h=b[0]-a[0],t=Math.min(1,Math.max(0,(x-a[0])/h)),t2=t*t,t3=t2*t,p=2*t3-3*t2+1,q=(t3-2*t2+t)*h,u=3*t2-2*t3,v=(t3-t2)*h,R=new Array(m);for(let k=0;k<m;k++)R[k]=p*a[k+1]+q*E[i][k]+u*b[k+1]+v*E[i+1][k];return R}}
 const C=new THREE.Color(),lin=h=>{C.set(h);return[C.r,C.g,C.b]},koyu=(c,k)=>c.map(v=>v*k);
 // beden: y, rx, rz
-const GOV=tab([[.84,.114,.165],[.92,.126,.176],[1.0,.122,.168],[1.08,.117,.162],[1.16,.120,.167],[1.24,.128,.178],[1.32,.131,.185],[1.38,.124,.181],[1.42,.111,.166],[1.45,.093,.138],[1.472,.074,.096],[1.49,.061,.072],[1.505,.054,.058]]);
+const GOV=tab([[.84,.114,.165],[.92,.126,.176],[1.0,.122,.168],[1.08,.117,.159],[1.16,.120,.165],[1.24,.128,.178],[1.32,.131,.188],[1.38,.125,.187],[1.42,.112,.176],[1.45,.094,.148],[1.472,.075,.102],[1.49,.061,.072],[1.505,.054,.058]]);
 const KOL=tab([[1.13,.040,.232],[1.20,.044,.228],[1.28,.047,.218],[1.34,.049,.204],[1.39,.047,.186],[1.43,.039,.165],[1.455,.027,.146],[1.468,.010,.132]]);
 const ON=tab([[.90,.024,.018],[.95,.030,.026],[1.02,.037,.034],[1.09,.042,.040],[1.155,.041,.041],[1.19,.026,.026]]);
 const BAC=tab([[.07,.036],[.12,.040],[.25,.050],[.34,.055],[.43,.050],[.50,.052],[.56,.058],[.70,.073],[.84,.083],[.94,.078]]),bz=y=>.092*mix(1.14,1,sst(0,.84,y));
-const PACA={0:tab([[.05,.066],[.25,.062],[.5,.066],[.7,.084],[.94,.090]]),2:tab([[.07,.045],[.25,.056],[.5,.059],[.7,.078],[.94,.087]]),3:tab([[.03,.090],[.25,.086],[.5,.083],[.7,.091],[.94,.092]]),4:tab([[.07,.062],[.25,.071],[.5,.075],[.7,.088],[.94,.091]]),5:tab([[.09,.041],[.125,.044],[.17,.066],[.3,.070],[.5,.071],[.7,.086],[.94,.090]]),6:tab([[.45,.094],[.7,.093],[.94,.092]])};
+const PACA={0:tab([[.05,.069],[.22,.066],[.36,.070],[.5,.071],[.7,.088],[.82,.093]]),2:tab([[.07,.046],[.16,.049],[.33,.061],[.5,.060],[.7,.081],[.82,.090]]),3:tab([[.03,.090],[.25,.085],[.5,.081],[.7,.091],[.82,.094]]),4:tab([[.07,.063],[.25,.072],[.5,.076],[.7,.090],[.82,.094]]),5:tab([[.09,.041],[.125,.044],[.17,.066],[.3,.070],[.5,.071],[.7,.088],[.82,.093]]),6:tab([[.45,.094],[.7,.094],[.82,.094]])};
 // baş: y, ön x, arka x, yarı genişlik
 const BAS=tab([[1.518,.040,-.012,.024],[1.532,.074,-.030,.036],[1.550,.086,-.052,.049],[1.575,.089,-.072,.060],[1.600,.090,-.086,.067],[1.630,.091,-.095,.072],[1.660,.091,-.100,.0755],[1.690,.093,-.102,.077],[1.715,.090,-.099,.0755],[1.740,.079,-.088,.069],[1.760,.060,-.070,.056],[1.775,.036,-.046,.036],[1.784,.008,-.014,.012]]);
 const SACH=tab([[0,1.736],[.6,1.732],[.95,1.712],[1.18,1.665],[1.42,1.640],[1.62,1.676],[1.85,1.625],[2.2,1.575],[3.15,1.560]]);
@@ -44,7 +44,9 @@ class Kur{
   /** önü açık giysi: dış ve iç yüz tek kapalı kesit. g(y): açıklığın yarı açısı, r(y,a): nokta */
   acik(y0,y1,nv,g,r,kal=.007,nu=56){return this.yuz(nu,nv,(u,v)=>{const y=mix(y0,y1,v),d=u<.5,q=g(y),t=d?u/.5*nu/(nu-2):(1-u)/.5*nu/(nu-2)-2/(nu-2),a=mix(q,2*PI-q,Math.min(1,Math.max(0,t))),p=r(y,a),m=Math.hypot(p[0],p[2])||1,k=d?1:1-kal/m;return[p[0]*k,p[1],p[2]*k]},true,true)}
 }
-const gov=(y,a,s=0)=>{const[x,z]=GOV(y);return[(x+s)*us(Math.cos(a),.93),y,(z+s)*us(Math.sin(a),.93)]};
+/** kalça dolgunluğu: gövdenin arkasına eklenir */
+const KAL=y=>.017*ga(y-.880,.062);
+const gov=(y,a,s=0)=>{const[x,z]=GOV(y);return[(x+s+(Math.cos(a)<0?KAL(y):0))*us(Math.cos(a),.93),y,(z+s)*us(Math.sin(a),.93)]};
 /** gövde yüzeyinin z'deki ön x'i (üst yoksa null) */
 const onx=(y,z,s=0)=>{const[rx,rz]=GOV(y),q=1-(z/(rz+s))**2;return q>0?(rx+s)*Math.sqrt(q):null};
 function bas(y,a,L,s=0){let[f,b,w]=BAS(Math.min(1.784,y));const alt=1-sst(1.56,1.64,y);w*=1+alt*[0,.10,.13,-.09][L.yuz]+(L.yuz===1?.03:L.yuz===3?-.03:0);if(!L.cins){w*=1-.05*alt;f-=.002*alt}const c=(f+b)/2,p=L.yuz===2?.90:.95;return[c+us(Math.cos(a),p)*((f-b)/2+s),y+s*sst(1.68,1.784,y),us(Math.sin(a),p)*(w+s)]}
@@ -114,7 +116,7 @@ function ustKur(k,L){const t=L.ust,[S,yy0,kt,ks,ac]=UST[t],y0=[0,1,4,5,10].inclu
   if(t===3){k.al(1,21,koyu(c,.95)).acik(1.452,1.535,8,()=>.10,(y,a)=>{const q=(y-1.452)/.083;return[(.082-.004*q+.008*Math.sin(PI*q))*Math.cos(a)-.002,y-.010*Math.cos(a),(.094-.012*q+.008*Math.sin(PI*q))*Math.sin(a)]},.012,40);k.al(1,25,fer,.35).boru([.92,1.05,1.18,1.31,1.42,1.50].map(y=>[(y>1.46?.078:onx(y,0,S+.010))+.002,y,0]),[.0045,.003],6,{ref:[1,0,0]})}
   if(t===12)k.al(0,21,c,0,24).yuz(56,22,(u,v)=>{const a=u*2*PI,q=Math.min(1,v/.9),y=v>.9?.60+(v-.9):mix(1.035,.60,q),r=(1+.030*Math.sin(a*9)*q)*(v>.9?.93:1);return[(.116+.115*q)*r*Math.cos(a),y,(.158+.080*q)*r*Math.sin(a)]});
   // kollar ve eller
-  for(const s of[-1,1]){const b=s<0?3:5,kol=(y,a,q)=>{const[r,z]=KOL(y),kk=q*mix(1,.4,sst(1.34,1.45,y));return[(r+kk)*Math.cos(a),y+kk*.4*sst(1.40,1.468,y),s*(z+(r+kk)*Math.sin(a))]},sleeve=t===7?lin(KUMAS[2][1]):c,sm=t===7?24:mt,sw=t===7?.5:t===8?.42:des===1||des===5?des:des===6?12:0;
+  for(const s of[-1,1]){const b=s<0?3:5,kol=(y,a,q)=>{const[r,z]=KOL(y),kk=q*mix(1,.4,sst(1.34,1.45,y));return[(r+kk)*Math.cos(a),y+kk*.4*sst(1.40,1.468,y)-.016*sst(1.34,1.468,y),s*(z+(r+kk)*Math.sin(a))]},sleeve=t===7?lin(KUMAS[2][1]):c,sm=t===7?24:mt,sw=t===7?.5:t===8?.42:des===1||des===5?des:des===6?12:0;
     if(kt<2){k.al(b,20,ten).yuz(18,16,(u,v)=>kol(mix(1.125,kt?1.42:1.468,v),u*2*PI,0))}
     if(kt)k.al(b,sm,sleeve,sw).yuz(PHONE?18:26,PHONE?14:26,(u,v)=>{const a=u*2*PI,yb=kt===1?(t===12?1.27:1.215):1.125;if(v<.05)return kol(yb+.012,a,ks-.010);const y=mix(yb,1.468,(v-.05)/.95),e=t===3?ks+.010*Math.abs(Math.sin(PI*(y-1.12)/.078))**.7:ks+.0025*Math.sin(y*85+a*2)*sst(1.26,1.14,y)+(kt===1?.005*sst(1.30,1.215,y):0);return kol(y,a,e)});
     if(kt===1&&t!==12)k.al(b,21,koyu(sleeve,.88),0).yuz(22,4,(u,v)=>kol(mix(1.211,1.226,v),u*2*PI,ks+.0095));
@@ -129,13 +131,23 @@ function ustKur(k,L){const t=L.ust,[S,yy0,kt,ks,ac]=UST[t],y0=[0,1,4,5,10].inclu
   return S}
 /** omuz askısı: önden omuz üstünden arkaya */
 function askı(k,z,yb,gen,s,kal,ya=yb){const N=[],q=Math.abs(z);let ym=1.40;while(ym<1.50&&GOV(ym)[1]+s>q+.012)ym+=.004;for(let i=0;i<=5;i++){const y=mix(yb,ym,i/5);N.push([(onx(y,q,s)||0)+kal,y+(i===5?.006:0),z])}N.push([0,ym+.014,z]);for(let i=5;i>=0;i--){const y=mix(ya,ym,i/5);N.push([-(onx(y,q,s)||0)-kal,y+(i===5?.006:0),z])}k.boru(N,[gen,kal],10,{ref:p=>[p[0],p[1]>ym-.01?.09:.01,0],nv:44})}
+/** bacağın yandan görünen hafif S'i: uyluk önde, baldır geride */
+const egri=y=>.006*ga(y-.68,.12)-.011*ga(y-.34,.13)-.004*sst(.2,.05,y);
+// kalça kesiti: y, ön, arka, yarı genişlik
+const KALCA=tab([[.79,.094,.106,.166],[.83,.104,.124,.172],[.87,.110,.134,.174],[.91,.113,.132,.173],[.96,.112,.120,.167],[1.0,.110,.112,.160],[1.035,.108,.108,.156]]);
+/** pantolonun bir yarısı, tek örgü: paçadan ağa kadar boru, üstünde kalçanın yarısı. İki yarı z=0'da (iç dikiş) birleşir */
+function pantolon(k,s,y0,r,topuk){const nu=PHONE?18:24,nv=PHONE?26:40,nd=nu*2/3,i0=k.P.length/3,Y=v=>v<.03?y0+.014:mix(y0,1.035,(v-.03)/.97);k.tam=true;
+  k.yuz(nu,nv,(u,v)=>{const y=Y(v),c=bz(y),[on,ar,en]=KALCA(Math.max(.79,y)),i=Math.round(u*nu),a1=Math.atan2(-c,on),a2=PI+Math.atan2(c,ar),a=i<=nd?mix(a1,a2,i/nd):mix(a2,a1+2*PI,(i-nd)/(nu-nd)),C=Math.cos(a),D=Math.sin(a),q=sst(.755,.835,y)*(y0<.8?1:0),x0=egri(y),
+      R=r(y,a)*(v<.03?.84:1);let x=x0+R*1.04*C,z=c+R*D;
+    if(q>0){const rx=C>0?on:ar,A=(C/rx)**2+(D/en)**2,B=c*D/(en*en),E=(c/en)**2-1,t1=(-B+Math.sqrt(Math.max(0,B*B-A*E)))/A,t=D<0?Math.min(t1,-c/D):t1;x=mix(x,C*t,q);z=mix(z,c+D*t,q)}
+    if(topuk&&C<0)x+=.024*C*sst(.15,.06,y);return[x,y,s*Math.max(z,0)]});k.tam=false;for(let i=i0;i<k.P.length/3;i++)if(Math.abs(k.P[i*3+2])<1e-4)(k.dikis??=[]).push(i);return k}
 function altKur(k,L){const elb=L.ust===12,t=elb?1:L.alt,etek=[1,7,8].includes(t),c=lin(ALT[L.altR][1]),ten=lin(TEN[L.ten][1]),kot=L.altR<3&&[0,2,3].includes(t)?0:t===5?2:1,cor=L.corap;
-  if(etek||t===6)for(const s of[-1,1]){const b=s<0?7:9;k.al(b,20,ten).yuz(20,16,(u,v)=>{const y=mix(.47,.93,v),r=BAC(y)[0]*(v===0?.6:1);return[r*1.02*Math.cos(u*2*PI),y,s*bz(y)+r*Math.sin(u*2*PI)]});k.al(b+1,20,ten).yuz(20,24,(u,v)=>{const y=mix(.05,.545,v),r=BAC(Math.max(.07,y))[0]*(1-.5*sst(.51,.545,y)),q=u*2*PI;return[-.006+r*1.05*Math.cos(q)+.004*ga(y-.50,.03)*Math.max(0,Math.cos(q)),y,s*bz(y)+r*Math.sin(q)]});
-    const h=cor?.33:.155;if(L.ayakT!==4||cor)k.al(b+1,27,cor===2?[.015,.015,.017]:[.72,.71,.68]).yuz(20,12,(u,v)=>{const y=mix(.05,h,v),r=BAC(Math.max(.07,y))[0]+.004+.002*sst(.9,1,v);return[-.006+r*1.05*Math.cos(u*2*PI),y,s*bz(y)+r*Math.sin(u*2*PI)]})}
-  if(!etek){k.al(0,22,c,kot).halka([[.79,.100,.140],[.84,.118,.160],[.90,.122,.167],[.96,.120,.164],[1.03,.112,.156]],36,{nv:14});const R=PACA[t];
-    for(const s of[-1,1]){const b=s<0?7:9,yb=t===6?.545:.465,bt=t===3?0:L.ayakT===1?.168:L.ayakT===2?.220:0,kal=(y,a)=>bt&&y<bt+.02?mix(.032,R(y)[0],sst(bt-.012,bt+.02,y)):R(y)[0]+(t===5?.002:.0035)*Math.sin(y*70+a*2+s)*ga(y-.50,.06)+(t!==2&&t!==6?.0045*Math.sin(y*115+Math.sin(a+s)*1.2)*sst(.24,.08,y):.003*Math.sin(y*140+a)*sst(.2,.08,y));
-      k.al(b,22,c,kot).yuz(PHONE?20:28,20,(u,v)=>{const a=u*2*PI,y=v<.05?yb+.012:mix(yb,.945,(v-.05)/.95),r=kal(y,a)*(v<.05?.86:t===6?1:mix(.88,1,sst(.465,.51,y)));return[r*1.04*Math.cos(a),y,s*bz(y)+r*Math.sin(a)*mix(1,.92,sst(.8,.93,y))]});
-      if(t!==6){const y0=t===3?.030:t===2?.075:t===5?.092:.050;k.al(b+1,22,c,kot).yuz(PHONE?20:28,PHONE?24:36,(u,v)=>{const a=u*2*PI,y=v<.04?y0+.014:mix(y0,.55,(v-.04)/.96),r=kal(y,a)*(v<.04?.84:1-.42*sst(.515,.55,y));return[-.004+r*1.05*Math.cos(a)+.006*sst(.16,.05,y)*(bt?0:1),y,s*bz(y)+r*Math.sin(a)]});if(t===5)k.al(b+1,27,koyu(c,.85)).yuz(20,6,(u,v)=>{const y=mix(.088,.135,v);return[-.003+.045*Math.cos(u*2*PI),y,s*bz(y)+.045*Math.sin(u*2*PI)]})}
+  // çıplak bacak: kalçadan bileğe tek parça
+  if(etek||t===6)for(const s of[-1,1]){const b=s<0?7:9;k.al(b,20,ten).yuz(20,34,(u,v)=>{const q=u*2*PI,y=mix(.05,t===6?.70:.90,v),r=BAC(Math.max(.07,y))[0];return[egri(y)+r*1.04*Math.cos(q)+.004*ga(y-.50,.03)*Math.max(0,Math.cos(q)),y,s*bz(y)+r*Math.sin(q)]});
+    const h=cor?.33:.155;if(L.ayakT!==4||cor)k.al(b+1,27,cor===2?[.015,.015,.017]:[.72,.71,.68]).yuz(20,12,(u,v)=>{const y=mix(.05,h,v),r=BAC(Math.max(.07,y))[0]+.004+.002*sst(.9,1,v);return[egri(y)+r*1.05*Math.cos(u*2*PI),y,s*bz(y)+r*Math.sin(u*2*PI)]})}
+  if(!etek){const R=PACA[t];
+    for(const s of[-1,1]){const b=s<0?7:9,y0=t===6?.545:t===3?.030:t===2?.075:t===5?.092:.050,bt=t===3?0:L.ayakT===1?.168:L.ayakT===2?.220:0,kal=(y,a)=>bt&&y<bt+.02?mix(.032,R(y)[0],sst(bt-.012,bt+.02,y)):R(y)[0]+(t===5?.002:.0035)*Math.sin(y*70+a*2+s)*ga(y-.50,.06)+(t!==2&&t!==6?.0045*Math.sin(y*115+Math.sin(a+s)*1.2)*sst(.24,.08,y):.003*Math.sin(y*140+a)*sst(.2,.08,y));
+      pantolon(k.al(b,22,c,kot),s,y0,kal,!bt&&(t===0||t===4));if(t===5)k.al(b,27,koyu(c,.85)).yuz(20,6,(u,v)=>{const y=mix(.088,.135,v);return[egri(y)+.045*Math.cos(u*2*PI),y,s*bz(y)+.045*Math.sin(u*2*PI)]});
       if(t===4)k.al(b,22,koyu(c,.9),1).kutu(.004,.655,s*(bz(.65)+.086),.110,.125,.030,.35).al(b,22,koyu(c,.8),1).kutu(.004,.700,s*(bz(.7)+.093),.114,.036,.028,.35)}
     if(t===5)for(const s of[1,-1])k.al(1,24,[.80,.79,.75],.8).boru([[.150,.90,s*.012],[.150,.86,s*.018],[.146,.825,s*.020]],.0028,6)}
   else if(!elb){const yb=t===7?.26:t===8?.60:.57,gx=t===7?.105:t===8?.105:.052,gz=t===7?.075:t===8?.080:.030,pl=t===8?.045:t===7?.022:0,n=t===8?20:9;
@@ -162,7 +174,7 @@ function aksKur(k,L,S){const fer=[.62,.46,.18],gum=[.68,.68,.70],cr=lin(AKS[L.ca
   if(L.kolye===2)kol(.062,.066).forEach((p,i,A)=>{for(const q of i<12?[0,.5]:[0]){const n=A[i+1]||p;k.al(1,24,[.80,.77,.71],.15).top(...p.map((v,j)=>mix(v,n[j],q)),.0062,.0062,.0062,8)}});
   if(L.kolye===3){const p=kol(.135,.062);k.al(1,25,gum,.25).boru(p,.0018,6,{nv:40});k.al(1,25,gum,.3).kutu(p[6][0]+.003,p[6][1]-.022,.004,.004,.036,.021,.5)}
   if(L.atki){const a=lin(AKS[L.atkiR][1]);k.al(1,27,a).yuz(36,12,(u,v)=>{const t=u*2*PI,b=v*2*PI,o=.004*Math.sin(t*5+b*2);return[(.074+S*.4+(.024+o)*Math.cos(b))*Math.cos(t)+.004,1.500+(.034+o)*Math.sin(b)-.014*Math.cos(t),(.084+S*.4+(.024+o)*Math.cos(b))*Math.sin(t)]},false);k.al(1,27,koyu(a,.93)).boru([[.094+S,1.478,.030],[onx(1.40,.045,S)+.018,1.40,.045],[onx(1.28,.05,S)+.014,1.28,.050],[onx(1.13,.052,S)+.013,1.13,.052]],[.034,.008],12,{ref:[1,0,0],nv:18})}
-  cantaKur(k,L,S,cr,gum,fer)}
+  const c0=k.B.length;cantaKur(k,L,S,cr,gum,fer);for(let i=c0+2;i<k.B.length;i+=3)k.B[i]=28}
 /** çantalar: askı hep bedenin yüzeyini izler, omuzdan ya da koltuk altından geçip çantaya bağlanır; çanta kolun sallandığı yerin dışında durur */
 function cantaKur(k,L,S,cr,gum,fer){const t=L.canta;if(!t)return;const as=koyu(cr,.62),ek=L.ust===3?.019:L.ust===2?.004:0,yz=(y,a,d=.006)=>gov(y,a,S+d+ek),on=(y,z,s=1)=>[s*((onx(y,Math.abs(z),S*(y>1.44?.6:1))??.03)+.006+ek),y,z],ref=p=>[p[0],p[1]>1.45?.14:0,p[2]*.55];
   // yerel çerçevede (dışarı +x) üretip bedenin a açısındaki yüzeyine oturt
@@ -186,7 +198,7 @@ let YEM=null;
 function yemek(k){if(!YEM){const g=personGeo(0),b=g.attributes.aB.array,p=g.attributes.position.array,ix=g.index.array,m=new Map();YEM={P:[],B:[],I:[]};for(let i=0;i<ix.length;i+=3){const q=b[ix[i]*3+2];if(q!==6&&q!==25&&(q<17||q>23))continue;for(let j=0;j<3;j++){const o=ix[i+j];if(!m.has(o)){m.set(o,m.size);YEM.P.push(p[o*3],p[o*3+1],p[o*3+2]);YEM.B.push(b[o*3],b[o*3+1],b[o*3+2])}YEM.I.push(m.get(o))}}g.dispose()}
   const s=k.P.length/3;for(const v of YEM.P)k.P.push(v);for(const v of YEM.B)k.B.push(v);for(let i=0;i<YEM.P.length/3;i++)k.K.push(0,0,0,0);for(const i of YEM.I)k.I.push(s+i)}
 export function heroGeo(L){const k=new Kur();k.tam=true;yuzKur(k,L);sacKur(k,L);k.tam=false;sapkaKur(k,L);gozlukKur(k,L);const S=ustKur(k,L);altKur(k,L);ayakKur(k,L);aksKur(k,L,S);yemek(k);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(k.P,3));g.setAttribute('aB',new THREE.Float32BufferAttribute(k.B,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(k.K,4));g.setIndex(k.I);g.computeVertexNormals();return g}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(k.P,3));g.setAttribute('aB',new THREE.Float32BufferAttribute(k.B,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(k.K,4));g.setIndex(k.I);g.computeVertexNormals();const n=g.attributes.normal;for(const i of k.dikis||[]){const x=n.getX(i),y=n.getY(i),l=Math.hypot(x,y)||1;n.setXYZ(i,x/l,y/l,0)}return g}
 /** tişört baskıları: 8 göz yan yana, beyaz üstüne şeffaf */
 function baski(){const N=256,c=document.createElement('canvas');c.width=N*8;c.height=N;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';g.lineJoin=g.lineCap='round';g.textAlign='center';g.textBaseline='middle';const goz=(i,f)=>{g.save();g.translate(i*N+N/2,N/2);f();g.restore()},P=(...a)=>{g.beginPath();a.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
   goz(0,()=>{g.lineWidth=20;g.beginPath();g.arc(0,0,78,0,7);g.stroke();g.lineWidth=6;g.beginPath();g.arc(0,0,55,0,7);g.stroke()});
@@ -204,6 +216,13 @@ const SATIR=32,GOZEN=N/4,poz=new Float32Array(N*SATIR),tPoz=new THREE.DataTextur
 const PU={tPoz:{value:tPoz}};
 const ORTAK=()=>COMMON.slice(0,COMMON.indexOf(' attribute vec4 aK;'))+`uniform highp sampler2D tPoz;
  vec4 pz(int i){return texelFetch(tPoz,ivec2(i,int(aS.x+.5)),0);}
+ /* etek: önü en öndeki, arkası en gerideki bacağı izler; dizden aşağısı öne taşan dizden sarkar */
+ void etek(inout vec3 p,inout vec3 n,vec2 L,vec2 R,float yl,float yr){
+  float y=p.y,k=smoothstep(-.10,.10,p.z),f=smoothstep(-.09,.09,p.x),w=1.-smoothstep(mix(.80,.865,f),mix(1.0,.985,f),y);
+  vec2 q=mix(L,R,k),o=L.x>R.x?L:R,g=L.x>R.x?R:L; q=mix(mix(q,g,.55),mix(q,o,.55),f);
+  float d=mix(min(q.y,0.),max(q.y,-max(q.x,0.)),f);
+  jz(p,n,vec3(0.,.505,0.),d*(1.-smoothstep(.40,.60,y))); jz(p,n,vec3(0.,.915,0.),q.x*w);
+  jx(p,n,vec3(0.,.915,0.),(mix(yl,-yr,k))*w);}
  void pose(inout vec3 p,inout vec3 n){
   float b=aB.x; vec4 a0=pz(0),a1=pz(1),a2=pz(2),a3=pz(3),a4=pz(4),a5=pz(5),a6=pz(6),a7=pz(7),a8=pz(8),a9=pz(9);
   if(aB.z>24.5&&aB.z<25.5&&a9.z<.5){p=vec3(0.,-9.,0.);return;}
@@ -214,15 +233,14 @@ const ORTAK=()=>COMMON.slice(0,COMMON.indexOf(' attribute vec4 aK;'))+`uniform h
     if(!duz){ if(aB.z>26.5){float a=min((.850-p.y)/R,2.7),o=p.z*sd-ez; if(a>0.){p.y=.850-(R+o)*sin(a);p.z=sd*(ez-R+(R+o)*cos(a));n.yz=rt(n.yz,sd*a);}}
      else{float a=mix(1.30,.10,smoothstep(.05,.16,R));if(R>.12&&R<.13)a=.35;jx(p,n,vec3(0.,.888,sd*(ez-.002)),sd*a);if(R<.1){p.y+=min(R-.042,.008);p.x-=.018;}} } }
    jz(p,n,vec3(.004,.905,0.),w.z*(es?1.:1.-smoothstep(.900,.945,y0)));jy(p,n,vec3(.004,0.,sd*(.24-eZ)),sd*w.y*(es?1.:1.-smoothstep(.92,1.13,y0)));}
-  if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.);
-   if(up>.5){jz(p,n,vec3(0.,1.155,sd*.232),q.z);jy(p,n,vec3(0.,1.155,sd*.232),sd*((sd<0.?WL.x:WR.x)+1.15*a7.x));}
+  if(b>2.5&&b<6.5){float sd=b<4.5?-1.:1.; vec3 q=sd<0.?AL:AR; float up=mod(b-3.,2.)>.5&&aB.z>5.5?1.:dirsek(p.y);
+   if(up>0.){jz(p,n,vec3(0.,1.155,sd*.232),q.z*up);jy(p,n,vec3(0.,1.155,sd*.232),sd*up*((sd<0.?WL.x:WR.x)+1.15*a7.x));}
    jx(p,n,vec3(0.,1.41,sd*.175),-sd*q.y);jz(p,n,vec3(0.,1.41,sd*.175),q.x);}
-  if(b>1.5&&b<2.5){jx(p,n,vec3(0.,1.52,0.),H.z);jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
-  if(b>.5&&b<6.5){jx(p,n,vec3(0.,1.,0.),T.z);jy(p,n,vec3(0.),T.y);jz(p,n,vec3(0.,.98,0.),T.x);}
-  if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(mod(b-7.,2.)>.5){jz(p,n,vec3(-.006,.085,sd*.10),(sd<0.?a8.x:a8.y)*(1.-smoothstep(.085,.150,p.y)));jz(p,n,vec3(0.,.505,sd*.096),q.y);}
-   jz(p,n,vec3(0.,.915,sd*.092),q.x);jx(p,n,vec3(0.,.915,sd*.092),-sd*(sd<0.?a8.z:a8.w));p.z-=RO.y*a7.z*clamp((.9-p.y)/.9,0.,1.);}
-  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)),d=.5*mix(LL.y,LR.y,smoothstep(-.10,.10,p.z)); a=clamp(a+d,-1.,1.); p.x+=(1.-sit)*k*(.45*sin(a)+sign(p.x)*.05*abs(a)); vec3 o=p;
-   if(sit>0.){o.x+=k*.42;o.y=mix(o.y,.93+n.y*.05,k*.75);p=mix(p,o,sit);}}
+  if(b>1.5&&b<2.5){p=(p-vec3(0.,1.49,0.))*1.07+vec3(0.,1.49,0.);jx(p,n,vec3(0.,1.52,0.),H.z);jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
+  bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; float y1=p.y; if(b<1.5&&aB.z<.5&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,a8.z,a8.w); if(et&&y1<1.)etek(p,n,LL,LR,a8.z,a8.w);
+  if(b<6.5){float t=b<1.5&&aB.z<27.5?bel(y1):1.; if(t>0.){jx(p,n,vec3(0.,1.,0.),T.z*t);jy(p,n,vec3(0.),T.y*t);jz(p,n,vec3(0.,.98,0.),T.x*t);}}
+  if(b>6.5){float sd=b<8.5?-1.:1.; vec2 q=sd<0.?LL:LR; if(p.y<.16)jz(p,n,vec3(-.006,.085,sd*.10),(sd<0.?a8.x:a8.y)*(1.-smoothstep(.075,.150,p.y)));
+   bacak(p,n,sd,LL,LR,a8.z,a8.w);p.z-=RO.y*a7.z*clamp((.9-p.y)/.9,0.,1.);}
   if(abs(a9.x)>.0001){p.y-=.915;p.xy=rt(p.xy,a9.x);n.xy=rt(n.xy,a9.x);p.y+=.915;}
   p.x+=a9.y; jy(p,n,vec3(0.),RO.z); p.y+=RO.x; p.z+=RO.y;
  }`;

@@ -185,7 +185,7 @@ export function buildHedges(scene,m,ground){
   scene.userData.hedgeMat=mat;for(const q of tiles(g.build(),90)){const me=new THREE.Mesh(q,mat);me.castShadow=me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}
 }
 
-/** Tek çizimde, kamerayı izleyen çim öbekleri */
+/** Tek çizimde, kamerayı izleyen çim: biçilmiş ve kısa; ormanda ve göl kıyısında uzun. Rengi zeminle aynı formülden gelir (ground.js), bu yüzden bittiği yer belli olmaz */
 export class Grass{
   constructor(scene,ground,count=PHONE?9000:26000){
     const g=new THREE.InstancedBufferGeometry(),q=[];const P=[],Uv=[],I=[],Nn=[];for(let c=0;c<2;c++){const a=c*Math.PI/2+.3,x=Math.cos(a)*.5,z=Math.sin(a)*.5,k=P.length/3;P.push(-x,0,-z,x,0,z,x,.30,z,-x,.30,-z);Uv.push(0,0,1,0,1,1,0,1);Nn.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(k,k+1,k+2,k,k+2,k+3)}
@@ -193,18 +193,23 @@ export class Grass{
     const r=rng(3),o=new Float32Array(count*4);for(let i=0;i<count;i++){o[i*4]=r();o[i*4+1]=r();o[i*4+2]=r();o[i*4+3]=r()}g.setAttribute('aO',new THREE.InstancedBufferAttribute(o,4));g.instanceCount=count;
     const ht=new THREE.DataTexture(ground.H,NX,NZ,THREE.RedFormat,THREE.FloatType);ht.needsUpdate=true;
     // bina içlerinde ve kapı önlerinde çim yok
-    const zm=new Uint8Array(GX*GZ);for(const M of[ground.zm,ground.zb])if(M)for(let i=0;i<zm.length;i++)if(M[i])zm[i]=255;const zt=new THREE.DataTexture(zm,GX,GZ,THREE.RedFormat);zt.unpackAlignment=1;zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.needsUpdate=true;
+    const zm=new Uint8Array(GX*GZ);for(const M of[ground.zm,ground.zb])if(M)for(let i=0;i<zm.length;i++)if(M[i])zm[i]=255;
+    // göl kıyısı: uzun ot kuşağı
+    for(const l of ground.lakes)for(let i=0;i<l.P.length;i++){const a=l.P[i],b=l.P[(i+1)%l.P.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))||1;for(let k=0;k<n;k++){const x=Math.round(a[0]+(b[0]-a[0])*k/n-X0),z=Math.round(a[1]+(b[1]-a[1])*k/n-Z0);for(let v=-2;v<3;v++)for(let u=-2;u<3;u++){const q=(z+v)*GX+x+u;if(u*u+v*v<6&&x+u>=0&&x+u<GX&&z+v>=0&&z+v<GZ&&!zm[q])zm[q]=100}}}
+    const zt=new THREE.DataTexture(zm,GX,GZ,THREE.RedFormat);zt.unpackAlignment=1;zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.needsUpdate=true;
     const map=tex('textures/f_grass.webp',{rep:false});
-    const mat=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt}},
+    const mat=patch(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.4}),{key:'grass',uniforms:{tH:{value:ht},tS:{value:ground.splatTex},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)},tZ:{value:zt},tG:{value:ground.grassTex}},
       v:[['#include <common>',`#include <common>
-        attribute vec4 aO; uniform sampler2D tH,tS,tNoise,tZ; uniform vec4 uB; uniform vec3 uCam; uniform float uTime; varying vec3 vG;
+        attribute vec4 aO; uniform sampler2D tH,tS,tNoise,tZ,tG; uniform vec4 uB; uniform vec3 uCam; uniform float uTime; varying vec3 vG;
         float hAt(vec2 w){vec2 q=(w-uB.xy)/${CELL.toFixed(2)};ivec2 b=ivec2(floor(q));vec2 f=fract(q);return mix(mix(texelFetch(tH,b,0).r,texelFetch(tH,b+ivec2(1,0),0).r,f.x),mix(texelFetch(tH,b+ivec2(0,1),0).r,texelFetch(tH,b+ivec2(1,1),0).r,f.x),f.y);}`],
-       ['#include <begin_vertex>',`const float R=33.; vec2 w=uCam.xz+(fract(aO.xy-uCam.xz/(2.*R))-.5)*2.*R; w=uCam.xz+mod(aO.xy*2.*R-uCam.xz,2.*R)-R;
-        vec4 sp=texture2D(tS,(w-uB.xy)/uB.zw); float n=texture2D(tNoise,w/31.+.3).r,n1=texture2D(tNoise,w/173.).r; float dd=distance(w,uCam.xz);
-        float sc=step(max(max(sp.r,sp.g),sp.b*1.4),.12)*(1.-smoothstep(R*.55,R*.98,dd))*(.5+.6*aO.z)*(.62+.5*n)*step(texture2D(tZ,(w-uB.xy)/uB.zw).r,.5)*step(w.y,uB.y+uB.w-1.)*step(uB.y,w.y)*step(uB.x,w.x)*step(w.x,uB.x+uB.z-1.);
-        float ca=cos(aO.w*6.28),sa=sin(aO.w*6.28); vec3 p=position*sc; p.xz=mat2(ca,-sa,sa,ca)*p.xz; p.x+=position.y*sc*.5*sin(uTime*2.+w.x*.4+w.y*.3)*.4;
-        vec3 transformed=vec3(w.x+p.x,hAt(w)+p.y-.02,w.y+p.z); vG=mix(vec3(.72,.98,.55),vec3(1.05,1.0,.62),smoothstep(.45,.8,n1*.6+n*.5))*(.75+.5*n)*mix(.6,1.1,uv.y);`]],
-      f:[['#include <common>','#include <common>\nvarying vec3 vG;'],['#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vG*1.5;'],['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
+       ['#include <begin_vertex>',`const float R=24.; vec2 w=uCam.xz+(fract(aO.xy-uCam.xz/(2.*R))-.5)*2.*R; w=uCam.xz+mod(aO.xy*2.*R-uCam.xz,2.*R)-R;
+        vec4 sp=texture2D(tS,(w-uB.xy)/uB.zw); float n=texture2D(tNoise,w/31.+.3).r,n1=texture2D(tNoise,w/173.).r; float dd=distance(w,uCam.xz),zn=texture2D(tZ,(w-uB.xy)/uB.zw).r;
+        float wood=smoothstep(.3,.6,sp.b),wild=max(wood*step(.5,n)*step(.55,aO.z),step(.3,zn));
+        float sc=step(max(max(sp.r,sp.g),sp.b*1.4*(1.-wild)),.12)*(1.-smoothstep(R*.5,R*.98,dd))*step(zn,.5)*step(w.y,uB.y+uB.w-1.)*step(uB.y,w.y)*step(uB.x,w.x)*step(w.x,uB.x+uB.z-1.);
+        float ca=cos(aO.w*6.28),sa=sin(aO.w*6.28); float hh=mix(.24+.20*aO.z,.55+.65*aO.z,wild),ww=mix(.42,.6,wild); vec3 p=position*vec3(ww,hh,ww)*sc; p.xz=mat2(ca,-sa,sa,ca)*p.xz; p.x+=position.y*hh*sc*.5*sin(uTime*2.+w.x*.4+w.y*.3)*.4;
+        vec3 transformed=vec3(w.x+p.x,hAt(w)+p.y-.02,w.y+p.z); {vec3 g0=textureLod(tG,w/2.6,5.).rgb; float gl=dot(g0,vec3(.3,.55,.15)); vec3 fr=vec3(.50,.98,.22)*gl*1.42,dr=vec3(.82,.98,.36)*gl*1.36;
+          vG=mix(mix(fr,dr,smoothstep(.50,.92,n1*.6+n*.5)),g0,.14)*(.72+.5*n)*mix(1.,.62,wood)*mix(vec3(1.),vec3(.58,.68,.62),wild)*mix(mix(.86,.62,wild),mix(1.12,1.3,wild),uv.y)*(.92+.16*aO.w);}`]],
+      f:[['#include <common>','#include <common>\nvarying vec3 vG;'],['#include <map_fragment>','#include <map_fragment>\nfloat gl0=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=vG*clamp(.7+gl0*3.2,.7,1.35);'],['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]});
     mat.alphaToCoverage=true;const me=this.mesh=new THREE.Mesh(g,mat);me.frustumCulled=false;me.receiveShadow=true;scene.add(me);
   }
 }

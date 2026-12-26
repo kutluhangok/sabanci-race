@@ -26,7 +26,7 @@ Görevler GitHub issue'su olarak durur ve [panoda](https://github.com/users/ozde
 | **Waiting for review** | PR açık, testler çalışıyor, deneniyor. İsteyen bakıp yorum yazar |
 | **Done** | `development`'a birleşti |
 
-1. Todo'dan bir görev al, kendini ata, In progress'e taşı. Başkasına atanmış görevi sormadan alma.
+1. Todo'dan "Blocked by" yazmayan bir görev al, küçük numaralı sprintten başla, kendini ata, In progress'e taşı. Başkasına atanmış görevi sormadan alma.
 2. `development`'ı çek, görev dalını aç.
 3. Bitince `development`'a PR aç, açıklamaya `Refs #<no>` yaz, kartı Waiting for review'a taşı.
 4. Testler yeşilse ve oyunda denediysen kendin birleştir. Başkasının onayı şart değil, ama biri itiraz yazdıysa önce onu çöz.
@@ -45,16 +45,17 @@ Her görevin bir alanı var. Kendi alanının dosyalarında serbestsin, başka a
 | `kayıt` | `src/kayit.js` (yeni), `src/game/state.js` içindeki `store` |
 | `görev` | `src/gorev/` (yeni), `src/oyun/gorev.js`, `src/game/mesaj.js` |
 | `ekonomi` | `src/para.js`, `src/canta.js`, `src/game/bag.js`, `src/game/garage.js` |
-| `dış çevre` | `tools/build-*.py`, `data/`, `public/campus.json`, `public/map.bin`, `public/m/`, `src/world/` içinde `ground`, `buildings`, `landmarks`, `trees`, `props`, `yeni`, `parca` |
+| `dış çevre` | `tools/build-*.py`, `data/`, `public/campus.json`, `public/map.bin`, `public/m/`, `src/world/` içinde `ground`, `buildings`, `landmarks`, `trees`, `props`, `yeni`, `parca`; `blender/` |
 | `iç mekân` | `src/world/` içinde `interiors`, `fens`, `fman`, `loft`, `venues`, `kiosks` |
 | `gezinti` | `src/game/` içinde `roam`, `flow`, `setup`, `onfoot`, `zaman`; `src/saat.js`, `src/dogma.js`; `src/world/` içinde `sky`, `gok`, `gokisci`, `hava` |
 | `yarış ve sürüş` | `src/car/`, `src/hafta.js`, `src/game/race.js`, `src/game/trafik.js` |
 | `mini oyun` | `src/oyun/` (`gorev.js` hariç) |
 | `birlikte oyun` | `src/net.js`, `src/game/multi.js`, `src/game/sohbet.js`, `tools/mp.mjs`, `tools/oda.mjs` |
-| `karakter ve arayüz` | `src/anim.js`, `src/world/hero.js`, `src/world/people.js`, `src/ui.js`, `src/game/phone.js`, ses dosyaları |
+| `karakter ve arayüz` | `src/anim.js`, `src/world/hero.js`, `src/world/people.js`, `src/ui.js`, `src/game/phone.js`, `src/audio.js`, `src/sesler.js` (yeni), ses dosyaları |
 | `altyapı` | testler, `.github/`, kalite ve performans dosyaları |
 
 - **Harita tek elde:** `public/map.bin`, `public/campus.json` ve `public/m/` elle birleştirilemez. Bunları değiştiren tek bir görev In progress'te olabilir.
+- **Binalar bina bina:** `blender/` içindeki her dosyada aynı anda tek kişi çalışır, `.blend` birleştirilemez. N1 bitince her bina oyuna kendi dosyasıyla gider ve üstteki kural bina görevlerini kapsamaz.
 - **Yeni özellik yeni dosyaya:** `main.js` ve `ui.js`'e yalnızca bağlantı satırı ekle.
 - **Ortak anahtarlar:** yeni bir kayıt anahtarı, ağ mesajı ya da duruş numarası eklersen PR'da yaz.
 - Her gün işe `development`'ı kendi dalına alarak başla. Uzun süre ayrı kalan dal zor birleşir.
@@ -91,4 +92,4 @@ Batu ya da Kutlu PR'ı açar, şunlar tamamsa birleştirir:
 - Yakında gerçekçi, uzakta sade. Kazanç getirmeyen performans değişikliği geri alınır.
 - README bilerek gizemli, oyunun içeriği oraya yazılmaz.
 - Kayıt dosyası indirme ve yükleme düğmesi yok (denendi, kaldırıldı).
-- `map rnd` klasörü depoya girmez.
+- `map rnd` klasörü ve bina fotoğrafları depoya girmez. Bölünmüş bina dosyaları `blender/` klasöründedir.

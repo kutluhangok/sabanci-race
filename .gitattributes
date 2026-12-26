@@ -1,1 +1,3 @@
 docs/decisions.md merge=union
+
+*.blend binary

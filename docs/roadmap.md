@@ -2,7 +2,7 @@
 
 Üç ana odak: **kayıt ve görevler**, **oyun ekonomisi**, **çevre**. Kim ne yapıyor ve hangi aşamada, [panoda](https://github.com/users/ozdemirbatu/projects/5). Burada yalnızca sıra ve bağımlılık durur. Tarih yok, bir aşama bitince sonrakine geçilir.
 
-Kod harfi alanı gösterir: K kayıt, G görev, E ekonomi, D dış çevre, M iç mekân, diğerleri Y yarış, O mini oyun, B birlikte oyun, A altyapı.
+Kod harfi alanı gösterir: K kayıt, G görev, E ekonomi, D dış çevre, M iç mekân, diğerleri Y yarış, O mini oyun, B birlikte oyun, A altyapı, Z gezinti, C karakter ve arayüz.
 
 ## 1. aşama: temel
 
@@ -45,6 +45,29 @@ Kazan, harca, ilerle, kaldığın yerden sür.
 | M3 [#31](https://github.com/kutluhangok/sabanci-race/issues/31) | FENS ve fakülte içleri, fotoğraflara göre | belirli | M1 |
 | M4 [#32](https://github.com/kutluhangok/sabanci-race/issues/32) | Yemekhane ve Üniversite Merkezi içi, fotoğraflara göre | belirli | M1 |
 
+## Batu'nun eklediği görevler
+
+Ana aşamaları beklemez, sırası panoda belirlenir. Belli olmayan yerler görevin içinde "Açık soru" olarak yazar, başlamadan Batu'ya sorulur.
+
+| Kod | Görev | Tür |
+|---|---|---|
+| Z1 [#39](https://github.com/kutluhangok/sabanci-race/issues/39) | Haritada seçilen yere ışınlanma | belirli |
+| Z2 [#40](https://github.com/kutluhangok/sabanci-race/issues/40) | Doğma noktası ve arabasız başlama | belirli |
+| Z3 [#41](https://github.com/kutluhangok/sabanci-race/issues/41) | 30 dakikalık, kesintisiz gün döngüsü | belirli |
+| Z4 [#42](https://github.com/kutluhangok/sabanci-race/issues/42) | Bisiklet ve kaykay | ucu açık |
+| C5 [#50](https://github.com/kutluhangok/sabanci-race/issues/50) | Başlangıçta plaka sorma | belirli |
+| M5 [#43](https://github.com/kutluhangok/sabanci-race/issues/43) | B2 Yurdu giriş katını gerçeğe göre yenile | belirli |
+| Y2 [#44](https://github.com/kutluhangok/sabanci-race/issues/44) | Düzgün araba modelleri | ucu açık |
+| E6 [#45](https://github.com/kutluhangok/sabanci-race/issues/45) | Daha çok modifiye seçeneği | ucu açık |
+| C1 [#46](https://github.com/kutluhangok/sabanci-race/issues/46) | NPC modellerini güncelle | ucu açık |
+| C2 [#47](https://github.com/kutluhangok/sabanci-race/issues/47) | Bol ve düzgün kıyafet | ucu açık |
+| C3 [#48](https://github.com/kutluhangok/sabanci-race/issues/48) | Bütün arayüzü elden geçir | ucu açık |
+| C4 [#49](https://github.com/kutluhangok/sabanci-race/issues/49) | Telefonu özelleştirme: duvar kağıdı ve sesler | belirli |
+| C6 [#51](https://github.com/kutluhangok/sabanci-race/issues/51) | Yaşayan kampüs: saate göre kalabalık | belirli |
+| C7 [#52](https://github.com/kutluhangok/sabanci-race/issues/52) | Yaşayan kampüs: konuşulan NPC'ler | belirli |
+| B2 [#53](https://github.com/kutluhangok/sabanci-race/issues/53) | Oda sahibi için admin menüsü | belirli |
+| A3 [#56](https://github.com/kutluhangok/sabanci-race/issues/56) | Dev menüsü | belirli |
+
 ## Her zaman alınabilir
 
 Ana odakları beklemeyen, bağımsız işler.
@@ -55,8 +78,8 @@ Ana odakları beklemeyen, bağımsız işler.
 | O1 [#34](https://github.com/kutluhangok/sabanci-race/issues/34) | Var olan bir mini oyunu cilala: zorluk, geri bildirim, ses | ucu açık |
 | B1 [#35](https://github.com/kutluhangok/sabanci-race/issues/35) | İki kişilik odada bütün yeni özelliklerin denenmesi ve düzeltmeler | belirli |
 | A1 [#36](https://github.com/kutluhangok/sabanci-race/issues/36) | Gerçek telefonda deneme ve düzeltmeler | belirli |
-| A2 [#37](https://github.com/kutluhangok/sabanci-race/issues/37) | Yeni oyuncuya ilk iki dakika | ucu açık |
+| A2 [#37](https://github.com/kutluhangok/sabanci-race/issues/37) | Oyuncuya rehberlik ve ilk iki dakika | ucu açık |
 
 ## Sonraya
 
-Hesap ve bulut kaydı (K4), ortak sıralama sunucusu, yaşayan kampüs, mevsimler, sürekli açık oda sunucusu.
+Hesap ve bulut kaydı (K4), ortak sıralama sunucusu, mevsimler, yakındakiyle sesli konuşma (B3 [#54](https://github.com/kutluhangok/sabanci-race/issues/54)), dışarıda bir sunucuda çalıştırma (B4 [#55](https://github.com/kutluhangok/sabanci-race/issues/55)).

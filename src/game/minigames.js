@@ -28,6 +28,7 @@ import {Toren} from '../oyun/toren.js';
 import {Yer} from '../oyun/yer.js';
 import {PLACES} from '../world/landmarks.js';
 import {A as AN} from '../world/people.js';
+import {tunel} from '../world/tunel.js';
 import {zipline} from '../world/zipline.js';
 import {tc,pause} from './input.js';
 import {unlock,lock,getOut} from './onfoot.js';
@@ -50,6 +51,7 @@ export function karne(v=true){const r=ui.q('#mg');if(!v){r.hidden=true;r.replace
 mekanlar(w,M,{mezun:()=>oyun.karne.mezun,iz:k=>store.set(k,1),oyun:mini,gorev:isle,mesgul:()=>!!gorev.on||oyun.on,hiz:()=>S.me.p.speed});
 w.spots.E.haber=(a,b)=>ui.msg(a,b,2.6);
 kulupMekan(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,kombin:t=>{store.set('karakter',t);net.g=t;net.hi(ui.name())}});
+tunel(w,{scene,foot,snd,ui,kes:()=>{post.first=true}});
 zipline(w,{scene,foot,snd,kes:()=>{post.first=true},de:(a,b)=>ui.msg(a,b,2.6)});
 kaynaklar(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,snd});
 for(const[n,d]of[['keydown',true],['keyup',false]])addEventListener(n,e=>{if(!oyun.on||D.paused||S.pz)return;if(oyun.key(e,d)&&d){e.preventDefault();e.stopImmediatePropagation()}},true);

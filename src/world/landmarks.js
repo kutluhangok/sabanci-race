@@ -82,11 +82,11 @@ export const LM={
     // sahne düzlüğü
     {const n=64;W.poly(Array.from({length:n},(_,i)=>V(i/n*6.2832,q.r0+.6,q.y0+.03)),[0,1,0],p=>[p[0],p[2]],[.64,.63,.60,PL]);W.poly(Array.from({length:n},(_,i)=>V(i/n*6.2832,8.4,q.y0+.045)),[0,1,0],p=>[p[0],p[2]],[.80,.78,.73,PL]);ring(8.4,8.75,q.y0+.05,[.45,.20,.14,PL],72,0,6.2832)}
     // sıralar: alın, oturma taşı ve ayak boşluğu
-    const tier=(r,k0)=>{for(let k=0;k<q.rows;k++){const R=r+k,h=q.y0+q.rise*(k0+k+1);face(R,h-q.rise-.05,h-.07,CN);face(R-.05,h-.07,h,TP);ring(R-.05,R+.46,h,TP);ring(R+.46,R+1.02,h-.004,CN)}};tier(q.r0,0);ring(q.r1-.02,q.r2+.02,q.y0+q.rise*q.rows,[.60,.58,.55,PL]);tier(q.r2,q.rows);ring(q.r3-.02,q.R,q.top,[.66,.64,.60,PL],72);face(q.R,q.top-2.5,q.top+.02,CN,true);
+    const tier=(r,k0)=>{for(let k=0;k<q.rows;k++){const R=r+k*q.s,h=q.y0+q.rise*(k0+k+1);face(R,h-q.rise-.05,h-.07,CN);face(R-.05,h-.07,h,TP);ring(R-.05,R+.46,h,TP);ring(R+.46,R+q.s+.02,h-.004,CN)}};tier(q.r0,0);ring(q.r1-.02,q.r2+.02,q.y0+q.rise*q.rows,[.60,.58,.55,PL]);tier(q.r2,q.rows);ring(q.r3-.02,q.R,q.top,[.66,.64,.60,PL],72);face(q.R,q.top-2.5,q.top+.02,CN,true);
     // yan duvarlar
-    for(const s of[-1,1]){const a=q.a+s*q.hw,n=[-Math.sin(a)*s,0,-Math.cos(a)*s];for(let r=q.r0;r<q.R;r+=1){const h=ampY(r+.01),A=V(a,r,q.y0-3),B=V(a,Math.min(q.R,r+1),q.y0-3),Q=[A,B,[B[0],h+.02,B[2]],[A[0],h+.02,A[2]]];if(s<0)W.quad(Q[0],Q[1],Q[2],Q[3],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);else W.quad(Q[1],Q[0],Q[3],Q[2],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);const p=at(a+s*.15/r,r+.5);W.box(p[0],h+.42,-p[1],1.02,.95,.30,a,TP)}}
+    for(const s of[-1,1]){const a=q.a+s*q.hw,n=[-Math.sin(a)*s,0,-Math.cos(a)*s];const RL=[];for(const t of[q.r0,q.r2])for(let k=0;k<q.rows;k++)RL.push(t+k*q.s);for(let r=q.r1;r<q.r2;r+=1.17)RL.push(r);for(let r=q.r3;r<q.R-.1;r+=1)RL.push(r);RL.sort((x,y)=>x-y);for(let i=0;i<RL.length;i++){const r=RL[i],r9=RL[i+1]??q.R,h=ampY(r+.01),A=V(a,r,q.y0-3),B=V(a,r9,q.y0-3),Q=[A,B,[B[0],h+.02,B[2]],[A[0],h+.02,A[2]]];if(s<0)W.quad(Q[0],Q[1],Q[2],Q[3],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);else W.quad(Q[1],Q[0],Q[3],Q[2],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);const p=at(a+s*.15/r,(r+r9)/2);W.box(p[0],h+.42,-p[1],r9-r+.02,.95,.30,a,TP)}}
     // ışınsal merdivenler: her sırada iki basamak
-    const AI=[-1.02,-.51,0,.51,1.02].map(k=>q.a+k*q.hw*.93);for(const a of AI)for(const[r,k0]of[[q.r0,0],[q.r2,q.rows]])for(let k=0;k<q.rows;k++){const h=q.y0+q.rise*(k0+k+1),p=at(a,r+k-.24);W.box(p[0],h-q.rise+.10,-p[1],.52,.20,1.5,a,[.55,.54,.51,PL]);const e=at(a,r+k-.47);W.box(e[0],h-q.rise+.205,-e[1],.05,.012,1.5,a,[.85,.62,.10,FL])}
+    const AI=[-1.02,-.51,0,.51,1.02].map(k=>q.a+k*q.hw*.93);for(const a of AI)for(const[r,k0]of[[q.r0,0],[q.r2,q.rows]])for(let k=0;k<q.rows;k++){const h=q.y0+q.rise*(k0+k+1),p=at(a,r+k*q.s-.24);W.box(p[0],h-q.rise+.12,-p[1],.52,.24,1.5,a,[.55,.54,.51,PL]);const e=at(a,r+k*q.s-.47);W.box(e[0],h-q.rise+.245,-e[1],.05,.012,1.5,a,[.85,.62,.10,FL])}
     // gezinti yolunun ve sahne kenarının korkulukları
     const rail=(r,h,step=.09)=>{for(let a=a0+.03;a<a0+sp-.03;a+=step){if(AI.some(x=>Math.abs(x-a)*r<1.3))continue;const p=at(a,r);W.box(p[0],h+.5,-p[1],.05,1,.05,a,[.80,.81,.82,FL]);const m=at(a+step/2,r);if(AI.some(x=>Math.abs(x-a-step)*r<1.3))continue;for(const z of[.55,.98])W.box(m[0],h+z,-m[1],.045,.045,step*r+.03,a+step/2,[.80,.81,.82,FL])}};rail(q.r2-.18,q.y0+q.rise*q.rows,.075);
     // en üstte beyaz kavisli revak
@@ -171,7 +171,14 @@ export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,
 }
 
 /** Binaya bağlı olmayan yapılar */
+/** Gerçek basamaklı merdivenler (m.stair: Blender haritasından yol boyu kot). Yaya basamağa basar, araç alttaki rampayı izler. */
+export function basamaklar({W,ground,m}){const C1=[.74,.72,.67,PL],C2=[.62,.60,.56,PL],L=ground.basamak=[];
+  for(const{w,p}of m.stair||[]){const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=s.at(-1),dz=p.at(-1)[2]-p[0][2],n=Math.max(3,Math.round(Math.abs(dz)/.16)),up=dz>0?1:0;
+    const at=t=>{t=Math.min(Math.max(t,0),T);let i=1;while(i<s.length-1&&s[i]<t)i++;const k=(t-s[i-1])/(s[i]-s[i-1]||1),a=p[i-1],b=p[i];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]};
+    for(let i=0;i<n;i++){const a=at(i*T/n),b=at((i+1)*T/n),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=(up?b:a)[2]+.05,A=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(A),q=Math.sin(A);W.box(x,h-.3,-y,l+.02,.6,w,A,C1);
+      const u=(up?-1:1)*(l/2-.04);W.box(x+c*u,h+.004,-(y+q*u),.07,.012,w,A,C2);const r=l/2+w/2;L.push({b:[x-r,x+r,y-r,y+r],in:(X,Y)=>Math.abs((X-x)*c+(Y-y)*q)<=l/2+.01&&Math.abs((Y-y)*c-(X-x)*q)<=w/2,y:()=>h})}}}
 export function extras({W,G,V,signs,col,ground,R,scene,m,gecit}){
+  basamaklar({W,ground,m});
   const gy=(x,y)=>ground.h(x,-y),sf=(x,y)=>ground.surface(x,-y,0,{}).y;
   // fakülteler arasında üst geçit yok, yalnız sütunlu çatı var (Blender haritası); else satırı eski haritanın geçitleri
   if(gecit)for(const q of gecit){q.kur({W,G,gh:p=>gy(p[0],p[1])});for(const[x,y]of q.sutun)col.circle(x,-y,.25)}else

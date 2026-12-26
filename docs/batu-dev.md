@@ -661,4 +661,13 @@ Kare süresi, `?harita=eski` / yeni, altı nokta, iki tur: Intel UHD 630 35,6 ve
 - **Ölçüm:** ağın her parçası oyundaki duvarlara karşı iki yönde yürütüldü, takılan 43 parça çıkarıldı (3237 -> 3194). Batıdaki yurtlardan 78 hedefe tarif baştan sona yürütüldü, 76'sı takılmadan vardı. Rota hesabı 0,9 ms.
 - **Bilinen eksik:** FASS ve stüdyo kapısında yol ağı kapıya kadar gelmiyor, son 5-15 m düz çizgi duvara değiyor. Opet, göl ve SU Tekel çevresinde yaya ağı yok, orada araba yolu çizilir.
 
-**Sırada:** zemin ve yollar.
+### Altıncı parça: zemin, yaya yolları ve merdivenler
+
+- **Yaya yolları yana yatmıyor.** Kotları Blender haritasından gelir (`data/raw/yaya-kot.json`, 87 KB) ve `tools/build-map.py` içindeki `yayaKot` araziye işler. Yaya yolunda ortalama yan eğim %4,8 -> %1,0, %6'yı aşan yerler %30 -> %2. Araba yollarının asfaltı ve yan eğimi aynı kaldı (%0,35).
+- **Kaldırımlar:** halka yol oyunda uydudan ölçülüp kaydırılmıştı, Blender kaldırımı eski çizgide. Bu yüzden yalnız iki haritada örtüşen kaldırım noktaları kullanıldı; hepsi kullanılınca çim kaldırıma taşıyordu.
+- **Bina çevresi:** akademik binalarda 4,5 m, yurtlarda 1,8 m taş yol. Revakların altı da taş.
+- **Merdivenler:** kot farkı 45 cm'yi geçen 21 merdiven gerçek basamaklı (`basamaklar`, `landmarks.js`). Yaya basamağa basar, araç alttaki rampayı izler. Yemekhanenin önündeki büyük çimin üst ucu da 3 m'ye kadar indi, merdiven oradan çıkıyor.
+- **Amfi:** 12 + 12 yerine 10 + 10 sıra (`AMP.rows`, sıra derinliği `AMP.s` 1,2 m).
+- **Üretim:** `python tools/build-map.py`, sonra `python tools/build-mobile.py harita` ve `node tools/build-routes.mjs`. Değişiklikten önce üretici eski dosyaları bayt bayt aynı verdi, yani fark yalnız buradan geliyor.
+- **`?harita=eski` zemini geri getirmez:** eski zemin için bir önceki commit'e bakılmalı.
+- **Bilinen eksik:** araba GPS'i eski ağda (yollar zaten aynı). Halka yolda yaya GPS çizgisi kaldırımın 3-4 m yanından geçebilir.

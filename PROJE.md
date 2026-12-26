@@ -1,0 +1,93 @@
+# Proje düzeni
+
+Ekipteki herkes ve herkesin Claude'u bu kurallara uyar. Nereye gittiğimiz: [docs/roadmap.md](docs/roadmap.md). Neden böyle yaptığımız: [docs/decisions.md](docs/decisions.md).
+
+## Dallar
+
+| Dal | Ne için | Nasıl girilir |
+|---|---|---|
+| `development` | Ortak çalışma dalı, herkesin işi burada birleşir | Görev dalından PR, testler yeşilse |
+| `main` | Denenmiş, çalışan sürüm | Yalnızca `development`'tan PR; Batu ya da Kutlu onaylar |
+| `gorev/<issue no>-<kısa ad>` | Tek bir görev | `development`'tan açılır, birleşince silinir |
+
+- `main`'e ve `development`'a doğrudan commit atılmaz.
+- `batu-dev`, `development`'ın başlangıcıdır. Yeni iş oraya gitmez.
+- Depoya yazma yetkisi olmayan, kendi kopyasından (fork) `development`'a PR açar.
+- Siteyi güncellemek (`npm run deploy`) ayrı bir karardır. "Canlıya al" sözü bunu kapsamaz, Batu ya da Kutlu açıkça ister.
+
+## Görevler
+
+Görevler GitHub issue'su olarak durur ve panoda ilerler. Durumun tek kaynağı panodur, dosyalara durum yazılmaz.
+
+| Sütun | Anlamı |
+|---|---|
+| **Todo** | Yapılacak. Sahibi olabilir de olmayabilir de |
+| **In progress** | Biri üstüne aldı, dalı açık |
+| **Waiting for review** | PR açık, testler çalışıyor, deneniyor. İsteyen bakıp yorum yazar |
+| **Done** | `development`'a birleşti |
+
+1. Todo'dan bir görev al, kendini ata, In progress'e taşı. Başkasına atanmış görevi sormadan alma.
+2. `development`'ı çek, görev dalını aç.
+3. Bitince `development`'a PR aç, açıklamaya `Refs #<no>` yaz, kartı Waiting for review'a taşı.
+4. Testler yeşilse ve oyunda denediysen kendin birleştir. Başkasının onayı şart değil, ama biri itiraz yazdıysa önce onu çöz.
+5. Kartı Done'a taşı, issue'yu kapat, dalı sil.
+
+**İki tür görev var:** `belirli` görevde ne yapılacağı yazılıdır. `ucu açık` görevde hedef yazılıdır, nasılı sahibi seçer ve seçimini karar defterine yazar.
+
+Aynı anda kişi başı tek görev In progress'te olsun. Birkaç günden uzun sürecek işi böl.
+
+## Aynı anda çalışmak
+
+Her görevin bir alanı var. Kendi alanının dosyalarında serbestsin, başka alanın dosyasına küçük bir bağlantı satırından fazlası gerekiyorsa önce o alanda çalışana yaz.
+
+| Alan | Dosyalar |
+|---|---|
+| `kayıt` | `src/kayit.js` (yeni), `src/game/state.js` içindeki `store` |
+| `görev` | `src/gorev/` (yeni), `src/oyun/gorev.js`, `src/game/mesaj.js` |
+| `ekonomi` | `src/para.js`, `src/canta.js`, `src/game/bag.js`, `src/game/garage.js` |
+| `dış çevre` | `tools/build-*.py`, `data/`, `public/campus.json`, `public/map.bin`, `public/m/`, `src/world/` içinde `ground`, `buildings`, `landmarks`, `trees`, `props`, `yeni`, `parca` |
+| `iç mekân` | `src/world/` içinde `interiors`, `fens`, `fman`, `loft`, `venues`, `kiosks` |
+| `yarış ve sürüş` | `src/car/`, `src/hafta.js`, `src/game/race.js`, `src/game/trafik.js` |
+| `mini oyun` | `src/oyun/` (`gorev.js` hariç) |
+| `birlikte oyun` | `src/net.js`, `src/game/multi.js`, `src/game/sohbet.js`, `tools/mp.mjs`, `tools/oda.mjs` |
+| `karakter ve arayüz` | `src/anim.js`, `src/world/hero.js`, `src/world/people.js`, `src/ui.js`, `src/game/phone.js`, ses dosyaları |
+| `altyapı` | testler, `.github/`, kalite ve performans dosyaları |
+
+- **Harita tek elde:** `public/map.bin`, `public/campus.json` ve `public/m/` elle birleştirilemez. Bunları değiştiren tek bir görev In progress'te olabilir.
+- **Yeni özellik yeni dosyaya:** `main.js` ve `ui.js`'e yalnızca bağlantı satırı ekle.
+- **Ortak anahtarlar:** yeni bir kayıt anahtarı, ağ mesajı ya da duruş numarası eklersen PR'da yaz.
+- Her gün işe `development`'ı kendi dalına alarak başla. Uzun süre ayrı kalan dal zor birleşir.
+
+## Karar defteri
+
+Görevde yazmayan bir şeye karar verildiyse (inisiyatif, vazgeçme, kapsam değişikliği, yeni paket, yeni kural) aynı PR'da `docs/decisions.md`'ye girer. Claude bunu kimse hatırlatmadan yapar. Görevde zaten yazan işi yapmak karar değildir.
+
+Oyunun gidişini değiştiren kararlar (yeni ana özellik, bir şeyi kaldırmak, fiyat dengesi, senaryo) önce Batu ya da Kutlu ile konuşulur, sonra yazılır.
+
+## `development`'tan `main`'e
+
+Batu ya da Kutlu PR'ı açar, şunlar tamamsa birleştirir:
+
+- [ ] GitHub testleri yeşil
+- [ ] Oyun açılıyor; bir yarış ve on dakika gezinti sorunsuz
+- [ ] Eski kayıtla açılınca para, karakter ve rekorlar yerinde
+- [ ] İki kişilik oda denendi
+- [ ] Telefon düzeni denendi, mümkünse gerçek telefonda
+- [ ] "Hızlı" ayarda belirgin yavaşlama yok
+- [ ] Denenmeyenler PR'da yazıyor
+
+## Bitti sayılması için
+
+- `npm run build`, `npm test` ve `npm run test:acilis` geçer.
+- Klavye ve dokunmatikte çalışır.
+- Oyuncunun kaydını bozmaz.
+- Koda etkisi olan bilgi `docs/gelistirme.md`'ye, uzun rapor ve ölçüm `docs/raporlar/<issue no>-<kısa ad>.md` dosyasına yazılır. `docs/batu-dev.md` eski dönemin raporudur, yeni iş eklenmez.
+
+## Oyunun değişmez kuralları
+
+- Hiçbir yerde emoji yok.
+- Animasyonlar doğal ve düzgün durur, komik ya da abartılı değil.
+- Yakında gerçekçi, uzakta sade. Kazanç getirmeyen performans değişikliği geri alınır.
+- README bilerek gizemli, oyunun içeriği oraya yazılmaz.
+- Kayıt dosyası indirme ve yükleme düğmesi yok (denendi, kaldırıldı).
+- `map rnd` klasörü depoya girmez.

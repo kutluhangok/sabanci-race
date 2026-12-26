@@ -28,15 +28,7 @@
 - **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama). Ortak sıralama için ayrı bir sunucu gerekir.
 - **İtme, hasar, korna, haftanın yarışı, RadyoSU, gece ışığı:** duran ve park etmiş araçlar itilir, çarpınca göçer, garajda onarılır; her hafta herkese aynı yarış (`batu-dev.md`, 6. aşama).
 
-### Sırada
-
-Öneri, henüz başlanmadı:
-
-1. Kampüs parası: yarış ve mini oyunlardan kazanılıp araba ve parçaya harcanır.
-2. Sürekli açık oda sunucusu (isteğe bağlı): kod hazır (`batu-dev.md`, "İnternet odaları"), sunucu henüz bir yerde çalışmıyor.
-3. Ortak sıralama için sunucu: `tools/skor.mjs` hazır, bir yerde çalıştırılması gerekiyor.
-
-Gerçek telefon henüz denenmedi.
+Sıradaki işler: [roadmap.md](roadmap.md).
 
 ## Klasörler ve kurallar
 
@@ -91,4 +83,4 @@ npm test
 
 Görüntüyü etkileyen işte adrese `?dev&perf` ekleyip önce ve sonra ölç. `?dev` konsola `window.G` yardımcılarını açar, `?mobil` telefon düzenini bilgisayarda gösterir. Kazanç getirmeyen performans değişikliği geri alınır.
 
-Bu işin sonraki aşamaları `batu-dev`'e gönderilir ve `docs/batu-dev.md` içine yazılır.
+Dallar, görevler ve raporların yeri: [PROJE.md](../PROJE.md).

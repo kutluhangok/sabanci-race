@@ -6,10 +6,11 @@ import {A,FL as PF} from './people.js';
 import {Signs} from './landmarks.js';
 import {im} from './interiors.js';
 import {FMANF} from './fman.js';
+import {cospace} from './cospace.js';
 import {cer,levha,yazi,ayri} from './yapi.js';
 const FL=4,TAU=Math.PI*2,NO=PF.BAG|PF.PACK|PF.SKIRT|PF.PUFF,SIYAH=[.05,.05,.055,FL],GRI=[.55,.56,.58,FL],KIR=[.72,.07,.05,FL];
 export const CIRCUS={x:-19.7,y:-4.5},SUMODA={x:36,y:2};
-export function kulupler(E){const{C,col,acts}=E,W=new Geo;circus(E,W);sumoda(E,W);const m=new THREE.Mesh(W.build(),E.mats.w);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;E.scene.add(m);sugastro(E)}
+export function kulupler(E){const{C,col,acts}=E,W=new Geo;circus(E,W);sumoda(E,W);const m=new THREE.Mesh(W.build(),E.mats.w);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;E.scene.add(m);sugastro(E);cospace(E)}
 
 // ------------------------------------------------------------------ CIRCUS
 /** alev: yukarı doğru incelen, içi açık dil */

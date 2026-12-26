@@ -48,6 +48,7 @@ export const es=new Es({net,oyun,mini,kale:i=>w.kale(i),uygun:()=>S.state==='rac
 export function isle(id){gorev.basla(id)}
 export function karne(v=true){const r=ui.q('#mg');if(!v){r.hidden=true;r.replaceChildren();return}transkript(r,oyun.karne,{seen,kapat:()=>karne(false),git:S.state==='race'&&opt.mode==='free'?n=>{karne(false);pause(false);gpsTo(PLACES.findIndex(p=>p[0]===n))}:null})}
 mekanlar(w,M,{mezun:()=>oyun.karne.mezun,iz:k=>store.set(k,1),oyun:mini,gorev:isle,mesgul:()=>!!gorev.on||oyun.on,hiz:()=>S.me.p.speed});
+w.spots.E.haber=(a,b)=>ui.msg(a,b,2.6);
 kulupMekan(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,kombin:t=>{store.set('karakter',t);net.g=t;net.hi(ui.name())}});
 zipline(w,{scene,foot,snd,kes:()=>{post.first=true},de:(a,b)=>ui.msg(a,b,2.6)});
 kaynaklar(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,snd});

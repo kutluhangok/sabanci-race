@@ -6,7 +6,7 @@ import {U,patch,Geo,rng,canvasTex,lerp,clamp,inPoly} from '../core.js';
 import {prism,taper,Signs} from './landmarks.js';
 import {clean,convex} from './buildings.js';import {yeniBilgi} from './yeni.js';
 import {A,FL as PF} from './people.js';
-import {planVenues,buildVenues} from './venues.js';import {planFens,buildFens} from './fens.js';import {planFman,buildFman} from './fman.js';
+import {planVenues,buildVenues} from './venues.js';import {cosIci} from './cospace.js';import {planFens,buildFens} from './fens.js';import {planFman,buildFman} from './fman.js';
 const TAU=6.2832;
 // iç malzeme katmanları (renk.a)
 export const K={PAINT:0,WOOD:1,TILE:2,CARPET:3,BRICK:4,BOOK:5,PANEL:6,FAB:7,METAL:8,LAMP:9,CEIL:10,STRIPE:11,DIA:12,RUB:13,SUBT:14};
@@ -252,7 +252,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     // kitaplıklar
     const shelf=(x,y,a,l,z=0,H=2.15,two=1)=>{const g=S.fr(x,y,a,R.y+z);g.box(0,.05,0,l,.1,.52,[.22,.10,.05,6]);g.box(0,H-.02,0,l,.05,.54,[.42,.19,.09,6]);for(const s of[-1,1])g.box(s*l/2,H/2,0,.06,H,.56,[.45,.20,.09,6]);for(const s of[-1,1]){g.box(s*(l/2+.035),H-.25,0,.012,.26,.34,[.05,.12,.42,0]);g.quad(W,s>0?[l/2,.24]:[-l/2,-.24],s>0?[-l/2,.24]:[l/2,-.24],.1,H-.05,[.55,.47,.36,5])}g.shade(0,0,l+.8,1.3);g.solid(-l/2,-.27,l/2,.27,{y0:R.y+z-.4,y1:R.y+z+H})};
     const ax=.294,lane=(x,y)=>R.doors.some(d=>{const dx=x-d.c[0],dy=y-d.c[1],v=-(dx*d.n[0]+dy*d.n[1]),t=dx*d.u[0]+dy*d.u[1];return v>-1&&v<16&&Math.abs(t)<4.4});const ok=(x,y,l)=>[-1,0,1].every(k=>{const X=x+k*Math.cos(ax+1.5708)*l/2,Y=y+k*Math.sin(ax+1.5708)*l/2;return inPoly(X,Y,R.P)&&Math.hypot(X-ICC[0],Y-ICC[1])>RT+2.6&&!lane(X,Y)&&[0,1,2,3].every(q=>inPoly(X+Math.cos(q*1.57)*1.1,Y+Math.sin(q*1.57)*1.1,R.P))});
-    for(const z of[0,...zl])for(let u=-34;u<34;u+=2.05)for(let v=-24;v<18;v+=5.4){const x=-104+u*Math.cos(ax)-v*Math.sin(ax),y=-163+u*Math.sin(ax)+v*Math.cos(ax);if(z&&(Math.round((u+34)/2.05)%2))continue;if(ok(x,y,4.4))shelf(x,y,ax+Math.PI/2,4.4,z)}
+    for(const z of[0,...zl])for(let u=-34;u<34;u+=2.05)for(let v=-24;v<18;v+=5.4){const x=-104+u*Math.cos(ax)-v*Math.sin(ax),y=-163+u*Math.sin(ax)+v*Math.cos(ax);if(z&&(Math.round((u+34)/2.05)%2||cosIci(u,v)))continue;if(ok(x,y,4.4))shelf(x,y,ax+Math.PI/2,4.4,z)}
     // batı camı önünde lacivert koltuklar
     for(let i=0;i<7;i++){const a=2.62+i*.19,q=18.6,x=ICC[0]+Math.cos(a)*q,y=ICC[1]+Math.sin(a)*q;if(!inPoly(x+Math.cos(a),y+Math.sin(a),R.P))continue;const g=S.fr(x,y,a+Math.PI);sofa(g,0,0,0,.95,[.03,.055,.36,7]);if(i%3===0)g.man(.05,0,0,{an:A.SIT})}
     // danışma bankosu

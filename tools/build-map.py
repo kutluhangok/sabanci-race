@@ -209,7 +209,9 @@ S=unary_union([g for g in getattr(S,'geoms',[S]) if g.area>3])
 # Blender haritasından: akademik binaların çevresinde 4,5 m yürüme yolu, yurtların dibinde 1,8 m kaldırım
 AKA={4809141,4809176,4808700,840492223,339366985,339355593,339366979,339364950}
 YURT={339370483,339370485,339370491,339370492,339372956,339372957,339372958,339372968,339372969,339372971,339374519,339374520,339374529,339374530,339374533,339374534,339374535,339374536,339374537,339374538,549545797,1420944145,1481402690}
+_fm=lambda q:P_([(-5.4+.95292*u-.30314*v,2.8+.30314*u+.95292*v) for u,v in q])   # FMAN'ın eksenleri; güney revakının önü doğrudan çim (Street View)
 apr=unary_union([b['g'].buffer(4.5,join_style='mitre',mitre_limit=1.5) if b['i'] in AKA else b['g'].buffer(1.8,join_style='mitre',mitre_limit=1.5) if b['i'] in YURT else b['g'].buffer(3.2 if b['t']['building'] in('university',) or b['t'].get('name') in('SUSAM 2','D2','D1A') else 1.3) for b in blds if CAMP.contains(b['g'].centroid)])
+apr=apr.difference(_fm([(5,-7),(74.5,-7),(74.5,-.05),(5,-.05)]))
 TARH=[P_([(-343.9,179.5),(-316.4,188),(-312,173),(-339,164.4)]),P_([(-302.8,191.7),(-275,200.6),(-270.9,185.4),(-297.9,177.2)])] # iki salonun arasındaki çitli çim tarhlar (uydu)
 plaza=[obpark,P_([(20.6,-151.2),(27.3,-149.4),(23.2,-134.6),(16.5,-136.4)]),P_([(146,-24),(151,-14),(147,3),(152,6),(166,6),(172,-12),(168,-30),(153,-33)]),P_([(29,-156),(46,-150),(41,-131),(24,-137)]),Point(92,231).buffer(4.2),P_([(-134,-96),(-108,-94),(-108,-113),(-128,-114)]),P_([(-84.2,-108.3),(-93.1,-121.7),(-85.3,-131.7),(-80.3,-142.8),(-71.4,-140.6),(-80.3,-107.2)]),Point(241,27).buffer(24),Point(121.8,-5.7).buffer(34),LineString([(88,19),(131,22),(224,25)]).buffer(4.6),P_([(99,-29),(116,-37),(112,-47),(104,-46),(92,-37)]),P_([(-352,194),(-349,197),(-280,219),(-268,205),(-262,172),(-250,165),(-262,112),(-300,95),(-330,150),(-342,162),(-346,178)]).difference(unary_union(TARH)),P_([(-385,-222),(-362,-203),(-350,-215),(-372,-236)]),P_([(8,-318),(36,-311),(34,-296),(6,-303)]),LineString([(-36,555),(-46,566),(-56,572)]).buffer(1.1)]
 P=unary_union([LineString(f['p']).buffer(f['w']/2,quad_segs=4) for f in foot]+[apr]+plaza).intersection(BOX).difference(A).difference(S).difference(BU).difference(WU).difference(D).buffer(-.05).buffer(.05).simplify(.05)
@@ -359,7 +361,16 @@ def otoparkKot():
         for g in ms.query(b.buffer(12)):sd=np.minimum(sd,shapely.distance(ms.geometries[g],pp))
         t=np.where(ic,1,t*np.clip((sd-1.6)/3,0,1)*np.clip(shapely.distance(WU,pp)/3,0,1)*np.clip(shapely.distance(AMP,pp)/4,0,1));f=(A_@co-h)*t;H[j0:j1,i0:i1]=h+f
         gr=np.hypot(*np.gradient(H[j0:j1,i0:i1],CELL))[ic];log('otopark %d,%d: en çok %.2f m, eğim ort %%%.1f en dik %%%.1f'%(cx,cy,np.abs(f).max(),gr.mean()*100,gr.max()*100))
-STAIR=yayaKot();otoparkKot()
+def fmanKot():
+    """FMAN'ın kapı önleri bina planındaki kotta düz: batı revakı 22,0, doğu girişi ve güneydoğudaki iniş merdiveninin başı 26,2.
+    Yükseklik verisi 25 m aralıklı olduğundan buradaki setleri yumuşatmış. Bina altı ve avlu burada kazılmaz: o zemini oyun kendi örer (src/world/fman.js)."""
+    o=np.array([-5.4,2.8]);us=np.array([70.1,22.3]);us/=np.hypot(*us);u=(gx-o[0])*us[0]+(gy-o[1])*us[1];v=-(gx-o[0])*us[1]+(gy-o[1])*us[0]
+    # güney: revakın önü çimin ortasına kadar düz, doğu ucunda dik çim yamaçla Üniversite Merkezi önüne çıkar (Street View)
+    d=np.hypot(np.maximum((-9-u)/9,0)+np.maximum((u-57)/17,0),np.maximum((-24-v)/22,0)+np.maximum((v-3)/5,0));t=np.clip(1-d,0,1);t=t*t*(3-2*t);f=(21.96-H)*t;log('FMAN çimi: en çok %.2f m'%np.abs(f).max());H[:]+=f
+    for u0,v0,u1,v1,k,w in((-5,-3,2,76,21.96,13),(-3,-4,7,2,21.96,9),(69,-3,79,11,26.17,11),(70,54,82,63.5,26.17,10)):
+        d=np.hypot(np.maximum(np.maximum(u0-u,u-u1),0),np.maximum(np.maximum(v0-v,v-v1),0));t=np.clip(1-d/w,0,1);t=t*t*(3-2*t);f=(k-H)*t
+        log('FMAN önü %.1f: en çok %.2f m'%(k,np.abs(f).max()));H[:]+=f
+STAIR=yayaKot();otoparkKot();fmanKot()
 Hf=lambda x,y:map_coordinates(H,[(np.asarray(y)-Y0)/CELL,(np.asarray(x)-X0)/CELL],order=1,mode='nearest')
 # ---------------------------------------------------------------- uzaklık alanları ve sınıflar
 rA=rasterD(A,2);rS=rasterD(S,2);rP=rasterD(P,2);rD=rasterD(D,2)

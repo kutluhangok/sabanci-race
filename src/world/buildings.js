@@ -31,7 +31,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
     const far=b.f===1&&Math.hypot(cx+390,cy-1140)>170;
     const gh=p=>ground.h(p[0],-p[1]);const hs=P.map(gh),mx=Math.max(...hs),mn=Math.min(...hs);
     const rings=[P,...b.h.map(clean)];
-    if(!['canopy','amphi','opetroof','rotunda','fasshane'].includes(b.s)){const I=yeni.get(sira)?.bilgi;for(const r of I?.ic||rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length];segs.push([a[0],-a[1],c[0],-c[1]])}for(const[x,y,r=.8]of I?.ayak||[])col.circle(x,-y,r)/* revakın altına girilir: duvar içeride, sütunlar engel */}
+    if(!['canopy','amphi','opetroof','rotunda','fasshane'].includes(b.s)){const I=yeni.get(sira)?.bilgi;for(const r of b.n==='FMAN'?[]/* duvarları fman.js örer */:I?.ic||rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length];segs.push([a[0],-a[1],c[0],-c[1]])}for(const[x,y,r=.8]of I?.ayak||[])col.circle(x,-y,r)/* revakın altına girilir: duvar içeride, sütunlar engel */}
     let st=b.s==='library'?'academic':b.s==='shop'?'apt':b.s;const fh=st==='academic'?4.2:st==='dorm'?3.05:st==='industrial'?4.5:st==='apt'||st==='shop'?3.05:3.2;
     const base=mn+Math.min(mx-mn,st==='academic'?(mx-mn)*.3:(mx-mn)*.6)-.2,top=base+fh*b.l;
     const wall=(a,c,fn)=>{const u=sub(c,a),len=Math.hypot(...u);u[0]/=len;u[1]/=len;const n=[u[1],-u[0]],N=[n[0],0,-n[1]];

@@ -16,10 +16,10 @@ export const yeniBinalar=()=>sozu??=yukleBina().then(m=>B=m);
 /** bina yeni cepheyle mi: {ic: çarpışma halkaları, ayak: sütunlar, dz(gh): zemin farkı} ya da undefined */
 export const yeniBilgi=i=>B?.get(i)?.bilgi;
 async function yukleBina(){
-  const out=new Map();if(SEC==='eski')return out;const buf=await unzip('m/bina.z');if(!buf)return out;
+  const out=new Map();const buf=await unzip('m/bina.z');if(!buf)return out;
   const n=new DataView(buf).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),{nv,nf,nc}=J,o=4+n,V=new Int16Array(buf,o,nv*3),C=new Int16Array(buf,o+nv*6,nc*7),F=new Uint8Array(buf,o+nv*6+nc*14,nf*2);
   let v0=0;const bas=J.b.map(b=>{const s=v0;for(let i=b.f[0];i<b.f[0]+b.f[1];i++)v0+=F[nf+i];return s});
-  J.b.forEach((b,bi)=>{if(!acik(b.p))return;const fark=gh=>{const D=b.P.map((p,i)=>gh(p)-b.y[i]).sort((a,c)=>a-c);return D[D.length>>1]};const kur=({W,G,gh})=>{
+  J.b.forEach((b,bi)=>{const fman=b.t===31.3;if(!acik(b.p)&&!fman)return;/* FMAN'ın iç katları mutlak kotta: cephesi kaymaz, eskisi seçilemez */const fark=gh=>{if(fman)return 0;const D=b.P.map((p,i)=>gh(p)-b.y[i]).sort((a,c)=>a-c);return D[D.length>>1]};const kur=({W,G,gh})=>{
     // iki haritanın zemini yol kenarlarında birkaç santim ayrılır: köşelerdeki ortanca fark kadar kaydır
     const dz=fark(gh),yer=Math.min(...b.P.map(gh));let v=bas[bi];
     for(let i=b.f[0];i<b.f[0]+b.f[1];i++){const c=M[J.mat[F[i]]],k=F[nf+i],P=[];for(let j=0;j<k;j++,v++)P.push([b.c[0]+V[v]/50,V[2*nv+v]/50+dz,-(b.c[1]+V[nv+v]/50)]);

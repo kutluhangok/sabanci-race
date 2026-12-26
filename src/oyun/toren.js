@@ -1,6 +1,6 @@
 // Mezuniyet töreni: Odeon sahnesinde cüppeli sınıf, kürsü, diploma ve havaya atılan kepler. Kişiler yüklemede gizli eklenir, yalnız törende çizilir.
 import * as THREE from 'three';
-import {el,DERS,harf} from './oyun.js';import {PHONE,say} from '../device.js';import {A,FL} from '../world/people.js';import {AMP} from '../world/ground.js';import {clamp,lerp,smooth} from '../core.js';
+import {el,ZORUNLU as DERS,harf} from './oyun.js';import {PHONE,say} from '../device.js';import {A,FL} from '../world/people.js';import {AMP} from '../world/ground.js';import {clamp,lerp,smooth} from '../core.js';
 const Q=AMP,Y=Q.y0+.05,at=(a,r)=>[Q.x+Math.cos(a)*r,Q.y+Math.sin(a)*r],NAVY=0x0a1430,NO=FL.SKIRT|FL.HOOD|FL.PUFF|FL.STRIPE|FL.PRINT|FL.BAG|FL.PACK|FL.CHAIN|FL.CUP|FL.CAP|FL.GLASS|FL.PHONES;
 const hex=h=>((h>>16)*65536+((h>>8&255)*256)+(h&255));
 /** sınıf: sahnenin arkasında üç yay hâlinde, seyirciye dönük */

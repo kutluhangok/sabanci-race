@@ -1,5 +1,6 @@
 // Tek komutla bütün görüntüsüz testler: npm test
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
+import {tavlaTest} from './test-tavla.mjs';
 import {execFile} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -28,6 +29,9 @@ for(const n of['map','guney']){const z=readFileSync(new URL(`public/m/${n}.z`,ro
 const bas=f=>{const b=gunzipSync(readFileSync(new URL('public/m/'+f,root)));return JSON.parse(b.subarray(4,4+b.readUInt32LE(0)))};
 {const L=bas('bina.z').b.filter(q=>q.b>=0),kayik=L.filter(q=>{const o=camp.buildings[q.b]?.o;return!o||!q.P.every(p=>o.some((r,i)=>{const e=o[(i+1)%o.length],u=e[0]-r[0],v=e[1]-r[1],t=Math.max(0,Math.min(1,((p[0]-r[0])*u+(p[1]-r[1])*v)/(u*u+v*v||1)));return Math.hypot(r[0]+u*t-p[0],r[1]+v*t-p[1])<.2}))});ok(L.length>0&&!kayik.length,'bina.z',kayik.length?`${kayik.length} bina yerinde değil: ${kayik.map(q=>q.b)}`:L.length+' bina yerinde')}
 {const p=bas('parca.z').p,eksik=p.filter(q=>q.k===0&&!p.some(r=>r.ad===q.ad&&r.k===1)),agir=p.filter(q=>q.i[1]/3>1500);ok(!eksik.length&&!agir.length,'parca.z',p.length/2+' parça, uzak hâlleri var, hepsi 1500 üçgenin altında')}
+
+console.log('Tavla');
+{const t=tavlaTest();ok(!t.bad.length,'kurallar',t.bad.length?t.bad.join('; '):t.ne)}
 
 console.log('Fizik');
 {const[s,i]=await Promise.all([sim('fizik'),sim('fizik','islak')]),a=num(s,/0-100: ([\d.]+)/),f=num(s,/fren: ([\d.]+)/),y=num(s,/ivme: ([\d.]+)/);

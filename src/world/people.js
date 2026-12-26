@@ -147,6 +147,11 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
   else if(an>25.5&&an<26.5){float a=sin(t*2.3),c=sin(t*3.1+1.),d=sin(t*.9);H=vec2(.04*c,.42*d);T.y=.14*d;AR=vec3(.48+.22*a,.14,1.38+.30*c);AL=mix(AL,vec3(.38-.20*c,.14,1.25+.28*a),step(.4,fract(ph*4.3)));WR=vec3(-.22,.3,0.);LR=vec2(.05,-.10);}
   else if(an>26.5&&an<27.5){float q=sin(uTime*13.+ph*9.),e=step(.5,fract(ph*4.));T=vec3(mix(.07,-.20,e)+.018*q,.10*s1,0.);H=vec2(mix(.16,-.04,e)+.045*q,.25*s2);RO.x=.007*q;AR=mix(vec3(.30,-.10,1.45),AR,step(.6,fract(ph*8.)));LL=vec2(.06,-.12);}
   else if(an>27.5&&an<28.5){H.x=-.03+.075*sin(t*5.)*smoothstep(.1,.5,sin(t*.8+ph*7.));AR=fract(ph*6.7)<.4?vec3(-.10,.12,.62):vec3(.05,.10,.28);LL=vec2(.05,-.10);}
+  else if(an>28.5){float k=fract(ph),kos=step(1.,ph),a=0.;RO=vec3(0.);T=vec3(0.);H=vec2(0.); // spor (rakip): şut, top sürme, savunma. k evre, ph>=1 koşuyor
+   if(an<29.5){float u=smoothstep(.12,.9,k);a=.55*(1.-smoothstep(.05,.45,k));T.x=-.16*(1.-u);H.x=.14;AR=mix(vec3(.70,-.02,1.80),vec3(2.70,.02,.20),u);AL=mix(vec3(.70,-.02,1.80),vec3(2.42,.08,.62),u);LL=LR=vec2(a,-2.*a);}
+   else{bool sr=an<30.5;float w=uTime*(sr?11.:15.),q=sin(w)*kos*(sr?1.:.34),c=cos(w)*kos*(sr?.5:.12);a=mix(sr?.34:.52,.12,sr?kos:0.);float e=sr?.35*kos:0.;LL=vec2(a-.72*q,-2.*a-e-c);LR=vec2(a+.72*q,-2.*a-e+c);
+    if(sr){float u=abs(k-.5)*2.;T=vec3(-.24,.10*q,0.);H.x=.16;AR=vec3(.42,.10,.42+.72*u);AL=vec3(.35,.38,1.15);}else{T=vec3(-.26,0.,0.);H.x=.20;AL=AR=vec3(.95,.95,.75);}}
+   RO.x=-.83*(1.-cos(a));}
   else if(an>24.5){H=vec2(.03,-.10+.04*s1);T.y=.10;AR=vec3(1.38,.20,.22);WR=vec3(.15,-.4,0.);AL=vec3(.75+.05*s3,.30,2.05);LR=vec2(.05,-.10);} // özçekim: sağ kol kamerada
   else if(an>23.5){float v=fract(ph*5.7);RO.x=-.815;RO.y=0.;RO.z=0.;if(v<.38){LL=vec2(2.18,-1.58);LR=vec2(2.12+.04*s1,-1.50);T.x=-.12+.08*talk;AL=vec3(.85,-.02,.75);AR=mix(vec3(.85,-.02,.75),vec3(.9,.25,1.5+.3*s3),talk);}else if(v<.72){LL=vec2(1.52,-.06);LR=vec2(2.10,-1.46);T=vec3(.26+.03*s1,.10*s2,0.);H=vec2(-.10,.30*s2);AL=vec3(-.78,.22,.06);AR=mix(vec3(-.74,.22,.06),vec3(.75,.15,1.7),smoothstep(.6,.9,sin(t*.37+ph*9.)));}else{LL=vec2(1.55,-.10);LR=vec2(1.52,-.05);T=vec3(.34,.08*s2,0.);H=vec2(-.18,.25*s2);AL=vec3(-.90,.24,.04);AR=AL;}}
   else if(an>21.5){AL=vec3(.02,.14,.12);AR=AL;H=vec2(.12,.2*s2);}
@@ -175,7 +180,7 @@ float eZ=0.; // kadında ön kol ve el bu kadar içeride
   if(b>1.5&&b<2.5){jy(p,n,vec3(0.,1.5,0.),H.y);jz(p,n,vec3(0.,1.52,0.),H.x);}
   bool kum=b<1.5&&(aB.z<.5||aB.z>11.5&&aB.z<12.5),etk=aB.z>7.5&&aB.z<8.5; float y1=p.y; if(kum&&y1<1.)bacak(p,n,p.z<0.?-1.:1.,LL,LR,0.,0.,vec2(0.));
   if(b<6.5){float t=kum||etk?bel(y1):1.; if(t>0.){jx(p,n,vec3(0.,1.,0.),T.z*t);jy(p,n,vec3(0.),T.y*t);jz(p,n,vec3(0.,.98,0.),T.x*t);}}
-  if(b>6.5){float sd=b<8.5?-1.:1.; bacak(p,n,sd,LL,LR,0.,0.,vec2(0.));
+  if(b>6.5){float sd=b<8.5?-1.:1.; if(an>28.5&&p.y<.14)jz(p,n,vec3(0.,.09,sd*.1),-(sd<0.?LL.x+LL.y:LR.x+LR.y)*.92); bacak(p,n,sd,LL,LR,0.,0.,vec2(0.));
    if(an>1.5&&an<3.5||an>9.5&&an<10.5||an>23.5&&an<24.5)jy(p,n,vec3(0.,.9,0.),-sd*.10); if(an>22.5&&an<23.5)jx(p,n,vec3(0.,.915,sd*.092),-sd*.34);
    if(b<8.5&&an>3.5&&an<6.5||b>8.5&&an>3.5&&an<6.5)p.z-=RO.y*clamp((.9-p.y)/.9,0.,1.);}
   bool et=aB.z>7.5&&aB.z<8.5||aB.z>23.5&&aB.z<24.5; if(et){float k=clamp((.95-p.y)/.45,0.,1.),a=mix(LL.x,LR.x,smoothstep(-.10,.10,p.z)); if(abs(a)<1.)p.x+=k*(.45*sin(a)+sign(p.x)*.05*abs(a));} /* adımda etek bacakla gider */

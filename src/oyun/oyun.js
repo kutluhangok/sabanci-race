@@ -22,16 +22,21 @@ export const DERS=[
  ['yetis','YET 151','Derse yetişme',3,'Alarm çalmamış.','B2 Yurdu'],
  ['kurye','KUR 160','Kuryelik',3,'Paket hazır, bahşiş sana kalır.','Köpüklü'],
  ['drift','DRF 202','Drift',3,'Lastik kokusunu takip et.','Konteyner'],
- ['yaris','RACE 210','Kampüs yarışı',4,'Üç rakip, bir şerit.',null]];
+ ['yaris','RACE 210','Kampüs yarışı',4,'Üç rakip, bir şerit.',null],
+ // seçmeliler: ortalamaya girer, mezuniyet için gerekmez (sondaki 1)
+ ['tavla','TAV 117','Tavla',2,'Çaylar masada, karşı sandalye dolu.','FASSHANE',1],
+ ['basket','BSK 130','Basketbol',3,'Büyük salonda bir top sekiyor.','Spor Merkezi',1],
+ ['gym','GYM 101','Gym',2,'Göle bakan salonun dibinde boş bir sehpa var.','Spor Merkezi',1]];
+export const ZORUNLU=DERS.filter(d=>!d[6]);
 export class Karne{
   constructor(store){this.s=store}
   get L(){return this.s.get('karne',{})}
   /** sonucu yaz; ilk geçiş, rekor ya da mezuniyet olduysa söyler */
   add(id,s){s=Math.max(0,Math.min(100,Math.round(s)));const L=this.L,o=L[id]||{s:-1,n:0},was=this.mezun,rek=s>o.s;L[id]={s:Math.max(o.s,s),n:o.n+1};this.s.set('karne',L);return{rek:rek&&o.n>0,ilk:o.n===0,en:L[id].s,mezun:!was&&this.mezun}}
   get gno(){let k=0,p=0;const L=this.L;for(const d of DERS){const q=L[d[0]];if(!q)continue;k+=d[3];p+=d[3]*harf(q.s)[2]}return k?p/k:null}
-  get kredi(){const L=this.L;return DERS.reduce((a,d)=>a+(L[d[0]]&&L[d[0]].s>=60?d[3]:0),0)}
-  get top(){return DERS.reduce((a,d)=>a+d[3],0)}
-  get mezun(){const L=this.L;return DERS.every(d=>L[d[0]]?.s>=60)}
+  get kredi(){const L=this.L;return ZORUNLU.reduce((a,d)=>a+(L[d[0]]&&L[d[0]].s>=60?d[3]:0),0)}
+  get top(){return ZORUNLU.reduce((a,d)=>a+d[3],0)}
+  get mezun(){const L=this.L;return ZORUNLU.every(d=>L[d[0]]?.s>=60)}
   unvan(){const g=this.gno;if(this.mezun)return g>=3.5?'Yüksek onurla mezun':g>=3?'Onurla mezun':'Mezun';return g===null?'Kaydın açık, ders almadın':g>=3.5?'Yüksek onur listesi':g>=3?'Onur listesi':g>=2?'Yolunda':'Sınamalı öğrenci'}
 }
 export class Oyun{
@@ -61,5 +66,5 @@ export class Oyun{
 }
 /** transkript sayfası; git(yer): haritada yol tarifi */
 export function transkript(root,k,{seen,git,kapat}){const L=k.L,s=el('div','sheet trs'),h=el('div','mgh');h.append(el('b','','Transkript'),el('span','mgr',k.unvan()));const x=el('button','mgx','Kapat');x.onclick=kapat;h.append(x);const t=el('div','trl');
-  for(const[id,kod,ad,kr,ip,yer]of DERS){const q=L[id],gor=q||yer===null||seen.has(yer),r=el('div','trr'+(q?q.s>=60?' ok':' no':''));r.append(el('span','kod',gor?kod:'???'),el('b','',gor?ad:'?'),el('span','ip',q?`${q.s} puan, ${q.n} kez`:ip),el('span','kr',kr+' kr'),el('i','',q?harf(q.s)[1]:'–'));if(gor&&yer&&git){const b=el('button','','Yol tarifi');b.onclick=()=>git(yer);r.append(b)}else r.append(el('span'));t.append(r)}
+  for(const[id,kod,ad,kr,ip,yer,sec]of DERS){const q=L[id],gor=q||yer===null||seen.has(yer),r=el('div','trr'+(q?q.s>=60?' ok':' no':''));r.append(el('span','kod',gor?kod:'???'),el('b','',gor?ad:'?'),el('span','ip',(sec?'Seçmeli. ':'')+(q?`${q.s} puan, ${q.n} kez`:ip)),el('span','kr',kr+' kr'),el('i','',q?harf(q.s)[1]:'–'));if(gor&&yer&&git){const b=el('button','','Yol tarifi');b.onclick=()=>git(yer);r.append(b)}else r.append(el('span'));t.append(r)}
   const g=k.gno,f=el('div','trf');f.append(el('span','',`Tamamlanan ${k.kredi} / ${k.top} kredi`),el('b','','GNO '+(g===null?'–':g.toFixed(2).replace('.',','))));s.append(h,t,f);root.className='karne';root.hidden=false;root.replaceChildren(s)}

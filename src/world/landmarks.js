@@ -71,7 +71,7 @@ export const LM={
     if(area(P)<150)return;const A=mainDir(P),cs=Math.cos(A),sn=Math.sin(A);for(const u of[-6.5,0,6.5])for(const v of[-3.6,3.6]){const x=cx+u*cs-v*sn,y=cy+u*sn+v*cs;if(c.onRoad(x,y,2.3))continue;const g=c.ground.h(x,-y);W.box(x,g+.1,-y,3.6,.2,1.1,A,[.75,.75,.73,FL]);W.box(x,(g+h)/2,-y,.42,h-g,.42,A,[.95,.66,.02,FL]);for(const o of[-1.05,1.05]){const X=x+o*cs,Y=y+o*sn;W.box(X,g+1,-Y,.95,1.7,.55,A,[.93,.94,.95,FL]);W.box(X,g+1.62,-Y,.97,.42,.57,A,[...B,FL])}col.circle(x,-y,.75)}
     for(const d of[[-1,-.5],[-.5,-1]]){const f=face(P,...d);signs.add('OPET',[f.m[0]+f.n[0]*.05,h+.67,f.m[1]+f.n[1]*.05],f.n,3.6,.74,{bg:'#06287a',em:.5})}},
   opetshop(c){const{P,b,wall,flat,mn,signs}=c,h=mn+7.4;edges(P,(a,q)=>wall(a,q,w=>{w.rect(0,w.len,mn-1,h,0,FL,[.13,.14,.15]);if(w.n[0]<-.1||w.n[1]<-.3)if(w.len>6){w.glass(.8,w.len-.8,w.gmin+.2,w.gmin+3.4,.05,1.8);w.band(.4,w.len-.4,w.gmin+3.5,w.gmin+4.4,.3,FL,[.02,.10,.42])}w.band(-.1,w.len+.1,h-.3,h+.3,.12,FL,[.2,.21,.22])}));flat(P,b.h,h+.1,[.87,.87,.86]);const f=face(P,-.8,-.6);signs.add('MARKET',[f.m[0]+f.n[0]*.34,mn+4.5,f.m[1]+f.n[1]*.34],f.n,5,.8,{bg:'#06287a',em:.4})},
-  pizza(c){const{P,wall,flat,mn,W,cx,cy,signs,ground,col}=c,h=mn+4;edges(P,(a,q,i)=>wall(a,q,w=>{const br=i%2;w.rect(0,w.len,mn-1,w.gmin+.9,0,BR,[1,1,1]);w.rect(0,w.len,w.gmin+.9,h,0,br?BR:ST,br?[1,1,1]:STONE);if(w.len>3)w.glass(.7,w.len-.7,w.gmin+.95,w.gmin+2.7,.04,1.1);w.band(-.3,w.len+.3,h-.3,h+.25,.35,FL,[.88,.86,.8])}));flat(P,[],h+.2,[.5,.48,.46]);
+  pizza(c){const{P,wall,flat,mn,W,cx,cy,signs,ground,col}=c,h=mn+4;edges(P,(a,q,i)=>wall(a,q,w=>{const br=i%2;w.rect(0,w.len,mn-1,w.gmin+.9,0,BR,[1,1,1]);w.rect(0,w.len,w.gmin+.9,h,0,br?BR:ST,br?[1,1,1]:STONE);if(w.len>3)w.glass(.7,w.len-.7,w.gmin+.95,w.gmin+2.7,.04,1.1);w.band(-.3,w.len+.3,h-.3,h+.25,.35,FL,[.88,.86,.8])}));flat(P,[],h+.2,[.5,.48,.46]);/* Subway ile aradaki yarım metrelik yarık */W.box(21.1,mn+1.2,306.76,7.8,5,.9,.25,[...STONE,ST]);
     const f=face(P,-.3,.95);signs.add('PIZZABULLS',[f.m[0]+f.n[0]*.4,h+.75,f.m[1]+f.n[1]*.4],f.n,4.4,.95,{bg:'#b3121a',em:.45});const g=face(P,-1,-.2);signs.add('PIZZABULLS',[g.m[0]+g.n[0]*.4,h+.75,g.m[1]+g.n[1]*.4],g.n,4,.9,{bg:'#b3121a',em:.45});
     // beyaz pergola ve kırmızı bayrak
     const x=cx-9,y=cy+1,y0=ground.h(x,-y);for(const[u,v]of[[-3.4,-2.6],[3.4,-2.6],[-3.4,2.6],[3.4,2.6]])W.box(x+u,y0+1.4,-(y+v),.14,2.8,.14,0,[.94,.94,.92,FL]);for(let i=0;i<13;i++)W.box(x-3.4+i*.567,y0+2.85,-y,.08,.16,5.8,0,[.94,.94,.92,FL]);for(const v of[-1.4,1.2])for(const u of[-2,1])table(W,x+u,y0,y+v,[.85,.84,.8]);
@@ -82,11 +82,11 @@ export const LM={
     // sahne düzlüğü
     {const n=64;W.poly(Array.from({length:n},(_,i)=>V(i/n*6.2832,q.r0+.6,q.y0+.03)),[0,1,0],p=>[p[0],p[2]],[.64,.63,.60,PL]);W.poly(Array.from({length:n},(_,i)=>V(i/n*6.2832,8.4,q.y0+.045)),[0,1,0],p=>[p[0],p[2]],[.80,.78,.73,PL]);ring(8.4,8.75,q.y0+.05,[.45,.20,.14,PL],72,0,6.2832)}
     // sıralar: alın, oturma taşı ve ayak boşluğu
-    const tier=(r,k0)=>{for(let k=0;k<q.rows;k++){const R=r+k,h=q.y0+q.rise*(k0+k+1);face(R,h-q.rise-.05,h-.07,CN);face(R-.05,h-.07,h,TP);ring(R-.05,R+.46,h,TP);ring(R+.46,R+1.02,h-.004,CN)}};tier(q.r0,0);ring(q.r1-.02,q.r2+.02,q.y0+q.rise*q.rows,[.60,.58,.55,PL]);tier(q.r2,q.rows);ring(q.r3-.02,q.R,q.top,[.66,.64,.60,PL],72);face(q.R,q.top-2.5,q.top+.02,CN,true);
+    const tier=(r,k0)=>{for(let k=0;k<q.rows;k++){const R=r+k*q.s,h=q.y0+q.rise*(k0+k+1);face(R,h-q.rise-.05,h-.07,CN);face(R-.05,h-.07,h,TP);ring(R-.05,R+.46,h,TP);ring(R+.46,R+q.s+.02,h-.004,CN)}};tier(q.r0,0);ring(q.r1-.02,q.r2+.02,q.y0+q.rise*q.rows,[.60,.58,.55,PL]);tier(q.r2,q.rows);ring(q.r3-.02,q.R,q.top,[.66,.64,.60,PL],72);face(q.R,q.top-2.5,q.top+.02,CN,true);
     // yan duvarlar
-    for(const s of[-1,1]){const a=q.a+s*q.hw,n=[-Math.sin(a)*s,0,-Math.cos(a)*s];for(let r=q.r0;r<q.R;r+=1){const h=ampY(r+.01),A=V(a,r,q.y0-3),B=V(a,Math.min(q.R,r+1),q.y0-3),Q=[A,B,[B[0],h+.02,B[2]],[A[0],h+.02,A[2]]];if(s<0)W.quad(Q[0],Q[1],Q[2],Q[3],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);else W.quad(Q[1],Q[0],Q[3],Q[2],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);const p=at(a+s*.15/r,r+.5);W.box(p[0],h+.42,-p[1],1.02,.95,.30,a,TP)}}
+    for(const s of[-1,1]){const a=q.a+s*q.hw,n=[-Math.sin(a)*s,0,-Math.cos(a)*s];const RL=[];for(const t of[q.r0,q.r2])for(let k=0;k<q.rows;k++)RL.push(t+k*q.s);for(let r=q.r1;r<q.r2;r+=1.17)RL.push(r);for(let r=q.r3;r<q.R-.1;r+=1)RL.push(r);RL.sort((x,y)=>x-y);for(let i=0;i<RL.length;i++){const r=RL[i],r9=RL[i+1]??q.R,h=ampY(r+.01),A=V(a,r,q.y0-3),B=V(a,r9,q.y0-3),Q=[A,B,[B[0],h+.02,B[2]],[A[0],h+.02,A[2]]];if(s<0)W.quad(Q[0],Q[1],Q[2],Q[3],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);else W.quad(Q[1],Q[0],Q[3],Q[2],n,[[r,0],[r+1,0],[r+1,h],[r,h]],CN);const p=at(a+s*.15/r,(r+r9)/2);W.box(p[0],h+.42,-p[1],r9-r+.02,.95,.30,a,TP)}}
     // ışınsal merdivenler: her sırada iki basamak
-    const AI=[-1.02,-.51,0,.51,1.02].map(k=>q.a+k*q.hw*.93);for(const a of AI)for(const[r,k0]of[[q.r0,0],[q.r2,q.rows]])for(let k=0;k<q.rows;k++){const h=q.y0+q.rise*(k0+k+1),p=at(a,r+k-.24);W.box(p[0],h-q.rise+.10,-p[1],.52,.20,1.5,a,[.55,.54,.51,PL]);const e=at(a,r+k-.47);W.box(e[0],h-q.rise+.205,-e[1],.05,.012,1.5,a,[.85,.62,.10,FL])}
+    const AI=[-1.02,-.51,0,.51,1.02].map(k=>q.a+k*q.hw*.93);for(const a of AI)for(const[r,k0]of[[q.r0,0],[q.r2,q.rows]])for(let k=0;k<q.rows;k++){const h=q.y0+q.rise*(k0+k+1),p=at(a,r+k*q.s-.24);W.box(p[0],h-q.rise+.12,-p[1],.52,.24,1.5,a,[.55,.54,.51,PL]);const e=at(a,r+k*q.s-.47);W.box(e[0],h-q.rise+.245,-e[1],.05,.012,1.5,a,[.85,.62,.10,FL])}
     // gezinti yolunun ve sahne kenarının korkulukları
     const rail=(r,h,step=.09)=>{for(let a=a0+.03;a<a0+sp-.03;a+=step){if(AI.some(x=>Math.abs(x-a)*r<1.3))continue;const p=at(a,r);W.box(p[0],h+.5,-p[1],.05,1,.05,a,[.80,.81,.82,FL]);const m=at(a+step/2,r);if(AI.some(x=>Math.abs(x-a-step)*r<1.3))continue;for(const z of[.55,.98])W.box(m[0],h+z,-m[1],.045,.045,step*r+.03,a+step/2,[.80,.81,.82,FL])}};rail(q.r2-.18,q.y0+q.rise*q.rows,.075);
     // en üstte beyaz kavisli revak
@@ -134,7 +134,7 @@ export const LM={
   // FASSHANE: batı yarısı kapalı kafe, doğu yarısı üstü açık teras
   fasshane(c){const{W,G,ground,signs,flat,V}=c,a=.27,X=21.2,Y=-143.8,cs=Math.cos(a),sn=Math.sin(a),at=(u,v)=>[X+u*cs-v*sn,Y+u*sn+v*cs],g=ground.h(X+4,-Y),bx=(u,h,v,su,sh,sv,cl)=>{const p=at(u,v);W.box(p[0],h,-p[1],su,sh,sv,a,cl)},WD=[.42,.27,.16,FL],WH=[.94,.93,.90,PL],BK=[.05,.05,.055,FL];
     // kapalı kısım: u -5.6..0
-    bx(-5.58,g+1.9,0,.3,4.6,15.3,[1,1,1,BR]);for(const v of[-7.55,7.55])bx(-2.8,g+1.9,v,5.6,4.6,.3,[1,1,1,BR]);bx(-2.7,g+4.25,0,6.6,.3,15.8,WH);bx(.4,g+3.75,0,.35,.8,15.4,BK);
+    /* arka duvar FASS'a bitişik ve yamacın altına iner: arada ve altta boşluk kalmaz */bx(-5.98,g+.65,0,1.1,7.1,15.4,[1,1,1,BR]);for(const v of[-7.55,7.55])bx(-3.2,g+.65,v,6.4,7.1,.3,[1,1,1,BR]);bx(-3.1,g+4.25,0,7.4,.3,15.8,WH);bx(.4,g+3.75,0,.35,.8,15.4,BK);
     {const p=at(5.75,-7.4),q=at(5.75,7.4);c.col.seg(p[0],-p[1],q[0],-q[1])}
     const q=at(.62,0);signs.add('FASSHANE',[q[0],g+3.75,q[1]],[cs,sn],5.6,.62,{bg:'#0d0d0f',fg:'#ffb23a',em:.7});
     // açık kısım: pergola kirişleri ve direkler
@@ -171,7 +171,14 @@ export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,
 }
 
 /** Binaya bağlı olmayan yapılar */
+/** Gerçek basamaklı merdivenler (m.stair: Blender haritasından yol boyu kot). Yaya basamağa basar, araç alttaki rampayı izler. */
+export function basamaklar({W,ground,m}){const C1=[.74,.72,.67,PL],C2=[.62,.60,.56,PL],L=ground.basamak=[];
+  for(const{w,p}of m.stair||[]){const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=s.at(-1),dz=p.at(-1)[2]-p[0][2],n=Math.max(3,Math.round(Math.abs(dz)/.16)),up=dz>0?1:0;
+    const at=t=>{t=Math.min(Math.max(t,0),T);let i=1;while(i<s.length-1&&s[i]<t)i++;const k=(t-s[i-1])/(s[i]-s[i-1]||1),a=p[i-1],b=p[i];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]};
+    for(let i=0;i<n;i++){const a=at(i*T/n),b=at((i+1)*T/n),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=(up?b:a)[2]+.05,A=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(A),q=Math.sin(A);W.box(x,h-.3,-y,l+.02,.6,w,A,C1);
+      const u=(up?-1:1)*(l/2-.04);W.box(x+c*u,h+.004,-(y+q*u),.07,.012,w,A,C2);const r=l/2+w/2;L.push({b:[x-r,x+r,y-r,y+r],in:(X,Y)=>Math.abs((X-x)*c+(Y-y)*q)<=l/2+.01&&Math.abs((Y-y)*c-(X-x)*q)<=w/2,y:()=>h})}}}
 export function extras({W,G,V,signs,col,ground,R,scene,m,gecit}){
+  basamaklar({W,ground,m});
   const gy=(x,y)=>ground.h(x,-y),sf=(x,y)=>ground.surface(x,-y,0,{}).y;
   // fakülteler arasında üst geçit yok, yalnız sütunlu çatı var (Blender haritası); else satırı eski haritanın geçitleri
   if(gecit)for(const q of gecit){q.kur({W,G,gh:p=>gy(p[0],p[1])});for(const[x,y]of q.sutun)col.circle(x,-y,.25)}else

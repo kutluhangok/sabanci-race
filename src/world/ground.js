@@ -7,11 +7,11 @@ import {PHONE} from '../device.js';
 const SEAM=14;
 export const CURB=.13;
 /** Açık amfi: sahne düzlüğü, iki oturma kademesi, aradaki gezinti yolu ve en üstteki revaklı yürüyüş yolu */
-export const AMP={x:54.38,y:188.41,a:-.62,hw:1.72,y0:14.7,rise:.40,rows:12,r0:12,r1:24,r2:27.5,r3:39.5,R:47.5,top:24.3};
+export const AMP={x:54.38,y:188.41,a:-.62,hw:1.72,y0:14.7,rise:.48,rows:10,s:1.2,r0:12,r1:24,r2:27.5,r3:39.5,R:47.5,top:24.3};
 /** Helikopter pisti: arazi burada düzlenir */
 export const PAD={x:-62.4,y:217.8,R:10.4,h:0};
 /** r yarıçapında basamak kotu; düz: eğim çizgisi */
-export function ampY(r,flat){const q=AMP;if(r<q.r0)return q.y0;const f=flat?v=>v:v=>Math.min(q.rows,Math.floor(v)+1);if(r<q.r1)return q.y0+q.rise*f(r-q.r0);if(r<q.r2)return q.y0+q.rise*q.rows;if(r<q.r3)return q.y0+q.rise*(q.rows+f(r-q.r2));return q.top}
+export function ampY(r,flat){const q=AMP;if(r<q.r0)return q.y0;const f=flat?v=>v/q.s:v=>Math.min(q.rows,Math.floor(v/q.s+1e-6)+1);if(r<q.r1)return q.y0+q.rise*f(r-q.r0);if(r<q.r2)return q.y0+q.rise*q.rows;if(r<q.r3)return q.y0+q.rise*(q.rows+f(r-q.r2));return q.top}
 export let X0,Z0,GX,GZ,CELL,NX,NZ;
 /** uzun kenarlı üçgenleri böl */
 function refine(v,I,mx){let V=[...v],T=[...I];for(let p=0;p<9;p++){const N=[],mid=new Map();let ch=false;const L=(a,b)=>Math.hypot(V[a*2]-V[b*2],V[a*2+1]-V[b*2+1]),M=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;let i=mid.get(k);if(i===undefined){i=V.length/2;V.push((V[a*2]+V[b*2])/2,(V[a*2+1]+V[b*2+1])/2);mid.set(k,i)}return i};

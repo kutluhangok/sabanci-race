@@ -99,3 +99,9 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Seçilen nokta su, duvar ya da içine girilmeyen bina ise oyuncu en yakın uygun yere iner, 4 metreden fazla kayarsa ekranda yazar. Arkadaşının arabasındaki yolcu arabadan inmiş sayılır, jetski olduğu yerde kalır.
 - **Neden:** Işınlanmayı reddetmek yerine yakına indirmek oyuncuyu haritada tekrar tekrar denemekten kurtarır.
 - **Etkisi:** Z1 (#39), `src/game/places.js` içindeki `footSpot`
+
+## 2026-12-26 · Başlangıç yeri seçimi
+- **Kim:** Yerleri Batu seçti (Ana kapı, B2 Yurdu, Üniversite Merkezi, Bilgi Merkezi, Göl, FENS); gerisi Claude, onaysız
+- **Karar:** Seçim menüde, Gezinti ve Birlikte modlarında. İlk açılışta Ana kapı ve Arabayla seçilidir, son seçim hatırlanır. Yaya başlayanın arabası en yakın yolda durur.
+- **Karar:** Odaya sonradan giren artık arkadaşının yanında değil, kendi seçtiği yerde başlar. Aynı yeri seçenler yan yana doğar.
+- **Etkisi:** Z2 (#40), `src/dogma.js`; yeni yer listenin sonuna eklenir

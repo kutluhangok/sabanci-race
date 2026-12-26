@@ -24,7 +24,7 @@ import * as THREE from 'three';
 export const Q=new URLSearchParams(location.search),DEV=Q.has('dev');
 export const store={get(k,d){try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}}};
 ayarYukle(store);export const skor=new Skor(store);
-export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,hasar:1,arac:0,cam:0,laps:3,route:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
+export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,hasar:1,arac:0,cam:0,laps:3,route:0,yer:0,yaya:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
 // bozuk ya da eski bir kayıt oyunu açılmaz hâle getirmesin
 if(!SPECS[opt.car])opt.car='sahmeran';if(!['day','sunset','night'].includes(opt.sky))opt.sky='day';if(!['race','time','free','net'].includes(opt.mode))opt.mode='race';if(![0,1,2].includes(opt.quality))opt.quality=1;
 // ar: park etmiş araç tam / sade / en sade gövde sınırları (m), ki: insan ayrıntısı, li: küçük nesnelerin görünme mesafesi, sb: sabit gölgeler yalnız hazır haritadan

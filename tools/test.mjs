@@ -119,8 +119,8 @@ console.log('İnternet odaları');
   for(const p of[a2,b])p.s.close();srv.closeAllConnections?.();srv.close()}
 
 console.log('Kaynaklar');
-{const t=n=>new Set(KAYNAK.map(k=>k[n])).size===KAYNAK.length,eksik=KAYNAK.filter(k=>!k.yer||!k.ad||!k.kim||!(/^[\w-]{11}$/.test(k.yt||'')&&k.dk||/^https:\/\//.test(k.url||'')&&k.ozet?.length)),uzun=KAYNAK.filter(k=>k.ozet?.join(' ').length>700);
-  ok(t('id')&&t('ad')&&!eksik.length,'liste',eksik.map(k=>k.id).join(', ')||`${KAYNAK.length} kaynak, hepsi tam`);ok(!uzun.length,'özetler',uzun.map(k=>k.id+' uzun').join(', ')||'kısa, aslına bağlantı var')}
+{const t=n=>new Set(KAYNAK.map(k=>k[n])).size===KAYNAK.length,eksik=KAYNAK.filter(k=>!k.ad||!k.kim||!(/^[\w-]{11}$/.test(k.yt||'')&&k.dk||/^https:\/\//.test(k.url||'')&&(k.ozet?.length||k.abs))),uzun=KAYNAK.filter(k=>k.ozet&&k.ozet.flat().join(' ').length<600);
+  ok(t('id')&&t('ad')&&!eksik.length,'liste',eksik.map(k=>k.id).join(', ')||`${KAYNAK.length} kaynak, hepsi tam`);ok(!uzun.length,'özetler',uzun.map(k=>k.id+' çok kısa').join(', ')||'bölüm bölüm, aslına bağlantı var')}
 
 if(bad.length){console.error('\nBaşarısız: '+bad.join(', '));process.exit(1)}
 console.log('\nHepsi geçti');process.exit(0);

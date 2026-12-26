@@ -61,6 +61,8 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/oyun/` | Mini oyunlar ve transkript |
 | `src/world/spor.js` | Spor Merkezi'ndeki potalar ve ağırlıklar, Fasshane'deki tavla masası ([salon-oyunlari.md](salon-oyunlari.md)) |
 | `src/oyun/kaynak*.js`, `src/world/kaynak-esya.js` | Kampüse saklanan videolar ve yazılar ([kaynaklar.md](kaynaklar.md)) |
+| `src/oyun/panel.js`, `src/oyun/drip.js`, `src/oyun/manti.js`, `src/oyun/bilardo.js`, `src/oyun/dogrula.js` | IES paneli, SuModa drip check, SuGastro mantısı, bilardo, SuCourse doğrulama kodu ([kulupler.md](kulupler.md)) |
+| `src/world/kulupler.js`, `cospace.js`, `tunel.js`, `zipline.js`, `bilardo-masa.js`, `yapi.js` | Kulüp köşeleri, CoSpace, yeraltı tüneli, zipline, bilardo masası, ortak yardımcılar ([kulupler.md](kulupler.md)) |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
 | `src/post.js`, `src/dynres.js`, `src/perf.js` | Görüntü sonrası işlemler, akıllı çözünürlük, performans testi |
 | `tools/`, `data/`, `public/` | Haritayı ve dosyaları üretenler, ham veri, oyunun yüklediği dosyalar |

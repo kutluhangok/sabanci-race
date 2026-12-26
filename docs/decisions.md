@@ -177,7 +177,15 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Etkisi:** `PROJE.md`, `CLAUDE.md`, `.github/ISSUE_TEMPLATE/gorev.md`
 
 ## 2026-12-27 · Videolar ve yazılar kampüste saklı durur
-- **Kim:** Kaynakları ve yerlerini Kutlu seçti; açılış biçimi Claude'un önerisi, Kutlu onayladı
-- **Karar:** Beş video ve dört yazı kampüste bulunur. Video oyuna inmez, YouTube'un oynatıcısında açılır. Yazının yerine kısa özet ve bağlantı konur.
+- **Kim:** Kutlu
+- **Karar:** Beş video ve dört yazı kampüste bulunur. Listesi ve menüde yeri yoktur. İçerik aslı gibi İngilizcedir.
+- **Karar:** Video oyuna inmez, YouTube'un oynatıcısında açılır. Yazı, sitesi izin veriyorsa kendi sayfasından, vermiyorsa bölüm bölüm özet ve bağlantıyla açılır.
 - **Neden:** Oyun büyümesin ve yavaşlamasın, başkasının eseri depoya kopyalanmasın.
-- **Etkisi:** `docs/kaynaklar.md`, kayıt anahtarı `kaynak`
+- **Etkisi:** `docs/kaynaklar.md`
+
+## 2026-12-27 · Kulüpler, CoSpace, tünel, zipline ve bilardo
+- **Kim:** Kutlu istedi; SuGastro'nun mantı atölyesi ve FMAN G098'de olması, tünelin ikinci çıkışı Claude, onaysız
+- **Karar:** Tünel, zipline, Circus ve SuModa haritada görünmez, bulununca keşfe yazılır. Zipline yalnız kuleye çıkınca E ile çıkar.
+- **Karar:** Panel, drip check, mantı ve bilardo seçmeli derstir, mezuniyet için gerekmez.
+- **Neden:** Kampüsün bilinen yerleri ve söylentileri oyunda bulunsun, yeni işler eski kayıtları bozmasın.
+- **Etkisi:** `docs/kulupler.md`, kayıt anahtarı `bilardo` (kazanılan oyun sayısı), duruş 28 (asılı)

@@ -1,11 +1,11 @@
 # Saklı kaynaklar
 
-Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açılır. Bulunanlar "Kaynaklar" listesinde toplanır, bulunmayanlar `???` görünür. Liste, ilk kaynak bulununca duraklatma menüsünde çıkar.
+Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açılır. Listesi, sayacı ve menüde yeri yoktur; her biri bir sürprizdir. İçerik aslı gibi İngilizcedir.
 
 | Dosya | İçinde |
 |---|---|
-| `src/oyun/kaynak-veri.js` | Liste: ad, kişi, süre, bağlantı, kısa özet |
-| `src/oyun/kaynak.js`, `kaynak.css` | Video penceresi, okuma sayfası, liste |
+| `src/oyun/kaynak-veri.js` | Ad, kişi, süre, bağlantı ve İngilizce özet |
+| `src/oyun/kaynak.js`, `kaynak.css` | Video penceresi, yazının aslı ve okuma sayfası |
 | `src/oyun/kaynak-mekan.js` | E ile açılan yerler, göldeki mırıltı |
 | `src/world/kaynak-esya.js` | Laptoplar, dergiler, poster, kitap, masa |
 
@@ -27,7 +27,7 @@ Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açıl�
 
 - Video oyuna inmez. E'ye basılınca YouTube'un kendi oynatıcısı (`youtube-nocookie.com`) açılır, o ana kadar YouTube'a istek gitmez. Bu yüzden oyunun boyutu büyümez.
 - Video açıkken kampüs çizilmez, oyunun sesi ve müziği susar.
-- Yazıların metni kopyalanmaz: birkaç cümlelik kendi özetimiz ve aslına bağlantı konur. Posterdeki çizim oyuna aittir.
+- Yazıların metni depoya kopyalanmaz. Sitesi izin veren yazı (`gom`) oyunun içinde kendi sayfasından açılır. Öbürleri bölüm bölüm, içeriği eksiltmeden özetlenir ve aslına bağlantı verilir. NeuroSkill posterindeki özet (`abs`) yazarların kendi metnidir, adlarıyla durur. Posterdeki çizim oyuna aittir.
 - Sağlıkla ilgili yazı sade ve saygılı anlatılır. Tartışmalı çalışmanın tartışmalı olduğu yazılır.
 
 ## Yeni kaynak eklemek
@@ -36,4 +36,4 @@ Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açıl�
 2. `kaynak-esya.js` içinde nesneyi kur ve `koy('kimlik', yer, kot, yarıçap)` ile yerini bildir.
 3. `kaynak-mekan.js` içindeki listeye E yazısını ekle.
 
-Kayıt anahtarı `kaynak` (bulunanların kimlikleri). Kimlik değişirse oyuncu onu yeniden bulmak zorunda kalır. Yeni ağ iletisi ve duruş numarası yok.
+Kayıt anahtarı, yeni ağ iletisi ve duruş numarası yok.

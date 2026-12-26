@@ -1,6 +1,9 @@
 // Tek komutla bütün görüntüsüz testler: npm test
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
 import {tavlaTest} from './test-tavla.mjs';
+import {bilardoTest} from './test-bilardo.mjs';
+import {TEMA,SATIR,puanla,sonraki} from '../src/oyun/drip-kural.js';
+import {rastgele} from '../src/karakter.js';
 import {KAYNAK} from '../src/oyun/kaynak-veri.js';
 import {execFile} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
@@ -33,6 +36,12 @@ const bas=f=>{const b=gunzipSync(readFileSync(new URL('public/m/'+f,root)));retu
 
 console.log('Tavla');
 {const t=tavlaTest();ok(!t.bad.length,'kurallar',t.bad.length?t.bad.join('; '):t.ne)}
+
+console.log('Bilardo');
+{const t=bilardoTest();ok(!t.bad.length,'fizik ve kurallar',t.bad.length?t.bad.join('; '):t.ne)}
+
+console.log('Drip check');
+for(const T of TEMA){let az=101,en=0,bozuk=0;for(let i=0;i<150;i++){const L=rastgele();for(let k=0;k<24;k++){const[q]=SATIR[Math.random()*SATIR.length|0];const e=puanla(L,T).s,o=L[q];L[q]=sonraki(L,q,1);const s=puanla(L,T).s;if(!(s>=0&&s<=100))bozuk++;az=Math.min(az,s);en=Math.max(en,s);if(s<e)L[q]=o}}ok(!bozuk&&en>=80&&az<50,T.ad,`en düşük ${az}, en yüksek ${en}`)}
 
 console.log('Fizik');
 {const[s,i]=await Promise.all([sim('fizik'),sim('fizik','islak')]),a=num(s,/0-100: ([\d.]+)/),f=num(s,/fren: ([\d.]+)/),y=num(s,/ivme: ([\d.]+)/);

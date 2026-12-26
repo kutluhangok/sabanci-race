@@ -93,3 +93,9 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Şimdi başlanmaz, ne çalışacağı ve nerede çalışacağı sırası gelince kararlaştırılır.
 - **Neden:** Karar için erken.
 - **Etkisi:** B3, B4
+
+## 2026-12-26 · Işınlanmada durulamayan yerler
+- **Kim:** Claude, onaysız
+- **Karar:** Seçilen nokta su, duvar ya da içine girilmeyen bina ise oyuncu en yakın uygun yere iner, 4 metreden fazla kayarsa ekranda yazar. Arkadaşının arabasındaki yolcu arabadan inmiş sayılır, jetski olduğu yerde kalır.
+- **Neden:** Işınlanmayı reddetmek yerine yakına indirmek oyuncuyu haritada tekrar tekrar denemekten kurtarır.
+- **Etkisi:** Z1 (#39), `src/game/places.js` içindeki `footSpot`

@@ -8,7 +8,7 @@ import {cantaAc,cantali} from './bag.js';
 import {tuneEnd,tuneStart} from './garage.js';
 import {study,examStart,mini,isle,oyun,gorev} from './minigames.js';
 import {getOut,unlock,lock} from './onfoot.js';
-import {onRoad} from './places.js';
+import {footSpot,onRoad} from './places.js';
 import {titre} from './kol.js';
 import {fotoKapat} from './foto.js';
 import {cepAc} from './phone.js';
@@ -47,5 +47,6 @@ export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.
 const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null}))};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
 export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(S.map===4){fotoKapat(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v)showMap();else ui.map(null);D.last=performance.now()}
-/** haritadaki hedefe en yakın yola geç */
-export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;if(gorev.on)gorev.iptal('Işınlanmak yok');S.pas=null;study(null);if(foot.on){foot.leave();S.cy=undefined}onRoad(S.me,g.x,g.y);S.gps=null;S.stk=0;camD.set(Math.cos(S.me.p.psi),0,Math.sin(S.me.p.psi));S.cy=undefined;skids.last.clear();post.first=true;w.forest.last=null;mapOpen(false)}
+/** haritadaki hedefe geç: yayayken noktanın kendisine, araba yerinde kalır; arabadayken arabayla en yakın yola */
+export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;const q=foot.on&&footSpot(g.x,g.y);if(q===null){ui.msg('Buraya ışınlanılamıyor','Başka bir yer seç.',2);return}if(gorev.on)gorev.iptal('Işınlanmak yok');
+  let uz=0;if(q){S.pas=null;lec.stop();study(null);if(ski.on){ski.on=false;foot.ride=null}foot.pl=foot.fl=null;Object.assign(foot,{x:q[0],z:q[1],y:q[2],vx:0,vz:0,vy:0,air:0,em:0,cy:undefined,d:undefined});foot.put();uz=q[3]}else onRoad(S.me,g.x,g.y);S.gps=null;S.stk=0;camD.set(Math.cos(S.me.p.psi),0,Math.sin(S.me.p.psi));S.cy=undefined;skids.last.clear();post.first=true;w.forest.last=null;mapOpen(false);if(uz>4)ui.msg('En yakın uygun yere indin','Seçtiğin noktada durulamıyordu.',2.2)}

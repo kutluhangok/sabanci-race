@@ -168,3 +168,10 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Eklenen görevler: A4 eski PR'lar, B5 duruş numarası sınırı, C8 arayüz için örnek ekran.
 - **Neden:** Bunlar beklerse sonraki işler iki kez yapılır.
 - **Etkisi:** `docs/roadmap.md`
+
+## 2026-12-26 · Herkes backloga görev açabilir
+- **Kim:** Batu; sprint kuralı Claude, onaysız
+- **Karar:** Ekipten herkes "Görev" şablonuyla görev açar. Yeni görev panoda Backlog sütununa girer. Kutlu, Çağdaş ve Ada panoda değişiklik yapabilir.
+- **Karar:** Yeni görev sprintsiz açılır, sprintini Batu ya da Kutlu verince Todo'ya geçer. Oyunu bozan hatalar beklemez.
+- **Neden:** Fikirler kaybolmasın, ama öncelik sırası da kendiliğinden değişmesin.
+- **Etkisi:** `PROJE.md`, `CLAUDE.md`, `.github/ISSUE_TEMPLATE/gorev.md`

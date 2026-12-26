@@ -15,3 +15,14 @@ Claude için:
 - Göndermeden önce `npm run build`, `npm test` ve `npm run test:acilis` geçmeli.
 - `npm run deploy` yalnızca Batu ya da Kutlu siteyi güncellemeyi açıkça isterse.
 - README bilerek gizemli: oyunun içeriğini oraya yazma.
+
+## "Alabileceğim görevleri göster" denince
+
+1. `development`'ın son hâlini çek. Kaydedilmemiş değişiklik varsa önce söyle, kendin silme ya da saklama.
+2. `kutluhangok/sabanci-race` deposunun açık görevlerini oku. Göster: başkasına atanmamış, açık "Blocked by" kaydı olmayan, sprinti olan ve "Sonra" sprintinde olmayan. Ana görevleri (D2 gibi) gösterme.
+3. En küçük numaralı sprintten başla, kritikleri üste koy. Her biri için numara, bir cümle, alan ve varsa açık soru yaz. `docs/roadmap.md`'deki "Aynı anda alınmaz" tablosundan süren bir işe değeni belirt.
+4. Kullanıcı seçmeden başlama. Seçince görevi ona ata, kartı In progress'e taşı, dalı aç. Yetki yetmezse hangisinin yapılamadığını söyle.
+
+## "Şunu görev olarak aç" denince
+
+`PROJE.md`'deki "Yeni görev açmak" bölümüne uy. Önce benzer açık görev var mı bak. Bilmediğin yeri uydurma: kullanıcıya sor, cevap yoksa "Açık soru" olarak yaz. Açmadan önce metni göster.

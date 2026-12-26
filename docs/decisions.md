@@ -142,3 +142,29 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Saat birden atlarsa (odaya katılmak, "Gerçek saat" ayarı) ekran yine kısa süre kararır.
 - **Karar:** Ara sıra yağan yağmur her oyun gününde bir kezdir (24 yerine 30 dakikada bir).
 - **Etkisi:** Z3 (#41), `src/saat.js`, `src/world/sky.js`
+
+## 2026-12-26 · Binalar ayrı Blender dosyalarında, depoda
+- **Kim:** Batu
+- **Karar:** Kampüs modeli bina bina bölündü, her dosyada yalnız altındaki zemin var. Dosyalar `blender/` klasöründe. `map rnd` klasörünün kendisi ve fotoğraflar yine depoya girmez.
+- **Karar:** Görevi alan kişi binayı fotoğraflara bakarak, Blender ve Claude ile, gerekirse elle gerçeğine getirir. Benzer yurtlar tipine göre tek görevde, diğer binalar tek tek ya da küçük gruplarla.
+- **Neden:** Modeller yer ve ölçü olarak doğru, ayrıntıda zayıf. Tek dosyada aynı anda tek kişi çalışabiliyordu.
+- **Etkisi:** D2 (#28) ana görev oldu, N2-N26 alt görevleri; `blender/README.md`
+
+## 2026-12-26 · Bina işinden önce aktarma komutu ve deneme binası
+- **Kim:** Claude, onaysız
+- **Karar:** Bina görevleri N1 (Blender'dan oyuna tek komut) ve N2 (Coffy denemesi) bitmeden başlamaz. Yurt tipleri modelin şekline göre ayrıldı, fotoğrafta farklı çıkan yurt ayrılır.
+- **Neden:** Oyundaki binalar tek dosyada ve onu üreten betikler yalnız Batu'nun bilgisayarında; bugün düzenlenen bir `.blend` oyuna giremiyor. Üçgen sınırı da ölçülmeden belli değil.
+- **Etkisi:** N1 (#64), N2 (#65)
+
+## 2026-12-26 · Ses listesi ve tek ses kodu
+- **Kim:** Batu
+- **Karar:** Hangi olayda, nerede, hangi sesin çalacağı tek listede durur, kod sesleri oradan çalar.
+- **Neden:** 77 yerde aynı bip sesi çalıyor, seslerin anlamı yok.
+- **Etkisi:** S1 (#66), S2 (#67)
+
+## 2026-12-26 · Aşamalar yerine tarihsiz sprintler
+- **Kim:** Tarihsiz sprinti ve bağımlılıkları Batu istedi; sıralama Claude, onaysız
+- **Karar:** Sprintler GitHub kilometre taşıdır, bağımlılıklar görevlerde "Blocked by" olarak durur. Kritik işler Sprint 1'de.
+- **Karar:** Eklenen görevler: A4 eski PR'lar, B5 duruş numarası sınırı, C8 arayüz için örnek ekran.
+- **Neden:** Bunlar beklerse sonraki işler iki kez yapılır.
+- **Etkisi:** `docs/roadmap.md`

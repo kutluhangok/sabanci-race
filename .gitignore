@@ -12,3 +12,7 @@ __pycache__/
 
 # skor tablosu (kişisel veri)
 skor/
+
+# Blender yedekleri
+*.blend1
+*.blend2

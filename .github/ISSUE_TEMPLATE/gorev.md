@@ -1,6 +1,6 @@
 ---
 name: Görev
-about: Panoya yeni görev
+about: Backloga yeni görev. Kurallar PROJE.md, "Yeni görev açmak"
 ---
 **Hedef:** 
 
@@ -9,6 +9,11 @@ about: Panoya yeni görev
 **Alan ve dosyalar:** 
 
 **Beklediği:** yok
+
+**Notlar:**
+- 
+
+**Açık soru:** yok
 
 **Bitti sayılması için:**
 - [ ] 

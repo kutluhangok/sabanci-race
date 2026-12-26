@@ -21,7 +21,8 @@ Görevler GitHub issue'su olarak durur ve [panoda](https://github.com/users/ozde
 
 | Sütun | Anlamı |
 |---|---|
-| **Todo** | Yapılacak. Sahibi olabilir de olmayabilir de |
+| **Backlog** | Öneri. Sprinti daha belli değil |
+| **Todo** | Yapılacak, sprinti belli. Sahibi olabilir de olmayabilir de |
 | **In progress** | Biri üstüne aldı, dalı açık |
 | **Waiting for review** | PR açık, testler çalışıyor, deneniyor. İsteyen bakıp yorum yazar |
 | **Done** | `development`'a birleşti |
@@ -31,6 +32,19 @@ Görevler GitHub issue'su olarak durur ve [panoda](https://github.com/users/ozde
 3. Bitince `development`'a PR aç, açıklamaya `Refs #<no>` yaz, kartı Waiting for review'a taşı.
 4. Testler yeşilse ve oyunda denediysen kendin birleştir. Başkasının onayı şart değil, ama biri itiraz yazdıysa önce onu çöz.
 5. Kartı Done'a taşı, issue'yu kapat, dalı sil.
+
+### Yeni görev açmak
+
+Ekipten herkes görev açabilir. Yeni görev panoda **Backlog** sütununa girer.
+
+1. Aynı iş açık mı diye bak, varsa ona yorum yaz.
+2. Issue'yu "Görev" şablonuyla aç: hedef, tür, alan ve dosyalar, beklediği, bitti sayılması için. Bir görev birkaç günde bitecek boyda olsun.
+3. Başlığa kod ver: alanın harfi ve o harfte boş olan sonraki sayı (`docs/roadmap.md`), örneğin `D5 · Kısa ad`. Alan ve tür etiketini ekle.
+4. Panoya Backlog olarak ekle. Beklediği görev varsa "Blocked by" ile bağla.
+5. **Sprint verme.** Sprinti olmayan görev öneridir; sprintini Batu ya da Kutlu verir. O zaman Todo'ya taşınır ve `docs/roadmap.md`'ye girer.
+6. Bilmediğin yeri "Açık soru" olarak yaz, uydurma.
+
+Backlog'daki görev, Batu ya da Kutlu Todo'ya almadan alınmaz. Oyunu açılmaz hâle getiren ya da kayıt bozan hata bunun dışındadır: görevi açılır ve hemen alınabilir.
 
 **İki tür görev var:** `belirli` görevde ne yapılacağı yazılıdır. `ucu açık` görevde hedef yazılıdır, nasılı sahibi seçer ve seçimini karar defterine yazar.
 

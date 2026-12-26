@@ -169,6 +169,9 @@ for i,b in enumerate(blds):
     for j in _t.query(b['g'],predicate='intersects'):
         c=blds[j]
         if j>i and b['t']['building']!='roof' and c['t']['building']!='roof' and .3<b['g'].intersection(c['g']).area<.3*min(b['g'].area,c['g'].area):c['g']=P_(c['g'].difference(b['g'].buffer(.4,join_style='mitre')));kirp+=1
+# Coffy kütüphaneye bitişik: arkasındaki 2-5 m'lik yarık kapatılır, ön cephesi yerinde kalır
+for b in blds:
+    if b['t'].get('name')=='Coffy':b['g']=P_([(-77.61,-130.53),(-89.2,-118.59),(-94.2,-124.05),(-91.42,-126.3),(-88.45,-129.8),(-85.2,-134.6),(-83.21,-134.16)])
 log('kırpılan bina',kirp)
 BU=unary_union([b['g'] for b in blds if b['t']['building']!='roof'])
 # ---------------------------------------------------------------- alanlar
@@ -208,7 +211,7 @@ AKA={4809141,4809176,4808700,840492223,339366985,339355593,339366979,339364950}
 YURT={339370483,339370485,339370491,339370492,339372956,339372957,339372958,339372968,339372969,339372971,339374519,339374520,339374529,339374530,339374533,339374534,339374535,339374536,339374537,339374538,549545797,1420944145,1481402690}
 apr=unary_union([b['g'].buffer(4.5,join_style='mitre',mitre_limit=1.5) if b['i'] in AKA else b['g'].buffer(1.8,join_style='mitre',mitre_limit=1.5) if b['i'] in YURT else b['g'].buffer(3.2 if b['t']['building'] in('university',) or b['t'].get('name') in('SUSAM 2','D2','D1A') else 1.3) for b in blds if CAMP.contains(b['g'].centroid)])
 TARH=[P_([(-343.9,179.5),(-316.4,188),(-312,173),(-339,164.4)]),P_([(-302.8,191.7),(-275,200.6),(-270.9,185.4),(-297.9,177.2)])] # iki salonun arasındaki çitli çim tarhlar (uydu)
-plaza=[obpark,P_([(146,-24),(151,-14),(147,3),(152,6),(166,6),(172,-12),(168,-30),(153,-33)]),P_([(29,-156),(46,-150),(41,-131),(24,-137)]),Point(92,231).buffer(4.2),P_([(-134,-96),(-108,-94),(-108,-113),(-128,-114)]),P_([(-84.2,-108.3),(-93.1,-121.7),(-85.3,-131.7),(-80.3,-142.8),(-71.4,-140.6),(-80.3,-107.2)]),Point(241,27).buffer(24),Point(121.8,-5.7).buffer(34),LineString([(88,19),(131,22),(224,25)]).buffer(4.6),P_([(99,-29),(116,-37),(112,-47),(104,-46),(92,-37)]),P_([(-352,194),(-349,197),(-280,219),(-268,205),(-262,172),(-250,165),(-262,112),(-300,95),(-330,150),(-342,162),(-346,178)]).difference(unary_union(TARH)),P_([(-385,-222),(-362,-203),(-350,-215),(-372,-236)]),P_([(8,-318),(36,-311),(34,-296),(6,-303)]),LineString([(-36,555),(-46,566),(-56,572)]).buffer(1.1)]
+plaza=[obpark,P_([(20.6,-151.2),(27.3,-149.4),(23.2,-134.6),(16.5,-136.4)]),P_([(146,-24),(151,-14),(147,3),(152,6),(166,6),(172,-12),(168,-30),(153,-33)]),P_([(29,-156),(46,-150),(41,-131),(24,-137)]),Point(92,231).buffer(4.2),P_([(-134,-96),(-108,-94),(-108,-113),(-128,-114)]),P_([(-84.2,-108.3),(-93.1,-121.7),(-85.3,-131.7),(-80.3,-142.8),(-71.4,-140.6),(-80.3,-107.2)]),Point(241,27).buffer(24),Point(121.8,-5.7).buffer(34),LineString([(88,19),(131,22),(224,25)]).buffer(4.6),P_([(99,-29),(116,-37),(112,-47),(104,-46),(92,-37)]),P_([(-352,194),(-349,197),(-280,219),(-268,205),(-262,172),(-250,165),(-262,112),(-300,95),(-330,150),(-342,162),(-346,178)]).difference(unary_union(TARH)),P_([(-385,-222),(-362,-203),(-350,-215),(-372,-236)]),P_([(8,-318),(36,-311),(34,-296),(6,-303)]),LineString([(-36,555),(-46,566),(-56,572)]).buffer(1.1)]
 P=unary_union([LineString(f['p']).buffer(f['w']/2,quad_segs=4) for f in foot]+[apr]+plaza).intersection(BOX).difference(A).difference(S).difference(BU).difference(WU).difference(D).buffer(-.05).buffer(.05).simplify(.05)
 P=unary_union([g for g in getattr(P,'geoms',[P]) if g.area>2])
 # Katman düzeni (alttan üste): çim, toprak, taş, kaldırım, asfalt. Kampüste iki sert yüzey ya da duvar arasında 1,6 m'den dar çim şeridi ve 30 m²'den küçük çim adası bırakma; sivri uçları törpüle.
@@ -220,8 +223,8 @@ P=P.buffer(.02).buffer(-.32,quad_segs=4).buffer(.3,quad_segs=4).difference(_dis)
 # asfalt ile kaldırım/taş arasında kalan 80 cm'den dar aralık en yakın kaplamaya katılır, yoksa bordürün yanında çim çizgisi çıkar
 _h=unary_union([A,S,P]);_ar=[g for g in geo(_h.buffer(.4,quad_segs=4).buffer(-.42,quad_segs=4).difference(unary_union([_h,BU,WU,D])).intersection(CAMP)) if g.area>.02]
 S=unary_union([S]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)<=g.distance(P)]);P=unary_union([P]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)>g.distance(P)]).difference(S);S=unary_union([g for g in geo(S) if g.area>.5]);P=unary_union([g for g in geo(P) if g.area>.5]);log('kapatılan aralık %.0f m²'%sum(g.area for g in _ar))
-# revak altı: akademik binaların dış çizgisinin 4,2 m içi de taş, sütunların arkasından yürünüyor
-_rv=unary_union([b['g'].intersection(b['g'].boundary.buffer(4.2)) for b in blds if b['i'] in AKA]).difference(unary_union([A,S,WU]));P=unary_union([P,_rv.buffer(.03).difference(unary_union([A,S]))]);P=unary_union([g for g in geo(P) if g.area>.5])
+# revak altı ve FASSHANE'nin açık bölümü: akademik binaların dış çizgisinin 4,2 m içi de taş, sütunların arkasından yürünüyor
+_rv=unary_union([b['g'].intersection(b['g'].boundary.buffer(4.2)) for b in blds if b['i'] in AKA]+[b['g'] for b in blds if b['t'].get('name')=='FASSHANE']).difference(unary_union([A,S,WU]));P=unary_union([P,_rv.buffer(.03).difference(unary_union([A,S]))]);P=unary_union([g for g in geo(P) if g.area>.5])
 log('asfalt %.0f m², kaldırım %.0f m², taş %.0f m², toprak %.0f m²'%(A.area,S.area,P.area,D.area))
 # ---------------------------------------------------------------- yol kotları: kavşaklarda ortak, boyunca yumuşak
 key={};PX=[];rows=[];cols=[];vals=[];rhs=[];nr=0
@@ -325,12 +328,12 @@ log('yükseklik %.1f..%.1f'%(H.min(),H.max()))
 def yayaKot():
     """Yaya yolları yana yatmasın: Blender haritasındaki yol boyu kotlar (map rnd/kot_aktar.py) araziye işlenir, kaplama en yakın yolun kotunu alır.
     Araba yolunun kendisi değişmez; amfi ayrı kurulur. Merdivenin altında arazi 12 cm aşağıda, basamakları oyun çizer (STAIR)."""
-    global H;q=[];z=[];w=[];st=[];SB=S.buffer(.4);shapely.prepare(SB)     # halka yol uydudan ölçülüp kaydırıldı: Blender kaldırımının yalnız oyundakiyle örtüşen noktaları alınır
+    global H;q=[];z=[];w=[];st=[];OP=unary_union([p for p in parks if CAMP.contains(p.centroid)]).buffer(.5);shapely.prepare(OP)
     for t,g,p in json.load(open('data/raw/yaya-kot.json')):
         p=np.array(p,float)/[10,10,100];L=np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]
-        if L[-1]<.3:continue
-        s=np.linspace(0,L[-1],max(2,int(L[-1]/.8)+1));dz=.13 if t==1 else .12 if t==2 and abs(p[-1,2]-p[0,2])>.45 else 0
-        c_=np.c_[np.interp(s,L,p[:,0]),np.interp(s,L,p[:,1])];m_=shapely.contains_xy(SB,c_[:,0],c_[:,1]) if t==1 else np.ones(len(s),bool)
+        if L[-1]<.3 or t==1:continue              # kaldırım oyunda zaten yola bağlı; Blender'daki çizgisi halka yolda 3-4 m yanda, göl kıyısında tümsek yapıyordu
+        s=np.linspace(0,L[-1],max(2,int(L[-1]/.8)+1));dz=.12 if t==2 and abs(p[-1,2]-p[0,2])>.45 else 0
+        c_=np.c_[np.interp(s,L,p[:,0]),np.interp(s,L,p[:,1])];m_=~shapely.contains_xy(OP,c_[:,0],c_[:,1])
         q.append(c_[m_]);z.append((np.interp(s,L,p[:,2])-dz)[m_]);w.append(np.full(m_.sum(),max(g,2)/2))
         if t==2 and dz:st.append({'w':g,'p':[[round(float(v),2) for v in k] for k in p]})
     q=np.concatenate(q);z=np.concatenate(z);w=np.concatenate(w);dd,ii=cKDTree(q).query(G,k=32,distance_upper_bound=9,workers=-1);k=dd[:,0]<9;dd=dd[k];ii=np.minimum(ii[k],len(q)-1)
@@ -341,7 +344,22 @@ def yayaKot():
     t=np.clip((e_-1.7)/5,0,1);t=1-t*t*(3-2*t);pp=shapely.points(G[k]);t*=np.clip((np.hypot(G[k][:,0]-54.4,G[k][:,1]-188.4)-57)/6,0,1);t*=np.clip(shapely.distance(WU,pp)/2.5,0,1)
     yol=np.full(NY*NX,99.);yol[np.flatnonzero(ok)]=e;t*=np.clip((yol[k]-1.2)/1.6,0,1);h=H.ravel().copy();d_=T-h[k];d_=np.where(np.abs(d_)>4.5,0,d_)
     h[k]+=d_*t;H=h.reshape(NY,NX);log('yaya kotu: %d hücre, değişim ort %.2f m, en çok %.2f m, merdiven %d'%(k.sum(),np.abs(d_*t).mean(),np.abs(d_*t).max(),len(st)));return st
-STAIR=yayaKot()
+def otoparkKot():
+    """Kampüs otoparkı tek, pürüzsüz bir yüzeydir: içinden geçen yolun, yaya yolunun ve set kenarının dalgası düzlenir.
+    Hedef, otoparkın kendi kotlarına oturan ikinci derece yüzey; dışarıda 7 m içinde araziye karışır."""
+    ms=shapely.STRtree([LineString([k[:2] for k in s['p']]) for s in STAIR])
+    for p in parks:
+        if not CAMP.contains(p.centroid) or p.area<200:continue
+        b=p.buffer(1.5);x0,y0,x1,y1=b.bounds;i0,i1=int((x0-9-X0)/CELL),int((x1+9-X0)/CELL)+2;j0,j1=int((y0-9-Y0)/CELL),int((y1+9-Y0)/CELL)+2
+        sx,sy=gx[j0:j1,i0:i1],gy[j0:j1,i0:i1];pp=shapely.points(sx,sy);d=shapely.distance(b,pp);ic=d<=0;h=H[j0:j1,i0:i1];cx,cy=p.centroid.coords[0];u,v=(sx-cx)/30,(sy-cy)/30
+        A_=np.stack([np.ones_like(u),u,v,u*u,u*v,v*v],-1);wt=np.ones(ic.sum());co=None
+        for _ in range(4):                    # aykırı kenar hücreleri (set dibi) yüzeyi çekmesin
+            co=np.linalg.lstsq(A_[ic]*wt[:,None],h[ic]*wt,rcond=None)[0];wt=1/np.sqrt(1+((h[ic]-A_[ic]@co)/.12)**2)
+        t=np.clip(d/7,0,1);t=1-t*t*(3-2*t);sd=np.full(d.shape,99.)
+        for g in ms.query(b.buffer(12)):sd=np.minimum(sd,shapely.distance(ms.geometries[g],pp))
+        t=np.where(ic,1,t*np.clip((sd-1.6)/3,0,1)*np.clip(shapely.distance(WU,pp)/3,0,1)*np.clip(shapely.distance(AMP,pp)/4,0,1));f=(A_@co-h)*t;H[j0:j1,i0:i1]=h+f
+        gr=np.hypot(*np.gradient(H[j0:j1,i0:i1],CELL))[ic];log('otopark %d,%d: en çok %.2f m, eğim ort %%%.1f en dik %%%.1f'%(cx,cy,np.abs(f).max(),gr.mean()*100,gr.max()*100))
+STAIR=yayaKot();otoparkKot()
 Hf=lambda x,y:map_coordinates(H,[(np.asarray(y)-Y0)/CELL,(np.asarray(x)-X0)/CELL],order=1,mode='nearest')
 # ---------------------------------------------------------------- uzaklık alanları ve sınıflar
 rA=rasterD(A,2);rS=rasterD(S,2);rP=rasterD(P,2);rD=rasterD(D,2)

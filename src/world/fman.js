@@ -6,7 +6,7 @@ import {clean} from './buildings.js';
 import {A,FL as PF} from './people.js';
 import {inPoly,clamp,lerp,tex} from '../core.js';
 import {prism,taper} from './landmarks.js';
-const FL=4,OX=-5.4,OY=2.8,ANG=Math.atan2(22.3,70.1),CA=Math.cos(ANG),SA=Math.sin(ANG);
+const FL=4,OX=-5.4,OY=2.8,ANG=Math.atan2(22.3,70.1),CA=Math.cos(ANG),SA=Math.sin(ANG);/** binanın kendi çerçevesi */export const FMANF={x:OX,y:OY,a:ANG};
 const W2=(u,v)=>[OX+u*CA-v*SA,OY+u*SA+v*CA],F=(x,y)=>[(x-OX)*CA+(y-OY)*SA,-(x-OX)*SA+(y-OY)*CA];
 /** kat kotları: bodrum, zemin, 1, 2 */
 const Z=[17.8,22,26.2,30.62],HH=[3.5,3.4,3.25,3.25];
@@ -144,7 +144,7 @@ export function buildFman(E,rooms,K){
     // dinlenme odası
     for(const[u,v]of[[22.6,70],[25.6,74.6],[22.4,74.4]])yuvarlak(f,u,v,5,.7,.4);sofa(f,28.6,75.6,-Math.PI/2,2.4,[.52,.20,.14,7]);sofa(f,31.9,73,Math.PI,2.4,[.52,.20,.14,7]);sofa(f,28.8,71.2,Math.PI/2,2,KOLTUK);f.box(29.3,.4,73.4,1.5,.05,.9,OAK);f.box(29.3,.2,73.4,.9,.36,.5,BLK);f.shade(29.3,73.4,2.2,1.6);f.man(28.2,75.55,-Math.PI/2,{an:A.SITCUP});f.man(31.85,73.3,Math.PI,{an:A.SIT});dolap(f,32.6,69,.7,1.6,1,OAK);espresso(f,32.55,69);plant(f,21,68,1.4);plant(f,32.4,76,1.2);art(S,f,20.42,72,1.75,1,0,1.6,1.2,3);buy(f,31.6,69,'Dinlenme odası',[['Kahve',PF.CUP],['Bisküvi',PF.SAND]],1.5);
     // seminer odası: ikili sıralar
-    for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u=36.2+j*2.7,v=69.6+i*2.3;f.box(u,.74,v,.55,.04,1.6,MASA);f.box(u-.18,.4,v,.03,.6,1.5,[.6,.43,.26,6]);f.solid(u-.27,v-.8,u+.27,v+.8,{low:1,y0:R.y-.4,y1:R.y+.9});f.shade(u+.2,v,1.5,2.1);for(const s of[-.4,.4]){san(f,u+.58,v+s,Math.PI);if(r()<.4)f.man(u+.58,v+s,Math.PI,{an:A.SIT,no:PF.BAG|PF.PACK})}}tahta(f,33.32,71.8,1,0,3.4,[['SEMİNER',1,'#0e2b52'],['Girişimcilik · 14.40',.6,'#333']]);f.man(34.3,73.6,.2,{an:A.SERVE});
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u=36.2+j*2.7,v=69.6+i*2.3;f.box(u,.74,v,.55,.04,1.6,MASA);f.box(u-.18,.4,v,.03,.6,1.5,[.6,.43,.26,6]);f.solid(u-.27,v-.8,u+.27,v+.8,{low:1,y0:R.y-.4,y1:R.y+.9});f.shade(u+.2,v,1.5,2.1);for(const s of[-.4,.4]){san(f,u+.58,v+s,Math.PI);if(r()<.4)f.man(u+.58,v+s,Math.PI,{an:A.SIT,no:PF.BAG|PF.PACK})}}tahta(f,33.32,71.8,1,0,3.4,[['ÇİN SİYASETİ',1,'#0e2b52'],['Yeni liderler kim, nasıl seçildi?',.6,'#333']]);f.man(34.3,73.6,.2,{an:A.SERVE});
     // finans cafe: karşılıklı bilgisayar masaları, ekran bandı
     for(const v of[60.1]){uzun(f,27,v,10.6,1.5,'u',7,.42,MASA);for(let i=0;i<7;i++)for(const s of[-1,1]){const u=21.7+(i+.5)*10.6/7;f.box(u,1.02,v+s*.18,.52,.33,.03,BLK);f.box(u,1.02,v+s*.20,.48,.29,.01,pick([[.10,.50,.28,9],[.12,.30,.62,9],[.55,.16,.10,9]]));f.box(u,.82,v+s*.18,.05,.12,.05,BLK)}}f.box(27,2.55,58.36,9,.42,.05,BLK);f.sign('BIST  ▲ 0,8     USD  ▲ 0,2     ALTIN  ▼ 0,4     SUBRS  ▲ 7,1',27,58.40,2.55,0,1,8.8,.36,{bg:'#07110d',fg:'#7dffa8',em:1.1});plant(f,33,63,1.2);
     // seminer odası G098: altı yuvarlak masa

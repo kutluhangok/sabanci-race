@@ -1,4 +1,5 @@
 import {yeniBinalar} from './yeni.js';
+import {kaynakEsya} from './kaynak-esya.js';
 import {Parcalar,parcaVar,parcaYerleri,parcaYukle} from './parca.js';
 import {Ground} from './ground.js';import {South} from './south.js';import {buildBuildings} from './buildings.js';import {Forest,Grass,buildHedges} from './trees.js';import {Sky} from './sky.js';import {buildProps} from './props.js';import {buildSpots} from './spots.js';import {Colliders} from '../car/physics.js';import {planRooms} from './interiors.js';import {shoreSegs} from '../ski.js';import {PHONE,asset,unzip} from '../device.js';import {Lite} from '../lite.js';
 const tick=()=>new Promise(r=>setTimeout(r));
@@ -14,7 +15,7 @@ export async function loadWorld(ren,scene,sky,progress=()=>{}){
   const parca=parcaYukle();progress(.15,'Arazi oluşturuluyor');await tick();const G=w.ground=new Ground(m,bin0,img,far,new South(sj,sb));G.buildTerrain(scene);progress(.25,'Yollar döşeniyor');await tick();G.buildRoads(scene);G.buildWater(scene);await Promise.all([parca,yeniBinalar()]);const plan=planRooms(m,G);G.hollow(plan.holes);
   progress(.35,'Binalar inşa ediliyor');await tick();w.bld=await buildBuildings(scene,m,G,col,plan);for(const s of plan.segs(w.bld.segs))col.seg(...s);for(const l of G.lakes)l.P.forEach((p,i)=>{const q=l.P[(i+1)%l.P.length];if(l.big)for(const s of shoreSegs(p,q))col.seg(...s);else col.seg(p[0],p[1],q[0],q[1])});
   progress(.55,'Ağaçlar dikiliyor');await tick();w.forest=new Forest(scene,m,G);for(const t of w.forest.solid)col.circle(...t);buildHedges(scene,m,G);w.grass=new Grass(scene,G);
-  progress(.68,'Çizgiler, lambalar, çitler');await tick();w.spots=buildSpots(scene,m,G,col,w.bld);w.crowd=w.spots.crowd;w.rooms=w.spots.rooms;buildProps(scene,m,G,col);
+  progress(.68,'Çizgiler, lambalar, çitler');await tick();w.spots=buildSpots(scene,m,G,col,w.bld);w.crowd=w.spots.crowd;w.rooms=w.spots.rooms;kaynakEsya(w,scene);buildProps(scene,m,G,col);
   const[cx,cy,R]=m.roundabout;for(let i=0;i<20;i++){const a=i/20*6.2832,b=(i+1)/20*6.2832,q=R-7.4;col.seg(cx+Math.cos(a)*q,-cy+Math.sin(a)*q,cx+Math.cos(b)*q,-cy+Math.sin(b)*q)}
   if(parcaVar('arac')||parcaVar('bitki')){const P=w.parca=new Parcalar(scene,G,parcaYerleri(m,G,col,w.forest.solid,scene.userData.npc)),K=scene.userData.parked,u=K.update;K.update=function(p,z){u.call(K,p,z);P.update(p,z)}} // park etmiş araçlarla aynı anda yenilenir
   w.crowd.col=col;w.crowd.yollar(m,col);

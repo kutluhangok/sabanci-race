@@ -1,6 +1,7 @@
 // Tek komutla bütün görüntüsüz testler: npm test
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
 import {tavlaTest} from './test-tavla.mjs';
+import {KAYNAK} from '../src/oyun/kaynak-veri.js';
 import {execFile} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -116,6 +117,10 @@ console.log('İnternet odaları');
   x.s.close(1000);await W(800);ok(srv.lobi.odalar.size===1,'boş oda','kendiliğinden kapanır');
   const z=await gir('yeni=1','https://baska.test'),y=[];for(let i=0;i<4;i++)y.push((await gir('k=QQQQ'+i)).t);const v=await gir('k=QQQQ9',site,'b');ok(z.t==='ret'&&y.join()==='yok,yok,yok,mesgul'&&v.t==='yok','koruma','başka site giremez, kod denemesi kişi başına sınırlı');
   for(const p of[a2,b])p.s.close();srv.closeAllConnections?.();srv.close()}
+
+console.log('Kaynaklar');
+{const t=n=>new Set(KAYNAK.map(k=>k[n])).size===KAYNAK.length,eksik=KAYNAK.filter(k=>!k.yer||!k.ad||!k.kim||!(/^[\w-]{11}$/.test(k.yt||'')&&k.dk||/^https:\/\//.test(k.url||'')&&k.ozet?.length)),uzun=KAYNAK.filter(k=>k.ozet?.join(' ').length>700);
+  ok(t('id')&&t('ad')&&!eksik.length,'liste',eksik.map(k=>k.id).join(', ')||`${KAYNAK.length} kaynak, hepsi tam`);ok(!uzun.length,'özetler',uzun.map(k=>k.id+' uzun').join(', ')||'kısa, aslına bağlantı var')}
 
 if(bad.length){console.error('\nBaşarısız: '+bad.join(', '));process.exit(1)}
 console.log('\nHepsi geçti');process.exit(0);

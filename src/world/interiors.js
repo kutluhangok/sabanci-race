@@ -52,7 +52,7 @@ const imat=()=>patch(new THREE.MeshStandardMaterial({roughness:.8,side:THREE.Fro
      #if defined(RE_IndirectSpecular)
      radiance*=.10;
      #endif`]]});
-let IM,GM,SM;const im=()=>IM??=imat();
+let IM,GM,SM;export const im=()=>IM??=imat();
 const glass=()=>GM??=new THREE.MeshStandardMaterial({color:0x9fc0c8,transparent:true,opacity:.16,roughness:.04,metalness:0,depthWrite:false,side:THREE.DoubleSide});
 const shade=()=>SM??=new THREE.MeshBasicMaterial({map:canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(0,0,0,.62)');r.addColorStop(.55,'rgba(0,0,0,.36)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
 

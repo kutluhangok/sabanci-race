@@ -175,3 +175,9 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Yeni görev sprintsiz açılır, sprintini Batu ya da Kutlu verince Todo'ya geçer. Oyunu bozan hatalar beklemez.
 - **Neden:** Fikirler kaybolmasın, ama öncelik sırası da kendiliğinden değişmesin.
 - **Etkisi:** `PROJE.md`, `CLAUDE.md`, `.github/ISSUE_TEMPLATE/gorev.md`
+
+## 2026-12-27 · Videolar ve yazılar kampüste saklı durur
+- **Kim:** Kaynakları ve yerlerini Kutlu seçti; açılış biçimi Claude'un önerisi, Kutlu onayladı
+- **Karar:** Beş video ve dört yazı kampüste bulunur. Video oyuna inmez, YouTube'un oynatıcısında açılır. Yazının yerine kısa özet ve bağlantı konur.
+- **Neden:** Oyun büyümesin ve yavaşlamasın, başkasının eseri depoya kopyalanmasın.
+- **Etkisi:** `docs/kaynaklar.md`, kayıt anahtarı `kaynak`

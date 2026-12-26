@@ -28,7 +28,7 @@ Katlar arası: üç kapalı merdiven, avludaki dönen kule, sekizgendeki çelik 
 
 ## Çok katlı oda
 
-- `rooms.at(x,y,h)`: `h` ayak yüksekliği. Verilmezse FMAN'da zemin kat sayılır.
+- `rooms.at(x,y,h)`: `h` ayak yüksekliği. Verilmezse FMAN'da zemin kat, 1099 lobisinde 1. kat sayılır.
 - `gor(x,y,h)`: kat yalnız kamera o kattayken ya da kapısının önündeyken çizilir.
 - Engele `y0,y1` verilmezse bütün katlara işler: üst kattaki saksı alt katta yolu kapatıyordu.
 - Cephe `?harita=eski` ile de yenisidir, çünkü iç katlar ona göre kurulu.
@@ -39,3 +39,11 @@ Katlar arası: üç kapalı merdiven, avludaki dönen kule, sekizgendeki çelik 
 - Yürünebilen 1.381 noktadan altı yöne bakılıp arkası görünen yüzey arandı; en büyük işaretlerin fotoğraflarında boşluk yok.
 - Yaya GPS'iyle 77 hedefe takılmadan yürünüyor.
 - Her mekânın ve dış kapının fotoğrafına bakıldı.
+
+## Hız
+
+FMAN çevresinde beş noktada, bir karenin ortalama çizim süresi (eski → yeni, ikişer tur):
+
+- GTX 1050 Ti: 20,7 ve 16,3 ms → 10,1 ve 12,0 ms.
+- Intel UHD 630: sonuç güvenilmez. Eski 40,2 ve 42,0 ms; yeni aynı kodla 38,1 ile 75,4 ms arasında oynadı. Bilgisayar o sırada başka işle yüklüydü. Yeniden ölçülmeli.
+- Çizilen üçgen: dışarıda %2-9 fazla, oditoryumun içinde %21 az (2,29 → 1,81 milyon).

@@ -28,12 +28,14 @@ const taban=(x,y)=>{const[u,v]=F(x,y);if(avluda(u,v))return avluY(u,v);if(u>4.1&
 const DIS=[[3.3,27.4,3,'v'],[3.3,65.4,2.6,'v'],[47.8,3.2,3.2,'u']];
 export function planFman(m,G,{Z:ZN,holes,rooms,cuts}){const o=clean(m.buildings.find(b=>b.n==='FMAN').o),f=(u,v)=>W2(u,v),c0=f(38,39);
   const oda=(id,k,ek)=>rooms[id]={id,name:'FMAN',y:Z[k],H:HH[k],shop:1,yk:1,doors:[],t:0,e:{at:(a,b)=>[a,b]},P:IC.map(p=>f(...p)),cx:c0[0],cy:c0[1],R:58,D:40,...ek};
+  // yükseklik verilmezse (ışınlanma) zemin kat; doğu girişi 1. katta olduğu için 1099 lobisi hariç
+  const lobi=(x,y)=>{const[u,v]=F(x,y);return u>55.1&&u<71.3&&v>55.9&&v<67.1};
   const Kr=(h,a,b)=>h===undefined?a===21:h>=a&&h<b,e={a:f(3.3,0),u:[-SA,CA],n:[-CA,-SA],ang:ANG+Math.PI/2,l:78,at:(t,v=0)=>f(3.3+v,t)};
   // odalar sırayla sorulur: önce oditoryum
   const yan=(u,v,n)=>{const s={v:{n:[-CA,-SA],u:[-SA,CA]},e:{n:[CA,SA],u:[SA,-CA]}}[n],c=f(u,v);return{t:0,w:3,h:2.6,c,n:s.n,u:s.u,ramp:2,e:{a:c,b:c,l:3,u:s.u,n:s.n,ang:Math.atan2(s.u[1],s.u[0]),at:(t,d=0)=>[c[0]+s.u[0]*t-s.n[0]*d,c[1]+s.u[1]*t-s.n[1]*d]}}};
   oda('odit',1,{name:'FMAN Oditoryum',H:7.5,cx:f(65,40.4)[0],cy:f(65,40.4)[1],R:16,D:20,icinde:(x,y,h)=>{const q=F(x,y);return h!==undefined&&h>21&&h<29.9&&inPoly(q[0],q[1],OD)},kapi:[yan(71.6,58,'e')]});
-  oda('fman',1,{icinde:(x,y,h)=>Kr(h,21,25.4)&&icte(...F(x,y)),kapi:[yan(3.3,27.4,'v')]});
-  oda('fman1',2,{icinde:(x,y,h)=>h!==undefined&&Kr(h,25.4,29.9)&&icte(...F(x,y))});
+  oda('fman',1,{icinde:(x,y,h)=>Kr(h,21,25.4)&&icte(...F(x,y))&&!(h===undefined&&lobi(x,y)),kapi:[yan(3.3,27.4,'v')]});
+  oda('fman1',2,{icinde:(x,y,h)=>(h===undefined?lobi(x,y):Kr(h,25.4,29.9))&&icte(...F(x,y))});
   oda('fmanust',3,{name:'FMAN üst kat',icinde:(x,y,h)=>h>=29.9&&ustte(...F(x,y))});
   oda('fmanb',0,{icinde:(x,y,h)=>{const q=F(x,y);return h<21&&q[0]>.4&&q[0]<20&&q[1]>12&&q[1]<64}});
   ZN.unshift({P:o,y:taban});{const q=o.map(p=>new THREE.Vector2(...p));for(const t of THREE.ShapeUtils.triangulateShape(q,[]))holes.push({P:t.map(i=>o[i]),y0:-1e3,y1:1e3})}/* dış hat çok girintili: convex() köşede arazi bırakıyordu */

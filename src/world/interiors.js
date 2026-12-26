@@ -6,7 +6,7 @@ import {U,patch,Geo,rng,canvasTex,lerp,clamp,inPoly} from '../core.js';
 import {prism,taper,Signs} from './landmarks.js';
 import {clean,convex} from './buildings.js';import {yeniBilgi} from './yeni.js';
 import {A,FL as PF} from './people.js';
-import {planVenues,buildVenues,PANEL} from './venues.js';import {planFens,buildFens} from './fens.js';import {planFman,buildFman} from './fman.js';
+import {planVenues,buildVenues} from './venues.js';import {planFens,buildFens} from './fens.js';import {planFman,buildFman} from './fman.js';
 const TAU=6.2832;
 // iç malzeme katmanları (renk.a)
 export const K={PAINT:0,WOOD:1,TILE:2,CARPET:3,BRICK:4,BOOK:5,PANEL:6,FAB:7,METAL:8,LAMP:9,CEIL:10,STRIPE:11,DIA:12,RUB:13,SUBT:14};
@@ -547,7 +547,7 @@ export function buildInteriors(E,plan){ // E: {scene,mats,col,C,ground,sounds}
     gsign(S,d,'SUSAM',5.4,4.2,1.0,{fg:'#1b1b1d',em:.35});f.sign('SERGİ: KAMPÜSTEN İZLER',-8.2,5.2,3.2,1,0,3.6,.4,{fg:'#1b1b1d'})}});}
 
   buildVenues(E,rooms,{deck,shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
-  buildFman(E,rooms,{RB,PANEL,sofa,plant,art,buy,espresso,pick,jig,r,EMP,OAK,STEEL,BLK,WHT});list.length=0;list.push(...Object.values(rooms));
+  buildFman(E,rooms,{RB,sofa,plant,art,buy,espresso,pick,jig,r,EMP,OAK,STEEL,BLK,WHT});list.length=0;list.push(...Object.values(rooms));
   buildFens(E,rooms,{shop,gsign,iwall,chair,table,sofa,lamp,plant,board,art,buy,showcase,register,espresso,pick,jig,r,EMP,WOOD,OAK,STEEL,BLK,WHT,CREAM,CUP,CAN,SAND,PIZ,BGR,BAG,edge});
 
   // B2 yurdu: krem koridor, turuncu kayın kapılar, yüksek yataklı odalar

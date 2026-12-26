@@ -1,0 +1,6 @@
+/* IES paneli: altyazı ve oylama */
+#ui #mg.g-panel{justify-content:flex-end;padding:20px 16px 24px}#ui #mg.g-panel:has(.sheet){justify-content:center}
+#mg .pna{margin:0;max-width:min(820px,92vw);background:rgba(10,14,20,.84);border-radius:8px;padding:12px 20px;font-size:22px;line-height:1.35;text-align:center;font-weight:600}#mg .pna:empty{display:none}.pna b{display:block;font-size:17px;color:#7fd6ff;margin-bottom:2px}
+.pno{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.pno p{display:none}#mg .pno button{margin:0;width:auto;min-width:190px;padding:15px 22px;font-size:20px;font-weight:700;background:#1459d9;color:#fff;border-radius:8px}#mg .pno button:hover{background:#0f49b6}
+.tel #ui #mg.g-panel{padding:var(--t) var(--r) calc(var(--b) + 6px) var(--l)!important;gap:6px}.tel #mg .pna{font-size:16px;padding:7px 14px;max-width:74vw}.tel .pna b{font-size:14px}.tel #mg .pno button{min-width:130px;padding:11px 14px;font-size:16px}
+#ui:has(#mg:is(.g-panel,.g-drip,.g-manti,.g-bilardo):not([hidden])) :is(#mmw,#plc,#fr){visibility:hidden}

@@ -47,7 +47,7 @@ const LAF=['Kulenin balkonunda biri el sallıyor.','Göl kenarında ördekler s�
 const kat=(foot,[x,y],h,a)=>{Object.assign(foot,{x,z:-y,y:h,vx:0,vz:0,vy:0,air:0,cy:undefined,d:undefined,yaw:-a,a:-a});foot.put()};
 
 export function buildFman(E,rooms,K){
-  const{RB,art,buy,pick,jig,r,EMP,OAK,STEEL,BLK,WHT,PANEL}=K,{col,ground}=E,
+  const{RB,art,buy,pick,jig,r,EMP,OAK,STEEL,BLK,WHT}=K,{col,ground}=E,
     // ortak eşyaların engeli bütün katlara işler: burada yalnız kendi katını tutsun
     kf=f=>({...f,circ:(a,b,q,x)=>f.circ(a,b,q,{y0:f.h-.4,y1:f.h+1.5,...x}),solid:(a,b,c,d,x)=>f.solid(a,b,c,d,{y0:f.h-.4,y1:f.h+1.5,...x})}),sofa=(f,...a)=>K.sofa(kf(f),...a),plant=(f,...a)=>K.plant(kf(f),...a),espresso=(f,...a)=>K.espresso(kf(f),...a),gh=(u,v)=>{const p=W2(u,v);return ground.h(p[0],-p[1])};
   const KREM=[.90,.88,.83,0],TAS=[.70,.68,.63,2],HALI=[.16,.20,.29,3],GRI=[.40,.41,.43,3],PARKE=[.52,.36,.22,1],TAV=[.90,.90,.88,10],LIT=[1,.97,.90,9],KAPI=[.50,.31,.17,6],LAC=[.10,.17,.34,0],MASA=[.86,.84,.78,0],KOLTUK=[.12,.24,.42,7],SAN=[.46,.46,.45,0],NAVY=[.05,.09,.18,7],CLF=[.07,.07,.075,4];
@@ -166,7 +166,7 @@ export function buildFman(E,rooms,K){
     vitrin(S,f,[71.75,56.5],[71.35,60.4],3.05,[[1.6,3]],{g:.5});vitrin(S,f,[67.6,56.75],[67.6,60.4],2.7,[[1.7,2.4]],{ic:1,g:.5});vitrin(S,f,[67.6,60.4],[71.1,60.4],2.7,[],{ic:1});
     f.box(58.2,.53,57.8,3.6,1.06,.7,KAPI);f.box(58.2,1.08,57.8,3.7,.05,.8,[.12,.12,.13,2]);f.solid(56.4,57.4,60,58.2,{y0:R.y-.4,y1:R.y+1.3});f.man(57.6,57.1,Math.PI/2,{an:A.SERVE,...EMP});f.man(58.9,57.1,Math.PI/2,{an:A.SERVE,...EMP});f.sign('RESEPSİYON',58.2,58.17,.6,0,1,1.8,.3,{fg:'#f2efe6'});f.sign('LOBİ 1099',58.2,55.93,2.4,0,1,3,.5,{bg:'#0e2b52',em:.7});
     for(const v of[62.4,65.2])sofa(f,69.4,v,Math.PI,2.2,KOLTUK);f.box(67.9,.4,63.8,.7,.05,1.5,OAK);f.shade(67.9,63.8,1.1,2);plant(f,66.8,66.4,1.4);plant(f,55.9,57.4,1.2);f.man(69.35,62.1,Math.PI,{an:A.SITCUP});f.man(69.35,65.4,Math.PI,{an:A.SIT});f.man(62.8,61,.8,{an:A.DRINK});f.man(63.6,61.7,3.8,{an:A.IDLE});
-    f.box(62.4,1.0,57.2,.10,2,1.5,BLK);f.sign('',62.47,57.2,1.05,1,0,1.4,1.9,{bg:'#0d1b3a',lines:[['IES',1.6,'#5fd0ff'],['PANEL',.9,'#ffffff'],['Yapay zekânın',.5,'#ffd23a'],['oyun sektörüne etkisi',.5,'#ffd23a'],['oditoryum · serbest',.4,'#c9d6f0']],em:.9});f.solid(62.3,56.7,62.5,58,{y0:R.y-.4,y1:R.y+2});
+    f.box(62.4,1.0,57.2,.10,2,1.5,BLK);f.sign('',62.47,57.2,1.05,1,0,1.4,1.9,{bg:'#0d1b3a',lines:[['IES',1.6,'#5fd0ff'],['PANEL',.9,'#ffffff'],['Salon bir oyun',.5,'#ffd23a'],['yapıyor, sen de gel',.5,'#ffd23a'],['oditoryum 1110',.4,'#c9d6f0']],em:.9});f.solid(62.3,56.7,62.5,58,{y0:R.y-.4,y1:R.y+2});
     f.box(65.6,.38,62.9,.8,.76,2.4,WHT);f.box(65.6,.77,62.9,.9,.04,2.5,[.05,.16,.55,7]);f.solid(65.2,61.7,66,64.1,{y0:R.y-.4,y1:R.y+1});for(let i=0;i<6;i++)f.box(65.6,.84,62+i*.34,.09,.12,.09,WHT);f.man(66.4,62.9,Math.PI,{an:A.SERVE});buy(f,64.8,62.9,'IES ikramı',[['Kahve',PF.CUP],['Poğaça',PF.SAND]],1.5);
     // sekizgen yemek salonu
     for(const[u,v]of[[63.4,79],[62.4,70.8]])uzun(f,u===63.4?66.6:62.6,u===63.4?79.2:71.4,u===63.4?5.6:4.2,.95,u===63.4?'u':'v',u===63.4?6:4,.4);for(const[u,v]of[[73.4,77],[73.2,72.2]])yuvarlak(f,u,v,4,.62,.5);
@@ -221,15 +221,16 @@ export function buildFman(E,rooms,K){
     S.slab(OD.filter(p=>p[0]>66).concat([pt(.40,OR0+9*ODR),pt(.2,OR0+9*ODR),pt(0,OR0+9*ODR),pt(-.2,OR0+9*ODR),pt(-.40,OR0+9*ODR)]).map(p=>W2(...p)),4.2,ST);
     const seats=[];for(let i=0;i<ON-1;i++){const rr=OR0+i*ODR+.56,z=.42*(i+1),[a0,a1]=uc(rr-.5),da=.60/rr;for(const[s,e]of[[a0+1.35/rr,-.62/rr],[.62/rr,a1-1.35/rr]]){const n=Math.floor((e-s)/da);for(let k=0;k<n;k++)seats.push([pt(s+(k+.5)*(e-s)/n,rr),s+(k+.5)*(e-s)/n+Math.PI,z]);const p=pt(s,rr+.3),q=pt(e,rr+.3),m=pt((s+e)/2,rr+.3);for(const[g,h]of[[p,m],[m,q]])f.wall(g,h,{low:1,y0:y+z-.3,y1:y+z+1})}}
     R.seats=seats.length;for(const[p,a,z]of seats){const x=Math.cos(a),s=Math.sin(a);f.box(p[0],z+.30,p[1],.44,.24,.50,SE,a);f.box(p[0]-x*.25,z+.62,p[1]-s*.25,.08,.70,.52,SE,a)}
+    const ek=f.at(55.62,40.4),EK={x:ek[0],y:ek[1],h:y+3.4,a:f.a};
     const free=seats.filter((_,i)=>i%4===1);/* seyirci yok: kalabalık salon oyunu kastırıyordu */
-    for(const[p,a,z]of free){const s=f.at(...p),b=f.a+a;E.acts.add({x:s[0]+Math.cos(b)*.1,y:s[1]+Math.sin(b)*.1,h:y+z,r:.62,t:'otur ve paneli dinle',ok:()=>!R.sat,fn:({foot,lec})=>{lec.start('panel');foot.x=s[0];foot.z=-s[1];foot.yaw=-b;foot.play(A.SIT,3600,-b);foot.y=y+z;foot.put()}})}
+    for(const[p,a,z]of free){const s=f.at(...p),b=f.a+a;E.acts.add({x:s[0]+Math.cos(b)*.1,y:s[1]+Math.sin(b)*.1,h:y+z,r:.62,t:'otur, panele katıl',fn:({oyun})=>oyun('panel',{p:s,h:y+z,a:b,e:EK})})}
     // sahne
-    const zs=.6,cv=40.4;f.box(57.4,zs/2,cv,3.6,zs,8.6,[.52,.34,.20,1]);f.box(59.4,.15,cv,.5,.3,8.6,[.46,.30,.18,1]);dek(rect(55.6,36.1,59.2,44.7),y+zs);dek(rect(59.15,36.1,59.65,44.7),y+.3);f.box(55.55,3.4,cv,.10,4.2,8.2,BLK);f.sign('',55.62,cv,3.4,1,0,7.9,4,{bg:'#0b1430',lines:[['IES PANEL',.8,'#5fd0ff'],['YAPAY ZEKÂ',1.25,'#ffffff'],['OYUN SEKTÖRÜNÜ',.95,'#ffffff'],['NASIL DEĞİŞTİRİYOR?',.95,'#ffd23a'],['FMAN 1110 · panel ve forum',.45,'#a9bbe0']],em:1.1});
+    const zs=.6,cv=40.4;f.box(57.4,zs/2,cv,3.6,zs,8.6,[.52,.34,.20,1]);f.box(59.4,.15,cv,.5,.3,8.6,[.46,.30,.18,1]);dek(rect(55.6,36.1,59.2,44.7),y+zs);dek(rect(59.15,36.1,59.65,44.7),y+.3);f.box(55.55,3.4,cv,.10,4.2,8.2,BLK);f.sign('',55.62,cv,3.4,1,0,7.9,4,{bg:'#0b1430',lines:[['IES PANEL',.8,'#5fd0ff'],['BU OYUNU',1.25,'#ffffff'],['SALON YAPIYOR',1.15,'#ffffff'],['yapay zekâ çizer, siz karar verirsiniz',.5,'#ffd23a']],em:1.1});
     const arm=(u,v,a,c)=>{const x=Math.cos(a),s=Math.sin(a),q=(p,w,z,sx,sy,sz)=>f.box(u+p*x-w*s,zs+z,v+p*s+w*x,sx,sy,sz,c,a);q(0,0,.23,.70,.40,.72);q(-.32,0,.58,.14,.60,.72);for(const e of[-1,1])q(0,e*.34,.46,.64,.28,.12);f.circ(u,v,.36,{y0:y-.4,y1:y+1.2})};
     [-3.2,-1.6,0,1.6,3.2].forEach((d,i)=>{const u=56.9-Math.abs(d)*-.12,a=-d*.13;arm(u,cv+d,a,[[.62,.12,.10,7],[.14,.30,.42,7],[.75,.60,.35,7],[.20,.36,.28,7],[.62,.12,.10,7]][i]);f.man(u+.05,cv+d,a,{an:i===2?A.SITCUP:A.SIT,up:zs+.02,fem:i%2,flags:i===4?PF.GLASS:0})});f.box(58.5,zs+.55,45-.9,.5,1.1,.6,PN);f.box(58.5,zs+1.14,44.1,.6,.05,.7,PN);f.man(60.6,35.4,0,{an:A.SERVE});
     // asma tavan kanatları ve ışıklar
     for(let i=0;i<5;i++){const rr=14+i*3,N=8;for(let k=0;k<N;k++){const a=lerp(-.42,.42,(k+.5)/N),p=pt(a,rr);if(inPoly(p[0],p[1],OD))f.box(p[0],H-.45,p[1],1.5,.06,rr*.105*.97,PN,a)}for(const a of[-.3,0,.3]){const p=pt(a,rr+1.45);if(inPoly(p[0],p[1],OD))f.box(p[0],H-.08,p[1],.3,.06,1.6,LIT,a)}}
-    dek(OD,(u,v)=>y+OZ(u,v));(E.lec??={}).panel={room:R,L:PANEL};S.done()}
+    dek(OD,(u,v)=>y+OZ(u,v));{const p=pt(0,OR0+3*ODR),s=f.at(...p);E.acts.add({x:s[0],y:s[1],r:13,t:'panele katıl',ok:()=>true,fn:({oyun,foot})=>oyun('panel',{p:[foot.x,-foot.z],h:foot.y,a:f.a+Math.PI,e:EK})})}S.done()}
 
   // ================================================================ ortak: merdivenler, kule, avlu, revak
   const RM={id:'fmanort',y:Z[1],H:3.4,doors:[],P:IC.map(p=>W2(...p)),cx:rooms.fman.cx,cy:rooms.fman.cy,R:58,D:30,icinde:()=>false};rooms.fmanort=RM;const S=kur(RM),f=cerceve(S,0),w=S.w;

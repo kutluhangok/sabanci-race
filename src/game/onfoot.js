@@ -1,12 +1,13 @@
 // Arabadan inme, binme ve yürüme girdisi
 import {clamp} from '../core.js';
 import {say,PHONE} from '../device.js';
+import {dogma} from '../dogma.js';
 import {sync} from './cars.js';
 import {pause,tc} from './input.js';
 import {unboard,friendCar,board} from './multi.js';
-import {fits,onRoad} from './places.js';
+import {fits,footSpot,onRoad} from './places.js';
 import {tekerFare,tekerAcik} from './teker.js';
-import {foot,S,ski,opt,D,ui,w,G,wOut,col,skids,snd,canvas,post,camD,store,kc} from './state.js';
+import {foot,S,ski,opt,D,ui,w,G,wOut,col,skids,snd,canvas,post,camD,store,kc,net} from './state.js';
 
 /** T: arabayı yürüyen oyuncunun yanına getir */
 export function summon(){if(!foot.on||S.pas||ski.on||opt.mode!=='free'||S.state!=='race'||D.paused||S.pz||S.map)return;const p=S.me.p,x=foot.x,z=foot.z;if(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(p.y-foot.y)<1.6){ui.msg('Araban yanında',say('F: bin','Binmek için ortadaki düğmeye dokun'),1.6);return}let b=null;if(!w.rooms.at(x,-z))for(const R of[3.4,5,7,10,14]){for(let k=0;k<16&&!b;k++){const a=foot.yaw+(k%2?1:-1)*Math.ceil(k/2)*.39,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;for(const o of[Math.PI/2,0]){const y=G.surface(X,Z,-1,wOut).y;if(Math.abs(y-foot.y)<1.1&&fits(X,Z,a+o)&&col.ray(x,z,X,Z,foot.y+.8)>=1){b=[X,Z,a+o];break}}}if(b)break}
@@ -14,6 +15,9 @@ export function summon(){if(!foot.on||S.pas||ski.on||opt.mode!=='free'||S.state!
 
 // --- arabadan inme, binme
 export const lock=()=>{if(PHONE||D.S_ex||D.MG)return;try{const r=canvas.requestPointerLock?.();r?.catch?.(()=>{})}catch{}},unlock=()=>{if(document.pointerLockElement){D.freeing=1;document.exitPointerLock()}};
+
+/** gezintiye arabasız başla: seçilen yerde yaya, araba yakındaki yolda */
+export function yayaBasla(){const[,x,y,a]=dogma(opt.yer),k=net.play?net.slot*1.4:0,q=footSpot(x-Math.sin(a)*k,y-Math.cos(a)*k);if(!q)return;Object.assign(foot,{on:true,x:q[0],z:q[1],y:q[2],vx:0,vz:0,vy:0,a,yaw:a,pitch:.12,em:0,look:9,cy:undefined,d:undefined,air:0});foot.put();post.first=true;lock()}
 
 export function getOut(){if(opt.mode!=='free'||S.state!=='race'||S.wash||S.tune||D.paused||S.pz||S.map)return;const p=S.me.p;if(S.pas){unboard();return}
   if(ski.on){if(ski.speed>5)ui.msg('Önce yavaşla','',1.4);else if(ski.leave(foot)){snd.foot(3,1);post.first=true}else ui.msg('Kıyıya ya da iskeleye yanaş','',1.8);return}

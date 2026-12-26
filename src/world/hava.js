@@ -1,5 +1,5 @@
-// Hava: yağmur damlaları, gri bulut örtüsü, ıslak yol ve gün ışığının azalıp çoğalması.
-// Sayılar: r yağmurun şiddeti (0-1), islak yolun ıslaklığı (0-1; yavaş ıslanır, daha yavaş kurur), isik gün ışığı çarpanı
+// Hava: yağmur damlaları, gri bulut örtüsü, ıslak yol.
+// Sayılar: r yağmurun şiddeti (0-1), islak yolun ıslaklığı (0-1; yavaş ıslanır, daha yavaş kurur)
 import * as THREE from 'three';
 import {U,clamp,lerp} from '../core.js';
 import {PHONE} from '../device.js';
@@ -7,11 +7,9 @@ import {HAVA} from '../car/physics.js';
 import {nadir} from '../saat.js';
 export const HAVALAR=[[0,'Açık'],[1,'Yağmur'],[2,'Ara sıra']];
 export const TUTUS=.80; // tam ıslak yolda tutuş
-/** bulutun ve yağmur pusunun rengi, göğe göre */
-const GRI={day:[.43,.47,.51],sunset:[.36,.31,.30],night:[.020,.024,.034]};
 const KUTU=26,HIZ=13;
 export class Hava{
-  constructor(scene,sky){this.scene=scene;this.sky=sky;this.r=0;this.hedef=0;this.islak=0;this.isik=1;this.kip=0;this.gri=new THREE.Color();
+  constructor(scene,sky){this.scene=scene;this.sky=sky;this.r=0;this.hedef=0;this.islak=0;this.kip=0;this.gri=new THREE.Color();
     const n=this.n=PHONE?420:1500,P=new Float32Array(n*12),K=new Float32Array(n*8),I=new Uint16Array(n*6);
     for(let i=0;i<n;i++){const x=Math.random()*KUTU,y=Math.random()*KUTU,z=Math.random()*KUTU;for(let j=0;j<4;j++){P.set([x,y,z],(i*4+j)*3);K[(i*4+j)*2]=j%2?1:-1;K[(i*4+j)*2+1]=j>1?1:0}const a=i*4;I.set([a,a+1,a+2,a+1,a+3,a+2],i*6)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('k',new THREE.BufferAttribute(K,2));g.setIndex(new THREE.BufferAttribute(I,1));
@@ -37,8 +35,8 @@ export class Hava{
     this.r+=clamp(this.hedef-this.r,-dt/9,dt/7);this.islak+=clamp((this.r>.05?1:0)-this.islak,-dt/45,dt*this.r/14);
     const r=this.r,v=r>.01;U.uWet.value=this.islak;HAVA.mu=fizik?lerp(1,TUTUS,this.islak):1;
     this.damla.visible=v&&!ic;this.kubbe.visible=v;
-    const S=this.sky,K=S.K,m=this.isik;if(!K)return;const g=GRI[S.name]||GRI.day,s=this.scene;this.gri.setRGB(g[0]*m,g[1]*m,g[2]*m);
-    S.sun.intensity=K.int*m*(1-.82*r);s.environmentIntensity=K.env*m*(1-.30*r);s.backgroundIntensity=K.bg*m;U.uSunCol.value.set(K.sun).multiplyScalar(S.sun.intensity);
-    s.fog.color.setRGB(K.fog[0]*m,K.fog[1]*m,K.fog[2]*m).lerp(this.gri,r);s.fog.density=(S.haze?K.haze:K.dens)+r*.0011;U.uFogSun.value.setRGB(...K.glow).multiplyScalar(m*(1-r));
-    if(v){const u=this.damla.material.uniforms,q=S.name==='night'?.16:S.name==='sunset'?.62:.85;u.c.value.copy(cam.position);u.v.value.set(vx,0,vz);u.t.value=(u.t.value+dt)%(KUTU*10);u.r.value=r;u.renk.value.setRGB(q*m,q*m*1.02,q*m*1.06);this.kubbe.material.uniforms.r.value=Math.min(1,r*1.25);this.kubbe.position.copy(cam.position)}}
+    const S=this.sky,K=S.K;if(!K)return;const s=this.scene;this.gri.setRGB(...K.gri);
+    S.sun.intensity=K.int*(1-.82*r);s.environmentIntensity=K.env*(1-.30*r);U.uSunCol.value.setRGB(...K.sun).multiplyScalar(S.sun.intensity);
+    s.fog.color.setRGB(...K.fog).lerp(this.gri,r);s.fog.density=(S.haze?K.haze:K.dens)+r*.0011;U.uFogSun.value.setRGB(...K.glow).multiplyScalar(1-r);
+    if(v){const u=this.damla.material.uniforms,q=K.damla;u.c.value.copy(cam.position);u.v.value.set(vx,0,vz);u.t.value=(u.t.value+dt)%(KUTU*10);u.r.value=r;u.renk.value.setRGB(q,q*1.02,q*1.06);this.kubbe.material.uniforms.r.value=Math.min(1,r*1.25);this.kubbe.position.copy(cam.position)}}
 }

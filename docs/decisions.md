@@ -134,3 +134,11 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Seçim menüde, Gezinti ve Birlikte modlarında. İlk açılışta Ana kapı ve Arabayla seçilidir, son seçim hatırlanır. Yaya başlayanın arabası en yakın yolda durur.
 - **Karar:** Odaya sonradan giren artık arkadaşının yanında değil, kendi seçtiği yerde başlar. Aynı yeri seçenler yan yana doğar.
 - **Etkisi:** Z2 (#40), `src/dogma.js`; yeni yer listenin sonuna eklenir
+
+## 2026-12-26 · Gün döngüsünün saatleri
+- **Kim:** 30 dakikalık ve kesintisiz günü Batu istedi; gerisi Claude, onaysız
+- **Karar:** Geçişler saat 05.00-06.24 (gün doğumu), 06.30-08.00 (sabah), 17.24-18.54 (akşam) ve 19.36-21.06 (gece) arasındadır. Gün doğumu ile gün batımı aynı göğü kullanır.
+- **Karar:** Güneş ve gölgeler bir evre içinde kaymaz, geçişin ortasında güneş sönükken yön değiştirir. Sürekli kayan güneş uzak gölge haritasını durmadan yeniden çizdirir, zayıf bilgisayarı yorardı.
+- **Karar:** Saat birden atlarsa (odaya katılmak, "Gerçek saat" ayarı) ekran yine kısa süre kararır.
+- **Karar:** Ara sıra yağan yağmur her oyun gününde bir kezdir (24 yerine 30 dakikada bir).
+- **Etkisi:** Z3 (#41), `src/saat.js`, `src/world/sky.js`

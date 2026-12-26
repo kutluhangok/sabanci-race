@@ -47,7 +47,7 @@ Her görevin bir alanı var. Kendi alanının dosyalarında serbestsin, başka a
 | `ekonomi` | `src/para.js`, `src/canta.js`, `src/game/bag.js`, `src/game/garage.js` |
 | `dış çevre` | `tools/build-*.py`, `data/`, `public/campus.json`, `public/map.bin`, `public/m/`, `src/world/` içinde `ground`, `buildings`, `landmarks`, `trees`, `props`, `yeni`, `parca` |
 | `iç mekân` | `src/world/` içinde `interiors`, `fens`, `fman`, `loft`, `venues`, `kiosks` |
-| `gezinti` | `src/game/` içinde `roam`, `flow`, `setup`, `onfoot`, `zaman`; `src/saat.js`, `src/dogma.js` |
+| `gezinti` | `src/game/` içinde `roam`, `flow`, `setup`, `onfoot`, `zaman`; `src/saat.js`, `src/dogma.js`; `src/world/` içinde `sky`, `gok`, `gokisci`, `hava` |
 | `yarış ve sürüş` | `src/car/`, `src/hafta.js`, `src/game/race.js`, `src/game/trafik.js` |
 | `mini oyun` | `src/oyun/` (`gorev.js` hariç) |
 | `birlikte oyun` | `src/net.js`, `src/game/multi.js`, `src/game/sohbet.js`, `tools/mp.mjs`, `tools/oda.mjs` |

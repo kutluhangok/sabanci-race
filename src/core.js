@@ -48,6 +48,8 @@ if(!PHONE){let a=C.shadowmap_pars_fragment.replace('uniform float uFarOn;','unif
   C.shadowmap_pars_fragment=a.slice(0,j)+'return uSabit>.5?min(shadow,farShadow(vSunShadowWorldPosition.xyz)):shadow;'+a.slice(j+14);if(j<0||!a.includes('uSabit<.5'))console.error('sabit gölge yaması uygulanamadı')}
 else{const a=C.shadowmap_pars_fragment,i=a.indexOf('float getSunShadow('),j=a.indexOf('return shadow;',i);C.shadowmap_pars_fragment=(a.slice(0,j)+'return min(shadow,farShadow(vSunShadowWorldPosition.xyz));'+a.slice(j+14)).replace('viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0','false ? farShadow(vec3(0.)) : 1.0')}
 if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragment.includes('radius*.82'))console.error('gölge yaması uygulanamadı');
+// Far hep açık durur ki gölgelendiriciler akşam yeniden derlenmesin; ışığın değmediği yerde hesabı atlanır
+{const a=C.lights_fragment_begin,i=a.indexOf('RE_Direct( directLight',a.indexOf('getSpotLightInfo('));if(i<0||!a.includes('getSpotLightInfo('))console.error('far yaması uygulanamadı');else C.lights_fragment_begin=a.slice(0,i)+'if(directLight.visible) '+a.slice(i)}
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG
  varying vec3 vFogPos;

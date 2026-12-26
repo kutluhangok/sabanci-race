@@ -7,7 +7,7 @@ import {promisify} from 'node:util';
 import {STEPS,karar} from '../src/dynres.js';
 import {AY,kod,tusVer,tusSifirla,tusYaz} from '../src/ayar.js';
 import {ac,kisa,sikistir} from '../src/skor.js';
-import {EVRE,evre,isik,kalan,nadir,yazi} from '../src/saat.js';
+import {GUN,ILK,agir,gok,nadir,ortak,sirada,yazi} from '../src/saat.js';
 import {adresBul} from './tunel.mjs';
 import {createServer} from 'node:http';
 import {room} from './mp.mjs';
@@ -50,10 +50,11 @@ console.log('Skor tablosu ve ayarlar');
   tusVer('KeyE','KeyZ');const a=kod('KeyZ')==='KeyE'&&kod('KeyE')===''&&tusYaz('E: bin')==='Z: bin';tusVer('KeyF','KeyZ');const b=kod('KeyZ')==='KeyF'&&kod('KeyF')==='KeyE',c=!tusVer('KeyE','Escape');tusSifirla();tusVer('KeyE','KeyX');const d=kod('KeyX')==='KeyE'&&kod('KeyE')==='KeyX';tusSifirla();ok(a&&b&&c&&d&&kod('KeyE')==='KeyE'&&!Object.keys(AY.tus).length,'tuş atama','değişir, yer değiştirir, sıfırlanır')}
 
 console.log('Saat ve yağmur');
-{const g=s=>EVRE[evre(s)][1];ok(g(12)==='day'&&g(19)==='sunset'&&g(0)==='night'&&g(5.4)==='night'&&g(6)==='sunset'&&g(23.99)==='night','gökler','gündüz, akşam, gece, sabah');
-  let alt=9,ust=0;for(let s=0;s<24;s+=.01){const v=isik(s);alt=Math.min(alt,v);ust=Math.max(ust,v)}ok(alt>=.5-1e-9&&ust<=1&&isik(12)===1&&isik(20.4)<isik(18.6)&&isik(7.4)>isik(5.6),'gün ışığı',`${alt.toFixed(2)}-${ust.toFixed(2)}, akşam kararır, sabah açılır`);
-  ok(yazi(9.5)==='09:30'&&yazi(23.999)==='23:59'&&yazi(24)==='00:00'&&Math.abs(kalan(21)-8.5)<1e-9,'saat yazısı','09:30, 23:59, 00:00');
-  let y=0,bas=0,on=0;const N=1440*200;for(let t=0;t<N;t++){const v=nadir(1.76e9+t)>0?1:0;y+=v;if(v&&!on)bas++;on=v}ok(y/N>.05&&y/N<.12&&bas>=199&&bas<=201,'seyrek yağmur',`sürenin %${(100*y/N).toFixed(1)}'i, 200 oyun gününde ${bas} kez`)}
+{ok(agir(12)==='day'&&agir(19)==='sunset'&&agir(0)==='night'&&agir(4.9)==='night'&&agir(6.45)==='sunset'&&agir(23.99)==='night'&&Object.entries(ILK).every(([k,s])=>gok(s).a===k&&!gok(s).b),'gökler','gündüz, akşam, gece, sabah');
+  {const v=s=>{const g=gok(s),o={day:0,sunset:0,night:0};o[g.a]=1-g.m;if(g.b)o[g.b]+=g.m;return o};let m=0;for(let s=0;s<24;s+=.005){const a=v(s),b=v(s+.005);for(const k in a)m=Math.max(m,Math.abs(a[k]-b[k]))}ok(m<.01,'gök geçişi',`saatte sıçrama yok, en hızlı adım ${m.toFixed(4)}`)}
+  ok(Math.abs(ortak(GUN*500)-12)<1e-9&&GUN===1800,'gün uzunluğu','30 dakika');
+  ok(yazi(9.5)==='09:30'&&yazi(23.999)==='23:59'&&yazi(24)==='00:00'&&Math.abs(sirada(21.5).kalan-7.5)<1e-9,'saat yazısı','09:30, 23:59, 00:00');
+  let y=0,bas=0,on=0;const N=GUN*200;for(let t=0;t<N;t++){const v=nadir(1.76e9+t)>0?1:0;y+=v;if(v&&!on)bas++;on=v}ok(y/N>.05&&y/N<.12&&bas>=199&&bas<=201,'seyrek yağmur',`sürenin %${(100*y/N).toFixed(1)}'i, 200 oyun gününde ${bas} kez`)}
 
 // aşağıdaki dosyalar three.js'i de çağırır: tarayıcı olmadığı için boş bir tuval verilir
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};

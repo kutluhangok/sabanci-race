@@ -176,6 +176,12 @@ export class Forest{
       for(const me of[F.a,F.b]){me.count=n;me.visible=n>0;me.instanceMatrix.needsUpdate=true}}
     this.stump.count=st;this.stump.visible=st>0;this.stump.instanceMatrix.needsUpdate=true}
   /** Uzak gölge haritası için bütün ağaçların orta detaylı hali */
+  /** farCasters'ın parça parça hâli: ağaçlar bir kez hesaplanır, her parçaya yalnız oraya düşenler girer. V: ışığın görüş matrisi, n: bir kenardaki parça sayısı, pay: taşma payı */
+  farParca(V,n,pay){const M=new THREE.Matrix4,p=new THREE.Vector3,T=Array.from({length:n*n},()=>[]);
+    for(const k in this.kinds){const o=this.kinds[k],P=T.map(()=>[]);for(const it of o.list){if(it.f)continue;this.mat(it,M);p.setFromMatrixPosition(M).applyMatrix4(V);const x=(p.x+1)/2*n,y=(1-p.y)/2*n,e=M.elements;
+        for(let b=Math.max(0,Math.floor(y-pay*n));b<=Math.min(n-1,Math.floor(y+pay*n));b++)for(let a=Math.max(0,Math.floor(x-pay*n));a<=Math.min(n-1,Math.floor(x+pay*n));a++)for(let j=0;j<16;j++)P[b*n+a].push(e[j])}
+      P.forEach((q,i)=>{if(q.length)T[i].push([o,q])})}
+    return i=>{const g=new THREE.Group();for(const[o,q]of T[i]){const me=new THREE.InstancedMesh(o.L[1].g.leaf,o.dm,q.length/16);me.instanceMatrix.array.set(q);me.frustumCulled=false;g.add(me)}return g}}
   farCasters(){const g=new THREE.Group(),M=new THREE.Matrix4();for(const k in this.kinds){const o=this.kinds[k],D=o.list.filter(it=>!it.f),me=new THREE.InstancedMesh(o.L[1].g.leaf,o.dm,Math.max(1,D.length));me.count=D.length;D.forEach((it,i)=>me.setMatrixAt(i,this.mat(it,M)));me.frustumCulled=false;g.add(me)}return g}
 }
 

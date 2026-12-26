@@ -1,7 +1,7 @@
 // Oyuncuların hareketleri: duruş burada, işlemcide hesaplanır; hero.js küçük bir dokuyla ekran kartına yollar.
 // NPC'ler bunu kullanmaz, onların duruşu people.js'teki shader'dadır.
 // Eksenler: x ileri, y yukarı, z sağ. Açılar radyan: omuz [ileri, yana, dirsek], gövde -x öne eğik, +y sola dönük, +z sağa yatık.
-import {A,FL} from './world/durus.js';
+import {A,FL} from '../world/durus.js';
 import {KLIP} from './mocap.js';
 export const N=48;
 const TX=0,TY=1,TZ=2,HX=3,HY=4,AL=5,AR=8,GL=11,LL=12,LR=14,RX=16,RY=17,RZ=18,GR=19,WL=20,HZ=23,WR=24,SIT=27,CR=28,PL=30,BT=31,AK=32,YN=34,PT=36,DX=37,TEL=38,IS=39,BL=40,BR=41,YT=42,XX=43;

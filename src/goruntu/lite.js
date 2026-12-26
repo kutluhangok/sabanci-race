@@ -1,7 +1,7 @@
 // Çizim yükü: ekranda birkaç piksel kalan nesneleri gizler (far: kaliteye göre mesafe çarpanı), telefonda ve "Hızlı"da sabit
 // gölgeleri uzak gölge haritasına bırakır. Yalnız telefonda: görünmeyen tabelaların dokusu boşalır, örgüler bellekten silinir.
 import * as THREE from 'three';
-import {LAZY,U} from './core.js';
+import {LAZY,U} from '../core.js';
 /** malzemeye göre en uzak görünme mesafesi (m) */
 const FAR={curb:95,mark:170,prop:230,glass:420,hedge:260,room:90,walk:320,pave:320,pitch:420};
 const V=new THREE.Vector3();

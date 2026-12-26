@@ -21,10 +21,10 @@ export class Gym{
     if(c!=='Space'&&c!=='KeyE'&&c!=='Enter')return;if(this.a==='bench'){if(b&&this.e==='bek')this.it(Math.abs(this.x-this.gm))}else if(b&&this.e==='dik'){this.e='in'}else if(!b&&this.e==='in')this.birak()}
   it(u){const g=this.gn,p=u<g*.4?1:u<g?.75:u<g*1.7?.3:0;this.not(p,p===1?'Temiz':p>.5?'İyi':p?'Zor kalktı':'Kalkmadı');this.e=p?'it':'tak';this.bt=0;this.kuv=p}
   birak(){const u=this.k1-this.gm,g=this.gn,a=Math.abs(u),p=a<g*.4?1:a<g?.75:a<g*2?.3:0;this.not(p,p===1?'Tam derinlik':p>.5?'İyi':u<0?'Yarım kaldı':'Fazla indin');this.e='kalk'}
-  not(p,t){this.pt+=p;this.tek++;this.fl=p>.5?.3:-.3;this.fp=p;this.yaz(t,.9);const s=this.O.snd;s.beep(p===1?980:p>.5?780:p?420:220,.1);if(!p)s.hit?.(.25)}
+  not(p,t){this.pt+=p;this.tek++;this.fl=p>.5?.3:-.3;this.fp=p;this.yaz(t,.9);const s=this.O.snd;s.cal(p===1?'dogru':p>.5?'olur':p?'adim':'hata');if(!p)s.hit?.(.25)}
   step(dt){dt=Math.min(dt,.05);this.T+=dt;if((this.mt-=dt)<0&&this.ms.textContent)this.ms.textContent='';this.fl=this.fl>0?Math.max(0,this.fl-dt):Math.min(0,this.fl+dt);if(this.w>0){this.w-=dt;if(this.a!=='kosu')this.hazir(dt);this.koy();this.ciz();return}this.t+=dt;if(this.ara>0){this.ara-=dt;if(this.ara<=0){this.n++;if(this.n>2){this.sonuc();return}this.kur()}else{this.koy();this.ciz()}return}this[this.a](dt);this.koy();this.ciz()}
   hazir(dt){const h=this.a==='bench'?1:0;this.k1+=(h-this.k1)*(1-Math.exp(-dt*4))}
-  bitti(p){this.S.push(clamp(p,0,100));this.ara=1.5;this.yaz(`${AD[this.a]}: ${Math.round(this.S.at(-1))} puan`,1.5);this.O.snd.beep(p>=60?880:300,.16)}
+  bitti(p){this.S.push(clamp(p,0,100));this.ara=1.5;this.yaz(`${AD[this.a]}: ${Math.round(this.S.at(-1))} puan`,1.5);this.O.snd.cal(p>=60?'gecis':'hata')}
   hedef(){const x=clamp(this.t/KOSU,0,1);return 2.5+(1.9+.12*this.lv)*x+.35*Math.sin(this.t*.9)}
   kosu(dt){this.st+=dt;const c=this.hedef();if(this.st>1.25/Math.max(1.2,this.v))this.v*=Math.exp(-dt*3.2);const u=Math.abs(this.v-c)/c;if(this.t>1.8)this.pt+=dt*(u<.17?1:u<.34?.6:0);this.bos=this.t>4&&this.v<c*.42?this.bos+dt:0;if(this.bos>2.2){this.O.snd.hit?.(.5);this.bitti(Math.min(45,this.pt/(KOSU-1.8)*100));this.yaz('Bant seni geri taşıdı',1.5);return}if(this.t>=KOSU)this.bitti(8+this.pt/(KOSU-1.8)*100)}
   bench(dt){this.bt+=dt;if(this.e==='bek'){this.x+=dt*this.hz*(this.yn||1);if(this.x>1){this.x=2-this.x;this.yn=-1}else if(this.x<0){this.x=-this.x;this.yn=1}this.k1+=(1-this.k1)*(1-Math.exp(-dt*9));if(this.bt>5){this.not(0,'Kol yoruldu');this.e='tak';this.bt=0}}

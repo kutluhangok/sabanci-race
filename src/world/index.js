@@ -1,7 +1,7 @@
 import {yeniBinalar} from './yeni.js';
 import {kaynakEsya} from './kaynak-esya.js';
 import {Parcalar,parcaVar,parcaYerleri,parcaYukle} from './parca.js';
-import {Ground} from './ground.js';import {South} from './south.js';import {buildBuildings} from './buildings.js';import {Forest,Grass,buildHedges} from './trees.js';import {Sky} from './sky.js';import {buildProps} from './props.js';import {buildSpots} from './spots.js';import {Colliders} from '../car/physics.js';import {planRooms} from './interiors.js';import {shoreSegs} from '../ski.js';import {PHONE,asset,unzip} from '../device.js';import {Lite} from '../lite.js';
+import {Ground} from './ground.js';import {South} from './south.js';import {buildBuildings} from './buildings.js';import {Forest,Grass,buildHedges} from './trees.js';import {Sky} from './sky.js';import {buildProps} from './props.js';import {buildSpots} from './spots.js';import {Colliders} from '../car/physics.js';import {planRooms} from './interiors.js';import {shoreSegs} from './ski.js';import {PHONE,asset,unzip} from '../device.js';import {Lite} from '../goruntu/lite.js';
 const tick=()=>new Promise(r=>setTimeout(r));
 /** ikili dosya: içeriği aynı olan sıkıştırılmış kopyası indirilir, tarayıcı açamazsa aslı */
 async function bin(n){return await unzip(`m/${n==='map.bin'?'map':'guney'}.z`)||null}

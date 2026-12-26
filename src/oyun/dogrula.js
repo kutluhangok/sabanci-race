@@ -10,11 +10,11 @@ export class Dogrula{
     // telefon: ekranın sağ altından çıkar
     const t=this.tel=el('div','dgt');t.append(el('small','','Şimdi'),el('b','','SuCourse'),el('span'));t.setAttribute('role','status');O.root.append(t);this.ciz()}
   yeni(){if(this.gel>0||this.tm)return;this.tel.classList.remove('on');this.gel=1.4;this.kod=null;this.y='';this.de('Yeni kod yolda.');this.ciz()}
-  gonder(){let k;do k=String(100000+Math.floor(Math.random()*900000));while(k===this.eski);this.kod=this.eski=k;this.t=0;this.tel.lastChild.textContent=`Doğrulama kodun: ${k.slice(0,3)} ${k.slice(3)}. Kimseyle paylaşma.`;this.tel.classList.add('on');this.de('Kod telefonuna geldi.');this.O.snd.beep(880,.06);setTimeout(()=>this.O.on&&this.O.snd.beep(1320,.09),110);navigator.vibrate?.(60)}
+  gonder(){let k;do k=String(100000+Math.floor(Math.random()*900000));while(k===this.eski);this.kod=this.eski=k;this.t=0;this.tel.lastChild.textContent=`Doğrulama kodun: ${k.slice(0,3)} ${k.slice(3)}. Kimseyle paylaşma.`;this.tel.classList.add('on');this.de('Kod telefonuna geldi.');this.O.snd.cal('mesaj');navigator.vibrate?.(60)}
   de(t){this.m.textContent=t}
-  bas(d){if(this.tm||this.y.length>=N)return;if(!this.kod){this.de('Kod daha gelmedi, telefonuna bak.');return}this.y+=d;this.O.snd.beep(700,.03);this.ciz();if(this.y.length===N)this.bak()}
+  bas(d){if(this.tm||this.y.length>=N)return;if(!this.kod){this.de('Kod daha gelmedi, telefonuna bak.');return}this.y+=d;this.O.snd.cal('tik');this.ciz();if(this.y.length===N)this.bak()}
   sil(){if(this.tm)return;this.y=this.y.slice(0,-1);this.ciz()}
-  bak(){if(this.y===this.kod){this.tm=.7;this.h.classList.add('ok');this.de('Doğrulandı, kayıt sayfası açılıyor.');this.tel.classList.remove('on');this.O.snd.beep(990,.12)}else{this.y='';this.h.classList.remove('no');void this.h.offsetWidth;this.h.classList.add('no');this.de('Kod yanlış. Telefondaki kodu yeniden yaz.');this.O.snd.beep(190,.18);this.ciz()}}
+  bak(){if(this.y===this.kod){this.tm=.7;this.h.classList.add('ok');this.de('Doğrulandı, kayıt sayfası açılıyor.');this.tel.classList.remove('on');this.O.snd.cal('onay')}else{this.y='';this.h.classList.remove('no');void this.h.offsetWidth;this.h.classList.add('no');this.de('Kod yanlış. Telefondaki kodu yeniden yaz.');this.O.snd.cal('hata');this.ciz()}}
   ciz(){[...this.h.children].forEach((q,i)=>{q.textContent=this.y[i]||'';q.className=i===this.y.length?'im':''});this.yb.disabled=this.gel>0}
   key(c,b){if(!b)return;const m=/^(?:Digit|Numpad)(\d)$/.exec(c);if(m)this.bas(m[1]);else if(c==='Backspace')this.sil()}
   step(dt){if(this.tm){if((this.tm-=dt)<=0){this.tel.remove();this.bitti()}return}if(this.gel>0){if((this.gel-=dt)<=0){this.gonder();this.ciz()}return}

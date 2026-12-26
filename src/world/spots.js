@@ -4,7 +4,7 @@ import {kulupler} from './kulupler.js';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
-import {buildInteriors} from './interiors.js';import {buildTeras} from './fman.js';import {Acts} from '../acts.js';import {coolAt,COOL,SIMIT} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from '../ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
+import {buildInteriors} from './interiors.js';import {buildTeras} from './fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4,TAU=6.2832;
 const WOOD=[.46,.31,.19,FL],BLK=[.035,.035,.04,FL],ALU=[.68,.69,.71,FL],WHT=[.93,.93,.91,FL],CON=[.62,.61,.58,PL];
 

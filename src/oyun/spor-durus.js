@@ -2,7 +2,7 @@
 // Rakibin (kalabalık modeli) aynı duruşları people.js gölgelendiricisindedir: 29 şut, 30 top sürme, 31 savunma.
 // Oyun her karede kişiye yazar: p.ev 0..1 hareketin evresi, p.el topun yeri [ileri, sağa, yerden yükseklik] ya da null.
 import {A} from '../world/durus.js';
-import {DURUS,SURER,EK,el,ayak,bilek,yer,v3} from '../anim.js';
+import {DURUS,SURER,EK,el,ayak,bilek,yer,v3} from '../karakter/anim.js';
 const{TX,TY,TZ,HX,HY,GL,GR,RX,RY,RZ,PL,YN,PT,DX,XX,AL,AR,WL,WR}=EK;
 const sin=Math.sin,cos=Math.cos,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mx=(a,b,k)=>a+(b-a)*k,yum=t=>t*t*(3-2*t);
 /** eli dünyadaki yere (ileri, sağa, yerden yükseklik; metre) uzat: gövdenin eğimi ve dönüşü geri alınır */

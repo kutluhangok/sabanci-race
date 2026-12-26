@@ -1,7 +1,7 @@
 // Festival, parti, stüdyo ve radyo müziği: tamamı burada bestelenip sentezlenir (hazır kayıt yok).
 // Tek istisna "klasik": J. S. Bach, Do majör prelüd (BWV 846), telif süresi dolmuş eser; notalardan burada seslendirilir.
-import {clamp} from './core.js';
-import {PHONE} from './device.js';import {silent} from './audio.js';
+import {clamp} from '../core.js';
+import {PHONE} from '../device.js';import {silent} from './audio.js';
 export const BPM=126;const hz=n=>440*2**((n-69)/12);
 /** çalgılar */
 export function kit(c,sr,B){

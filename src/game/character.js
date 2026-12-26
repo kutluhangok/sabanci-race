@@ -1,6 +1,6 @@
 // Karakter ekranı: menüde arabanın yanında duran kişi; seçim ekranında B2 yurdunun 004 numaralı odası, panel ve kamera
 import {PHONE} from '../device.js';
-import {OPT,SEKME,acik,uygun,ilk,oku,yaz,rastgele,giydir} from '../karakter.js';
+import {OPT,SEKME,acik,uygun,ilk,oku,yaz,rastgele,giydir} from '../karakter/karakter.js';
 import {A} from '../world/people.js';
 import {HERO} from './setup.js';
 import {S,G,w,cam,foot,store,net,ui,canvas,post,wOut} from './state.js';

@@ -1,7 +1,7 @@
 // Göstergeler
 import {saat} from './zaman.js';
 import {U} from '../core.js';
-import {STATIONS} from '../music.js';
+import {STATIONS} from '../ses/music.js';
 import {PLACES} from '../world/landmarks.js';
 import {friendCar,paxOf} from './multi.js';
 import {arabaEkran} from './phone.js';

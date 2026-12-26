@@ -176,6 +176,49 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Fikirler kaybolmasın, ama öncelik sırası da kendiliğinden değişmesin.
 - **Etkisi:** `PROJE.md`, `CLAUDE.md`, `.github/ISSUE_TEMPLATE/gorev.md`
 
+## 2026-12-26 · Stil puanı, sentez sesler ve ilk adımlar
+- **Kim:** Özellikleri Ada istedi; ayrıntılar Claude, onaysız
+- **Karar:** Stil puanı para vermez, yalnız rekor tutar. Ekonomi dengesi #22'de kararlaşınca bağlanabilir.
+- **Karar:** Drift bölgeleri ve hız kameraları yalnız gezintide çalışır. Zincir yarışta da işler ama sıralamayı etkilemez.
+- **Karar:** Sesler kayıt değil, oyunda üretilir. Kayıt kullanılıp kullanılmayacağı #67'de Batu'ya açık soru olarak kalır.
+- **Karar:** İlk adımlar görev motoru (#12) beklenmeden veri listesi olarak yazıldı (`src/rehber.js`). Motor gelince liste oraya taşınır. Daha önce oynamış kişiye gösterilmez.
+- **Neden:** Beklenen işler bitmeden denenebilsin, sonra yeniden yazılmasın.
+- **Etkisi:** #37, #66, #67; `src/stil.js`, `src/sesler.js`, `src/rehber.js`
+## 2026-12-26 · Işık efektleri, göl ve yağmur bulutları
+- **Kim:** Ada istedi; hangi efektlerin ekleneceğini Claude seçti, Batu ve Kutlu onaylamadı
+- **Karar:** Güneş hüzmesi, lens çizgisi ve ekran uzayı yansıma eklendi. Dengeli ve Yüksek'te açık, "Hızlı"da ve telefonda kapalı; menüye "Işık efektleri" ayarı kondu (`opt.isik`).
+- **Karar:** Göl ve yağmur bulutları yenilendi, gündüze kayan bulut gölgesi eklendi.
+- **Karar:** Hacimsel bulut, ışın yürütmeli buhar ve okyanus dalga spektrumu yapılmadı: tümleşik kartta ağır, küçük göl için fazla. Uzak tepeler ve prosedürel şehir de değişmedi: bina görevleriyle (N1-N26) çakışırdı.
+- **Neden:** Sürüşte ve gölde en çok görülen yerler bunlar. Yağmurda yolun güneşli göğü yansıtması hataydı.
+- **Etkisi:** `src/isik.js`, `docs/raporlar/29-isik-ve-su.md`, D3 (#29)
+## 2026-12-26 · El freniyle başlayan drift gazla sürer
+- **Kim:** Drifti kolaylaştırmayı Ada istedi; ölçüler Claude, onaysız
+- **Karar:** El freniyle kayma başlayınca drift görevindeki kolaylık açılır. Gaz ya da direksiyon bırakılınca, ters kırınca ve araba toparlanınca kapanır. Yalnız oyuncunun arabasında çalışır, el freni kullanılmayan sürüş aynıdır.
+- **Neden:** 70 km/s'de kısa el freni 1,7 saniyede bitiyor, bir saniyelik el freni spin attırıyordu; arası yoktu.
+- **Etkisi:** `src/car/physics.js` (`driftDestek`, açı `DACI`)
+
+## 2026-12-27 · Tavla, basketbol ve gym ses listesini kullanır
+- **Kim:** Claude, onaysız
+- **Karar:** Üç oyunun bip sesleri listedeki `dogru`, `olur`, `adim`, `hata`, `gecis`, `dikkat`, `gol` ve `yedik` seslerine çevrildi. Kullanan kalmayınca `snd.beep` silindi, yeni ses eklenmedi.
+- **Neden:** Hiçbir dosya frekansla ses çalmaz (S1, #66).
+- **Etkisi:** #9, `src/audio.js`, `src/oyun/` içinde `basket`, `gym`, `tavla`
+
+## 2026-12-27 · `src/` klasörlere ayrıldı
+- **Kim:** Klasör düzenini Batu istedi; ayrımı Claude seçti, onaysız
+- **Karar:** Kökte duran dosyalar `src/ses/`, `src/goruntu/`, `src/karakter/`, `src/stil/` ve `src/css/` klasörlerine, bir kısmı da var olan `car`, `oyun` ve `world` klasörlerine taşındı. Birçok alanın kullandığı dosyalar kökte kaldı. Fizik testi `tools/test-sim.mjs`, telefon belgesi `docs/telefon.md` oldu.
+- **Karar:** Yalnız yollar değişti, kodun içi aynı. Karar defteri ve `batu-dev.md` eski yolları olduğu gibi taşır.
+- **Neden:** Kökte 50'den fazla dosya vardı, kimin hangi dosyada çalıştığı görünmüyordu. In progress'te başka iş yokken yapıldı.
+- **Etkisi:** A4 (#63), `PROJE.md` alan tablosu, `docs/gelistirme.md`
+
+## 2026-12-27 · Tek kaydın biçimi
+- **Kim:** Claude, onaysız
+- **Karar:** Kayıt bölümlere ayrılmış tek metindir, sürüm numarası taşır. Kodun geri kalanı `store.get` ve `store.set` kullanmaya devam eder.
+- **Karar:** Tur hayaletleri tek kaydın dışında kalır. Büyükler, içinde olsalar her küçük değişiklikte yeniden yazılırlardı; yer kalmayınca da ilk onlar silinir.
+- **Karar:** Eski anahtarlar taşındıktan sonra silinmez, eski sürüme dönülürse orada dururlar. Eski sürümde sonradan yapılan ilerleme yeni kayda geçmez.
+- **Karar:** Her açılışta son sağlam kaydın bir yedeği tutulur.
+- **Karar:** Kayıt yazılamazsa oyuncuya bir kez uyarı çıkar.
+- **Etkisi:** K1 (#11), `src/kayit.js`, `docs/gelistirme.md` "Kayıt" bölümü; K2, K3, E2 ve G5 bunun üstüne kurulur
+
 ## 2026-12-27 · Videolar ve yazılar kampüste saklı durur
 - **Kim:** Kutlu
 - **Karar:** Beş video ve dört yazı kampüste bulunur. Listesi ve menüde yeri yoktur. İçerik aslı gibi İngilizcedir.

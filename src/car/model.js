@@ -1,7 +1,7 @@
 // Prosedürel otomobil gövdesi: kesit eğrilerinden gövde, panel/cam/far maskesi, jant ve lastik
 import * as THREE from 'three';
 import {VIEW,U,patch,Geo,clamp,lerp,smooth,canvasTex,yukle} from '../core.js';
-import {COLORS,RIMS,dress,plain} from '../tune.js';
+import {COLORS,RIMS,dress,plain} from './tune.js';
 import {PHONE} from '../device.js';
 
 // Doğal kübik eğri

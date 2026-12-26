@@ -1,5 +1,5 @@
 // Ayarlar ve sıralama ekranları: ana menüden de duraklatma ekranından da açılır
-import '../ayar.css';
+import '../css/ayar.css';
 import {AY,SESLER,TUSLAR,ayarSakla,isTus,tusVer,tusSifirla} from '../ayar.js';
 import {SPECS} from '../car/physics.js';
 import {PHONE} from '../device.js';
@@ -11,6 +11,7 @@ import {haftaKapat} from './hafta.js';
 import {kolBul,titre} from './kol.js';
 import {D,M,S,net,opt,skor,snd,store,ui} from './state.js';
 import {TRAFIK} from './trafik.js';
+import {rehberBastan} from './rehber.js';
 import {AKIS} from './zaman.js';
 const el=(t,c,x)=>{const q=document.createElement(t);if(c)q.className=c;if(x!==undefined)q.textContent=x;return q};
 const kutu=id=>{const s=el('section');s.id=id;s.hidden=true;s.append(el('div','panel'));ui.r.append(s);return s};
@@ -33,10 +34,11 @@ export function tusYenile(){A.querySelectorAll('[data-is]').forEach(b=>b.textCon
 
 function ayarKur(){const P=A.firstElementChild,h=el('div','ayh'),x=el('button','','Kapat');x.id='ayK';x.onclick=()=>kapat(A);h.append(el('h2','','Ayarlar'),x);const G=el('div','ayg'),s1=el('div'),s2=el('div');
   s1.append(el('h3','','Ses'));for(const[k,ad]of SESLER){const i=el('input');i.type='range';i.min=0;i.max=100;i.step=1;i.id='ses_'+k;const o=el('output','',''),yaz=()=>o.textContent=Math.round(AY.ses[k]*100)+'%';i.value=Math.round(AY.ses[k]*100);yaz();i.oninput=()=>{AY.ses[k]=i.value/100;yaz();snd.duzey(S.state==='menu'||D.paused)};i.onchange=ayarSakla;const l=el('label','ays');l.append(el('span','',ad),i,o);s1.append(l)}
-  s1.append(el('h3','','Görüntü'),satir('Kalite',seg('quality',[[0,'Hızlı'],[1,'Dengeli'],[2,'Yüksek']],'Görüntü kalitesi')),el('p','hint','Hızlı: eski ve tümleşik ekran kartları, en akıcı. Dengeli: çoğu bilgisayar ve telefon. Yüksek: güçlü kart; uzaktakiler de ayrıntılı, gölgeler daha uzun menzilli.'),satir('Uzak pus',seg('haze',[[1,'Açık'],[0,'Kapalı']],'Uzak pus')));if(!PHONE)s1.append(satir('Araç ekranı',seg('arac',[[1,'Büyük'],[2,'Küçük']],'Araç ekranının boyu')));
-  s1.append(el('h3','','Dünya'),satir('Zaman',seg('sky',[['day','Gündüz'],['sunset','Akşam'],['night','Gece']],'Zaman')),satir('Zaman akışı',seg('akis',AKIS,'Zaman akışı')),satir('Hava',seg('hava',HAVALAR,'Hava')),satir('Trafik',seg('trafik',TRAFIK,'Trafik')),satir('Görsel hasar',seg('hasar',[[1,'Açık'],[0,'Kapalı']],'Görsel hasar')),el('p','hint','Zaman akışı ve trafik gezintide çalışır. Oyun saatinde bir gün 30 dakikadır. “Ara sıra” yağmur yalnız gezintide yağar. Islak yolda tutuş azalır; Wi‑Fi oyununda azalmaz, trafik de olmaz. Hasar sürüşü değiştirmez; gezintide kalır, Sabancı Motorsports’ta onarılır.'));
+  s1.append(el('h3','','Görüntü'),satir('Kalite',seg('quality',[[0,'Hızlı'],[1,'Dengeli'],[2,'Yüksek']],'Görüntü kalitesi')),el('p','hint','Hızlı: eski ve tümleşik ekran kartları, en akıcı. Dengeli: çoğu bilgisayar ve telefon. Yüksek: güçlü kart; uzaktakiler de ayrıntılı, gölgeler daha uzun menzilli.'),satir('Uzak pus',seg('haze',[[1,'Açık'],[0,'Kapalı']],'Uzak pus')));if(!PHONE)s1.append(satir('Işık efektleri',seg('isik',[[1,'Açık'],[0,'Kapalı']],'Işık efektleri')),el('p','hint','Güneş hüzmeleri, lamba parlaması, gölde ve ıslak yolda yansıma. “Hızlı” kalitede kapalıdır.'),satir('Araç ekranı',seg('arac',[[1,'Büyük'],[2,'Küçük']],'Araç ekranının boyu')));
+  s1.append(el('h3','','Dünya'),satir('Zaman',seg('sky',[['day','Gündüz'],['sunset','Akşam'],['night','Gece']],'Zaman')),satir('Zaman akışı',seg('akis',AKIS,'Zaman akışı')),satir('Hava',seg('hava',HAVALAR,'Hava')),satir('Trafik',seg('trafik',TRAFIK,'Trafik')),satir('Stil puanı',seg('stil',[[1,'Açık'],[0,'Kapalı']],'Stil puanı')),satir('Görsel hasar',seg('hasar',[[1,'Açık'],[0,'Kapalı']],'Görsel hasar')),el('p','hint','Zaman akışı ve trafik gezintide çalışır. Oyun saatinde bir gün 30 dakikadır. “Ara sıra” yağmur yalnız gezintide yağar. Islak yolda tutuş azalır; Wi‑Fi oyununda azalmaz, trafik de olmaz. Hasar sürüşü değiştirmez; gezintide kalır, Sabancı Motorsports’ta onarılır.'));
   if(!PHONE){s2.append(el('h3','','Tuşlar'));const t=el('div','ayt');for(const[is,ad]of TUSLAR){const b=el('button','',isTus(is));b.dataset.is=is;b.setAttribute('aria-label',ad+' tuşunu değiştir');b.onclick=()=>bek?.b===b?bekle(null):(bekle(null),bekle(b,is));t.append(el('span','',ad),b)}const r=el('button','','Tuşları sıfırla');r.id='ayS';r.onclick=()=>{bekle(null);tusSifirla();tusYenile()};s2.append(t,el('p','hint','Oklar ve Esc sabittir. Mini oyunlardaki tuşlar değişmez.'),r)}
   const ti=el('button','',''),ty=()=>{ti.textContent=AY.titresim?'Açık':'Kapalı';ti.classList.toggle('on',!!AY.titresim)};ti.id='ayT';ti.onclick=()=>{AY.titresim=AY.titresim?0:1;ayarSakla();ty();titre(.7,220)};ty();const kd=el('p','hint','');kd.id='ayKol';
+  const rb=el('button','','İlk adımları yeniden göster');rb.id='ayR';rb.onclick=()=>{rehberBastan();rb.textContent='Oyuna girince başlayacak'};s2.append(el('h3','','Oyun yardımı'),rb);
   s2.append(el('h3','','Oyun kolu'),satir('Titreşim',ti),kd);G.append(s1,s2);P.replaceChildren(h,G)}
 export function ayarAc(q){if(!A.firstElementChild.firstChild)ayarKur();const g=kolBul();A.querySelector('#ayKol').textContent=g?'Bağlı. A seç, B geri, X etkileşim, Y kamera, LB bin ve in, RB radyo, sol çubuğa basınca korna, Back harita, Start duraklat.':'Kol bağlı değil. Takıp bir düğmesine basınca tanınır.';ui.sync();ac(A,q)}
 

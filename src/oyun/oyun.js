@@ -62,11 +62,11 @@ export class Oyun{
   /** sonuç: s puan, h başlık, p açıklama satırları */
   finish({s,h,p=[]}){const k=this.karne.add(this.id,s),g=harf(s),ok=s>=60;this.res=1;this.full=false;this.root.classList.remove('full','free');const st=el('div','xg '+(ok?'ok':'no'),g[1]),w=el('div','xk'),a=el('button','go',say('Tekrar (E)','Tekrar')),b=el('button','',say('Çık (Esc)','Çık'));a.onclick=()=>this.again();b.onclick=()=>this.close();w.append(a,b);
     this.sheet(st,el('h2','',h||(ok?'Geçtin':'Kaldın')),...p.map(x=>el('p','',x)),el('p','dim',`${Math.round(s)} puan`+(k.rek?', yeni rekorun':k.ilk?'':`, en iyin ${k.en}`)+`. GNO ${this.karne.gno.toFixed(2).replace('.',',')}`),w);this.root.firstElementChild.classList.add('son');
-    (ok?[660,830,990]:[330,262]).forEach((f,i)=>setTimeout(()=>this.snd.beep(f,.15),i*130));if(k.mezun)setTimeout(()=>this.mezun(),900)}
+    this.snd.cal(ok?'kazan':'kaybet');if(k.mezun)setTimeout(()=>this.mezun(),900)}
   /** görev ve yarış gibi panelsiz sonuçlar */
   note(id,s){const k=this.karne.add(id,s);if(k.mezun)setTimeout(()=>this.mezun(),2600);return{...k,h:harf(s)[1]}}
   konfeti(){const d=el('div','kep');for(let i=0;i<70;i++){const s=el('i');s.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${(Math.random()*1.6).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s`;d.append(s)}document.body.append(d);setTimeout(()=>d.remove(),7000)}
-  mezun(){this.konfeti();this.ui.msg('MEZUN OLDUN!','Tören Sabancı Odeon\'da, seni bekliyorlar',6);this.mz?.();[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.snd.beep(f,.3),i*170))}
+  mezun(){this.konfeti();this.ui.msg('MEZUN OLDUN!','Tören Sabancı Odeon\'da, seni bekliyorlar',6);this.mz?.();this.snd.cal('mezun')}
 }
 /** transkript sayfası; git(yer): haritada yol tarifi */
 export function transkript(root,k,{seen,git,kapat}){const L=k.L,s=el('div','sheet trs'),h=el('div','mgh');h.append(el('b','','Transkript'),el('span','mgr',k.unvan()));const x=el('button','mgx','Kapat');x.onclick=kapat;h.append(x);const t=el('div','trl');

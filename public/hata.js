@@ -12,6 +12,8 @@
     if(/webgl/i.test(a))return['Tarayıcın 3B görüntüyü açamadı','Chrome ya da Edge kullan. Tarayıcı ayarlarında "donanım hızlandırma" açık olsun, sonra yeniden dene.'];
     if(/fetch|network|import|okunamadı|load|yüklenemedi/i.test(a))return['Oyunun bir dosyası inmedi','İnternetini kontrol edip yeniden dene. Oda linkiyle girdiysen oda kapanmış olabilir.'];
     return['Oyun açılamadı','Yeniden dene. Düzelmezse hata yazısını kopyalayıp bize gönder.']}
+  // ayarlar tek kaydın içindedir (src/kayit.js, bölüm 'ayar'); eski anahtarlar daha taşınmamış kayıt içindir
+  function ayarSil(){['opt','ayar'].forEach(function(k){try{localStorage.removeItem(ON+k)}catch(e){}});['kayit','kayit_yedek'].forEach(function(k){try{var o=JSON.parse(localStorage.getItem(ON+k));if(o&&o.b&&o.b.ayar){delete o.b.ayar.genel;delete o.b.ayar.kontrol;localStorage.setItem(ON+k,JSON.stringify(o))}}catch(e){}})}
   function kapat(){if(kutu)kutu.remove();kutu=null}
   function goster(tur,a){if(kutu){if(kutu.tur!=='yavas'||tur==='yavas')return;kapat()}
     a=String(a||'').slice(0,1500);var m=metin(tur,a),k=kutu=el('div','','position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(8,10,12,.86);color:#f2f4f5;font:17px/1.45 system-ui,sans-serif;pointer-events:auto;user-select:text');
@@ -21,7 +23,7 @@
     d.appendChild(dugme('Yeniden dene',function(){location.reload()},1));
     if(tur==='yavas'||tur==='oyun')d.appendChild(dugme(tur==='yavas'?'Bekle':'Oyuna dön',function(){son=Date.now();sayi=[];kapat()}));
     if(tur!=='yavas'){
-      if(tur==='acilis')d.appendChild(dugme('Ayarları sıfırla',function(b){if(!b.emin){b.emin=1;b.textContent='Emin misin? Para ve rekorlar kalır';return}try{localStorage.removeItem(ON+'opt');localStorage.removeItem(ON+'ayar')}catch(e){}location.replace(location.pathname+location.hash)}));
+      if(tur==='acilis')d.appendChild(dugme('Ayarları sıfırla',function(b){if(!b.emin){b.emin=1;b.textContent='Emin misin? Para ve rekorlar kalır';return}ayarSil();location.replace(location.pathname+location.hash)}));
       if(a){var y=a+'\n'+navigator.userAgent;d.appendChild(dugme('Hata yazısını kopyala',function(b){var t=function(v){b.textContent=v};if(navigator.clipboard)navigator.clipboard.writeText(y).then(function(){t('Kopyalandı')},function(){t('Kopyalanamadı, aşağıdan seç')});else t('Aşağıdan seçip kopyala')}))}}
     p.appendChild(d);if(a&&tur!=='yavas')p.appendChild(el('pre',a,'margin:16px 0 0;padding:12px;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word;border-radius:8px;background:#0b0e10;color:#aeb6bc;font:13px/1.4 ui-monospace,monospace'));
     ['keydown','keyup','pointerdown','touchstart','click','wheel'].forEach(function(n){k.addEventListener(n,function(e){e.stopPropagation()})});

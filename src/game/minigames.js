@@ -1,7 +1,7 @@
 // Sınav, ders çalışma, mini oyunlar ve süreli işler
 import {U} from '../core.js';
-import {Exam} from '../exam.js';
-import {BPM} from '../music.js';
+import {Exam} from '../oyun/exam.js';
+import {BPM} from '../ses/music.js';
 import {Balik} from '../oyun/balik.js';
 import {Basket} from '../oyun/basket.js';
 import {Dans} from '../oyun/dans.js';
@@ -64,4 +64,4 @@ const SUBJ=[['MATH 101','Limit sorularını'],['NS 101','Laboratuvar raporunu'],
 let kit=null;
 export function study(q,say){const s=S.study;if(!q){if(!s)return;S.study=null;if(kit)kit.visible=false;ui.say(null);if(foot.pl)foot.pl=null;const T=Math.round((store.get('calisma',0)+s.t));store.set('calisma',T);if(say||s.t>4)ui.msg('Çalışma bitti',T<60?`${T} saniye`:`Toplam ${Math.floor(T/60)} dk ${T%60} sn çalıştın`,2.4);return}
   lec.stop();if(!kit){kit=new THREE.Mesh(w.spots.kit,q.R.loose.me.ch.me.material);kit.castShadow=true;kit.userData.dyn=1;scene.add(kit)}const c=Math.cos(q.a),d=Math.sin(q.a);kit.position.set(q.x+c*.60,q.h+.765,-(q.y+d*.60));kit.rotation.y=q.a;kit.visible=true;foot.x=q.x;foot.z=-q.y;foot.yaw=-q.a;foot.pitch=.42;foot.play(AN.SIT,36000,-q.a);foot.y=q.h;foot.put();S.study={t:0,s:SUBJ[Math.random()*SUBJ.length|0],n:-1}}
-export function studyStep(dt){const s=S.study;if(!s)return;if(!foot.on||foot.pl?.an!==AN.SIT){study(null);return}s.t+=dt;const n=Math.floor(s.t/11),sec=Math.floor(s.t);if(sec!==s.sec){s.sec=sec;ui.say(`${s.s[0]} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,s.s[1]+' '+STEPS[n%STEPS.length])}if(n!==s.n){if(s.n>=0&&n%STEPS.length===0){s.s=SUBJ[Math.random()*SUBJ.length|0];snd.beep(740,.1)}s.n=n}}
+export function studyStep(dt){const s=S.study;if(!s)return;if(!foot.on||foot.pl?.an!==AN.SIT){study(null);return}s.t+=dt;const n=Math.floor(s.t/11),sec=Math.floor(s.t);if(sec!==s.sec){s.sec=sec;ui.say(`${s.s[0]} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,s.s[1]+' '+STEPS[n%STEPS.length])}if(n!==s.n){if(s.n>=0&&n%STEPS.length===0){s.s=SUBJ[Math.random()*SUBJ.length|0];snd.cal('gecis')}s.n=n}}

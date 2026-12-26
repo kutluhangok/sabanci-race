@@ -1,5 +1,5 @@
 // Drip check puanı: kombine bakar, puanı ve nedenlerini söyler. Ekran ve sahne bilmez, testlerden de çağrılır.
-import {OPT,KUMAS,ALT,AYAK,acik} from '../karakter.js';
+import {OPT,KUMAS,ALT,AYAK,acik} from '../karakter/karakter.js';
 const CANLI=[4,5,6,7,8,9,10,11,12],AY_CANLI=[2,3,5,6,7],SIY=[1],ISIK=h=>((h>>16&255)*.3+(h>>8&255)*.59+(h&255)*.11)/255;
 const fark=(a,b)=>(Math.abs((a>>16&255)-(b>>16&255))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255)))/255;
 const ad=(k,i)=>OPT.find(o=>o[0]===k)[3][i];

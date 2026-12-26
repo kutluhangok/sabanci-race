@@ -1,6 +1,6 @@
 // Oyunun paylaşılabilir müzik kataloğu: 17 tür, her türde 4 özgün parça. Tarayıcıda sentezlenir, tools/beste.mjs dosyaya yazar.
 // Klasik bölümdeki dört eserin telif süresi dolmuştur; burada notalardan yeniden seslendirilir.
-import {GEN} from '../src/music.js';
+import {GEN} from '../src/ses/music.js';
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11},Q={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11],m9:[0,3,7,10,14],M9:[0,4,7,11,14],9:[0,4,7,10,14],sus:[0,5,7],'7sus':[0,5,7,10],m6:[0,3,7,9],dim:[0,3,6],5:[0,7,12]};
 const chord=s=>{const m=/^([A-G])([#b]?)(.*)$/.exec(s),r=(NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12;return{r,q:Q[m[3]]}};
 /** akoru lo çevresine topla: sesler yumuşak bağlanır */

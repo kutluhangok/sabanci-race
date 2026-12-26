@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {TOWER} from './landmarks.js';
 import {FMANF} from './fman.js';
 import {A} from './durus.js';
-import {DURUS,SURER,EK,el,v3} from '../anim.js';
+import {DURUS,SURER,EK,el,v3} from '../karakter/anim.js';
 const SARK=5,ASKI=2.45,YAN=.42,cl=(x,a,b)=>x<a?a:x>b?b:x,HZ0=1.2;
 A.ASILI=28; // yalnız oyuncuda; ağın taşıdığı sayılar içinde
 DURUS[A.ASILI]=(X,t,b,S,p)=>{const v=p.ev||0,s=Math.sin(t*2.1),c=Math.sin(t*1.3+1);X.fill(0);X[EK.TX]=.05+.10*v;X[EK.TZ]=.03*c;X[EK.HX]=.06-.10*v;for(const i of[0,1]){el(X,i,.06,1.90,.21,[2.75,.12,.35,.1]);const l=i?14:12;X[l]=.10+.42*v+.05*(i?s:-s);X[l+1]=-.28-.35*v-.05*c}X[EK.GL]=X[EK.GR]=.02;X[EK.YN]=X[EK.YN+1]=.05};
@@ -29,7 +29,7 @@ export function zipline(w,h){const a0=FMANF.a-Math.PI/2,c=Math.cos(FMANF.a),s=Ma
   // --- biniş
   const Z={on:false,kilit:1,k:0,v:0,t:0,
     camera(cam,dt,f){const cp=Math.cos(f.pitch),sn=Math.sin(f.pitch),fx=Math.cos(f.yaw),fz=Math.sin(f.yaw),hz=cl(this.v/18,0,1),t=this.t,sr=.012*hz*Math.sin(t*31)+.008*hz*Math.sin(t*47);if(f.first){cam.position.set(f.x+fx*.12,f.y+1.60+sr,f.z+fz*.12);cam.lookAt(cam.position.x+fx*cp,cam.position.y-sn,cam.position.z+fz*cp)}else{const d=3.1+.9*hz;cam.position.set(f.x-fx*cp*d,f.y+1.35+sn*d+sr,f.z-fz*cp*d);cam.lookAt(f.x+fx*3,f.y+1.25-sn*3/Math.max(cp,.3)+sr,f.z+fz*3)}cam.fov=62+16*hz;cam.updateProjectionMatrix()},
-    bas(f){this.on=true;this.k=0;this.v=HZ0;this.t=0;this.son=0;f.ride=this;f.pl=f.fl=null;f.em=0;f.cep=0;f.vx=f.vz=f.vy=0;f.air=0;f.yaw=-yon;f.pitch=.16;f.cy=undefined;f.d=undefined;const p=f.p;p.hiz=0;p.bak=undefined;p.hr=0;p.tel=false;p.ev=0;p.an=A.ASILI;p.f=f.base;sesAc();h.snd.beep(260,.05);h.kes();this.tas(f)},
+    bas(f){this.on=true;this.k=0;this.v=HZ0;this.t=0;this.son=0;f.ride=this;f.pl=f.fl=null;f.em=0;f.cep=0;f.vx=f.vz=f.vy=0;f.air=0;f.yaw=-yon;f.pitch=.16;f.cy=undefined;f.d=undefined;const p=f.p;p.hiz=0;p.bak=undefined;p.hr=0;p.tel=false;p.ev=0;p.an=A.ASILI;p.f=f.base;sesAc();h.snd.cal('sec');h.kes();this.tas(f)},
     tas(f){const[x,y]=koy(this.k,Math.sin(this.t*1.7)*.05*cl(this.v/10,0,1));f.x=x;f.z=-y;f.y=kot(this.k)-ASKI;f.a=-yon;const p=f.p;p.x=p.hx=x;p.z=p.hz=-y;p.y=f.y;p.a=p.ca=yon;p.an=A.ASILI;p.ev=cl(this.v/17,0,1);p.hide=!!f.first;p.ind=false;w.crowd.dirty=true},
     step(dt,f){this.t+=dt;const kal=(1-this.k)*L;this.v+=(-9.81*egim(this.k)-.0036*this.v*this.v)*dt;this.v=Math.max(this.v,2.2);if(kal<20)this.v=Math.min(this.v,Math.sqrt(2.6*2.6+2*7.5*kal));this.k+=this.v*dt/L;if(ses){const C=h.snd.ctx.currentTime,q=this.v/17;ses.G.gain.setTargetAtTime(.10+.75*q*q,C,.1);ses.f.frequency.setTargetAtTime(320+900*q,C,.1);ses.o.frequency.setTargetAtTime(60+16*this.v,C,.05);ses.of.frequency.setTargetAtTime(500+90*this.v,C,.05);ses.og.gain.setTargetAtTime(.035+.05*q,C,.08)}
       if(this.k>=1){this.k=1;this.in(f);return}this.tas(f)},

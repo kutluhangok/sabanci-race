@@ -1,7 +1,7 @@
 // Yakındaki havalimanına alçalan yolcu uçakları: arada bir kampüsün kuzeyinden geçer, sesi uzaktan gelir
 import * as THREE from 'three';
-import {clamp,U} from './core.js';
-import {Loft,loftMat} from './world/loft.js';
+import {clamp,U} from '../core.js';
+import {Loft,loftMat} from './loft.js';
 function geo(tail){const L=new Loft(),W=[.88,.89,.90,.35],G=[.52,.54,.56,.4],DK=[.05,.06,.07,.3];
   L.tube([[19.2,-.35,0,.15,.15],[18.6,-.25,0,.9,.85],[17.2,0,0,1.55,1.5],[15,.1,0,1.9,1.95],[-8,.1,0,1.9,1.95],[-13,.45,0,1.4,1.5],[-17.5,1.0,0,.55,.65],[-19,1.15,0,.15,.2]],(x,y,z)=>x>16.6&&x<17.9&&y>.45?DK:y<-.7?G:Math.abs(y-.55)<.22&&x<14&&x>-12&&Math.abs(z)>1?[.10,.12,.15,.2]:W,{seg:20});
   for(const s of[1,-1]){const wing=(P,t)=>{const up=P.map(p=>[p[0],p[1]+t,p[2]*s]),dn=P.map(p=>[p[0],p[1]-t,p[2]*s]);L.plate(up,[.66,.68,.70,.4]);L.plate(dn,G);L.plate([up[0],up[1],dn[1],dn[0]],G);L.plate([up[2],up[3],dn[3],dn[2]],G)};

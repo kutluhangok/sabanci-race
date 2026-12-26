@@ -1,0 +1,2 @@
+/** drift puanı: hız ve açı; süreli drift görevi ve stil puanı aynı ölçüyü kullanır. toprak: toprak yol (yüzey 3) da sayılır, orada kaymak kolay olduğu için puanı düşüktür */
+export const kayma=(p,dt,toprak=false)=>{const n=p.surf.filter(s=>s<2).length,t=toprak?p.surf.filter(s=>s===3).length:0,a=Math.atan2(Math.abs(p.vy),Math.abs(p.vx)),v=p.speed;return v>6&&a>.16&&!p.air&&p.vx>-1&&n+t>1?dt*v*Math.min(a,1.1)*22*(n>1?1:.7):0};

@@ -12,15 +12,15 @@ export class Balik{
   not(m,t=1.5){this.m=m;this.mt=t}
   /** oltayı suya bırak: şamandıra bir süre sonra batar */
   at(){this.f='bek';this.w=this.ilk?2:1.2+Math.random()*2.6;this.at_=.45;this.O.snd.foot?.(3,.5)}
-  key(c,b){if(c!=='Space'&&c!=='KeyE'&&c!=='Enter')return;this.bas=b;if(!b)return;if(this.f==='bos')this.at();else if(this.f==='bek')this.not('Daha batmadı');else if(this.f==='vur'){this.f='cek';this.v=this.sec();this.ger=0;this.yol=0;this.dir=0;this.faz=0;this.ft=this.ilk?2.6:1.3;this.mt=0;this.O.snd.beep(740,.08)}}
+  key(c,b){if(c!=='Space'&&c!=='KeyE'&&c!=='Enter')return;this.bas=b;if(!b)return;if(this.f==='bos')this.at();else if(this.f==='bek')this.not('Daha batmadı');else if(this.f==='vur'){this.f='cek';this.v=this.sec();this.ger=0;this.yol=0;this.dir=0;this.faz=0;this.ft=this.ilk?2.6:1.3;this.mt=0;this.O.snd.cal('adim')}}
   step(dt){this.T+=dt;if(!this.ilk)this.t-=dt;this.mt-=dt;if(this.at_>0)this.at_-=dt;
-    if(this.f==='bek'){if((this.w-=dt)<=0){this.f='vur';this.w=this.ilk?1e9:1.15;this.O.snd.beep(980,.12)}}
-    else if(this.f==='vur'){if((this.w-=dt)<=0){this.not('Yemi alıp gitti');this.O.snd.beep(230,.15);this.at()}}
-    else if(this.f==='cek'){const z=this.v[3];/* faz 0: yoruldu, sar · 1: direniyor, bırak */if((this.ft-=dt)<=0){this.faz^=1;this.ft=this.faz?.8+z*.8+Math.random()*.4:1.5-z*.5+Math.random()*.7;this.tol=.38;if(this.faz)this.O.snd.beep(300,.07)}if(this.tol>0)this.tol-=dt;
+    if(this.f==='bek'){if((this.w-=dt)<=0){this.f='vur';this.w=this.ilk?1e9:1.15;this.O.snd.cal('dikkat')}}
+    else if(this.f==='vur'){if((this.w-=dt)<=0){this.not('Yemi alıp gitti');this.O.snd.cal('hata');this.at()}}
+    else if(this.f==='cek'){const z=this.v[3];/* faz 0: yoruldu, sar · 1: direniyor, bırak */if((this.ft-=dt)<=0){this.faz^=1;this.ft=this.faz?.8+z*.8+Math.random()*.4:1.5-z*.5+Math.random()*.7;this.tol=.38;if(this.faz)this.O.snd.cal('adim',{perde:.55})}if(this.tol>0)this.tol-=dt;
       if(this.bas){this.yol+=dt*(this.faz?.04:.46-.17*z);if(this.faz&&!(this.tol>0))this.ger+=dt*(this.ilk?.45:.95+z*.7);else if(!this.faz)this.ger-=dt*.25}else{this.ger-=dt*.9;this.yol-=dt*(this.faz?.05+z*.05:.015)}
-      if(this.ilk)this.ger=Math.min(this.ger,.93);this.ger=clamp(this.ger,0,1);this.yol=clamp(this.yol,0,1);if(this.ger>=1){this.f='bos';this.not('İp koptu: direnirken sardın',2);this.O.snd.beep(190,.25)}else if(this.yol>=1)this.tut()}
+      if(this.ilk)this.ger=Math.min(this.ger,.93);this.ger=clamp(this.ger,0,1);this.yol=clamp(this.yol,0,1);if(this.ger>=1){this.f='bos';this.not('İp koptu: direnirken sardın',2);this.O.snd.cal('hata')}else if(this.yol>=1)this.tut()}
     this.ciz();if(this.t<=0&&this.f!=='cek'||this.t<-8)this.son()}
-  tut(){const v=this.v,nw=!this.kol.has(v[0]);this.kol.add(v[0]);this.O.store.set('gol',[...this.kol]);this.L.push(v[0]);this.pt+=v[1]+(nw?5:0);this.f='bos';this.not(v[0]+(nw?', koleksiyona girdi':'')+(this.ilk?'. Süre şimdi başladı':''),2.4);this.ilk=false;this.O.ui.msg(v[0],v[4],2);this.O.snd.beep(880,.1);setTimeout(()=>this.O.snd.beep(1320,.16),110)}
+  tut(){const v=this.v,nw=!this.kol.has(v[0]);this.kol.add(v[0]);this.O.store.set('gol',[...this.kol]);this.L.push(v[0]);this.pt+=v[1]+(nw?5:0);this.f='bos';this.not(v[0]+(nw?', koleksiyona girdi':'')+(this.ilk?'. Süre şimdi başladı':''),2.4);this.ilk=false;this.O.ui.msg(v[0],v[4],2);this.O.snd.cal('odul')}
   son(){const n=this.L.length,C=new Map();for(const a of this.L)C.set(a,(C.get(a)||0)+1);this.O.finish({s:Math.min(100,this.pt*.82),h:n?`${n} şey çıkardın`:'Göl kazandı',p:[n?[...C].map(([a,k])=>k>1?`${k} ${a.toLocaleLowerCase('tr')}`:a.toLocaleLowerCase('tr')).join(', ')+'.':'Kazlar bile güldü.',`Göl koleksiyonu ${this.kol.size} / ${AV.length}`]})}
   /** ekrandaki tek satırlık yönerge: [yazı, renk] */
   yonerge(){const t=say('BOŞLUK','OLTA');if(this.f==='bos')return[t+'\''+say('a','ya')+' bas: oltayı at','#ffd84a'];if(this.f==='bek')return['Bekle, şamandıra batınca bas','#dfe8ee'];if(this.f==='vur')return['ŞİMDİ BAS!','#ffd84a'];return this.faz?['BIRAK, balık direniyor','#ff6a5e']:['BASILI TUT, yoruldu','#3ddc7a']}

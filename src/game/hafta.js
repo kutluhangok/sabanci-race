@@ -1,5 +1,5 @@
 // Haftanın yarışı: menüdeki kart, yarışı kurma, sonuç ve ödül. Seçimin kendisi src/hafta.js içinde
-import '../hafta.css';
+import '../css/hafta.css';
 import {SPECS} from '../car/physics.js';
 import {GOK,ODUL,ZOR,hafta,isle,kalan,secim,tarih} from '../hafta.js';
 import {islem,tl} from '../para.js';
@@ -20,6 +20,6 @@ async function gok(){ui.busy(true);await new Promise(r=>setTimeout(r,30));try{aw
 /** menüye ya da başka yarışa geçince oyuncunun kendi seçimleri geri gelir */
 export async function haftaKapat(){const v=D.hafta;if(!v)return;D.hafta=null;Object.assign(opt,v.eski);saveOpt();w.hava.ayarla(opt.hava,true);if(w.sky.name!==opt.sky)await gok()}
 /** bitiş çizgisi: kayıt ve ödül */
-export function haftaBitti(p,t){const v=D.hafta;if(!v)return;const[k,o]=isle(store.get('hafta',null),v.h.no,p,t);store.set('hafta',k);v.son={p,t,k,o};if(o>0){islem(store,'Haftanın yarışı',o);setTimeout(()=>{if(S.state==='finish')ui.msg(`+${tl(o)}`,'Haftanın yarışı ödülü',2.4);snd.beep(988,.12)},3100)}}
+export function haftaBitti(p,t){const v=D.hafta;if(!v)return;const[k,o]=isle(store.get('hafta',null),v.h.no,p,t);store.set('hafta',k);v.son={p,t,k,o};if(o>0){islem(store,'Haftanın yarışı',o);setTimeout(()=>{if(S.state==='finish')ui.msg(`+${tl(o)}`,'Haftanın yarışı ödülü',2.4);snd.cal('para')},3100)}}
 /** sonuç ekranı için başlık ve paylaşılacak yazı */
 export function haftaSonuc(){const v=D.hafta,q=v?.son;if(!q)return null;return{ad:`Haftanın yarışı · ${tarih(v.h)}`,metin:`Sabancı Race, haftanın yarışı (${tarih(v.h)})\n${M.routes[v.s.route].n} · ${SPECS[v.s.car].name} · ${kosul(v.s)}\n${q.p}. oldum, sürem ${fmt(q.t)}. Geçebilir misin?\n${SITE}`}}

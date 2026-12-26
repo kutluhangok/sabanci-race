@@ -1,10 +1,10 @@
 // Oyun içi cep telefonu. S.map=3 iken açıktır: oyuncu durur ama dünya akmaya devam eder (süreli işler, müzik).
 // Arabada (bilgisayarda) aynı uygulamalar sağ alttaki araç ekranında (#crp) açılır; S.map değişmez, sürüş sürer.
 // Yeni uygulama: UYG listesine {ad, renk, d (simge), kur(ic, tik)} ekle; tik(f) yarım saniyede bir çalışır.
-import '../cep.css';
+import '../css/cep.css';
 import {isTus} from '../ayar.js';
 import {PHONE} from '../device.js';
-import {STATIONS} from '../music.js';
+import {STATIONS} from '../ses/music.js';
 import {yazi} from '../saat.js';
 import {saat as oyunSaati} from './zaman.js';
 import {DERS,harf} from '../oyun/oyun.js';
@@ -30,7 +30,7 @@ const git=n=>{gpsTo(yerNo(n));cepAc(false)};
 
 /** v: true ana ekran, uygulama adı ya da false */
 export function cepAc(v){if(aMod){if(S.map||S.pz||D.paused)return;if(v)boy(false);if(typeof v==='string'){const u=uygun().find(u=>u.ad===v);if(u)ac(u)}else if(v)ev();else pano();return}if(v&&S.map===3&&typeof v==='string'){ac(UYG.find(u=>u.ad===v));return}if(v&&(opt.mode!=='free'||S.state!=='race'||D.MG||D.S_ex||D.paused||S.pz||S.map||S.wash||S.tune||ski.on))return;if(!v&&S.map!==3)return;
-  if(v){S.map=3;unlock();foot.cep=foot.on&&!S.pas;foot.vx=foot.vz=0;kur();ic=icC;kok.classList.toggle('araba',arabada());bildirimKapat();if(typeof v==='string')ac(UYG.find(u=>u.ad===v));else ev();kok.hidden=false;snd.beep(1180,.04);zam=setInterval(tik,500);if(!PHONE)ic.querySelector('button')?.focus({preventScroll:true})}
+  if(v){S.map=3;unlock();foot.cep=foot.on&&!S.pas;foot.vx=foot.vz=0;kur();ic=icC;kok.classList.toggle('araba',arabada());bildirimKapat();if(typeof v==='string')ac(UYG.find(u=>u.ad===v));else ev();kok.hidden=false;snd.cal('acil');zam=setInterval(tik,500);if(!PHONE)ic.querySelector('button')?.focus({preventScroll:true})}
   else{S.map=false;cepKapat();if(foot.on&&!S.pas)lock()}
   if(foot.on)foot.put()}
 /** araç ekranını küçült ya da aç; seçim saklanır */

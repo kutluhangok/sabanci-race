@@ -1,6 +1,6 @@
 // Sabancı Motorsports: araca uygulanan basit modifiyeler. Her araç için ayrı saklanır, kısa bir metin olarak ağdan da gönderilir.
 import * as THREE from 'three';
-import {patch,canvasTex,clamp} from './core.js';
+import {patch,canvasTex,clamp} from '../core.js';
 const STD=null;
 export const COLORS=[['Fabrika',STD],['Kırmızı',0xb01116],['Turuncu',0xe2570c],['Sarı',0xe3b505],['Yeşil',0x0f6b3a],['Turkuaz',0x0a8f96],['Mavi',0x1450b4],['Mor',0x4c1d86],['Pembe',0xd8407f],['Beyaz',0xf0f1ef],['Gümüş',0x9aa0a4],['Mat siyah',0x0c0d0f]];
 export const RIMS=[['Fabrika',null],['Siyah',[.035,.035,.038,.8]],['Altın',[.72,.47,.13,1]],['Bronz',[.36,.20,.10,1]],['Beyaz',[.86,.86,.85,.5]],['Kırmızı',[.62,.03,.03,.7]]];

@@ -1,5 +1,5 @@
 // Birlikte oynayanların sohbeti. Enter ile ekranda yazılır, telefondaki Sohbet uygulaması aynı listeyi gösterir. Kayıt tutulmaz
-import '../sohbet.css';
+import '../css/sohbet.css';
 import {kod} from '../ayar.js';
 import {PHONE} from '../device.js';
 import {lock,unlock} from './onfoot.js';
@@ -28,6 +28,6 @@ export function sohbetKapat(){kapat();kap?.firstChild.replaceChildren()}
 function satir(y){const L=kap.firstChild,p=el('p'),b=el('b','',y.n+': ');b.style.color=y.c;p.append(b,y.m);L.append(p);while(L.childElementCount>(PHONE?4:6))L.firstChild.remove();setTimeout(()=>{if(acik)p.classList.add('eski');else p.remove()},9000)}
 /** oyuncu renkleri (net.js COLORS), koyu zeminde okunan açık tonlarıyla */
 const RENK=['#ff7a7f','#86b4ff','#ffd24a','#6fe39a'];
-net.cb.yaz=m=>{if(typeof m.m!=='string')return;if(oda!==net.jetK){oda=net.jetK;yazilar.length=0;okun=0}const ben=m.i===net.slot,y={i:m.i,n:net.L.find(p=>p.i===m.i)?.n||'Oyuncu',c:RENK[m.i]||'#fff',m:m.m,ben};yazilar.push(y);y.no=(yazilar.no=(yazilar.no||0)+1);if(yazilar.length>100)yazilar.shift();if(!net.play||S.state==='menu')return;if(!ben){okun++;snd.beep(990,.05)}if(!cepYeniYazi()){kur();satir(y);rozet()}};
+net.cb.yaz=m=>{if(typeof m.m!=='string')return;if(oda!==net.jetK){oda=net.jetK;yazilar.length=0;okun=0}const ben=m.i===net.slot,y={i:m.i,n:net.L.find(p=>p.i===m.i)?.n||'Oyuncu',c:RENK[m.i]||'#fff',m:m.m,ben};yazilar.push(y);y.no=(yazilar.no=(yazilar.no||0)+1);if(yazilar.length>100)yazilar.shift();if(!net.play||S.state==='menu')return;if(!ben){okun++;snd.cal('sohbet')}if(!cepYeniYazi()){kur();satir(y);rozet()}};
 /** her karede: dokunmatik düğme yalnız odadayken görünür */
 export function sohbetKare(){if(PHONE&&D.oda!==net.play){D.oda=net.play;document.body.classList.toggle('oda',!!net.play)}}

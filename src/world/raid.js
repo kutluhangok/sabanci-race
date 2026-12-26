@@ -1,9 +1,9 @@
 // Güvenlik baskını: siren çalan araç otopark partisine gelir, herkes dağılır, bir süre sonra geri döner
 import * as THREE from 'three';
-import {Geo,clamp,lerp} from './core.js';
-import {buildCar} from './car/model.js';
-import {A,FL} from './world/people.js';
-import {glow} from './world/spots.js';
+import {Geo,clamp,lerp} from '../core.js';
+import {buildCar} from '../car/model.js';
+import {A,FL} from './people.js';
+import {glow} from './spots.js';
 const HOME=[-352,-205],O={};
 /** c: dağılacak alan; o,t: otoparkın yerel çerçevesi; giriş ve çıkış noktaları o çerçevede */
 export const TARGETS=[

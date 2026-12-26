@@ -1,9 +1,12 @@
-// Fizik ve yapay zekâ için görüntüsüz test: node src/car/test-sim.mjs [rota no | fizik] [islak]
+// Fizik ve yapay zekâ için görüntüsüz test: node tools/test-sim.mjs [rota no | fizik | drift] [islak]
 import fs from 'fs';
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
-const {Track}=await import('../world/track.js'),{Ground}=await import('../world/ground.js'),{Car,SPECS,HAVA,carVsCar}=await import('./physics.js'),{racingLine,Driver,HUY}=await import('./ai.js');
+const {Track}=await import('../src/world/track.js'),{Ground}=await import('../src/world/ground.js'),{Car,SPECS,HAVA,carVsCar}=await import('../src/car/physics.js'),{racingLine,Driver,HUY}=await import('../src/car/ai.js');
 const m=JSON.parse(fs.readFileSync('public/campus.json')),b=fs.readFileSync('public/map.bin'),G=new Ground(m,b.buffer.slice(b.byteOffset,b.byteOffset+b.length),null),arg=process.argv[2]??'fizik';
 if(process.argv[3]==='islak')HAVA.mu=.8; // hava.js TUTUS
+// el freniyle drift: 70 km/s, düz asfalt. y: [direksiyon, gaz, el freni]; açı derece
+if(arg==='drift'){const kos=(y,destek=true)=>{const c=new Car(SPECS.sahmeran,{surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}});c.place(0,0,0);c.vx=70/3.6;c.destek=destek;let sn=0,mx=0;for(let i=0;i<240*5;i++){const[s,g,h]=y(i/240);Object.assign(c.in,{steer:s,thr:g,hb:h});c.step(1/240);const a=Math.abs(Math.atan2(c.vy,c.vx))*57.3;mx=Math.max(mx,a);if(a>15)sn+=1/240}return{sn:+sn.toFixed(2),mx:Math.round(mx),son:Math.round(Math.abs(Math.atan2(c.vy,c.vx))*57.3),iz:[c.x,c.z,c.psi].join()}},el=s=>t=>[1,t<s?0:1,t<s],duz=()=>[1,1,0];
+ console.log(JSON.stringify({kisa:kos(el(.5)),uzun:kos(el(1)),birak:kos(t=>[t<2?1:0,t<.5?0:1,t<.5]),gazsiz:kos(t=>[1,t<.5||t>2?0:1,t<.5]),ayni:kos(duz).iz===kos(duz,false).iz}));process.exit()}
 if(arg==='fizik'){const c=new Car(SPECS.sahmeran,{surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}});c.place(0,0,0);c.in.thr=1;let t=0,t100=0;while(t<30&&!(c.vx>200/3.6)){c.step(1/240);t+=1/240;if(!t100&&c.vx>100/3.6)t100=t}console.log('0-100:',t100.toFixed(2),'s, 0-200:',t.toFixed(2),'s');c.vx=100/3.6;c.in.thr=0;c.in.brk=1;const x0=c.x;while(c.vx>.5)c.step(1/240);console.log('100-0 fren:',(c.x-x0).toFixed(1),'m');
  c.place(0,0,0);c.vx=20;c.in.brk=0;let mx=0;for(let i=0;i<240*6;i++){c.in.thr=c.vx<20?.6:0;c.in.steer=1;c.step(1/240);if(i>480)mx=Math.max(mx,Math.abs(c.ay))}console.log('yanal ivme:',(mx/9.81).toFixed(2),'g');process.exit()}
 const T=new Track(m.routes[+arg]),L=racingLine(T);L.soft=soft(T,G);

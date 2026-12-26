@@ -22,9 +22,22 @@ function noiseTex(){
 export const U={
   uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},tLamba:{value:null},uLamba:{value:new THREE.Vector4(0,0,1,1)},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},uSabit:{value:PHONE?1:0},
   uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
-  uLit:{value:0},uWet:{value:0},tCube:{value:null},uCam:{value:new THREE.Vector3()},
+  uLit:{value:0},uWet:{value:0},/* yağmurun şiddeti, bulutun rengi, bulut gölgesinin koyuluğu ve kayması: hava.js */uYag:{value:0},uGri:{value:new THREE.Color()},uBulut:{value:new THREE.Vector3()},tBulut:{value:null},tCube:{value:null},uCam:{value:new THREE.Vector3()},
 };
 
+U.tBulut.value=U.tNoise.value;
+/** bu karede göl çizildi mi: yansıma geçişi yalnız gerekince çalışır */
+export const SUDA={v:false};
+/** Su yüzeyi, eğim olarak (dx,dz). Göl malzemesi ve isik.js aynı dalgayı görsün diye ortak. L: kameraya uzaklık; kısa dalgalar uzakta söner, yoksa titrer */
+export const DALGA=`
+ vec2 dal(vec2 w,float t,float L,vec2 d,float b,float a){float k=6.2832/b;return d*(a*k*cos(dot(d,w)*k-sqrt(9.81*k)*t)*exp(-L/(b*26.)));}
+ float gur(vec2 p,float t){return texture2D(tNoise,p/23.+t*.006).r+.5*texture2D(tNoise,p/9.-t*.011).r+.25*texture2D(tNoise,p/3.7+t*.02).r;}
+ vec2 dalga(vec2 w,float t,float L){float g=.55+.9*texture2D(tNoise,w/140.+t*.0025).r;vec2 q=w+(texture2D(tNoise,w/37.).rg-.5)*5.;
+  vec2 s=dal(q,t,L,vec2(.83,.56),7.3,.017)+dal(q,t,L,vec2(.97,-.24),4.1,.009)+dal(q,t,L,vec2(.42,.91),2.7,.005)+dal(q,t,L,vec2(.62,-.78),1.45,.0022);
+  float h=gur(w,t),k=1.1*exp(-L/90.)+.22;return s*g+vec2(gur(w+vec2(.25,0.),t)-h,gur(w+vec2(0.,.25),t)-h)*k*.55;}
+ float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}
+ // yağmur damlasının açtığı halkalar
+ vec2 halka(vec2 w,float t,float L){if(L>26.)return vec2(0.);vec2 o=vec2(0.);for(int i=0;i<2;i++){vec2 p=w*(i==0?2.1:3.3)+float(i)*7.7,c=floor(p);float f=t*1.5+hh(c)*9.,n=floor(f),a=f-n;vec2 e=p-c-.3-.4*vec2(hh(c+n),hh(c+n+3.1));float r=length(e),z=r-a*.42;o+=e/(r+.01)*sin(z*42.)*exp(-z*z*260.)*(1.-a);}return o*.30*(1.-L/26.);}`;
 // --- Global shader yamaları -------------------------------------------------
 const C=THREE.ShaderChunk;
 // Kademeli gölgenin bittiği yerde tüm kampüsün sabit gölge haritası devreye girer.
@@ -44,12 +57,16 @@ C.shadowmap_pars_fragment=C.shadowmap_pars_fragment
  .replace(/(int cascadeOffset = shadowIndex \* SUN_LIGHT_CASCADES;\s*)float shadow = 1\.0;/,
   (_,a)=>a+'float shadow = viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0;');
 // Telefon ve "Hızlı": duvar, ağaç gibi sabit cisimlerin gölgesi hep uzak haritadan gelir; yakın gölgede yalnız araçlar ve insanlar var
-if(!PHONE){let a=C.shadowmap_pars_fragment.replace('uniform float uFarOn;','uniform float uFarOn,uSabit;').replace('= viewDepth>sunShadowCascade[cascadeOffset+1].z ?','= uSabit<.5&&viewDepth>sunShadowCascade[cascadeOffset+1].z ?');const j=a.indexOf('return shadow;',a.indexOf('float getSunShadow('));
-  C.shadowmap_pars_fragment=a.slice(0,j)+'return uSabit>.5?min(shadow,farShadow(vSunShadowWorldPosition.xyz)):shadow;'+a.slice(j+14);if(j<0||!a.includes('uSabit<.5'))console.error('sabit gölge yaması uygulanamadı')}
+if(!PHONE){let a=C.shadowmap_pars_fragment.replace('uniform float uFarOn;',`uniform float uFarOn,uSabit; uniform vec3 uBulut; uniform sampler2D tBulut;
+  float bulutG(vec2 w){if(uBulut.x<=0.)return 1.; vec2 q=w/1500.+uBulut.yz; return 1.-uBulut.x*smoothstep(.50,.66,texture2D(tBulut,q).r*.8+texture2D(tBulut,q*3.1+.37).r*.2);}`).replace('= viewDepth>sunShadowCascade[cascadeOffset+1].z ?','= uSabit<.5&&viewDepth>sunShadowCascade[cascadeOffset+1].z ?');const j=a.indexOf('return shadow;',a.indexOf('float getSunShadow('));
+  C.shadowmap_pars_fragment=a.slice(0,j)+'return (uSabit>.5?min(shadow,farShadow(vSunShadowWorldPosition.xyz)):shadow)*bulutG(vSunShadowWorldPosition.xz);'+a.slice(j+14);if(j<0||!a.includes('uSabit<.5'))console.error('sabit gölge yaması uygulanamadı')}
 else{const a=C.shadowmap_pars_fragment,i=a.indexOf('float getSunShadow('),j=a.indexOf('return shadow;',i);C.shadowmap_pars_fragment=(a.slice(0,j)+'return min(shadow,farShadow(vSunShadowWorldPosition.xyz));'+a.slice(j+14)).replace('viewDepth>sunShadowCascade[cascadeOffset+1].z ? farShadow(vSunShadowWorldPosition.xyz) : 1.0','false ? farShadow(vec3(0.)) : 1.0')}
 if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragment.includes('radius*.82'))console.error('gölge yaması uygulanamadı');
 // Far hep açık durur ki gölgelendiriciler akşam yeniden derlenmesin; ışığın değmediği yerde hesabı atlanır
 {const a=C.lights_fragment_begin,i=a.indexOf('RE_Direct( directLight',a.indexOf('getSpotLightInfo('));if(i<0||!a.includes('getSpotLightInfo('))console.error('far yaması uygulanamadı');else C.lights_fragment_begin=a.slice(0,i)+'if(directLight.visible) '+a.slice(i)}
+// Yağmurda parlak yüzeyler güneşli göğü değil bulutu yansıtır
+{const a=C.envmap_physical_pars_fragment,b='vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );';if(!a.includes(b))console.error('bulut yansıması yaması uygulanamadı');
+  C.envmap_physical_pars_fragment=a.replace(b,()=>b+'\n\t\t\tenvMapColor.rgb=mix(envMapColor.rgb,uGri*mix(.55,1.05,smoothstep(-.1,.35,reflectVec.y)),uYag*.94);').replace('#ifdef USE_ENVMAP','#ifdef USE_ENVMAP\n\tuniform float uYag; uniform vec3 uGri;')}
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG
  varying vec3 vFogPos;
@@ -104,7 +121,7 @@ export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8,px}={}){if(PHONE
   const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=aniso;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
-/** Telefon: tuval ancak ekranda ilk göründüğünde, küçültülmüş ölçüde çizilir; ekran kartına gidince bellekten silinir. src/lite.js uzakta kalanları boşaltır. */
+/** Telefon: tuval ancak ekranda ilk göründüğünde, küçültülmüş ölçüde çizilir; ekran kartına gidince bellekten silinir. src/goruntu/lite.js uzakta kalanları boşaltır. */
 export const LAZY=new Set(),LAZY_PX=230000;
 function lazyTex(w,h,draw,{srgb,rep,px=LAZY_PX}){const k=Math.min(1,Math.sqrt(px/(w*h))),W=Math.max(8,Math.round(w*k)),H=Math.max(8,Math.round(h*k)),t=new THREE.Texture();let c=null;
   const paint=()=>{if(c)return c;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.scale(W/w,H/h);(t.userData.paint||draw)(g,w,h);return c};

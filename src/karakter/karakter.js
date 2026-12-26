@@ -1,5 +1,5 @@
 // Oyuncu karakteri: seçenekler, kısa metne çevirme (kayıt ve Wi‑Fi) ve kişiye giydirme. Modeli src/world/hero.js çizer
-import {FL} from './world/people.js';
+import {FL} from '../world/people.js';
 /** renk listeleri: [ad, renk]. Yeni renk sona eklenir */
 export const TEN=[['Açık',0xf3d2b4],['Şeftali',0xf0c8a4],['Buğday',0xe5b48d],['Bal',0xd9a47c],['Bronz',0xc98f66],['Karamel',0xb67a52],['Kahve',0x8a5a3c],['Koyu',0x5e3b28]];
 export const SAC=[['Siyah',0x0f0d0c],['Koyu kahve',0x2b1b12],['Kahve',0x5a3a20],['Kumral',0x8a5f33],['Sarı',0xb08a52],['Kızıl',0x8c3317],['Gri',0x8d8f92],['Mavi',0x24539c],['Pembe',0xc25a86],['Platin',0xd9cba8],['Bakır',0xa8542a],['Mor',0x5f3a86],['Yeşil',0x2d7a55]];

@@ -1,6 +1,6 @@
 // Hareket tekerleği: G basılıyken açılır, bırakınca seçilen hareket oynar. Dokunmatikte düğmeye basıp kaydırılır ya da dokunulur.
-import '../teker.css';
-import {HAREKET} from '../anim.js';
+import '../css/teker.css';
+import {HAREKET} from '../karakter/anim.js';
 import {PHONE} from '../device.js';
 import {kolBul} from './kol.js';
 import {S,D,foot,ski,snd} from './state.js';
@@ -13,7 +13,7 @@ function kur(){kok=document.createElement('div');kok.id='tkr';kok.hidden=true;ko
   kok.innerHTML=`<div class="d"><svg viewBox="0 0 100 100">${s}</svg>${e}<div class="or"><b></b></div></div>`;document.body.append(kok);
   kok.addEventListener('pointerdown',v=>{if(!kalici)return;v.preventDefault();const p=v.target.closest('[data-i]');sec=p?+p.dataset.i:-1;kapa(sec>=0)})}
 function ciz(){kok.querySelectorAll('.d>span').forEach((e,i)=>e.textContent=HAREKET[i][0]);kok.querySelectorAll('path').forEach((e,i)=>{e.classList.toggle('on',i===sec);e.setAttribute('aria-label',HAREKET[i][0])});kok.querySelector('b').textContent=sec<0?'Seç':HAREKET[sec][0]}
-const yon=()=>{const o=sec;sec=Math.hypot(x,y)>26?(Math.round(Math.atan2(x,-y)/DILIM)+ADET)%ADET:-1;if(o!==sec){ciz();if(sec>=0)snd.beep(520,.02)}};
+const yon=()=>{const o=sec;sec=Math.hypot(x,y)>26?(Math.round(Math.atan2(x,-y)/DILIM)+ADET)%ADET:-1;if(o!==sec){ciz();if(sec>=0)snd.cal('tik')}};
 export function tekerAc(){if(tekerAcik()||!olur())return false;if(!kok)kur();x=y=0;sec=-1;kalici=false;kok.classList.remove('dok');t0=performance.now();kok.hidden=false;ciz();return true}
 /** kapat; oyna: seçileni başlat. Seçmeden kısa dokunuş son hareketi yineler */
 export function kapa(oyna){if(!tekerAcik())return;kok.hidden=true;kolda=false;if(!oyna||!olur())return;if(sec<0&&!son)return;if(sec<0&&(PHONE||performance.now()-t0>260))return;son=sec<0?son:sec+1;foot.emote(son)}

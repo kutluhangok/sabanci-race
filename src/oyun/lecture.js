@@ -1,5 +1,5 @@
 // Dinlenen anlatım: FENS'teki kuantum dersi (MIT OpenCourseWare ses kaydı)
-import {silent} from './audio.js';
+import {silent} from '../ses/audio.js';
 export class Lecture{
   constructor(w,ui,snd){Object.assign(this,{w,ui,snd,on:null,held:false})}
   /** telefon: ders sesi indikten sonra çalabilsin diye aynı <audio> ilk dokunuşta sessiz bir kayıtla açılır */

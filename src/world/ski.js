@@ -1,8 +1,8 @@
 // Göldeki jetski: iskeleden binilir, suyun üstünde kayar, kıyıda her yerde inilir
 import * as THREE from 'three';
-import {clamp,lerp,inPoly,U,patch} from './core.js';
-import {Loft,loftMat} from './world/loft.js';
-import {A} from './world/people.js';
+import {clamp,lerp,inPoly,U,patch} from '../core.js';
+import {Loft,loftMat} from './loft.js';
+import {A} from './people.js';
 /** iskele: kıyı kenarı (-241.9,341.4)→(-237.9,349.4) üstünde, göle doğru */
 export const DOCK=(()=>{const a=[-241.9,341.4],b=[-237.9,349.4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[d[1],-d[0]],s=[(a[0]+b[0])/2,(a[1]+b[1])/2];return{a,b,d,n,s,W:2,L:7.2,at:(u,v)=>[s[0]+d[0]*u+n[0]*v,s[1]+d[1]*u+n[1]*v],home:null}})();
 {const h=DOCK.at(-2.0,4.9);DOCK.home=[h[0],h[1],Math.atan2(DOCK.n[1],DOCK.n[0])]}

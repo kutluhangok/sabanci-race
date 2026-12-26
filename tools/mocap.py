@@ -1,4 +1,4 @@
-"""Gerçek hareket kayıtlarını (BVH) karakterin eklemlerine çevirip src/mocap.js yazar.
+"""Gerçek hareket kayıtlarını (BVH) karakterin eklemlerine çevirip src/karakter/mocap.js yazar.
 Kayıtlar: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, NSF EIA-0196217), BVH: github.com/Shriinivas/cmubvh.
 Kullanım: python tools/mocap.py <bvh klasörü> [önbellek klasörü]"""
 import sys,os,json,base64
@@ -139,7 +139,7 @@ if __name__=='__main__':
     # yürüyüş ve koşu: baş ufka baksın
     for ad,k in dict(yuru='07_01',kos='09_01').items():
         Y,yol,sn,c=yuruyus(C[k]);Y[:,3]+=-Y[:,3].mean()-.8*(Y[:,0].mean()+Y[:,25].mean());O[ad]=(Y,dict(L=round(yol,3)));son[ad]=(yol,sn)
-    with open(os.path.join(os.path.dirname(__file__),'../src/mocap.js'),'w',encoding='utf8',newline='\n') as f:
+    with open(os.path.join(os.path.dirname(__file__),'../src/karakter/mocap.js'),'w',encoding='utf8',newline='\n') as f:
         f.write("// Gerçek insanların hareket kayıtları; tools/mocap.py üretir, elle değiştirme.\n// The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.\nexport const KLIP={\n")
         for ad,(Y,o) in O.items():f.write(f" {ad}:"+json.dumps(o)[:-1]+(', ' if o else '')+'"b":"'+base64.b64encode(np.clip(np.round(Y*5000),-32767,32767).astype('<i2').tobytes()).decode()+'"},\n')
         f.write('};\n')

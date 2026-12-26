@@ -1,6 +1,6 @@
 // Menü, gösterge paneli ve sonuç ekranı
 import {SPECS} from './car/physics.js';
-import {icon,blip} from './nav.js';import {PARTS} from './tune.js';import {legend,short} from './keys.js';
+import {icon,blip} from './nav.js';import {PARTS} from './car/tune.js';import {legend,short} from './keys.js';
 import {tusYaz} from './ayar.js';import {UZAK} from './net.js';import {yazi} from './saat.js';import {PHONE,IOS,APP,say} from './device.js';import {ico,canFull,isFull,full} from './touch.js';
 import {DOGMA,dogma} from './dogma.js';
 export const fmt=t=>t==null?'--:--.--':`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
@@ -50,7 +50,7 @@ export class UI{
       if(b.dataset.y){const n=DOGMA.length;this.o.yer=((this.o.yer|0)+ +b.dataset.y+n)%n;this.sync();this.on.change?.('yer');return}
       if(b.dataset.r){const n=this.on.routes.length;this.o.route=(this.o.route+ +b.dataset.r+n)%n;this.sync();this.on.change?.('route');return}
       if(b.dataset.c){const i=(KEYS.indexOf(this.o.car)+ +b.dataset.c+KEYS.length)%KEYS.length;this.o.car=KEYS[i];this.sync();this.on.change?.('car');return}
-      const s=b.closest('.seg');if(s){const k=s.dataset.k;let v=b.dataset.v;if(k==='diff'||k==='quality'||k==='haze'||k==='laps'||k==='akis'||k==='hava'||k==='trafik'||k==='hasar'||k==='arac'||k==='yaya')v=+v;if(this.o[k]===v)return;this.o[k]=v;this.sync();this.on.change?.(k)}});
+      const s=b.closest('.seg');if(s){const k=s.dataset.k;let v=b.dataset.v;if(k==='diff'||k==='quality'||k==='haze'||k==='isik'||k==='laps'||k==='akis'||k==='hava'||k==='trafik'||k==='hasar'||k==='stil'||k==='arac'||k==='yaya')v=+v;if(this.o[k]===v)return;this.o[k]=v;this.sync();this.on.change?.(k)}});
     addEventListener('keydown',e=>{if(e.code!=='Enter'&&!(PHONE&&e.key==='Enter'))return;if(!q('#plk').hidden){this.plateDone();return}if(e.target.id==='kd'){this.on.code?.(e.target.value);return}if(e.target.tagName==='INPUT'){e.target.blur();return}if(e.target.tagName==='BUTTON'||e.target.tagName==='A')return;if(!q('#menu').hidden)this.on.start?.()});q('#pt').textContent=store.get('plate','34 SU 1999');q('#pt0').addEventListener('input',e=>{const t=e.target,v=cleanPlate(t.value);if(t.value!==v&&t.value.trimEnd()!==v.trimEnd())t.value=v});const nm=q('#nm');nm.value=store.get('name','');nm.placeholder='Oyuncu';nm.addEventListener('change',()=>this.on.rename?.(this.name()));
     this.mapInput(q('#bm'));
     this.rv=q('#rv').getContext('2d');this.mm=q('#mm').getContext('2d');this.els={kv:q('#kv'),gr:q('#gr'),lt:q('#lt'),bt:q('#bt'),dl:q('#dl'),lap:q('#lap'),pb:q('#pos b'),ps:q('#pos span'),pos:q('#pos'),ord:q('#ord'),wrong:q('#wrong')};this.sync()}

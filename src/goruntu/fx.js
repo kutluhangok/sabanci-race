@@ -1,6 +1,6 @@
 // Lastik izleri, duman ve gerçek zamanlı araç yansımaları
 import * as THREE from 'three';
-import {U,patch} from './core.js';
+import {U,patch} from '../core.js';
 export class Skids{
   constructor(scene,cap=2400){this.cap=cap;this.i=0;const g=this.g=new THREE.BufferGeometry();this.p=new Float32Array(cap*12);this.a=new Float32Array(cap*4);const I=[];for(let i=0;i<cap;i++){const k=i*4;I.push(k,k+1,k+2,k+1,k+3,k+2)}
     g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('al',new THREE.BufferAttribute(this.a,1).setUsage(THREE.DynamicDrawUsage));g.setIndex(I);

@@ -2,7 +2,7 @@
 import {hasarKur} from '../car/hasar.js';
 import {buildCar,hasarCiz} from '../car/model.js';
 import {Car,SPECS} from '../car/physics.js';
-import {decode,spec} from '../tune.js';
+import {decode,spec} from '../car/tune.js';
 import {START} from '../world/track.js';
 import {scene,store,G,QUAL,opt,D,E,S,park} from './state.js';
 

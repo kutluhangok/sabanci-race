@@ -3,16 +3,21 @@
 import {tavlaTest} from './test-tavla.mjs';
 import {bilardoTest} from './test-bilardo.mjs';
 import {TEMA,SATIR,puanla,sonraki} from '../src/oyun/drip-kural.js';
-import {rastgele} from '../src/karakter.js';
+import {rastgele} from '../src/karakter/karakter.js';
 import {KAYNAK} from '../src/oyun/kaynak-veri.js';
 import {execFile} from 'node:child_process';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {promisify} from 'node:util';
-import {STEPS,karar} from '../src/dynres.js';
+import {STEPS,karar} from '../src/goruntu/dynres.js';
 import {AY,kod,tusVer,tusSifirla,tusYaz} from '../src/ayar.js';
 import {ac,kisa,sikistir} from '../src/skor.js';
 import {GUN,ILK,agir,gok,nadir,ortak,sirada,yazi} from '../src/saat.js';
+import {DERECE,KURAL,Stil,TUR} from '../src/stil/stil.js';
+import {BOLGE,KAMERA,Yerler,yerel} from '../src/stil/stil-yer.js';
+import {LISTE} from '../src/ses/sesler.js';
+import {ONEKLER,SURUM,YERLER,kayitAc} from '../src/kayit.js';
+import {ADIM,IPUCU,Rehber} from '../src/rehber.js';
 import {adresBul} from './tunel.mjs';
 import {createServer} from 'node:http';
 import {room} from './mp.mjs';
@@ -20,7 +25,7 @@ import {odaSunucu} from './oda.mjs';
 import {ROTA,ekle,kisa as kisaS,temiz} from './skor.mjs';
 const run=promisify(execFile),root=new URL('..',import.meta.url),bad=[];
 const ok=(c,ad,ne)=>{console.log((c?'  tamam  ':'  HATA   ')+ad+': '+ne);if(!c)bad.push(ad)};
-const sim=async(a,h='')=>(await run(process.execPath,['src/car/test-sim.mjs',String(a),h],{cwd:root,timeout:300000})).stdout;
+const sim=async(a,h='')=>(await run(process.execPath,['tools/test-sim.mjs',String(a),h],{cwd:root,timeout:300000})).stdout;
 const num=(s,re)=>{const m=s.match(re);return m?+m[1]:NaN};
 
 console.log('Haritalar');
@@ -48,6 +53,7 @@ console.log('Fizik');
   ok(a>3.8&&a<4.9,'0-100',a+' sn (3,8-4,9)');ok(f>33&&f<42,'fren 100-0',f+' m (33-42)');ok(y>1&&y<1.25,'yanal ivme',y+' g (1,00-1,25)');
   const k=num(i,/fren: ([\d.]+)/),q=num(i,/ivme: ([\d.]+)/);ok(k>f*1.12&&k<f*1.45,'ıslak yolda fren',k+' m (kurudan %12-45 uzun)');ok(q<y*.9&&q>y*.65,'ıslak yolda ivme',q+' g (kurunun %65-90\'ı)')}
 
+{const d=JSON.parse(await sim('drift'));ok(d.kisa.sn>4&&d.kisa.mx<60,'el freniyle drift',`gaza basınca ${d.kisa.sn} sn sürer, en çok ${d.kisa.mx}°`);ok(d.uzun.mx<75,'uzun el freni',`spin yok, en çok ${d.uzun.mx}°`);ok(d.birak.son<4&&d.gazsiz.sn<3.5,'driftten çıkış','direksiyonu ya da gazı bırakınca biter');ok(d.ayni,'normal sürüş','drift yardımıyla değişmez')}
 console.log('Rotalar (4 araç)');
 const n=camp.routes.length;
 const TEMAS=35; // en çok temas
@@ -63,6 +69,24 @@ console.log('Skor tablosu ve ayarlar');
   const p=[];for(let i=0;i<801;i++)p.push(i*.9-350,2,300-i*.4,3+i*.01,.03,-.02,0);const q=ac(sikistir(p));let m=0;for(let i=0;i<q.length;i++){let d=q[i]-p[i];if(i%7===3)d=Math.atan2(Math.sin(d),Math.cos(d));m=Math.max(m,Math.abs(d))}ok(q.length===5600&&m<.06,'hayalet',`en çok ${m.toFixed(3)} sapma`);
   tusVer('KeyE','KeyZ');const a=kod('KeyZ')==='KeyE'&&kod('KeyE')===''&&tusYaz('E: bin')==='Z: bin';tusVer('KeyF','KeyZ');const b=kod('KeyZ')==='KeyF'&&kod('KeyF')==='KeyE',c=!tusVer('KeyE','Escape');tusSifirla();tusVer('KeyE','KeyX');const d=kod('KeyX')==='KeyE'&&kod('KeyE')==='KeyX';tusSifirla();ok(a&&b&&c&&d&&kod('KeyE')==='KeyE'&&!Object.keys(AY.tus).length,'tuş atama','değişir, yer değiştirir, sıfırlanır')}
 
+console.log('Kayıt');
+{/* tarayıcının kayıt alanı gibi: sinir toplam harf sayısı */const alan=(o={},sinir=1e9)=>{const m=new Map(Object.entries(o));return{m,get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,removeItem:k=>{m.delete(k)},setItem(k,v){let n=k.length+v.length;for(const[a,b]of m)if(a!==k)n+=a.length+b.length;if(n>this.sinir)throw new Error('dolu');m.set(k,String(v))},sinir}},ana=d=>JSON.parse(d.m.get('sr_kayit'));
+  const eski={atm:4321,hesap:[['Kurye',90]],canta:[['Su',128,2],null],karakter:'abcdef',name:'Batu',plate:'34 SU 7',seen:['Kule','Gizli göl'],karne:{kafa:{s:80,n:2}},opt:{car:'sahmeran',quality:0},ayar:{ses:{ana:.4}},tune_sahmeran:'x1',dirt_sahmeran:.25,hasar_sahmeran:'h',best_göl_sahmeran:71.5,kulak:true,iz_ps:1,yeniBirSey:{a:1}},E=Object.fromEntries(Object.entries(eski).map(([k,v])=>['sr_'+k,JSON.stringify(v)]));E['sr_ghost_göl_sahmeran']=JSON.stringify({t:71.5,p:[1,2]});E.baska='1';
+  const ayni=(s,o)=>Object.entries(o).every(([k,v])=>JSON.stringify(s.get(k,null))===JSON.stringify(v));
+  {const d=alan(E),s=kayitAc(d),b=ana(d);ok(s.kaynak==='eski'&&ayni(s,eski)&&s.get('ghost_göl_sahmeran').t===71.5&&b.v===SURUM&&b.b.para.bakiye===4321&&b.b.rekor['göl_sahmeran']===71.5&&d.m.get('sr_atm')==='4321'&&!JSON.stringify(b).includes('baska'),'eski kayıt',Object.keys(eski).length+' anahtar tek kayda geçti, eskileri duruyor');
+    d.m.set('sr_atm','1');const t=kayitAc(d);ok(t.kaynak==='kayit'&&ayni(t,eski),'ikinci açılış','yalnız tek kayıttan okur')}
+  {const d=alan(),s=kayitAc(d);const q=s.get('atm',1860);s.set('karne',{a:1});const k=s.get('karne');k.a=2;const x=s.get('karne').a;s.set('atm',50);s.yaz();const n=d.m.get('sr_kayit');s.set('atm',50);s.yaz();ok(s.kaynak==='bos'&&q===1860&&x===1&&kayitAc(d).get('atm')===50&&d.m.get('sr_kayit')===n,'boş kayıt','varsayılanla başlar, okuyanın değiştirdiği kayda sızmaz')}
+  {const d=alan(E);kayitAc(d);kayitAc(d);const saglam=d.m.get('sr_kayit'),L=['{','null','[]','""','{"v":1}','{"v":1,"b":7}',saglam.slice(0,-40)];ok(L.every(t=>{const q=alan(Object.fromEntries(d.m));q.m.set('sr_kayit',t);const s=kayitAc(q);return s.kaynak==='yedek'&&ayni(s,eski)&&q.m.get('sr_kayit_bozuk')===t&&kayitAc(q).kaynak==='kayit'}),'bozuk kayıt',L.length+' tür: yedekten döner, bozuğu saklar');
+    const q=alan({sr_kayit:'{',sr_kayit_yedek:'x'});ok(kayitAc(q).get('atm',1860)===1860,'yedek de bozuksa','boş kayıtla açılır');
+    const z=JSON.parse(saglam);z.b.para.bakiye='çok';z.b.ilerleme.yerler={};z.b.oyuncu=5;const y=kayitAc(alan({sr_kayit:JSON.stringify(z)}));ok(y.get('atm',1860)===1860&&y.get('seen',[]).length===0&&y.get('name','')===''&&y.get('karne').kafa.s===80,'bozuk değer','yalnız o değer varsayılana döner')}
+  {const d=alan(E),a=kayitAc(d),b=kayitAc(d);a.set('atm',9);a.yaz();b.set('name','Ada');b.yaz();a.degisti('sr_kayit',d.m.get('sr_kayit'));const c=kayitAc(d);ok(c.get('atm')===9&&c.get('name')==='Ada'&&a.get('name')==='Ada','iki sekme','birbirinin yazdığını silmez')}
+  {const d=alan({'sr_ghost_a_x':'"'+'a'.repeat(400)+'"','sr_ghost_b_x':'"'+'b'.repeat(900)+'"'},1700),s=kayitAc(d);s.set('mesaj',{m:'c'.repeat(700)});const y=s.yaz();ok(y&&!d.m.has('sr_ghost_b_x')&&d.m.has('sr_ghost_a_x'),'yer kalmayınca','en büyük hayalet silinir, ilerleme yazılır');
+    let n=0;s.sorun(()=>n++);d.sinir=0;s.set('atm',7);const h=s.yaz();s.set('atm',8);s.yaz();const g=s.get('atm');d.sinir=1e9;s.set('kapi',1);s.yaz();ok(!h&&n===1&&g===8&&kayitAc(d).get('atm')===8,'hiç yazılamazsa','oyun sürer, bir kez haber verir, yer açılınca yazar');
+    const k=kayitAc(null);k.set('atm',3);k.yaz();ok(k.get('atm')===3,'kayıt alanı kapalıysa','bellekte sürer')}
+  {const s=kayitAc(alan({sr_kayit:JSON.stringify({v:SURUM+1,b:{para:{bakiye:5,altin:3},yeniBolum:{x:1},diger:{gym:4}}})})),d=alan({sr_kayit:JSON.stringify({v:SURUM+1,b:{para:{bakiye:5,altin:3},yeniBolum:{x:1},diger:{gym:4}}})}),t=kayitAc(d);t.set('atm',6);t.yaz();const o=ana(d);ok(s.get('gym')===4&&o.v===SURUM+1&&o.b.para.altin===3&&o.b.yeniBolum.x===1&&o.b.ilerleme.gym===4,'yeni sürümün kaydı','tanınmayan bölümler korunur')}
+  const L=[];(function g(u){for(const f of readdirSync(u,{withFileTypes:true}))f.isDirectory()?g(new URL(f.name+'/',u)):f.name.endsWith('.js')&&L.push([f.name,readFileSync(new URL(f.name,u),'utf8')])})(new URL('src/',root));
+  const bilinen=new Set(Object.values(YERLER).flatMap(b=>Object.keys(b))),ad=new Set(L.flatMap(([,t])=>[...t.matchAll(/\b(?:store|depo\??|this\.s|s)\.[gs]et\('(\w+)'/g)].map(m=>m[1]))),yok=[...ad].filter(k=>!bilinen.has(k)&&!Object.keys(ONEKLER).some(o=>k.startsWith(o))&&!/^(ghost_|tune_|hasar_|dirt_|best_)$/.test(k)),dis=L.filter(([n,t])=>n!=='kayit.js'&&t.includes('localStorage')).map(q=>q[0]);ok(ad.size>30&&!yok.length&&!dis.length,'anahtar tablosu',yok.length||dis.length?'tabloda yok: '+yok.join()+' | doğrudan yazan: '+dis.join():ad.size+' anahtar kodda, hepsi tabloda; kayda başka yerden yazan yok')}
+
 console.log('Saat ve yağmur');
 {ok(agir(12)==='day'&&agir(19)==='sunset'&&agir(0)==='night'&&agir(4.9)==='night'&&agir(6.45)==='sunset'&&agir(23.99)==='night'&&Object.entries(ILK).every(([k,s])=>gok(s).a===k&&!gok(s).b),'gökler','gündüz, akşam, gece, sabah');
   {const v=s=>{const g=gok(s),o={day:0,sunset:0,night:0};o[g.a]=1-g.m;if(g.b)o[g.b]+=g.m;return o};let m=0;for(let s=0;s<24;s+=.005){const a=v(s),b=v(s+.005);for(const k in a)m=Math.max(m,Math.abs(a[k]-b[k]))}ok(m<.01,'gök geçişi',`saatte sıçrama yok, en hızlı adım ${m.toFixed(4)}`)}
@@ -70,10 +94,30 @@ console.log('Saat ve yağmur');
   ok(yazi(9.5)==='09:30'&&yazi(23.999)==='23:59'&&yazi(24)==='00:00'&&Math.abs(sirada(21.5).kalan-7.5)<1e-9,'saat yazısı','09:30, 23:59, 00:00');
   let y=0,bas=0,on=0;const N=GUN*200;for(let t=0;t<N;t++){const v=nadir(1.76e9+t)>0?1:0;y+=v;if(v&&!on)bas++;on=v}ok(y/N>.05&&y/N<.12&&bas>=199&&bas<=201,'seyrek yağmur',`sürenin %${(100*y/N).toFixed(1)}'i, 200 oyun gününde ${bas} kez`)}
 
+console.log('Stil puanı, sesler ve rehber');
+{const arac=o=>({x:0,z:0,psi:0,vx:20,vy:0,wvx:20,wvz:0,speed:20,air:false,surf:[0,0,0,0],...o}),kur=()=>{const o=[],s=new Stil((a,v)=>o.push([a,v]));return{o,s,say:a=>o.filter(q=>q[0]===a).length}},sur=(s,n,p,L,P)=>{for(let i=0;i<n;i++)s.adim(1/60,p,L,P)};
+  {const{s,say}=kur();sur(s,1200,arac({}));ok(!s.puan&&!say('hamle')&&!say('banka'),'düz sürüş','puan vermez')}
+  {const{o,s,say}=kur(),d=arac({vx:12,vy:-7,speed:14});sur(s,180,d);const p=s.puan;sur(s,60*KURAL.bekle+5,arac({}));const b=o.find(q=>q[0]==='banka')?.[1];ok(p>300&&say('hamle')===2&&b?.puan===s.toplam&&s.puan===0,'drift','zincire girer, sakin sürünce hesaba geçer')}
+  {const{s,say}=kur(),d=arac({vx:12,vy:-7,speed:14});sur(s,120,d);s.carp(1);const var_=s.puan>0;s.carp(KURAL.kopar+.1);ok(var_&&s.puan===0&&say('koptu')===1&&s.toplam===0,'çarpma','hafif temas zinciri bozmaz, serti yakar')}
+  {const t=(v,ek={},park)=>{const{s,o}=kur(),a=arac({}),b={x:8,z:v,psi:0,wvx:park?0:-12,wvz:0};for(let i=0;i<60;i++){a.x+=20/60;b.x+=b.wvx/60;s.adim(1/60,{...a,...ek},park?[]:[b],park?[b]:[])}return o.filter(q=>q[0]==='hamle').map(q=>q[1])};
+    const y=t(2.4),u=t(3.6),p=t(2.4,{},true);ok(y.length===1&&y[0].cm===50&&!u.length&&p.length===1,'kıl payı','50 cm sayılır, 170 cm sayılmaz, park etmiş araç bir kez')}
+  {const{s}=kur();for(let i=0;i<40;i++){s.ekle('drift',10);s.hamle('drift','a')}for(const k of Object.keys(TUR))s.hamle(k,'a');ok(s.carpan===KURAL.carpan&&Math.abs(s.paylar().reduce((a,b)=>a+b)-1)<1e-9,'çarpan','üst sınırı '+KURAL.carpan)}
+  const yol=JSON.parse(readFileSync(new URL('public/campus.json',root))).routes,yakin=(x,y)=>Math.min(...yol.flatMap(r=>r.p.map(q=>Math.hypot(q[0]-x,q[1]-y))));
+  ok(BOLGE.every(b=>b.c||b.p.every(q=>yakin(...q)<3))&&KAMERA.every(k=>yakin(k.x,k.y)<5)&&new Set([...BOLGE,...KAMERA].map(q=>q.id)).size===BOLGE.length+KAMERA.length,'bölgeler ve kameralar','yolun üstünde, kimlikleri ayrı');
+  {const o=[],Y=new Yerler((a,v)=>o.push([a,v])),b=BOLGE.find(q=>q.p),L=yerel(b.p,...b.p[0]).L,at=u=>{let l=0;for(let i=1;i<b.p.length;i++){const[p,q]=[b.p[i-1],b.p[i]],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(u<=l+d||i===b.p.length-1){const k=(u-l)/d;return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]}l+=d}},bas=b.p[0],iki=b.p[1];
+    for(let u=-20;u<L+20;u+=.2){const[x,y]=u<0?[bas[0]+(iki[0]-bas[0])*u/12,bas[1]+(iki[1]-bas[1])*u/12]:at(u);Y.adim(1/60,arac({x,z:-y,vx:10,vy:-6,speed:12,surf:[3,3,3,3]}))}ok(o.map(q=>q[0]).join()==='gir,bitti'&&o[1][1].puan>200,'drift bölgesi','bir uçtan girip öbüründen çıkınca biter')}
+  {const o=[],Y=new Yerler((a,v)=>o.push([a,v])),k=KAMERA[0];for(let u=-30;u<30;u+=.5)Y.adim(1/60,arac({x:k.x+Math.cos(k.a)*u,z:-(k.y+Math.sin(k.a)*u),speed:32}));ok(o.length===1&&o[0][1].hiz===115&&o[0][1].ok===2,'hız kamerası','115 km/s, iki ok')}
+  const kod=(d=>{const L=[];const g=u=>{for(const f of readdirSync(u,{withFileTypes:true}))f.isDirectory()?g(new URL(f.name+'/',u)):f.name.endsWith('.js')&&L.push(readFileSync(new URL(f.name,u),'utf8'))};g(d);return L.join('\n')})(new URL('src/',root)),ad=new Set([...kod.matchAll(/\bcal\(([^)]*)/g)].flatMap(m=>[...m[1].split(',{')[0].replace(/===?'\w+'/g,'').matchAll(/'([a-zA-Z]+)'/g)].map(q=>q[1])));
+  const yok=[...ad].filter(a=>!LISTE[a]),belge=readFileSync(new URL('docs/sesler.md',root),'utf8');ok(ad.size>20&&!yok.length&&Object.keys(LISTE).every(a=>belge.includes('`'+a+'`')),'ses listesi',yok.length?'listede yok: '+yok.join():ad.size+' ses kodda, hepsi listede ve belgede');
+  {const k=[],r=new Rehber(null,q=>k.push(JSON.stringify(q))),gez={gez:true,yaya:false},yaya={gez:true,yaya:true},sira=[];for(let i=0,d=gez;i<9;i++){const a=r.simdi(d);if(!a)break;sira.push(a.id);r.ilerle(a,a.hedef);if(a.id==='in')d=yaya}
+    const r2=new Rehber(JSON.parse(k.at(-1))),y=new Rehber(null);const yar=[];for(let a;a=y.simdi({gez:false,yaya:false});){yar.push(a.id);y.ilerle(a,99)}
+    const t=new Rehber(null),a=t.simdi(gez);let n=0;while(!t.ilerle(a,0,1)&&n<99)n++;ok(sira.join()===ADIM.map(q=>q.id).join()&&r2.simdi(gez)===null&&yar.join()==='gaz,don,kay'&&n<60,'ilk adımlar','sırayla, ikinci girişte yok, yarışta yalnız sürüş, kimse takılmaz');
+    const g=[];for(let i=0;i<60*600;i++){const q=r2.ipucu(1/60,()=>true);if(q)g.push([q.id,i/60])}ok(g.length===IPUCU.length&&g.every((q,i)=>!i||q[1]-g[i-1][1]>59),'ipuçları','her biri bir kez, en az bir dakika arayla')}}
+
 // aşağıdaki dosyalar three.js'i de çağırır: tarayıcı olmadığı için boş bir tuval verilir
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
 const {Car,Colliders,SPECS,carVsCar}=await import('../src/car/physics.js'),{Park}=await import('../src/car/park.js'),{darbe,hasarKur,hasarOku,hasarSoguma,hasarTop,hasarYaz}=await import('../src/car/hasar.js');
-const {ODUL,hafta,isle,kalan:kalanH,secim,tarih}=await import('../src/hafta.js'),{konusmalar,serpistir}=await import('../src/music.js');
+const {ODUL,hafta,isle,kalan:kalanH,secim,tarih}=await import('../src/hafta.js'),{konusmalar,serpistir}=await import('../src/ses/music.js');
 const DUZ={surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}},H=1/240,arac=(k,x,z=0,psi=0)=>{const c=new Car(SPECS[k],DUZ);c.place(x,z,psi);return c};
 
 console.log('İtme ve hasar');

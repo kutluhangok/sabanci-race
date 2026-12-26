@@ -7,7 +7,7 @@ const dug=(t,f,c='')=>{const b=el('button',c,t);b.onclick=f;return b};
 /** arg: {id, son()} ; son: pencere kapanınca çağrılır */
 export class Kaynak{
   constructor(O,arg){this.O=O;this.k=kaynak(arg.id);this.son=arg.son;this.video=!!(this.k.yt||this.k.gom);this.full=true}
-  start(){const O=this.O,k=this.k;if(k.yt){O.snd.ctx&&O.snd.mute(true);this.sustu=1;this.izle()}else{O.snd.beep(420,.08);k.gom&&k.ozet?this.asli():this.oku()}}
+  start(){const O=this.O,k=this.k;if(k.yt){O.snd.ctx&&O.snd.mute(true);this.sustu=1;this.izle()}else{O.snd.cal('sec');k.gom&&k.ozet?this.asli():this.oku()}}
   alt(...L){const s=el('div','kya');s.append(...L,dug(say('Kapat (Esc)','Kapat'),()=>this.O.close(),'go'));return s}
   kunye(){const k=this.k,s=el('div','kyk');s.lang='en';s.append(el('b','',k.ad),el('span','',k.kim+(k.dk?`, ${k.dk} min`:'')));return s}
   /** başka sitenin sayfasını pencerede aç */

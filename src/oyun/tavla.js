@@ -35,9 +35,9 @@ export class Tavla{
   at(a,b){this.zar={a,b,t:0,p:this.p,r:[0,1].map(()=>Math.random()*6)};this.Z=zarlar(a,b);this.f='at';this.dugme();this.O.snd.hit?.(.12)}
   /** zar durdu */
   dur(){const{a,b}=this.zar;this.L=adimlar(this.s,this.p,this.Z);const n=zarAdi(a,b);this.O.snd.hit?.(.18);if(!this.L.length){this.f='gele';this.w=1.5;this.yaz(n+'. Gele, oynanacak yer yok');this.dugme();return}
-    if(this.p===0){this.f='oyna';this.G=[];this.yaz(n+(a===b?', dört kez oyna':''));if(a===b)this.O.snd.beep(700,.08);this.dugme();return}
+    if(this.p===0){this.f='oyna';this.G=[];this.yaz(n+(a===b?', dört kez oyna':''));if(a===b)this.O.snd.cal('dikkat');this.dugme();return}
     this.yaz(this.ad+': '+n);if(this.net){this.f='ag';this.w=0}else{this.f='bot';this.B=dusun(this.s,1,this.Z,DALGIN[this.lv]);this.w=.5}this.dugme()}
-  adim(f,z){const p=this.p,h=Math.max(0,f-z),n0=this.s[p][f],m=this.s[p][h];const[s,k]=oyna(this.s,p,f,z),a=this.xy(p,f,n0-1,n0),b=this.xy(p,h,m,m+1);this.uc.push({p,h,a,b,t:0});if(k)this.uc.push({p:1-p,h:25,a:this.xy(1-p,25-h,0,1),b:this.xy(1-p,25,this.s[1-p][25],1),t:-.16});this.s=s;this.Z.splice(this.Z.indexOf(z),1);this.L=adimlar(s,p,this.Z);this.O.snd.hit?.(k?.3:.1);if(k)this.O.snd.beep(p?240:760,.08);if(!p)this.dugme();else for(const[q,i]of[[this.k0,0],[this.k1,1]])q.s.textContent=`${kalan(s[i])} hane, ${s[i][0]} toplandı`}
+  adim(f,z){const p=this.p,h=Math.max(0,f-z),n0=this.s[p][f],m=this.s[p][h];const[s,k]=oyna(this.s,p,f,z),a=this.xy(p,f,n0-1,n0),b=this.xy(p,h,m,m+1);this.uc.push({p,h,a,b,t:0});if(k)this.uc.push({p:1-p,h:25,a:this.xy(1-p,25-h,0,1),b:this.xy(1-p,25,this.s[1-p][25],1),t:-.16});this.s=s;this.Z.splice(this.Z.indexOf(z),1);this.L=adimlar(s,p,this.Z);this.O.snd.hit?.(k?.3:.1);if(k)this.O.snd.cal(p?'hata':'dogru');if(!p)this.dugme();else for(const[q,i]of[[this.k0,0],[this.k1,1]])q.s.textContent=`${kalan(s[i])} hane, ${s[i][0]} toplandı`}
   benim(f,z){this.G.push([this.s,this.Z.slice(),[f,z]]);this.adim(f,z);this.sec=null;this.im=-1;this.dugme();if(bitti(this.s)===0){this.bitir();return}if(!this.L.length)this.yaz(this.Z.length?'Kalan zar oynanmıyor':'Turu bitir')}
   bitir(){if(this.net)this.net.yolla('oyna',this.G.flatMap(g=>g[2]));this.tur()}
   tur(){if(bitti(this.s)>=0){this.f='son';this.w=1;this.dugme()}else this.sira(1-this.p)}

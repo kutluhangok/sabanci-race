@@ -12,7 +12,7 @@ E tuşunu unutma. Telefondaysan mavi düğmeyi.
 
 Aynı adresi telefonunun tarayıcısında aç ve telefonu yan çevir. Masaüstünde ne varsa telefonda da var, aynı odada birlikte oynayabilirsiniz. iPhone'da tam ekran için: Paylaş, sonra **Ana Ekrana Ekle**.
 
-Tuşların dokunmatik karşılıkları ve telefon dosyalarının nasıl üretildiği [TELEFON.md](TELEFON.md) içinde.
+Tuşların dokunmatik karşılıkları ve telefon dosyalarının nasıl üretildiği [telefon.md](docs/telefon.md) içinde.
 
 ## Kendi bilgisayarında açmak
 

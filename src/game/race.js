@@ -13,7 +13,7 @@ export function mkGhost(d){const v=buildCar({kind:'coupe',ghost:true});v.group.u
 
 // --- yarış kuralları
 export function progress(e,dt){const c=e.p.t;if(c.i<0||c.dist>40){return}let d=wrapDiff(c.s,e.s,D.T.L);if(Math.abs(d)>70)return;e.s=c.s;e.prog+=d;e.dir=d;
-  if(e.done)return;if(e.hero&&!e.ate&&M.routes[opt.route].half&&e.prog>M.routes[opt.route].half*D.T.L){e.ate=1;const r=M.routes[opt.route],o=order();snd.beep(880,.1);setTimeout(()=>snd.beep(1175,.14),120);ui.msg(r.eat,r.eat2,3);S.half=S.raceT}const L=Math.floor(e.prog/D.T.L);if(e.prog>=0&&e.started===undefined)e.started=1;
+  if(e.done)return;if(e.hero&&!e.ate&&M.routes[opt.route].half&&e.prog>M.routes[opt.route].half*D.T.L){e.ate=1;const r=M.routes[opt.route],o=order();snd.cal('gecis');ui.msg(r.eat,r.eat2,3);S.half=S.raceT}const L=Math.floor(e.prog/D.T.L);if(e.prog>=0&&e.started===undefined)e.started=1;
   if(L+1>e.laps&&e.prog>=0){if(e.laps>0){const t=S.raceT-e.lapT;e.times.push(t);if(e.hero)lapDone(t)}e.lapT=S.raceT;e.laps=L+1;if(e.hero&&opt.mode==='time')D.ghostRec=[];if(opt.mode==='race'&&e.laps>LAPS()){e.done=true;e.total=S.raceT;if(!e.ai)e.ai=new Driver(e.p,D.T,D.line,.7,9);if(e.hero)finish()}}}
 function lapDone(t){const key='best_'+rk(),b=store.get(key,null),rec=!b||t<b;if(rec){store.set(key,t);S.best=t}
   if(!net.play&&!DEV&&!Q.has('auto')&&(rec||S.gonder!==key)){S.gonder=key;const r=M.routes[opt.route].n;skor.yolla({rota:r,car:opt.car,tune:D.hafta?'':store.get('tune_'+opt.car,''),t,p:opt.mode==='time'&&D.ghostRec.length>40?D.ghostRec.flat():null}).then(s=>{if(s)ui.msg('Kampüs sıralaması',`${r}: ${s}. sıradasın`,3)})}

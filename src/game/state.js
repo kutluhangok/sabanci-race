@@ -1,20 +1,21 @@
 // Paylaşılan her şey: ayarlar, sahne, yüklenen dünya, oyun durumu (S, D). Diğer dosyalardan hiçbirini almaz
-import {Sound} from '../audio.js';
+import {Sound} from '../ses/audio.js';
 import {Colliders,SPECS} from '../car/physics.js';
 import {clamp} from '../core.js';
 import {PHONE} from '../device.js';
-import {Skids,Smoke,LiveCube} from '../fx.js';
-import {Lecture} from '../lecture.js';
-import {STATIONS} from '../music.js';
+import {Skids,Smoke,LiveCube} from '../goruntu/fx.js';
+import {Lecture} from '../oyun/lecture.js';
+import {STATIONS} from '../ses/music.js';
 import {Nav} from '../nav.js';
 import {Net} from '../net.js';
-import {Planes} from '../plane.js';
-import {Post} from '../post.js';
-import {Raid} from '../raid.js';
-import {Ski} from '../ski.js';
+import {Planes} from '../world/plane.js';
+import {Post} from '../goruntu/post.js';
+import {Raid} from '../world/raid.js';
+import {Ski} from '../world/ski.js';
 import {UI} from '../ui.js';
-import {Walker} from '../walk.js';
+import {Walker} from '../karakter/walk.js';
 import {ayarYukle} from '../ayar.js';
+import {store} from '../kayit.js';
 import {Skor} from '../skor.js';
 import {Hava} from '../world/hava.js';
 import {foodRoutes} from '../world/gidis.js';
@@ -22,9 +23,9 @@ import {loadWorld} from '../world/index.js';
 import * as THREE from 'three';
 
 export const Q=new URLSearchParams(location.search),DEV=Q.has('dev');
-export const store={get(k,d){try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}}};
+export {store};
 ayarYukle(store);export const skor=new Skor(store);
-export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,akis:1,hava:2,trafik:1,hasar:1,arac:0,cam:0,laps:3,route:0,yer:0,yaya:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
+export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,isik:1,akis:1,hava:2,trafik:1,hasar:1,stil:1,arac:0,cam:0,laps:3,route:0,yer:0,yaya:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
 // bozuk ya da eski bir kayıt oyunu açılmaz hâle getirmesin
 if(!SPECS[opt.car])opt.car='sahmeran';if(!['day','sunset','night'].includes(opt.sky))opt.sky='day';if(!['race','time','free','net'].includes(opt.mode))opt.mode='race';if(![0,1,2].includes(opt.quality))opt.quality=1;
 // ar: park etmiş araç tam / sade / en sade gövde sınırları (m), ki: insan ayrıntısı, li: küçük nesnelerin görünme mesafesi, sb: sabit gölgeler yalnız hazır haritadan
@@ -37,7 +38,7 @@ export const canvas=document.getElementById('c'),ui=new UI(opt,store);
 export const ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;ren.info.autoReset=false;ren.setPixelRatio(1);
 export const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.14,9000),post=new Post(ren);scene.add(cam);
 
-/** yükleme çubuğu; aşama süreleri performans testi için işaretlenir (src/perf.js) */
+/** yükleme çubuğu; aşama süreleri performans testi için işaretlenir (src/goruntu/perf.js) */
 export const loading=(a,b)=>{performance.mark('acilis:'+b);window.HATA?.ilerledi();ui.load(a,b)};
 export const w=await loadWorld(ren,scene,opt.sky,loading),G=w.ground,M=w.map,col=w.col;
 loading(.85,'Işık hesaplanıyor');await new Promise(r=>setTimeout(r));

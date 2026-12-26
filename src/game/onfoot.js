@@ -11,7 +11,7 @@ import {foot,S,ski,opt,D,ui,w,G,wOut,col,skids,snd,canvas,post,camD,store,kc,net
 
 /** T: arabayı yürüyen oyuncunun yanına getir */
 export function summon(){if(!foot.on||S.pas||ski.on||opt.mode!=='free'||S.state!=='race'||D.paused||S.pz||S.map)return;const p=S.me.p,x=foot.x,z=foot.z;if(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(p.y-foot.y)<1.6){ui.msg('Araban yanında',say('F: bin','Binmek için ortadaki düğmeye dokun'),1.6);return}let b=null;if(!w.rooms.at(x,-z))for(const R of[3.4,5,7,10,14]){for(let k=0;k<16&&!b;k++){const a=foot.yaw+(k%2?1:-1)*Math.ceil(k/2)*.39,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;for(const o of[Math.PI/2,0]){const y=G.surface(X,Z,-1,wOut).y;if(Math.abs(y-foot.y)<1.1&&fits(X,Z,a+o)&&col.ray(x,z,X,Z,foot.y+.8)>=1){b=[X,Z,a+o];break}}}if(b)break}
-  if(b)p.place(...b);else onRoad(S.me,x,-z);sync(S.me,0);skids.last.clear();snd.beep(620,.08);setTimeout(()=>snd.beep(830,.1),110);const d=Math.hypot(p.x-x,p.z-z);ui.msg('Araban geldi',d<16?say('F: bin','Yanına git, Arabaya bin düğmesi çıkar'):`En yakın yolda, ${Math.round(d)} m ötede`,2.2)}
+  if(b)p.place(...b);else onRoad(S.me,x,-z);sync(S.me,0);skids.last.clear();snd.cal('cagri');const d=Math.hypot(p.x-x,p.z-z);ui.msg('Araban geldi',d<16?say('F: bin','Yanına git, Arabaya bin düğmesi çıkar'):`En yakın yolda, ${Math.round(d)} m ötede`,2.2)}
 
 // --- arabadan inme, binme
 export const lock=()=>{if(PHONE||D.S_ex||D.MG)return;try{const r=canvas.requestPointerLock?.();r?.catch?.(()=>{})}catch{}},unlock=()=>{if(document.pointerLockElement){D.freeing=1;document.exitPointerLock()}};

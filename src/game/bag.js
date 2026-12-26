@@ -1,8 +1,8 @@
 // Sırt çantası ve dükkân ekranı. Harita gibi açılır: S.map=2 iken oyun girdileri kapalıdır.
-import '../canta.css';
+import '../css/canta.css';
 import {PHONE} from '../device.js';
 import {FL} from '../world/people.js';
-import {OPT,oku,ilk,yaz,giydir} from '../karakter.js';
+import {OPT,oku,ilk,yaz,giydir} from '../karakter/karakter.js';
 import {GOZ,HATIRA,SIMGE,bilgi,cantaOku,etkiYazi} from '../canta.js';
 import {bakiye,islem,tl} from '../para.js';
 import {unlock,lock} from './onfoot.js';
@@ -13,7 +13,7 @@ const L=()=>cantaOku(store.get('canta',[])),para=()=>bakiye(store);
 const gorunum=()=>oku(foot.p.look)||ilk();
 /** üstünde herhangi bir çanta var mı */
 export const cantali=()=>gorunum().canta>0;
-function tak(i){const k=gorunum();k.canta=i;const t=yaz(k);store.set('karakter',t);net.g=t;giydir(foot.p,k);foot.base=foot.p.f;foot.put();net.hi(ui.name());snd.beep(660,.08);ciz()}
+function tak(i){const k=gorunum();k.canta=i;const t=yaz(k);store.set('karakter',t);net.g=t;giydir(foot.p,k);foot.base=foot.p.f;foot.put();net.hi(ui.name());snd.cal('sec');ciz()}
 export function cantaAc(v,dukkan=null){if(D.MG||D.S_ex||S.state!=='race'||opt.mode!=='free'||v&&(S.pz||D.paused||S.map)||S.wash||S.tune)return;
   if(v){S.map=2;dk=dukkan;sec=null;unlock();ciz();kok.hidden=false;if(!PHONE)kok.querySelector('.kapa').focus({preventScroll:true})}else{S.map=false;dk=null;kapat();if(foot.on&&!S.pas)lock()}
   D.paused=v&&!net.play;if(!net.play)snd.mute(v);D.last=performance.now()}
@@ -27,7 +27,7 @@ foot.lokma=(q,n)=>{const b=bilgi([q.n,q.k]);snd.lokma?.(b.icilir);foot.hiz(b.etk
 const eldeki=o=>o.kal>0?[o.n,o.k,o.kal]:[o.n,o.k];
 const ver=e=>foot.give(e[0],e[1],55,e[2]);
 function koy(e){const a=L(),i=a.indexOf(null);if(i<0)return false;a[i]=e;store.set('canta',a);return true}
-function al(e){const b=bilgi(e),p=para();if(p<b.fiyat)return;if(cantali()&&koy([b.n,b.k]));else if(!foot.item&&foot.on)foot.give(b.n,b.k);else return;islem(store,b.n,-b.fiyat);snd.beep(980,.07);setTimeout(()=>snd.beep(1310,.09),90);ciz()}
+function al(e){const b=bilgi(e),p=para();if(p<b.fiyat)return;if(cantali()&&koy([b.n,b.k]));else if(!foot.item&&foot.on)foot.give(b.n,b.k);else return;islem(store,b.n,-b.fiyat);snd.cal('para');ciz()}
 const EL={
   eline(i){const a=L(),e=a[i],o=foot.item;a[i]=o?eldeki(o):null;store.set('canta',a);ver(e);sec='el'},
   ye(i){if(foot.on&&!S.pas&&(i==='el'?foot.item.k:L()[i][1])!==FL.BAGP){if(i!=='el')EL.eline(i);cantaAc(false);foot.isT=9;foot.isir(true);foot.hep=true;return}const a=L(),e=i==='el'?[foot.item.n,foot.item.k]:a[i];if(i==='el')foot.item=null;else{a[i]=null;store.set('canta',a)}sec=null;ye({n:e[0],k:e[1]})},

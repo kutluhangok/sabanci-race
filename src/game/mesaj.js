@@ -21,7 +21,7 @@ export const okundu=k=>{if(kayit[k].y){kayit[k].y=0;sakla();rozet()}};
 const ekle=(k,yazi,ben=0)=>{const q=kayit[k];q.L.push([ben,yazi]);if(q.L.length>30)q.L.shift();sakla()};
 let bil=null,bt=0;
 const rozet=()=>document.getElementById('tX')?.classList.toggle('yeni',okunmamis()>0);
-function gelsin(k,yazi){kayit[k].y++;ekle(k,yazi);rozet();if(S.state==='menu')return;snd.beep(880,.06);setTimeout(()=>snd.beep(1320,.09),110);if(S.map===3)return;
+function gelsin(k,yazi){kayit[k].y++;ekle(k,yazi);rozet();if(S.state==='menu')return;snd.cal('mesaj');if(S.map===3)return;
   if(!bil){bil=document.createElement('button');bil.id='bil';bil.append(document.createElement('b'),document.createElement('span'),document.createElement('small'));bil.onclick=()=>{bil.className='';cepAc('Mesajlar')};document.body.append(bil)}
   bil.children[0].textContent=KISI[k][0];bil.children[1].textContent=yazi;bil.children[2].textContent=PHONE?'Açmak için dokun':arabada()?'Araç ekranında: Mesajlar':'X: telefon';bil.className='on';clearTimeout(bt);bt=setTimeout(()=>bil.className='',6500)}
 export function bildirimKapat(){if(bil)bil.className=''}

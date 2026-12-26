@@ -22,7 +22,7 @@ export class Es{
   kabul(){const g=this.gel;if(!g)return;if(!this.uygun()){this.oyun.ui.msg('Önce elindekini bitir','',1.6);return}if(!this.in()){this.oyun.ui.msg('Önce arabayı durdur','Sonra yeniden kabul et',2);return}this.kapat();this.yolla(g.i,'kabul');this.ac(g.i,g.id,g.id==='penalti'?this.kale(g.gi):{},0)}
   ac(i,id,arg,ev){const ag={i,ev,n:this.ad(i),yolla:(k,d)=>this.yolla(i,k,d)};this.oyun.gizle=i;this.mini(id,{...arg,bot:0,ag})}
   /** gelen ileti */
-  al(m){const O=this.oyun,{i,k,d}=m;if(k==='davet'){const id=OY[d[0]];if(!id)return;if(!this.uygun()||this.gel){this.yolla(i,'mesgul');return}this.gel={i,id,gi:d[1]|0};this.e.children[0].textContent=this.ad(i);this.e.children[1].textContent=`seni ${AD[id]} çağırıyor`+say('. Kabul: Y','');this.e.hidden=false;O.snd.beep(720,.12);setTimeout(()=>O.snd.beep(960,.16),140);this.tm=setTimeout(()=>this.kapat(),(SURE-1)*1000);return}
+  al(m){const O=this.oyun,{i,k,d}=m;if(k==='davet'){const id=OY[d[0]];if(!id)return;if(!this.uygun()||this.gel){this.yolla(i,'mesgul');return}this.gel={i,id,gi:d[1]|0};this.e.children[0].textContent=this.ad(i);this.e.children[1].textContent=`seni ${AD[id]} çağırıyor`+say('. Kabul: Y','');this.e.hidden=false;O.snd.cal('davet');this.tm=setTimeout(()=>this.kapat(),(SURE-1)*1000);return}
     if(k==='iptal'){if(this.gel?.i===i)this.kapat();return}
     if(this.bek?.i===i&&(k==='kabul'||k==='ret'||k==='mesgul')){const b=this.bek;this.bek=null;O.close(true);if(k==='kabul')this.ac(i,b.id,b.arg,1);else O.ui.msg(k==='ret'?this.ad(i)+' şimdi oynamıyor':this.ad(i)+' meşgul','Biraz sonra yeniden dene',2.4);return}
     if(O.on&&O.arg?.ag?.i===i){if(k==='cik'){if(!O.res)this.gitti(i)}else if(!O.res)O.g.ag?.(k,d)}}

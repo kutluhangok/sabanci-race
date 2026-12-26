@@ -35,7 +35,7 @@ export function fotoKamera(){const f=S.foto,c=Math.cos(foot.yaw),s=Math.sin(foot
 const bilgi=t=>{const b=kok.querySelector('.fb');b.textContent=t;b.classList.add('on');clearTimeout(ipt);ipt=setTimeout(()=>b.classList.remove('on'),2200)};
 async function cek(){if(mesgul||!S.foto)return;mesgul=true;try{const self=S.foto.self,yer=yerAdi();if(adet>=SINIR){bilgi(`Galeri dolu (${SINIR}). Birkaçını silmelisin.`);return}
   dyn.begin();render(1/60);dyn.end();const s=ren.domElement,W=Math.min(1600,s.width),c=document.createElement('canvas');c.width=W;c.height=Math.round(s.height*W/s.width);c.getContext('2d').drawImage(s,0,0,c.width,c.height); // aynı karede okunmalı: çizim tamponu saklanmıyor
-  snd.beep(1900,.03);setTimeout(()=>snd.beep(1300,.04),60);kok.classList.remove('fl');void kok.offsetWidth;kok.classList.add('fl');
+  snd.cal('deklansor');kok.classList.remove('fl');void kok.offsetWidth;kok.classList.add('fl');
   const is=fotoIsi(self);if(is)bilgi(is);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!blob){bilgi('Fotoğraf kaydedilemedi');return}const f={id:Date.now(),yer,self,blob};let kalici=true;
   if(!await ac())kalici=false;else await iste('readwrite',q=>q.put(f)).catch(()=>{kalici=false});if(!kalici)bellek.push(f);

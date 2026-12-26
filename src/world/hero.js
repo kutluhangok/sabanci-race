@@ -4,10 +4,10 @@
 // malzeme: 20 ten 21 kumaş 22 pantolon 23 saç 24 düz (w: pürüz) 25 metal 26 cam 27 örgü/lastik; 20'den küçükler eldeki yiyecekler
 import * as THREE from 'three';
 import {patch,U} from '../core.js';
-import {N,oynat,ayna} from '../anim.js';
+import {N,oynat,ayna} from '../karakter/anim.js';
 import {PHONE} from '../device.js';
 import {COMMON,BODY,YEMEK,unpack,depth,personGeo} from './people.js';
-import {oku,HAZIR,yaz,TEN,SAC,KUMAS,ALT,AYAK,AKS,GOZ,DUDAK,BASKI} from '../karakter.js';
+import {oku,HAZIR,yaz,TEN,SAC,KUMAS,ALT,AYAK,AKS,GOZ,DUDAK,BASKI} from '../karakter/karakter.js';
 const PI=Math.PI,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},ga=(x,s)=>Math.exp(-x*x/(s*s));
 /** [[x, değer...]] tablosundan yumuşak eğri */
 function tab(T){const n=T.length,m=T[0].length-1,E=T.map((_,j)=>{const a=T[Math.max(0,j-1)],b=T[Math.min(n-1,j+1)],r=[];for(let k=1;k<=m;k++)r.push((b[k]-a[k])/(b[0]-a[0]));return r});return x=>{let i=0;while(i<n-2&&x>T[i+1][0])i++;const a=T[i],b=T[i+1],h=b[0]-a[0],t=Math.min(1,Math.max(0,(x-a[0])/h)),t2=t*t,t3=t2*t,p=2*t3-3*t2+1,q=(t3-2*t2+t)*h,u=3*t2-2*t3,v=(t3-t2)*h,R=new Array(m);for(let k=0;k<m;k++)R[k]=p*a[k+1]+q*E[i][k]+u*b[k+1]+v*E[i+1][k];return R}}

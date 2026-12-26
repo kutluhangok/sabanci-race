@@ -17,7 +17,7 @@ Ekipteki herkes ve herkesin Claude'u bu kurallara uyar. Nereye gittiğimiz: [doc
 
 ## Görevler
 
-Görevler GitHub issue'su olarak durur ve panoda ilerler. Durumun tek kaynağı panodur, dosyalara durum yazılmaz.
+Görevler GitHub issue'su olarak durur ve [panoda](https://github.com/users/ozdemirbatu/projects/5) ilerler. Durumun tek kaynağı panodur, dosyalara durum yazılmaz.
 
 | Sütun | Anlamı |
 |---|---|

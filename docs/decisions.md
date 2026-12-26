@@ -51,3 +51,45 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Yaşayan kampüs ve mevsimler sonraya kaldı.
 - **Neden:** Süren Blender harita işinin devamı.
 - **Etkisi:** D1-D4, M1-M4
+
+## 2026-12-26 · Işınlanınca araba yerinde kalır
+- **Kim:** Batu
+- **Karar:** Yayayken ışınlanan oyuncu seçtiği noktaya yaya gider, araba yerinde durur. Arabadayken arabayla gider.
+- **Neden:** Bugün yayayken de arabaya konuyor.
+- **Etkisi:** Z1
+
+## 2026-12-26 · Doğma yeri ve biçimi seçilir
+- **Kim:** Batu
+- **Karar:** Oyuncu yeri ve yaya mı arabalı mı başlayacağını seçer, son seçim hatırlanır.
+- **Neden:** Hep yaya başlatmak ya da haritadan nokta seçmek yerine tercih edildi.
+- **Etkisi:** Z2
+
+## 2026-12-26 · Bir gün 30 dakika, kesintisiz
+- **Kim:** Batu
+- **Karar:** Akşam, gece ve sabah ekran kararmadan birbirine akar.
+- **Neden:** Bugün 24 dakika ve gök değişirken ekran kararıyor.
+- **Etkisi:** Z3
+
+## 2026-12-26 · Admin menüsü odayı kuranındır
+- **Kim:** Batu
+- **Karar:** Oyuncu atma, saat ve hava, yanına çağırma, yarış başlatma.
+- **Neden:** Ekip için ayrı menü şimdi istenmedi.
+- **Etkisi:** B2
+
+## 2026-12-26 · Yaşayan kampüs öne alındı
+- **Kim:** Batu
+- **Karar:** Saate göre kalabalık ve konuşulan NPC'ler görev oldu. Servisler ve etkinlikler seçilmedi.
+- **Neden:** "Çevrede öncelik" kararındaki "yaşayan kampüs sonraya kaldı" kısmının yerine geçer.
+- **Etkisi:** C6, C7
+
+## 2026-12-26 · Araba modellerinde yöntem sahibinin
+- **Kim:** Batu
+- **Karar:** Görevi alan, modeli kendisi yapar ya da kullanımı serbest hazır model seçer; lisansı ve nedeni buraya yazar.
+- **Neden:** Yol baştan kapatılmadı.
+- **Etkisi:** Y2
+
+## 2026-12-26 · Dış sunucu ve sesli konuşma ileride
+- **Kim:** Batu
+- **Karar:** Şimdi başlanmaz, ne çalışacağı ve nerede çalışacağı sırası gelince kararlaştırılır.
+- **Neden:** Karar için erken.
+- **Etkisi:** B3, B4

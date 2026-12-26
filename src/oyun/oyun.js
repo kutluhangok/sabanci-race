@@ -27,7 +27,9 @@ export const DERS=[
  ['tavla','TAV 117','Tavla',2,'Çaylar masada, karşı sandalye dolu.','FASSHANE',1],
  ['basket','BSK 130','Basketbol',3,'Büyük salonda bir top sekiyor.','Spor Merkezi',1],
  ['gym','GYM 101','Gym',2,'Göle bakan salonun dibinde boş bir sehpa var.','Spor Merkezi',1],
- ['panel','IES 110','Salonun oyunu',2,'Büyük salonda bu kez slayt yok.','FMAN',1]];
+ ['panel','IES 110','Salonun oyunu',2,'Büyük salonda bu kez slayt yok.','FMAN',1],
+ ['drip','MOD 150','Drip check',2,'Çimlerde on kişi seni bekliyor, kombinine bakacaklar.','SuModa',1],
+ ['manti','GAS 120','Mantı atölyesi',2,'FMAN\'da bir derslik un içinde.','FMAN',1]];
 export const ZORUNLU=DERS.filter(d=>!d[6]);
 export class Karne{
   constructor(store){this.s=store}

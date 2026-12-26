@@ -52,6 +52,35 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Süren Blender harita işinin devamı.
 - **Etkisi:** D1-D4, M1-M4
 
+## 2026-12-26 · FMAN'ın içi kat planlarına göre, M1 beklenmeden
+- **Kim:** Batu
+- **Karar:** FMAN'ın içi, gerçek kat planı fotoğraflarına bakılarak dört katıyla (-1, zemin, 1, 2) baştan yapıldı. Plan birebir izlenmez, genel hatlar tutar. Plan fotoğrafları depoya girmez.
+- **Neden:** Onay görev düzeninden önce verilmişti; `fman.js` zaten ayrı dosya olduğu için M1'in bölmesini beklemesi gerekmiyor.
+- **Etkisi:** #31, `src/world/fman.js`
+
+## 2026-12-26 · FMAN'da planda olmayan seçimler
+- **Kim:** Claude, onaysız (ilk üçü Batu'ya önceden söylendi)
+- **Karar:** Birbirinin aynı oda kapıları kapalı durur, her türden birkaçına girilir. IES paneli gerçek oditoryuma (1110), ACC 201 zemin kattaki derslik G013'e taşındı; 1099 lobidir. Borsa salonu ve teras gerçekte yok, gizli yer olarak 2. katta kaldı. Üst katın dış duvarı avlu tarafında 4,5 m dışa alındı, sekizgen salon çatıda görünür oldu. Batı kapısının önüne düşen çatılı yol sütunu kaldırıldı.
+- **Neden:** Bütün odaları açmak yavaşlatır. Eski üst kat 7 m genişlikteydi, iki yanı odalı koridor sığmıyordu.
+- **Etkisi:** #31, `public/m/bina.z`
+
+## 2026-12-26 · FMAN çevresinde zemin kapı kotlarına düzlendi
+- **Kim:** Claude, onaysız
+- **Karar:** Batı kapılarının önü 22,0, doğu kapısının önü 26,2 kotuna getirildi, çevreye 9-13 m'de karışır. Avlu kazıldı, güneydoğuya iniş merdiveni kondu. Harita dosyaları bu yüzden değişti.
+- **Neden:** Yükseklik verisi 25 m aralıklı, setleri yumuşatıyor; güney girişi yaklaşık 4 m toprak altında kalıyordu.
+- **Etkisi:** #31, `tools/build-map.py` (`fmanKot`), `public/map.bin`, `public/m/map.z`
+
+## 2026-12-26 · FMAN'ın güneyi istinat duvarı değil, düz çim
+- **Kim:** Batu
+- **Karar:** Güney revakının önü çimin ortasına kadar düz (22,0). Doğu ucunda çim yamaçla Üniversite Merkezi'nin önüne çıkar, yamaçta merdiven var.
+- **Neden:** Gerçekte orada duvar yok; Street View (Mayıs 2014) de böyle gösteriyor. Merdivenin yeri ve eğimi fotoğraftan tahmin.
+- **Etkisi:** #31, `fmanKot`, `src/world/fman.js`, harita dosyaları
+
+## 2026-12-26 · Oditoryumda seyirci yok
+- **Kim:** Batu
+- **Karar:** 1110'daki seyirci kalabalığı kaldırıldı, yalnız sahnedeki konuşmacılar kaldı. Koltuklara oturulabilir. Dersliklerdeki doluluk da azaltıldı (Claude).
+- **Neden:** Kalabalık oyunu kastırıyordu.
+- **Etkisi:** #31, `src/world/fman.js`
 ## 2026-12-26 · Işınlanınca araba yerinde kalır
 - **Kim:** Batu
 - **Karar:** Yayayken ışınlanan oyuncu seçtiği noktaya yaya gider, araba yerinde durur. Arabadayken arabayla gider.

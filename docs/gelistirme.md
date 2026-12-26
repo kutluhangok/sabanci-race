@@ -25,7 +25,7 @@
 - **Çanta:** B ile 12 göz. Yiyecek içecek artık paralı (ATM bakiyesi) ve koşuyu bir süre hızlandırır; hatıralar bulunan yerlerden gelir.
 - **Otomatik test:** `npm test` ve her push'ta GitHub Actions.
 - **`main.js` bölündü:** 68 KB'lık dosya 7 KB'a indi, parçalar `src/game/` altında. Davranış aynı.
-- **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama). Ortak sıralama için ayrı bir sunucu gerekir.
+- **Rakipler, sıralama, ayarlar, oyun kolu, hava:** huyları farklı rakipler, hayaletli sıralama, ses ve tuş ayarları, titreşim, seyrek yağmur, işleyen saat, trafik, FMAN'da gizli üst kat (`batu-dev.md`, 5. aşama; yeni yeri `raporlar/31-fman-ic-mekan.md`). Ortak sıralama için ayrı bir sunucu gerekir.
 - **İtme, hasar, korna, haftanın yarışı, RadyoSU, gece ışığı:** duran ve park etmiş araçlar itilir, çarpınca göçer, garajda onarılır; her hafta herkese aynı yarış (`batu-dev.md`, 6. aşama).
 
 Sıradaki işler: [roadmap.md](roadmap.md).
@@ -45,6 +45,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
 | `src/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
 | `src/world/yeni.js`, `public/m/bina.z` | Blender haritasından gelen binalar ve hangi parçaların açık olduğu (`PARCA`). `?harita=eski` hepsini kapatır |
+| `src/world/fman.js` | FMAN'ın dört katı, avlusu, merdivenleri ve kazılan zemini. Ölçüler binanın kendi eksenlerinde (u doğu, v kuzey), kotlar mutlak. Çok katlı oda için: `icinde(x,y,h)` kişinin hangi katta olduğunu, `gor(x,y,h)` katın ne zaman çizileceğini söyler; engellere `y0,y1` verilmezse bütün katlara işler |
 | `src/world/parca.js`, `public/m/parca.z` | Blender'da üretilen NPC araçları, bisiklet, skuter, çiçek ve çalılar: kopyalanarak çizilir, uzakta sadeleşir |
 | `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |

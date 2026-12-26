@@ -6,7 +6,7 @@ export class Lecture{
   /** telefon: ders sesi indikten sonra çalabilsin diye aynı <audio> ilk dokunuşta sessiz bir kayıtla açılır */
   bless(){if(this.pre)return;const a=this.pre=silent();a.play().catch(()=>{if(this.pre===a&&!this.a)this.pre=null});try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}}
   /** yayanın bulunduğu yerdeki anlatım */
-  here(f){if(!f.on||f.ride)return null;const L=this.w.spots.lec,r=this.w.rooms.at(f.x,-f.z);for(const k in L)if(L[k].room===r&&(!L[k].in||L[k].in(f.x,-f.z)))return k;return null}
+  here(f){if(!f.on||f.ride)return null;const L=this.w.spots.lec,r=this.w.rooms.at(f.x,-f.z,f.y);for(const k in L)if(L[k].room===r&&(!L[k].in||L[k].in(f.x,-f.z)))return k;return null}
   label(f){const k=this.here(f);return!k?'':this.on===k?'E: dinlemeyi bırak':k==='kuantum'?'E: dersi dinle':'E: paneli dinle'}
   toggle(f){const k=this.here(f);if(this.on)this.stop();else if(k)this.start(k)}
   start(k){if(this.on===k)return;this.stop();this.on=k;k==='kuantum'?this.quantum():this.panel()}

@@ -7,6 +7,7 @@ const DEMIR=[.05,.055,.06,0],KOYU=[.06,.065,.07,0],AHSAP=[.36,.23,.13,0];
 const YOL={R:17,g:1,c:6.5},YAYA={R:17,g:.66,c:6.6},KAPI={R:8.5,g:.62,c:4};
 const KURE=3.76; // küre lambanın ortasının yerden yüksekliği; ölçüsü renkli.js'teki lambayla aynı
 
+const GECIT=[[92,6],[122,12],[122,24],[92,20]];
 function direkGeo(){const g=new Geo;g.box(0,3.3,0,.13,6.8,.13,0,DEMIR);g.box(0,.25,0,.3,.6,.3,0,DEMIR);g.box(.75,6.72,0,1.6,.08,.09,0,DEMIR);g.box(1.45,6.66,0,.75,.11,.27,0,KOYU);g.box(1.45,6.595,0,.6,.02,.20,0,[.9,.88,.82,2]);return g.build()}
 function kureGeo(){const g=new Geo,R=.23,n=10,k=6;g.box(0,.3,0,.2,.6,.2,0,DEMIR);g.box(0,1.85,0,.09,3.5,.09,0,DEMIR);g.box(0,3.54,0,.2,.06,.2,0,DEMIR);
   const V=g.count,c=[.93,.92,.86,3];for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){const u=i/n*6.28319,v=j/k*Math.PI,x=Math.sin(v)*Math.cos(u),y=-Math.cos(v),z=Math.sin(v)*Math.sin(u);g.vert(x*R,KURE+.1+y*R,z*R,x,y,z,i/n,j/k,c)}
@@ -39,6 +40,8 @@ export function buildLambalar(scene,m,G,col,{walk,stat,mat,rooms}){
       // her üç lambadan birinin yanında yola bakan bank ve çöp kutusu
       if(f.k!=='steps'&&sira++%3===0){const e=(f.w/2+.75)*k,bx=x+ux*2.3-uy*e,by=y+uy*2.3+ux*e,cx=x-ux*.9-uy*e,cy=y-uy*.9+ux*e;if(bos(bx,by,.95)&&Math.abs(G.h(bx+ux*.8,-by-uy*.8)-G.h(bx-ux*.8,-by+uy*.8))<.22)B.push([bx,by,Math.atan2(uy,ux)+(k>0?0:Math.PI),bos(cx,cy,.3)?[cx,cy]:null])}
       return}})}
+  // Susimit ile Starbucks arasındaki geniş merdivenin önü ve üstü boş kalır; ışığı durur, direği konmaz
+  const gecit=([x,y])=>inPoly(x,y,GECIT),D2=Y.filter(q=>!gecit(q));
   for(const[x,y,a,c]of B){const z=-y,h=G.h(x,z),g=stat.at(x,z),C=Math.cos(a),D=Math.sin(a),kut=(u,v,w,sx,sy,sz,r)=>g.box(x+C*u+D*w,h+v,z-D*u+C*w,sx,sy,sz,a,r);
     for(let i=0;i<4;i++)kut(0,.45,-.13+i*.125,1.7,.04,.10,AHSAP);for(let i=0;i<3;i++)kut(0,.60+i*.13,-.235,1.7,.10,.035,AHSAP);for(const s of[-1,1]){kut(s*.68,.21,.05,.07,.44,.42,DEMIR);kut(s*.68,.55,-.21,.07,.66,.05,DEMIR)}
     col.seg(x-C*.85,z+D*.85,x+C*.85,z-D*.85,{low:1,y0:h-.3,y1:h+.85});
@@ -50,6 +53,6 @@ export function buildLambalar(scene,m,G,col,{walk,stat,mat,rooms}){
     const u=new Uint8Array(gx*gy);for(let i=0;i<u.length;i++)u[i]=Math.min(255,D[i]*230);const t=new THREE.DataTexture(u,gx,gy,THREE.RedFormat);t.unpackAlignment=1;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;U.tLamba.value=t;U.uLamba.value.set(bx,z0,gx,gy)}
   // --- çizim: 170 metrelik parçalar hâlinde
   const M=new THREE.Matrix4(),diz=(A,ge)=>{const P=new Map();for(const q of A){const k=Math.floor(q[0]/170)+'_'+Math.floor(q[1]/170);P.has(k)?P.get(k).push(q):P.set(k,[q])}for(const C of P.values()){const e=new THREE.InstancedMesh(ge,mat,C.length);C.forEach(([x,y,a],i)=>{M.makeRotationY(a||0).setPosition(x,G.h(x,-y)-.1,-y);e.setMatrixAt(i,M);col.circle(x,-y,.12)});e.castShadow=e.receiveShadow=true;e.computeBoundingSphere();scene.add(e)}};
-  diz(L,direkGeo());diz(Y,kureGeo());
-  hale(scene,[...L.map(q=>{const[x,y]=bas(q);return[x,G.h(q[0],-q[1])+6.42,-y,2.6]}),...Y.map(([x,y])=>[x,G.h(x,-y)+KURE,-y,2.1])]);
-  return{direk:L.length,kure:Y.length,bank:B.length,L,Y,B}}
+  diz(L,direkGeo());diz(D2,kureGeo());
+  hale(scene,[...L.map(q=>{const[x,y]=bas(q);return[x,G.h(q[0],-q[1])+6.42,-y,2.6]}),...D2.map(([x,y])=>[x,G.h(x,-y)+KURE,-y,2.1])]);
+  return{direk:L.length,kure:D2.length,bank:B.length,L,Y:D2,B}}

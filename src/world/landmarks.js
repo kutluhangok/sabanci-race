@@ -6,13 +6,13 @@ const ST=0,BR=1,PL=2,RF=3,FL=4;
 const RED=[.36,.055,.05],STONE=[.93,.92,.88];
 export const WASH={x:0,z:0,y:0,a:0},TOWER={x:-188,y0:-9,y:0,g:0};/** Ana kapı: şeridin ortası, içeri giden yön */
 export const GATEP={x:-368.2,y:-222.0,a:.887};export const WASHES=[WASH];
-export const PLACES=[ // ad, x, y(kuzey), yarıçap, 1=gizli (bulununca haritada görünür), 2=gizli ve haritada hiç görünmez, oda kimliği (yalnız o odadayken bulunur)
- ['Öğrenci Birliği',168.6,-66,24],['Offtown Festival',-72,-26,48],['Büyük Halısaha',12,350,92],['Halısaha otoparkı',-292,376,22],['Starbucks',158,-14,18],['FASSHANE',31,-143,17],['Sokak 18',154,100,17],['SUSAM',-14,-184,26],['Şok Market',84,50,11],['Akbank',89,31,9],['B2 Yurdu',142,121,15],['RadyoSU DJ Stüdyosu',148.6,-70,9],['Coffy',-91.8,-124.2,9],['FMAN 1099',35.2,79.7,9],['Tosun Terzioğlu Bahçesi',-121,-104,20],['Güvenlik Merkezi',-367,-177,20],['Medline',359,9,20],['Containerlar',-487,351,20],['Kule',-188,-9,26],['Göl balkonu',-243,322,13],
+export const PLACES=[ // ad, x, y(kuzey), yarıçap, 1=gizli (bulununca haritada görünür), 2=gizli ve haritada hiç görünmez, 3=gizli değil ama haritada görünmez, oda kimliği (yalnız o odadayken bulunur)
+ ['Öğrenci Birliği',168.6,-66,24],['Offtown Festival',-72,-26,48],['Büyük Halısaha',12,350,92],['Halısaha otoparkı',-292,376,22],['Starbucks',158,-14,18],['FASSHANE',31,-143,17],['Sokak 18',154,100,17,3],['SUSAM',-14,-184,26],['Şok Market',84,50,11],['Akbank',89,31,9],['B2 Yurdu',142,121,15],['RadyoSU DJ Stüdyosu',148.6,-70,9],['Coffy',-91.8,-124.2,9],['FMAN 1099',35.2,79.7,9,3],['Tosun Terzioğlu Bahçesi',-121,-104,20],['Güvenlik Merkezi',-367,-177,20],['Medline',359,9,20],['Containerlar',-487,351,20],['Kule',-188,-9,26],['Göl balkonu',-243,322,13],
  ['Gizli göl',-24,546,13,1],['Bulldog',-138,311,12,1],['Do you want more?',248,-316,11,1],['FMAN üst kat',18.3,22.7,16,1,'fmanust'],
- ['Ana kapı',-380,-222,32],['Opet',-300,-360,48],['Pizza Bulls',21,-306,24],['Araba yıkama',3,-361,15],['Hangar',5,-345,38],['Muzikus',7.6,-340,8],['Offtown After Party',-354,103,0],['Bilgi Merkezi',-112,-150,52],['Üniversite Merkezi',122,-12,48],['Göl',-205,255,72],['Sabancı Motorsports',-275,387,13],['Jetski iskelesi',-238,344,11],
+ ['Ana kapı',-380,-222,32],['Opet',-300,-360,48],['Pizza Bulls',20.5,-312,24],['Araba yıkama',3,-361,15],['Hangar',5,-345,38],['Muzikus',7.6,-340,8],['Offtown After Party',-354,103,0],['Bilgi Merkezi',-112,-150,52],['Üniversite Merkezi',122,-12,48],['Göl',-205,255,72],['Sabancı Motorsports',-275,387,13],['Jetski iskelesi',-238,344,11],
  ['Halı saha',-328,358,42],['Spor Merkezi',-320,240,62],['Gösteri Merkezi',-286,137,50],['Amfi Tiyatro',65,180,48],["McDonald's",12,-2944,34],['Akademi Gurme',1946,-1248,34],['Helikopter pisti',-66,220,26],['SUCool',-282,357,32],['Göbek',-190,87,36],['Çeşmeli meydan',241,27,40],['Yurtlar',300,110,95],
- ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',17,-299,9],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48],['Dans stüdyosu',14.5,-354,9],
- ['Circus',26.2,-10,9,1],['SuModa',36,2,8,1],['Yeraltı tüneli',298,0,60,2,'tunel']];
+ ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',18.5,-303.3,13],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48],['Dans stüdyosu',14.5,-354,9],
+ ['Circus',26.2,-10,9,2],['SuModa',36,2,8,2],['Yeraltı tüneli',298,0,60,2,'tunel']];
 
 export class Signs{
   constructor(scene){this.s=scene}
@@ -146,7 +146,7 @@ const NAMES={FASS:'FASS',FENS:'FENS',FMAN:'YÖNETİM BİLİMLERİ',SL:'SL','SUSA
 export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,g=(p,n,o)=>ground.h(p[0]+n[0]*o,-(p[1]+n[1]*o));
   if(NAMES[b.n]){const L=P.map((p,i)=>{const q=P[(i+1)%P.length];return{p,q,l:Math.hypot(q[0]-p[0],q[1]-p[1])}}).sort((a,b)=>b.l-a.l).slice(0,b.n==='University Center'?3:2);for(const{p,q,l}of L){if(l<5)continue;const n=[(q[1]-p[1])/l,-(q[0]-p[0])/l],w=Math.min(l*.7,NAMES[b.n].length*.85+1.5),ac=b.s==='academic'||b.s==='library';signs.add(NAMES[b.n],[(p[0]+q[0])/2+n[0]*.4,top+(ac?.48:-.36),(p[1]+q[1])/2+n[1]*.4],n,ac?w:w*.6,ac?.8:.62,{fg:ac?'#4b1411':'#1f2a3a'})}}
   if(b.n==='SUNUM'){const f=face(P,-1,.2);signs.add('SUNUM',[f.m[0]+f.n[0]*.25,top-8.9,f.m[1]+f.n[1]*.25],f.n,Math.min(f.l,9),1.5,{fg:'#1b3f7a'})} // camın altındaki düz taş kuşak
-  if(b.n==='Subway'){const f=face(P,-.3,.95);signs.add('SUBWAY',[f.m[0]+f.n[0]*.15,base+2.95,f.m[1]+f.n[1]*.15],f.n,Math.min(4,f.l),.7,{bg:'#0a6b35',fg:'#ffd21f',em:.45})}
+  if(b.n==='Subway')for(const d of[[-1,-.3],[-.3,.95]]){const f=face(P,...d);signs.add('SUBWAY',[f.m[0]+f.n[0]*.15,base+(d[1]>0?2.6:2.95),f.m[1]+f.n[1]*.15],f.n,Math.min(4,f.l),.7,{bg:'#0a6b35',fg:'#ffd21f',em:.45})}
   // Köşe apartman: batı yarısında SU Tekel (ic/su-tekel.js), doğu yarısında Bereket 2; taş kaplama, sütunlar ve dişli korniş
   if(b.n==='SU TEKEL'){const ix=(x,y)=>P.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<.1),iA=ix(-395.4,1156.67),A=P[iA],D=P[(iA+1)%P.length],Bk=P[(iA+P.length-1)%P.length],BG=[.93,.88,.78],BRN=[.30,.20,.13],BLKK=[.03,.03,.034],r=rng(4);
     const y=g(A,[-.52,.855],1.5),yM=g([(A[0]+D[0])/2,(A[1]+D[1])/2],[-.52,.855],1.5);

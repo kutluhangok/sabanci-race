@@ -608,3 +608,12 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** GNO yerine GPA yazılır. Sabancı Odeon'un adı Amfi Tiyatro oldu. AmfiBank yer olmaktan çıktı, insanlar duruyor.
 - **Neden:** Harita kalabalıktı, alevler her karede yüzlerce parça çiziyordu, containerların yeri gerçeğe uymuyordu.
 - **Etkisi:** Eski kayıttaki yer adları `src/game/state.js` içindeki tabloyla yenisine çevrilir. Seçmeli derslere `ip` eklendi.
+
+## 2026-12-27 · Haritada görünmeyen yerler, Subway'in yönü, göldeki laptop
+- **Kim:** Kutluhan
+- **Karar:** Circus, SuModa, Sokak 18 ve FMAN 1099 haritada görünmez. İlk ikisi gizli yer sayılır (`PLACES` içinde 2). Öbür ikisi olağan keşiftir ama haritada çizilmez (3). Yeri haritada görünmeyen oyunun noktası da çizilmez.
+- **Karar:** SUSAM'ın simgesi palet, Akbank'ınki lira, Şok Market'inki alışveriş arabasıdır.
+- **Karar:** Subway, Pizza Bulls ile aynı yöne bakar: kapısı ve camı batıdaki meydana açılır, yol tarafında yalnız tabelası vardır.
+- **Karar:** Gizli göldeki laptop kalktı, videosu Bilgi Merkezi'nin 2. katındaki boş bir bilgisayarda açılır. Göl gizli yer olarak durur.
+- **Karar:** Susimit ile Starbucks arasındaki merdivenin önündeki ve üstündeki lamba direği kalktı, ışığı durur.
+- **Etkisi:** `src/world/landmarks.js`, `src/nav.js`, `src/game/roam.js`, `src/world/ic/subway.js`, `src/world/lamba.js`, `src/world/kaynak-esya.js`

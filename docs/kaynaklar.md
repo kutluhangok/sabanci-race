@@ -6,8 +6,8 @@ Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açıl�
 |---|---|
 | `src/oyun/kaynak-veri.js` | Ad, kişi, süre, bağlantı ve İngilizce özet |
 | `src/oyun/kaynak.js`, `kaynak.css` | Video penceresi, yazının aslı ve okuma sayfası |
-| `src/oyun/kaynak-mekan.js` | E ile açılan yerler, göldeki mırıltı |
-| `src/world/kaynak-esya.js` | Laptoplar, dergiler, poster, kitap, masa |
+| `src/oyun/kaynak-mekan.js` | E ile açılan yerler |
+| `src/world/kaynak-esya.js` | Ekranlar, dergiler, poster, kitap, masa |
 
 ## Yerleri
 
@@ -21,7 +21,7 @@ Kampüse saklanan beş video ve dört yazı. Yanına gidip E'ye basınca açıl�
 | `wiki` | B2, 005, girince sağdaki masa |
 | `psikoz` | Sağlık Merkezi, bekleme sehpası |
 | `neuro` | FENS koridoru, poster |
-| `bilinc` | Gizli göl, yürüyüş yolunun sonu. Gece ekranı yoldan görünür, yaklaşınca konuşmaya benzer bir mırıltı duyulur |
+| `bilinc` | Bilgi Merkezi 2. kat, CoSpace'teki boş iş istasyonu. Oturunca açılır |
 
 ## Kurallar
 

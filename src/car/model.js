@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {VIEW,U,patch,Geo,clamp,lerp,smooth,canvasTex,yukle} from '../core.js';
 import {COLORS,RIMS,dress,plain} from './tune.js';
 import {diskKur} from './teker.js';
+import {govdeTemas,temasCok,temasKur,temasUzak} from './temas.js';
 import {PHONE} from '../device.js';
 
 // Doğal kübik eğri
@@ -287,7 +288,7 @@ export function buildCar({kind='coupe',color=0xb01116,plateText='34 SU 001',ghos
   }
   shellM.castShadow=!ghost;shellM.receiveShadow=!ghost;
   // z: sağ = +z ; g yerel x ileri
-  const out={group:g,chassis,wheels,paint,u:paint.userData.u,D,low:0};if(!ghost)diskKur(out,tune?.r?RIMS[tune.r][1]:null,cal);return tune&&!ghost&&!plain(tune)?dress(out,B,tune,{hero}):out;
+  const out={group:g,chassis,wheels,paint,u:paint.userData.u,D,low:0};if(!ghost){g.add(out.temas=temasKur(D));diskKur(out,tune?.r?RIMS[tune.r][1]:null,cal)}return tune&&!ghost&&!plain(tune)?dress(out,B,tune,{hero}):out;
 }
 
 /** hasarı araca işle; yalnız sayı değişince çağrılır. Plaka, egzoz gibi ayrı parçalar göçen tamponla birlikte kayar */
@@ -314,15 +315,15 @@ export function parkedCars(scene,list){
     const lo=shell(D,18,10,2).g,enaz=shell(D,12,5,1).g,has=(g,n)=>{const y=new THREE.BufferGeometry();y.index=g.index;for(const k in g.attributes)y.setAttribute(k,g.attributes[k]);y.boundingSphere=g.boundingSphere;const H=[0,1].map(()=>new THREE.InstancedBufferAttribute(new Float32Array(n*3),3));y.setAttribute('aHa',H[0]);y.setAttribute('aHb',H[1]);return[y,H]},[gb,Hb]=has(B.geo,N),[gf]=has(lo,L.length),[ge]=has(enaz,L.length),whl=[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]].map(([a,s])=>new Mx().makeTranslation(a,D.wr,s*D.track).multiply(new Mx().makeRotationY(s<0?Math.PI:0)));
     const S={L:L.map(l=>l.e={l,m:l.m,c:new THREE.Color(l.color),x:l.m.elements[12],z:l.m.elements[14],n:-1,k:-1}),N,Hb,b:mk(gb,pm,N,false),w:mk(B.wheel,PM,N*4,false),u:mk(P.build(),PM,N,false),f:mk(gf,pm,L.length,false),e:mk(ge,pm,L.length,false),fu:mk(Fg.build(),PM,L.length,false),whl};
     // yakındakilerin gölgesini en sade gövde düşürür; yalnız gölge haritasına çizilir
-    S.g=[mk(ge,pm,N,true),mk(S.fu.geometry,PM,N,true)];for(const m of S.g){m.n=0;m.visible=false;m.instanceMatrix=S.b.instanceMatrix;if(!PHONE)m.userData.yik=1;m.onBeforeShadow=()=>{m.count=m.n};m.onAfterShadow=()=>{m.count=0}}S.L.forEach(e=>e.s=S);sets.push(S)}
+    S.g=[mk(ge,pm,N,true),mk(S.fu.geometry,PM,N,true)];for(const m of S.g){m.n=0;m.visible=false;m.instanceMatrix=S.b.instanceMatrix;if(!PHONE)m.userData.yik=1;m.onBeforeShadow=()=>{m.count=m.n};m.onAfterShadow=()=>{m.count=0}}S.t=[S.b,S.f].map(m=>temasCok(scene,govdeTemas(D),m));S.L.forEach(e=>e.s=S);sets.push(S)}
   let last=null,yw=-1;const T=new Mx(),has=(s,n,h)=>{for(let i=0;i<3;i++){s.Hb[0].array[n*3+i]=h?h[i]:0;s.Hb[1].array[n*3+i]=h?h[i+3]:0}};
   const fill=(x,z,near,mid,far)=>{for(const s of sets){let n=0,k=0,u=0;for(const l of s.L){l.n=l.k=l.u=-1;if(far<1e8&&!VIEW.see(l.x,l.z,26))continue;const d=(l.x-x)**2+(l.z-z)**2;if(d<near*near&&n<s.N){s.b.setMatrixAt(n,l.m);s.b.setColorAt(n,l.c);s.u.setMatrixAt(n,l.m);has(s,n,l.l.has);for(let i=0;i<4;i++)s.w.setMatrixAt(n*4+i,T.multiplyMatrices(l.m,s.whl[i]));l.n=n++}else if(d<mid*mid){s.f.setMatrixAt(k,l.m);s.f.setColorAt(k,l.c);s.fu.setMatrixAt(k,l.m);l.k=k++}else if(d<far*far){s.e.setMatrixAt(u,l.m);s.e.setColorAt(u,l.c);l.u=u++}}
-      s.b.count=s.u.count=n;for(const m of s.g){m.n=n;m.visible=n>0}s.w.count=n*4;s.f.count=k;s.e.count=u;
+      s.b.count=s.u.count=n;for(const m of s.g){m.n=n;m.visible=n>0}s.t.forEach((m,i)=>{m.count=i?k:n;m.visible=m.count>0});s.w.count=n*4;s.f.count=k;s.e.count=u;
       for(const l of s.L)if(l.u>=0)s.fu.setMatrixAt(k+l.u,l.m);s.fu.count=k+u;for(const a of s.Hb)yukle(a,n);for(const i of[s.b,s.u,s.w,s.f,s.e,s.fu]){yukle(i.instanceMatrix,i.count);if(i.instanceColor)yukle(i.instanceColor,i.count);i.visible=i.count>0}}};
   const tek=(a,i,n=1)=>{a.addUpdateRange(i*a.itemSize,n*a.itemSize);a.needsUpdate=true};
   return{/** yerinden oynayan tek araç: bütün liste yerine yalnız onun örneği yenilenir (src/car/park.js) */
     tazele(q){const l=q.e,s=l.s;l.x=q.x;l.z=q.z;if(l.n>=0){s.b.setMatrixAt(l.n,l.m);s.u.setMatrixAt(l.n,l.m);has(s,l.n,q.has);for(let i=0;i<4;i++)s.w.setMatrixAt(l.n*4+i,T.multiplyMatrices(l.m,s.whl[i]));tek(s.b.instanceMatrix,l.n);tek(s.u.instanceMatrix,l.n);tek(s.w.instanceMatrix,l.n*4,4);for(const a of s.Hb)tek(a,l.n)}else if(l.k>=0){s.f.setMatrixAt(l.k,l.m);s.fu.setMatrixAt(l.k,l.m);tek(s.f.instanceMatrix,l.k);tek(s.fu.instanceMatrix,l.k)}else if(l.u>=0)this.update(last,true)},ar:[46,110,520],
-    update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};fill(p.x,p.z,...this.ar)},
+    update(p,force){if(!force&&last&&yw===VIEW.yaw&&Math.hypot(p.x-last.x,p.z-last.z)<5)return;yw=VIEW.yaw;last={x:p.x,z:p.z};temasUzak(this.ar[1]);fill(p.x,p.z,...this.ar)},
     /** uzak gölge haritası çizilirken bütün araçlar gölge verir */
     bake(on){for(const s of sets)s.f.castShadow=s.fu.castShadow=on;if(on)fill(1e6,1e6,1,1e9,1e9);else{const l=last;last=null;if(l)this.update(l,true)}}}
 }

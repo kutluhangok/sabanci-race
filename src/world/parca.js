@@ -4,6 +4,7 @@ import {renkliBitki} from './renkli.js';
 import * as THREE from 'three';
 import {U,VIEW,patch,rng,yukle} from '../core.js';
 import {PHONE,unzip} from '../device.js';
+import {temasCok,temasMat} from '../car/temas.js';
 import {acik} from './yeni.js';
 
 /** tür -> [ayrıntılı, sade] en uzak mesafe (m) */
@@ -31,20 +32,24 @@ let MA=null;const mal=()=>MA??=[0,1].map(b=>patch(new THREE.MeshStandardMaterial
     ...(b?[['#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;']]:[])]}));
 const ornek=(g,n,b)=>{const y=new THREE.BufferGeometry();y.index=g.index;for(const k in g.attributes)y.setAttribute(k,g.attributes[k]);y.boundingSphere=g.boundingSphere;const r=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);y.setAttribute('aR',r);const m=new THREE.InstancedMesh(y,mal()[b],n);m.frustumCulled=false;m.receiveShadow=true;m.renk=r;return m};
 
+/** dört tekerli mi (bisiklet ve skuter değil) */
+const arac=ad=>{const t=K[ad].t;return!!t&&t[2]>.3};
+const npcTemas=ad=>{const[fa,ra,tr,,tw]=K[ad].t,b=(K[ad].govde.boundingBox||(K[ad].govde.computeBoundingBox(),K[ad].govde.boundingBox));return temasMat({x0:b.min.x,x1:b.max.x,w:Math.max(b.max.z,-b.min.z),fa,ra,tr,tw})};
+
 /** L: {ad,x,y (kuzey),a: yön, s: ölçek, c: renk} */
 export class Parcalar{
   constructor(scene,G,L){this.S=[];const c=new THREE.Color,O={},e=new THREE.Euler,q=new THREE.Quaternion,p=new THREE.Vector3,s=new THREE.Vector3;
     for(const ad of new Set(L.map(l=>l.ad))){const b=BITKI.has(ad)?1:0,H=(x,y)=>G.surface(x,-y,-1,O).y,T=L.filter(l=>l.ad===ad).map(l=>{const f=K[ad].t?K[ad].t[0]:0,ca=Math.cos(l.a),sa=Math.sin(l.a),k=l.s||1;let gp=0,gr=0,h=H(l.x,l.y);
         if(f){const a=H(l.x+ca*f,l.y+sa*f),d=H(l.x-ca*f,l.y-sa*f),u=H(l.x-sa*.8,l.y+ca*.8),v=H(l.x+sa*.8,l.y-ca*.8);gp=Math.atan((a-d)/2/f);gr=Math.atan((u-v)/1.6);h=(a+d)/2}
         c.set(l.c??0xffffff);return{x:l.x,z:-l.y,m:new THREE.Matrix4().compose(p.set(l.x,h-(b?.03:0),-l.y),q.setFromEuler(e.set(gr,l.a,gp,'YZX')),s.set(k,k,k)),c:[c.r,c.g,c.b]}});
-      const M=[0,1].map(k=>{const m=ornek(K[ad].g[k],T.length,b);m.castShadow=!k&&!(b&&PHONE);m.count=0;scene.add(m);return m});this.S.push({T,M,u:UZAK[ad].map(v=>PHONE?v*.6:v),r:ad==='otobus'?8:4})}}
+      const M=[0,1].map(k=>{const m=ornek(K[ad].g[k],T.length,b);m.castShadow=!k&&!(b&&PHONE);m.count=0;scene.add(m);return m});this.S.push({T,M,G:arac(ad)?M.map(m=>temasCok(scene,npcTemas(ad),m)):[],u:UZAK[ad].map(v=>PHONE?v*.6:v),r:ad==='otobus'?8:4})}}
   update(p,zorla){if(!zorla&&this.p&&this.yw===VIEW.yaw&&Math.hypot(p.x-this.p.x,p.z-this.p.z)<3)return;this.p={x:p.x,z:p.z};this.yw=VIEW.yaw;
     for(const s of this.S){const n=[0,0],a=s.u[0]**2,b=s.u[1]**2;for(const t of s.T){const d=(t.x-p.x)**2+(t.z-p.z)**2;if(d>b||!VIEW.see(t.x,t.z,s.r+6))continue;const k=d<a?0:1,m=s.M[k];m.setMatrixAt(n[k],t.m);m.renk.array.set(t.c,n[k]*3);n[k]++}
-      s.M.forEach((m,k)=>{m.count=n[k];m.visible=n[k]>0;yukle(m.instanceMatrix,n[k]);yukle(m.renk,n[k])})}}
+      s.M.forEach((m,k)=>{m.count=n[k];m.visible=n[k]>0;yukle(m.instanceMatrix,n[k]);yukle(m.renk,n[k])});s.G.forEach((m,k)=>{m.count=n[k];m.visible=n[k]>0})}}
 }
 /** trafikteki bir aracın görünüşünü NPC aracına çevirir; fizik ve çarpışma aynı kalır */
 export function npcGiydir(v,ad,renk){const q=K[ad],[xf,xr,z,r,w]=q.t,tek=g=>{const m=ornek(g,1,0);m.setMatrixAt(0,new THREE.Matrix4);m.castShadow=true;const c=new THREE.Color(renk);m.renk.array.set([c.r,c.g,c.b]);return m};
-  for(const c of[...v.chassis.children])v.chassis.remove(c);v.chassis.add(tek(q.govde));v.paint.color.set(renk);
+  for(const c of[...v.chassis.children])v.chassis.remove(c);v.chassis.add(tek(q.govde));v.paint.color.set(renk);v.temas.material=npcTemas(ad);
   for(const t of v.wheels){t.st.clear();t.sp=tek(K.teker);t.sp.scale.set(r,r,w);t.st.add(t.sp);t.st.position.set(t.x>0?xf:xr,r,t.side*z)}}
 
 /** nereye ne konacak: araçlar otoparklarda (props.js), bisikletler yurt duvarında, çiçekler yaya yolu kenarındaki çimde */

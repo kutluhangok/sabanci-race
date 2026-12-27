@@ -1,0 +1,21 @@
+/* yükleme ekranı (src/yukleme.js) */
+#ui #load{display:block;overflow:hidden;background:#1b1d4a;z-index:5}
+#load video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+/* yazıların arkası: üst solda ve altta koyulur, film açık kalır */
+#load::before,#load::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+#load::before{background:radial-gradient(ellipse 60vw 46vh at 0 0,rgba(10,10,38,.50),transparent 78%)}
+#load::after{background:linear-gradient(to top,rgba(9,9,28,.86),rgba(9,9,28,.50) 12%,transparent 30%)}
+#load>h1,#load>.alt,#load>.wait,#load>.bar{position:absolute;z-index:2}
+#load h1{left:clamp(16px,3.4vw,56px);top:20px;text-shadow:0 2px 18px rgba(10,8,40,.55)}
+#load .wait{left:clamp(16px,3.4vw,56px);top:calc(26px + clamp(38px,4.4vw,58px));margin:0;max-width:none;font-size:17px;color:var(--ink);text-shadow:0 1px 10px rgba(10,8,40,.7)}
+#load .alt{left:clamp(16px,3.4vw,56px);right:clamp(16px,3.4vw,56px);bottom:34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:baseline}
+#load .alt p{margin:0;font:700 22px/1.2 var(--f);color:var(--ink)}
+#load ul{list-style:none;margin:0;padding:0;display:grid;justify-items:end;text-align:right}
+#load li{grid-area:1/1;font-size:17px;line-height:1.3;color:#e9e4dc;opacity:0;animation:ipucu calc(var(--n)*5s) calc(var(--i)*5s) infinite both}
+@keyframes ipucu{0%{opacity:0;transform:translateY(6px)}2.4%,17.6%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-4px)}}
+#load .bar{left:0;right:0;bottom:0;width:auto;height:6px;margin:0;border-radius:0;background:rgba(255,255,255,.20)}
+#load .bar i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#f2542d,#ffb347);will-change:transform}
+#load.bitti{opacity:0;transition:opacity .6s ease-out}
+@media(max-width:760px){#load .alt{grid-template-columns:1fr;gap:6px}#load ul{justify-items:start;text-align:left}}
+.tel #ui #load{padding:0}.tel #load h1,.tel #load .wait,.tel #load .alt{left:calc(var(--l) + 20px)}.tel #load .alt{right:calc(var(--r) + 20px);bottom:calc(var(--b) + 20px)}.tel #load .alt p{font-size:19px}.tel #load li,.tel #load .wait{font-size:15px}
+@media(prefers-reduced-motion:reduce){#load li{animation:none}#load li:first-child{opacity:1}#load.bitti{transition:none}}

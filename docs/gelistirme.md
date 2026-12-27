@@ -45,12 +45,15 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/car/` | Araç fiziği, modeli ve yapay zekâ sürücüsü |
 | `src/car/girdi.js` | Oyuncunun direksiyonu: klavye, oyun kolu ve dokunmatiğin yumuşatılması (`raporlar/151-dengeli-surus.md`) |
 | `src/car/arac-ici.js`, `src/car/direksiyon.js` | Direksiyon kamerasında araç içi; simidin tekerleği izlemesi. Yeni gövde `ICLI` listesine eklenir, ölçüleri gövdeden türer. Çerçeve gövdenin kendisidir: `uIc` açıkken `model.js` camları çizmez ([rapor](raporlar/149-arac-ici.md)) |
+| `src/car/model.js` içinde `BODIES` | Araba gövdeleri; günlük arabalar gerçek ölçüden `mkBody` ile türer. Yüzleri `st` alanında, metre cinsinden çokgenlerdir: `g` ortadaki, `k` iki yandaki siyah parça, `l` far, `d` far çizgisi, `o` yuvarlak lamba (`oy` boyu), `r` stop, `rd` stop çizgisi, `c` krom, `lc` far camının parlaklığı, `pl` ön ve arka plakanın yüksekliği. Krom maskede kırmızı ile yeşilin birlikte olduğu yerdir ve yalnız `c` yazan gövdede açılır |
 | `src/car/teker.js` | Hızlanınca jant kollarının yerine beliren bulanık disk. Ölçüleri `model.js` içindeki `wheelGeo` ile aynı tutulur |
 | `src/car/park.js`, `src/car/hasar.js` | Park etmiş araçların itilmesi; görsel hasarın hesabı (çizimi `model.js` içinde) |
 | `src/world/` | Zemin, binalar, iç mekânlar, ağaçlar, insanlar, gökyüzü, özel noktalar |
 | `src/kayit.js` | Oyuncunun tek kaydı: okuma, yazma, eski kaydı taşıma ([aşağıda](#kayıt)) |
 | `src/game/anamenu.js`, `src/game/anamenu-html.js` | Ana menü: dört mod, modların ilk ekranı ve oda ekranı; iskeleti. Öğenin hangi ekranlarda görüneceği `data-m`'de yazar. `opt.mode` eski değerleriyle kalır (`race`, `time`, `free`, `net`), oynanan mod `D.mod`'dadır (`yaris`, `hayat`, `sandbox`, `oda`) |
 | `src/css/menu/`, `tools/kart.mjs` | Mod kartlarının görüntüleri ve onları oyundan çeken araç |
+| `src/yukleme.js`, `src/css/yukleme.css`, `src/css/acilis/`, `tools/yukleme-filmi.mjs` | Yükleme ekranı, arkasındaki film ve filmi oyundan çeken araç. Açılış aşamalarının adı ya da süresi değişince `ASAMA` tablosu da değişir, yoksa çubuk takılır |
+| `src/game/modkayit.js` | Hangi modun kaydı açık: menü ekranına, oynanan moda ve odaya göre seçer |
 | `src/karakter/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
@@ -67,6 +70,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/world/sky.js`, `src/world/gok.js`, `src/world/gokisci.js` | Gökyüzü, güneş, ortam ışığı ve uzak gölge; göklerin renk ayarları ve dosya açma; o işi oyunu dondurmadan arka planda yapan işçi. Gök adını (`opt.sky`) değil, geçişte de doğru olan `w.sky.K` değerlerini kullan |
 | `src/world/parca.js`, `public/m/parca.z` | Blender'da üretilen NPC araçları, bisiklet, skuter, çiçek ve çalılar: kopyalanarak çizilir, uzakta sadeleşir |
 | `src/world/lamba.js` | Gece ışığı ve yol boyu: sokak ve yaya yolu lambaları, otopark direkleri, kapı önleri, bank ve çöp kutuları. Işık yüklenirken tek haritaya işlenir, malzemeler onu `src/core.js` içindeki `LAMBA` ile okur |
+| `src/world/gobek.js` | Rektörlük'ün önündeki göbek: zemini, çiti, çiçeği, çimi ve ezilmeleri. Adanın yüzey türlerini arazi örülmeden önce kendisi yazar (`gobekZemin`), `map.bin`'deki kaldırım halkası çizilmez. Bitkilerin eğimi işlemcide, çimin izi küçük bir dokuda tutulur |
 | `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz. Yeni duruş 32'den devam eder ve `YEDEK`'e en yakın eski duruşu yazılır; kendisi `src/karakter/anim.js`'teki `DURUS` tablosuna eklenir. Unutulursa `npm test` geçmez |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |
@@ -77,7 +81,9 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/stil/stil.js`, `src/stil/stil-yer.js`, `src/stil/stil-efekt.js`, `src/game/stil.js` | Stil puanı: kurallar ve zincir; drift bölgeleri ile hız kameralarının yerleri; halka, taneler, yazı ve yol işaretleri; oyuna bağlantısı ve kaydı |
 | `src/stil/kayma.js` | Drift ölçüsü: süreli drift görevi ve stil puanı aynı hesabı kullanır |
 | `src/game/telefonum.js`, `public/duvar/` | Telefonum uygulaması: duvar kağıdı, bildirim ve zil sesi seçimi; hazır resimler |
+| `src/world/garaj-yer.js` | Garajın yeri, ölçüleri ve modifiye kamerasının duvara girmeden gidebileceği uzaklık (`garUzak`). Çizimi `garage.js`'te. Rafların ya da duvarın yeri değişirse buradaki sınırlar da değişir |
 | `src/world/kiyi.js` | Göl kıyısı: kayalar, çakıl bandı, kamış, nilüfer |
+| `src/world/kale.js` | Kaleler: direkler, taşıyıcılar, file; top girince filenin şişmesi (`fileVur`) |
 | `src/ses/sesler.js`, `src/ses/motor-ses.js` | Kısa seslerin tek listesi ([sesler.md](sesler.md)); motor ve lastik sesinin üretimi |
 | `src/rehber.js`, `src/game/rehber.js` | İlk iki dakikanın adımları ve bir kez çıkan ipuçları; ekranı ve ölçümü |
 | `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/ses/audio.js` içinde) |
@@ -113,11 +119,14 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 Para, karakter, ilerleme, ayarlar ve rekorlar tarayıcıda tek metindedir: `sr_kayit`. Yalnız `src/kayit.js` okur ve yazar; kod `store.get('atm',0)` ve `store.set('atm',b)` kullanır.
 
 ```json
-{"v":1,"b":{"ayar":{},"oyuncu":{"ad":"","plaka":""},"para":{"bakiye":1860},"ilerleme":{"transkript":{}},
- "parca":{"sahmeran":""},"hasar":{},"kir":{},"rekor":{"rota_araç":71.5},"iz":{}}}
+{"v":2,"b":{"ayar":{},"oyuncu":{"ad":"","plaka":""},
+ "hayat.para":{"bakiye":1860},"hayat.ilerleme":{"transkript":{}},"hayat.parca":{"sahmeran":""},
+ "yaris.para":{},"yaris.rekor":{"rota_araç":71.5},"mini.ilerleme":{},"sandbox.ilerleme":{},"oda-abc123def456.para":{}}}
 ```
 
-- **`v`** biçimin sürümü. Bir anahtarın yeri ya da anlamı değişirse `SURUM` artar ve `GOC`'a eski biçimi çeviren işlev eklenir. Yeni anahtar eklemek sürüm değiştirmez.
+- **Modlar:** para, ilerleme, parça, hasar, kir, rekor ve iz her modda ayrıdır (`MODLU`); ayarlar ve oyuncu ortaktır. Kod yine `store.get('atm',0)` der, hangi modun okunacağını `store.mod()` seçer ve bunu yalnız `src/game/modkayit.js` çağırır. İlerlemeyi bellekte tutan dosya `store.modda(f)` ile mod değişince yeniden okur, yoksa bir modun ilerlemesi ötekine yazılır.
+- **Oda:** odada Kampüs hayatı seçiliyse kayıt `oda-<kimlik>` altındadır. Kimlik kurucunun kalıcı `odaKim`'idir, çünkü oda kodu her seferinde değişir; `hi` ve `list` iletilerinde `o` alanıyla gelir.
+- **`v`** biçimin sürümü. Sürüm 1'in metni ilk çeviride `sr_kayit_v1`'e kopyalanır. Bir anahtarın yeri ya da anlamı değişirse `SURUM` artar ve `GOC`'a eski biçimi çeviren işlev eklenir. Yeni anahtar eklemek sürüm değiştirmez.
 - **Yeni anahtar:** `YERLER` tablosuna kayıttaki adı ve türüyle eklenir. Araç ya da rota başına tutulanlar `ONEKLER`'dedir. Tabloda olmayan anahtar `diger` bölümüne yazılır ve `npm test` hata verir.
 - **Bozulursa:** türü tutmayan değer yok sayılır. Kayıt hiç açılmazsa son açılıştaki yedek (`sr_kayit_yedek`), o da yoksa eski anahtarlar okunur; bozuk metin `sr_kayit_bozuk`'ta kalır.
 - **Yer kalmazsa** önce yedek, sonra en büyük tur hayaleti silinir. Yine yazılamazsa oyun bellekteki kayıtla sürer ve oyuncuya bir kez söyler.

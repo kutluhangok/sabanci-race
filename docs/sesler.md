@@ -64,6 +64,12 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 | `dikkat` | şimdi bas |
 | `gol` | gol |
 | `yedik` | gol yedik |
+| `sut` | topa vuruldu |
+| `file` | top fileye ya da tel örgüye değdi |
+| `direk` | top direkten döndü |
+| `eldiven` | kaleci topu çeldi |
+| `tribun` | seyirci golü kutluyor |
+| `vah` | gol kaçtı, seyirci iç çekiyor |
 | `kazan` | oyun iyi bitti |
 | `kaybet` | oyun kötü bitti |
 | `mezun` | mezuniyet |

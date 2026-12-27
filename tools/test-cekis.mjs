@@ -1,5 +1,5 @@
 // Önden çekiş: hangi araba nereden çeker ve virajda gazın etkisi (npm test çağırır)
-const DEG=180/Math.PI,H=1/240,ONDEN=['p308','kalos','corsa','i20','jetta','byd','qashqai','b216'];
+const DEG=180/Math.PI,H=1/240,ONDEN=['p308','kalos','corsa','i20','jetta','byd','qashqai','b216','city'];
 export function cekisTest(ok,{Car,SPECS,oyuncuCekisi}){
   console.log('Önden çekiş');
   const DUZ={surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}},K=Object.keys(SPECS);

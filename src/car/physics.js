@@ -19,6 +19,7 @@ export const SPECS={
   qashqai:{kind:'qashqai',on:1,name:'Nissan Qashqai',yr:2025,desc:'2025 · koyu gri · SUV',color:0x4a4e53,m:1430,hp:158,tq:270,mu:1.01,front:.59,drag:.43,red:6100,gears:[3.7,2.15,1.46,1.09,.86,.71],fd:3.9,bal:-.02},
   vitara:{kind:'vitara',name:'Suzuki Vitara',yr:2004,desc:'2004 · siyah · arazi aracı',color:0x0b0b0d,m:1330,hp:128,tq:182,mu:.96,front:.54,drag:.52,red:6500,gears:[3.8,2.2,1.5,1.12,.90,.76],fd:4.2,bal:-.02},
   b216:{kind:'b216',on:1,name:'BMW 216i',yr:2023,desc:'2023 · siyah · Gran Coupé',color:0x111216,m:1420,hp:122,tq:230,mu:1.04,front:.58,drag:.37,red:6300,gears:[3.7,2.1,1.44,1.08,.85,.69],fd:3.8,bal:-.01},
+  city:{kind:'city',on:1,name:'Honda City',yr:2023,desc:'2023 · meteor gri · sedan',color:0x50545f,m:1150,hp:121,tq:145,mu:1.00,front:.61,drag:.36,red:6600,gears:[3.65,2.05,1.40,1.05,.85,.70],fd:4.2,bal:-.01},
 };
 /** oyuncunun arabası kendi çekişiyle sürer. Rakipler ve trafik hep arkadan iter: yapay zekânın dengesi buna göre kuruldu */
 export const oyuncuCekisi=c=>{c.onden=!!c.sp.on};

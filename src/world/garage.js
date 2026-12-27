@@ -1,12 +1,9 @@
 // Sabancı Motorsports: SUCool'un yanındaki küçük modifiye garajı
 import {taper} from './landmarks.js';
 import {A,FL as PF} from './people.js';
+import {BAY,GAR,KAPI,garAt} from './garaj-yer.js';
+export {BAY,GAR,garAt};
 const PL=2,RF=3,FL=4,BR=1;
-export const GAR={x:-275,y:388,a:.29,w:9.6,v0:-2.4,v1:4.7};
-const c=Math.cos(GAR.a),s=Math.sin(GAR.a);
-export const garAt=(u,v)=>[GAR.x+u*c-v*s,GAR.y+u*s+v*c];
-/** aracın garajdaki yeri: burnu kapıya bakar */
-export const BAY=(()=>{const p=garAt(-.7,.9);return{x:p[0],z:-p[1],psi:-(GAR.a-Math.PI/2)}})();
 export function buildGarage(S,E){const{col,C,signs,ground}=E,G=GAR,g0=E.sf(...garAt(0,-1)),f=S.fr(G.x,G.y,G.a,g0),hw=G.w/2,H=3.15,WL=[.80,.76,.68,PL],DK=[.05,.05,.055,FL],ST=[.55,.56,.58,FL],RD=[.62,.03,.04,FL],YE=[.92,.66,.03,FL],BL=[.06,.12,.30,FL],r=C.r,pick=l=>l[r()*l.length|0];
   ground.bare([garAt(-hw-.6,G.v1+.6),garAt(-hw-.6,G.v0-1),garAt(hw+.6,G.v0-1),garAt(hw+.6,G.v1+.6)]);
   // zemin: araziyi izleyen boyalı beton
@@ -14,7 +11,7 @@ export function buildGarage(S,E){const{col,C,signs,ground}=E,G=GAR,g0=E.sf(...ga
   const wall=(u0,v0,u1,v1,z0=-.6,z1=H,cl=WL,t=.24)=>{const L=Math.hypot(u1-u0,v1-v0);f.box((u0+u1)/2,(z0+z1)/2,(v0+v1)/2,L+.02,z1-z0,t,cl,Math.atan2(v1-v0,u1-u0))},seg=(u0,v0,u1,v1)=>{const p=f.at(u0,v0),q=f.at(u1,v1);col.seg(p[0],-p[1],q[0],-q[1])};
   wall(-hw,G.v1,hw,G.v1);wall(-hw,G.v0,-hw,G.v1);wall(hw,G.v0,hw,G.v1);seg(-hw,G.v1,hw,G.v1);seg(-hw,G.v0,-hw,G.v1);seg(hw,G.v0,hw,G.v1);
   // ön cephe: geniş kapı, sağda küçük vitrin duvarı
-  wall(-hw,G.v0,-3.05,G.v0);wall(2.05,G.v0,hw,G.v0);wall(-3.05,G.v0,2.05,G.v0,2.62,H);seg(-hw,G.v0,-3.05,G.v0);seg(2.05,G.v0,hw,G.v0);
+  wall(-hw,G.v0,KAPI[0],G.v0);wall(KAPI[1],G.v0,hw,G.v0);wall(KAPI[0],G.v0,KAPI[1],G.v0,2.62,H);seg(-hw,G.v0,KAPI[0],G.v0);seg(KAPI[1],G.v0,hw,G.v0);
   f.box(-.5,2.60,G.v0+.02,5.2,.16,.34,DK);f.box(-.5,2.80,G.v0+.30,5.0,.42,.42,ST);for(const u of[-3.08,2.08])f.box(u,1.25,G.v0,.12,2.7,.32,[.75,.05,.05,FL]);for(let i=0;i<7;i++)for(const u of[-3.08,2.08])if(i%2)f.box(u,.2+i*.37,G.v0-.165,.125,.37,.01,[.92,.92,.90,FL]);
   f.box(3.4,1.55,G.v0-.13,2.0,1.25,.06,DK);f.lit(3.4,1.55,G.v0-.165,1.84,1.10,.02,[.95,.62,.25,4]);for(const u of[2.95,3.85])for(let k=0;k<8;k++){const t=k/8*Math.PI*2;f.box(u+Math.cos(t)*.24,1.55+Math.sin(t)*.24,G.v0-.19,.17,.17,.05,DK,0)}
   // tavan, kiremit çatı, saçak
@@ -34,7 +31,7 @@ export function buildGarage(S,E){const{col,C,signs,ground}=E,G=GAR,g0=E.sf(...ga
   {const p=f.at(-hw+.4,-.3);seg(-hw+.75,-1.8,-hw+.75,1.2);seg(-hw,1.2,-hw+.75,1.2);seg(-3.2,G.v1-.95,3.8,G.v1-.95)}
   // ışıklar
   for(const v of[-.9,1.3,3.2])for(const u of[-2.4,.9]){f.box(u,H-.14,v,1.5,.05,.18,DK);f.lit(u,H-.175,v,1.42,.02,.12,[.85,.93,1,4])}f.lit(-.7,.06,G.v1-.17,7.4,.05,.04,[1,.10,.08,4]);
-  // ustalar
-  const OV={top:0x1b1d22,bot:0x1b1d22,flags:PF.CAP,no:PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.STRIPE|PF.BAG|PF.PACK|PF.GLASS|PF.CHAIN,fixed:1};const man=(u,v,da,o)=>{const p=f.at(u,v);return C.add(p[0],p[1],G.a+da,{...OV,...o})};man(-1.9,G.v1-1.25,Math.PI/2,{an:A.SERVE});man(2.75,-.2,2.7,{an:A.CROSS});man(3.0,G.v0-1.1,-1.9,{an:A.PHONE});
+  // ustalar: tezgâhtaki, bilgisayarın yanında durur; ortada dursa spoylere bakan kameranın önünü keser
+  const OV={top:0x1b1d22,bot:0x1b1d22,flags:PF.CAP,no:PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.STRIPE|PF.BAG|PF.PACK|PF.GLASS|PF.CHAIN,fixed:1};const man=(u,v,da,o)=>{const p=f.at(u,v);return C.add(p[0],p[1],G.a+da,{...OV,...o})};man(.75,G.v1-1.25,Math.PI/2,{an:A.SERVE});man(2.75,-.2,2.7,{an:A.CROSS});man(3.0,G.v0-1.1,-1.9,{an:A.PHONE});
   E.cars.push([...garAt(7.2,.9),G.a-Math.PI/2,'coupe',0x4c1d86]);
   return f}

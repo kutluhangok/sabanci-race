@@ -14,7 +14,7 @@ export const KISI={mete:['Mete','#d9480f'],onat:['Onat','#2f9e5b'],alper:['Alper
 const sec=L=>L[Math.floor(Math.random()*L.length)],odul=id=>motor.T.get(id).odul.para,YARIS=odul('davet'),FOTO=odul('foto');
 const FYER=['Göl','Kule','Bilgi Merkezi','Amfi Tiyatro','Gösteri Merkezi','Göbek','Çeşmeli meydan','Helikopter pisti','Ana kapı'];
 /** kişi başına {L: [[benMi, yazı]], y: okunmamış, t: açık teklif} */
-const kayit=(()=>{const o=store.get('mesaj',null),r={};for(const k in KISI){const q=o?.[k],t=q?.t;r[k]={L:Array.isArray(q?.L)?q.L.filter(m=>Array.isArray(m)&&typeof m[1]==='string').slice(-30):[],y:+q?.y||0,t:t&&typeof t==='object'&&(t.tip!=='yaris'||M.routes[t.r])?t:null}}return r})();
+const kayit={},yukle=()=>{const o=store.get('mesaj',null),r=kayit;for(const k in KISI){const q=o?.[k],t=q?.t;r[k]={L:Array.isArray(q?.L)?q.L.filter(m=>Array.isArray(m)&&typeof m[1]==='string').slice(-30):[],y:+q?.y||0,t:t&&typeof t==='object'&&(t.tip!=='yaris'||M.routes[t.r])?t:null}}};yukle();
 const sakla=()=>store.set('mesaj',kayit);
 export const kisi=k=>kayit[k],okunmamis=()=>Object.values(kayit).reduce((a,q)=>a+q.y,0);
 export const okundu=k=>{if(kayit[k].y){kayit[k].y=0;sakla();rozet()}};
@@ -48,6 +48,7 @@ export function reddet(k){const q=kayit[k],a=q.t?.aktif;if(!q.t)return;q.t=null;
 export function fotoIsi(self){const s=motor.foto({x:foot.x,y:-foot.z,yon:foot.yaw,on:self});if(!s)return null;const{k,yer,on}=s.v,ad=KISI[k][0];
   if(s.neden==='kamera')return on?`${ad} özçekim istiyordu: kamerayı çevir`:`${ad} özçekim değil, ${yer} fotoğrafı istiyordu`;if(s.neden)return`${yer} karede yok, ona dön`;
   kayit[k].t=null;if(S.gps?.n===yer)gpsTo(null);gelsin(k,sec([`Çok iyi olmuş! ${FOTO} ₺ hesabında.`,`Tam istediğim kare. ${FOTO} ₺ yolladım.`]));return`${ad}’e gönderildi, +${FOTO} ₺`}
+store.modda(()=>{yukle();mesajKur();rozet()});
 function fotoKoy(k,t){motor.basla('foto',{k,yer:t.y,on:t.self?1:0})}
 /** açılışta bir kez (main.js; dosyalar yüklenirken değil, görev ekranı hazır olunca): kabul edilmiş fotoğraf işi motorda yoksa (eski kayıt) konur, mesajı kalmamışsa silinir */
 export function mesajKur(){const k=Object.keys(kayit).find(k=>kayit[k].t?.tip==='foto'&&kayit[k].t.aktif);if(!k)motor.birak('foto');else if(!motor.K.L.foto)fotoKoy(k,kayit[k].t)}

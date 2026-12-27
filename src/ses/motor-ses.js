@@ -1,6 +1,6 @@
 // Motor ve lastik sesinin üretildiği yer: ses iş parçacığında örnek örnek çalışır (AudioWorklet), metin olarak yüklenir. Kuran ve ayarlayan audio.js
 /** araca göre [silindir, karakter 0 aile arabası - 1 yarış arabası]; listede yoksa SES0 */
-export const SES={'Şahmeran':[6,.9],Poyraz:[8,1],Karaca:[6,.75],p308:[4,.15],b320:[4,.2],kalos:[4,.2],corsa:[3,.25],i20:[3,.25],jetta:[4,.2],byd:[4,.05],qashqai:[4,.1],vitara:[4,.3],b216:[3,.3]},SES0=[4,.4];
+export const SES={'Şahmeran':[6,.9],Poyraz:[8,1],Karaca:[6,.75],p308:[4,.15],b320:[4,.2],kalos:[4,.2],corsa:[3,.25],i20:[3,.25],jetta:[4,.2],byd:[4,.05],qashqai:[4,.1],vitara:[4,.3],b216:[3,.3],city:[4,.2]},SES0=[4,.4];
 export const sesOf=sp=>SES[sp?.kind]||SES[sp?.name]||SES0;
 export const ISLEM=`const res=(s,x,f,q,fs)=>{const w=2*Math.PI*f/fs,r=1-w/(2*q),y=x*(1-r)+2*r*Math.cos(w)*s[0]-r*r*s[1];s[1]=s[0];s[0]=y;return y};
 const P=(name,defaultValue)=>({name,defaultValue,automationRate:'k-rate'});

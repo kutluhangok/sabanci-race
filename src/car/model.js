@@ -78,6 +78,7 @@ Object.assign(BODIES,{
   qashqai:mkBody({L:4.425,W:1.835,H:1.61,wb:2.665,fo:.88,ty:'suv',sh:1.03,hc:1.07,hn:.74,cw:1.0,wt:.12,rt:-1.42,te:1.09,gc:.25,wr:.352,sp:5,gw:.60,st:{g:[[[-.56,.72],[.56,.72],[.64,.52],[.50,.34],[-.50,.34],[-.64,.52]],[[-.66,.28],[.66,.28],[.60,.23],[-.60,.23]]],l:[[.50,.80],[.86,.845],[.87,.765],[.58,.725]],d:[[[.58,.71],[.66,.62],[.74,.62]],[[.74,.71],[.80,.62],[.84,.62]],[[.56,.77],[.84,.81]]],r:[[.46,1.05],[.85,1.06],[.87,.91],[.52,.90]],rd:[[[.50,1.0],[.66,1.0],[.60,.94],[.82,.94]]],low:.44}}),
   vitara:mkBody({L:4.06,W:1.72,H:1.66,wb:2.48,fo:.74,ty:'suv',cap:1,rv:.16,sh:1.075,hc:1.115,hn:.88,cw:.82,wt:.36,rt:-1.72,te:1.14,gc:.30,wr:.352,sp:5,gw:.635,st:{g:[[[-.42,.845],[.42,.845],[.42,.70],[-.42,.70]],[[-.62,.50],[.62,.50],[.58,.38],[-.58,.38]]],l:[[.46,.86],[.76,.875],[.78,.715],[.46,.705]],o:[[.60,.785]],r:[[.64,.98],[.80,.98],[.80,.70],[.64,.70]],rd:[[[.72,.95],[.72,.86]]],low:.34,sl:6}}),
   b216:mkBody({L:4.526,W:1.80,H:1.42,wb:2.67,fo:.86,ty:'sedan',sh:.945,hc:.985,hn:.68,cw:.93,wt:.10,rt:-.92,rb:-1.80,dk:1.075,te:1.01,rm:-.4,wr:.33,sp:9,st:{k:[[[.03,.70],[.33,.715],[.39,.61],[.31,.475],[.05,.475]],[[.60,.43],[.82,.46],[.82,.29],[.68,.28]]],g:[[[-.46,.385],[.46,.385],[.42,.265],[-.42,.265]]],l:[[.42,.72],[.84,.775],[.86,.685],[.48,.61]],d:[[[.52,.625],[.56,.685],[.63,.64]],[[.68,.655],[.72,.72],[.80,.675]]],r:[[.34,.985],[.83,1.0],[.86,.86],[.62,.84],[.58,.92],[.34,.93]],rd:[[[.38,.957],[.66,.955],[.80,.89]]],low:.38}}),
+  city:mkBody({L:4.553,W:1.748,H:1.467,wb:2.6,fo:.87,ty:'sedan',sh:.985,hc:1.01,hn:.74,cw:1.02,wt:.20,rt:-.92,rb:-1.72,dk:1.105,te:1.045,rm:-.35,wr:.305,sp:14,st:{g:[[[-.47,.70],[.47,.70],[.50,.655],[.40,.60],[-.40,.60],[-.50,.655]],[[-.50,.43],[.50,.43],[.60,.30],[-.60,.30]]],c:[[[-.84,.845],[-.46,.79],[.46,.79],[.84,.845],[.84,.825],[.50,.735],[.44,.70],[-.44,.70],[-.50,.735],[-.84,.825]]],k:[[[.62,.49],[.80,.52],[.81,.36],[.68,.31]]],l:[[.50,.725],[.84,.82],[.86,.72],[.76,.655],[.52,.65]],lc:'#ff0005',d:[[[.54,.722],[.83,.803]],[[.56,.675],[.62,.677]],[[.66,.68],[.71,.685]],[[.75,.695],[.79,.71]]],o:[[.735,.425]],oy:.55,r:[[.40,.955],[.84,1.01],[.86,.87],[.80,.82],[.47,.82]],rd:[[[.44,.935],[.50,.845],[.77,.845],[.835,.95]]],low:.31,pl:[.52,.80]}}),
   duster:mkBody({L:4.341,W:1.804,H:1.63,wb:2.673,fo:.84,ty:'suv',sh:1.06,hc:1.105,hn:.82,cw:.94,wt:.20,rt:-1.52,te:1.12,gc:.29,wr:.358,sp:5,gw:.62,st:{g:[[[-.80,.80],[.80,.80],[.76,.64],[-.76,.64]],[[-.64,.52],[.64,.52],[.58,.36],[-.58,.36]]],l:[[.50,.79],[.82,.80],[.82,.66],[.54,.65]],d:[[[.52,.72],[.66,.72],[.80,.78]],[[.66,.72],[.80,.665]]],r:[[.60,1.07],[.84,1.07],[.85,.82],[.62,.82]],rd:[[[.64,.95],[.72,.95],[.82,1.03]],[[.72,.95],[.82,.86]]],low:.46}}),
 });
 
@@ -148,8 +149,8 @@ function maskTex(D,f,kind,N){
     const fz=z=>(z+1.05)*S/4.2,by=y=>S-(y)*S/4.2-4,rz=z=>S/2+(z+1.05)*S/4.2;nor();
     const mir=(p,X,c,mode=1)=>{g.fillStyle=c;for(const s of[1,-1]){path(p.map(q=>[q[0]*s,q[1]]),X,by);g.fill()}};
     if(D.st){const t=D.st,ln=(p,X,s)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]*s),by(q[1])):g.moveTo(X(q[0]*s),by(q[1])));g.stroke()};
-      for(const p of t.g||[]){path(p,fz,by);g.fillStyle='#0f0';g.fill()}for(const p of t.k||[])mir(p,fz,'#0f0');if(t.sl){nor();g.strokeStyle='#000';g.lineWidth=S*.004;for(let i=1;i<t.sl;i++){const z=-.42+.84*i/t.sl;ln([[z,.85],[z,.695]],fz,1)}}
-      mir(t.l,fz,'#ff0030');g.lineCap='round';g.strokeStyle='#ff00ff';g.lineWidth=S*.0042;for(const s of[1,-1]){for(const p of t.d||[])ln(p,fz,s);for(const q of t.o||[]){g.fillStyle='#ff00ff';g.beginPath();g.arc(fz(s*q[0]),by(q[1]),S*.0135,0,7);g.fill();g.fillStyle='#ff0060';g.beginPath();g.arc(fz(s*q[0]),by(q[1]),S*.0075,0,7);g.fill()}}
+      for(const p of t.g||[]){path(p,fz,by);g.fillStyle='#0f0';g.fill()}for(const p of t.k||[])mir(p,fz,'#0f0');for(const p of t.c||[]){path(p,fz,by);g.fillStyle='#ff0';g.fill()}if(t.sl){nor();g.strokeStyle='#000';g.lineWidth=S*.004;for(let i=1;i<t.sl;i++){const z=-.42+.84*i/t.sl;ln([[z,.85],[z,.695]],fz,1)}}
+      mir(t.l,fz,t.lc||'#ff0030');g.lineCap='round';g.strokeStyle='#ff00ff';g.lineWidth=S*.0042;for(const s of[1,-1]){for(const p of t.d||[])ln(p,fz,s);for(const q of t.o||[]){g.fillStyle='#ff00ff';g.beginPath();g.arc(fz(s*q[0]),by(q[1]),S*.0135*(t.oy||1),0,7);g.fill();g.fillStyle='#ff0060';g.beginPath();g.arc(fz(s*q[0]),by(q[1]),S*.0075*(t.oy||1),0,7);g.fill()}}
       if(t.rb){path(t.rb,rz,by);g.fillStyle='#600060';g.fill()}if(t.r)mir(t.r,rz,'#800080');g.strokeStyle='#ff00ff';g.lineWidth=S*.0046;for(const s of[1,-1])for(const p of t.rd||[])ln(p,rz,s);
       g.fillStyle='#0f0';path([[-.70,t.low],[.70,t.low],[.64,.20],[-.64,.20]],rz,by);g.fill();g.strokeStyle='#00c000';g.lineWidth=S*.0022;ln([[-.62,t.low+.16],[-.66,1.0]],rz,1);ln([[.62,t.low+.16],[.66,1.0]],rz,1);ln([[-.62,t.low+.16],[.62,t.low+.16]],rz,1);
     }else if(sport){
@@ -190,11 +191,11 @@ const HASAR=`
 /** göçen gövdenin gölgesi de göçsün: yoksa ezik yer, eski biçimin gölgesinde kapkara kalır */
 const golge=u=>{const m=new THREE.MeshDepthMaterial();m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.uniforms.uFR=u.uFR;s.uniforms.uHa=u.uHa;s.uniforms.uHb=u.uHb;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HASAR).replace('#include <begin_vertex>','#include <begin_vertex>\nez(transformed);')};m.customProgramCacheKey=()=>'hasD';return m};
 export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
-  const u={tM:{value:mask},uA:{value:new THREE.Vector4(D.fa,D.ra,D.wr,D.ar)},uFR:{value:new THREE.Vector2(D.front,D.rear)},uBrake:{value:0},uHead:{value:1},uCubeOn:{value:0},uRev:{value:0},uDirt:{value:.0},uOpen:{value:0},uIc:{value:0},uLH:{value:new THREE.Vector2(...(D.lh||[.74,.93]))},uStripe:{value:new THREE.Vector4(0,0,0,0)},uHa:{value:new THREE.Vector3()},uHb:{value:new THREE.Vector3()}};
+  const u={tM:{value:mask},uA:{value:new THREE.Vector4(D.fa,D.ra,D.wr,D.ar)},uFR:{value:new THREE.Vector2(D.front,D.rear)},uBrake:{value:0},uHead:{value:1},uCubeOn:{value:0},uRev:{value:0},uDirt:{value:.0},uOpen:{value:0},uIc:{value:0},uKrom:{value:D.st?.c?1:0},uLH:{value:new THREE.Vector2(...(D.lh||[.74,.93]))},uStripe:{value:new THREE.Vector4(0,0,0,0)},uHa:{value:new THREE.Vector3()},uHb:{value:new THREE.Vector3()}};
   const m=patch(new THREE.MeshPhysicalMaterial({color,metalness:.55,roughness:.38,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1,side:THREE.DoubleSide}),{key:'paint'+(ghost?'g':''),uniforms:u,
     v:[['#include <common>','#include <common>\nvarying vec3 vO,vON; varying float vHs;'+HASAR],['#include <begin_vertex>','#include <begin_vertex>\nvO=position; vON=normal; vHs=ez(transformed);']],
     f:[['#include <common>',`#include <common>
-      varying vec3 vO,vON; varying float vHs; float gHs=0.; vec3 gFn; uniform sampler2D tM,tNoise; uniform vec4 uA; uniform vec2 uFR,uLH; uniform float uOpen,uIc; uniform float uBrake,uHead,uRev,uDirt; uniform vec4 uStripe; ${cube} float gGlass,gTrim,gDirt; vec3 gEm;`],
+      varying vec3 vO,vON; varying float vHs; float gHs=0.; vec3 gFn; uniform sampler2D tM,tNoise; uniform vec4 uA; uniform vec2 uFR,uLH; uniform float uOpen,uIc,uKrom; uniform float uBrake,uHead,uRev,uDirt; uniform vec4 uStripe; ${cube} float gGlass,gTrim,gDirt,gKrom; vec3 gEm;`],
      ['#include <map_fragment>',`
       { float r1=length(vec2(vO.x-uA.x,vO.y-uA.z)),r2=length(vec2(vO.x-uA.y,vO.y-uA.z)); if(min(r1,r2)<uA.w&&abs(vO.z)>.5&&vO.y<uA.z+uA.w) discard;
         if(uOpen>.5&&vO.x<-1.60&&vO.y>.60&&vO.y<1.33&&abs(vO.z)<.655-max(0.,vO.y-1.)*.25) discard;
@@ -204,6 +205,7 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
         float endF=smoothstep(uFR.x-.62,uFR.x-.50,vO.x),endR=1.-smoothstep(uFR.y+.20,uFR.y+.30,vO.x);
         mk=mix(mS,mT,smoothstep(-.12,.12,an.y-an.z*.92)); if(uIc>.5&&mk.r>.5) discard; // içeriden bakılıyor: ön, yan ve arka cam açık, far camı kapalı (arac-ici.js)
         vec4 mF=texture2D(tM,vec2((vO.z+1.05)/4.2,(vO.y)/4.2+.002)),mR=texture2D(tM,vec2(.5+(vO.z+1.05)/4.2,(vO.y)/4.2+.002));
+        float kr=uKrom*endF*step(vO.y,uLH.x)*min(mF.r,mF.g); mF.rg-=kr; gKrom=smoothstep(.25,.75,kr); // maskede kırmızı ve yeşil birlikte: krom
         if(endF>.5&&vO.y<uLH.x){mk.rg=max(mk.rg*step(an.y,.8)*vec2(0.,1.)+mT.rg*vec2(0.,1.)*step(.55,an.y),mF.rg);lampF=mF.b;}
         if(endR>.5&&vO.y<uLH.y&&an.x>.3){mk.rg=max(mT.rg*vec2(0.,1.)*step(.6,an.y),mR.rg);lampR=mR.b;}
         if(vO.y<uA.z-.10&&vO.y<.215) mk.g=1.;
@@ -211,7 +213,7 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
         vec3 V=normalize(vViewPosition); float fl=texture2D(tNoise,vO.xz*23.+vO.y*17.).b;
         diffuseColor.rgb*=mix(1.,.86+.28*fl,.55); 
         if(uStripe.a>.5){float az=abs(vO.z),e=fwidth(vO.z)+.001;diffuseColor.rgb=mix(diffuseColor.rgb,uStripe.rgb,smoothstep(.095-e,.095+e,az)*(1.-smoothstep(.29-e,.29+e,az))*step(.36,an.y+step(.8,an.x)*.5));}
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.008),gGlass); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014),gTrim);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.008),gGlass); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014),gTrim); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.79,.80),gKrom);
         gEm=vec3(1.,.95,.86)*lampF*(1.4+uHead*7.)+vec3(1.,.02,.012)*lampR*(.35+uHead*.8+uBrake*7.)*mix(1.,.6,step(.9,lampR));
         {float dn=texture2D(tNoise,vO.xz*.9+vO.y*.7).r*.6+texture2D(tNoise,vec2(vO.x*2.3,vO.y*3.1+vO.z)).g*.4; float da=uDirt*clamp(1.25-vO.y*1.05+(dn-.5)*1.5+.35*smoothstep(1.2,2.2,abs(vO.x)),0.,1.); gDirt=smoothstep(.12,.75,da); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.17,.11)*(.7+.6*dn),gDirt*.94);gGlass*=1.-gDirt*.8;}
         if(lampR>.0&&lampF<.01) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.0,.0),lampR);
@@ -219,9 +221,9 @@ export function paintMaterial(D,mask,color,{ghost=false,flake=1}={}){
           float h1=texture2D(tNoise,vec2(vO.x*.16+vO.z*.16,vO.y*2.3)).r,h2=texture2D(tNoise,vec2(vO.x*.9+vO.z*.9,vO.y*7.)).b,h3=texture2D(tNoise,vO.xz*.45+vO.y*.6).g; gHs=smoothstep(.0,.10,h1*.6+h3*.5-(1.-vHs*.60))*(.55+.45*h2)*(1.-gGlass);
           diffuseColor.rgb*=1.-.28*vHs*h3; diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.05),vec3(.23,.23,.24),step(.62,h2)),gHs*.85); float kir=smoothstep(.38,.46,vHs); gEm*=1.-kir; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),kir*max(lampF,lampR)*.8);}
         if(!gl_FrontFacing) {diffuseColor.rgb=mix(vec3(.008),vec3(.17,.148,.122),uIc);gGlass=0.;gTrim=1.;gEm=vec3(0.);} }`],
-     ['#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(mix(roughness,.04,gGlass),.62,gTrim),.95,gDirt),.66,gHs);'],
+     ['#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(mix(mix(roughness,.04,gGlass),.62,gTrim),.10,gKrom),.95,gDirt),.66,gHs);'],
      ['#include <normal_fragment_maps>','if(vHs>.03){vec3 fn=normalize(gFn);fn*=dot(fn,normal)<0.?-1.:1.;vec2 eq=vO.xz*vec2(.17,.22)+vO.y*.19,ek=texture2D(tNoise,eq).rg-texture2D(tNoise,eq+.017).rg;float eg=vHs*sqrt(vHs)*(1.-gGlass);normal=normalize(mix(normal,fn,eg*.35)+vec3(ek*eg*3.4,0.));}'],['#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\nif(vHs>.03)clearcoatNormal=normal;'],
-     ['#include <metalnessmap_fragment>','float metalnessFactor=metalness*(1.-gGlass)*(1.-gTrim)*(1.-gDirt);'],
+     ['#include <metalnessmap_fragment>','float metalnessFactor=mix(metalness*(1.-gGlass)*(1.-gTrim),1.,gKrom)*(1.-gDirt);'],
      ['#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;'],
      ['#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=(1.-gTrim*.96)*(1.-gDirt*.97)*(1.-gHs*.9);'],
      ['#include <lights_fragment_maps>',`#include <lights_fragment_maps>
@@ -279,7 +281,7 @@ export function buildCar({kind='coupe',color=0xb01116,plateText='34 SU 001',ghos
       const ex=new THREE.CylinderGeometry(.046,.046,.14,20,1,true);ex.rotateZ(Math.PI/2);const em=still(new THREE.MeshStandardMaterial({color:0x99999c,metalness:1,roughness:.22,side:THREE.DoubleSide}));for(const s of[-1,1])for(const o of[0,.11]){const e=new THREE.Mesh(ex,em);e.position.set(D.rear-.015,.43,s*(.46+o));chassis.add(e)}}
     if(D.ty==='suv'){const q=new Geo,k=[.022,.022,.024,.12];suvTrim(q,D,B.f,k,kind);const m=new THREE.Mesh(q.build(),PH);m.castShadow=hero;chassis.add(m)}
     // plakalar
-    const pt=still(new THREE.MeshStandardMaterial({map:plate(plateText),roughness:.45}));for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.50,.108),pt);m.position.set(s>0?D.front+.066:D.rear-.066,s>0?(D.ty==='suv'?.44:.345):kind==='coupe'?.655:D.st?D.st.low+(kind==='vitara'?.10:.30):.55,kind==='vitara'&&s<0?.42:0);m.rotation.y=s*Math.PI/2;chassis.add(m)}
+    const pt=still(new THREE.MeshStandardMaterial({map:plate(plateText),roughness:.45}));for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.50,.108),pt);m.position.set(s>0?D.front+.066:D.rear-.066,D.st?.pl?D.st.pl[s>0?0:1]:s>0?(D.ty==='suv'?.44:.345):kind==='coupe'?.655:D.st?D.st.low+(kind==='vitara'?.10:.30):.55,kind==='vitara'&&s<0?.42:0);m.rotation.y=s*Math.PI/2;chassis.add(m)}
     cal=still(new THREE.MeshStandardMaterial({color:D.st?0x55585c:hero?0xd8b400:0xaa1515,roughness:.4}));
     for(const[a,s]of[[D.fa,-1],[D.fa,1],[D.ra,-1],[D.ra,1]]){const st=new THREE.Group(),sp=new THREE.Mesh(tune?.r?rimGeo(kind,D,tune.r):B.wheel,PM);sp.castShadow=true;if(s<0)st.scale.z=-1;st.add(sp);st.position.set(a,D.wr,s*D.track);const c=new THREE.Mesh(new THREE.BoxGeometry(.11,.17,.055),cal);c.position.set(a>0?-.13:.13,.045,.045);st.add(c);g.add(st);wheels.push({st,sp,side:s,x:a})}
   }

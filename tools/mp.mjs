@@ -32,14 +32,14 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
   let kalan=null; // eleme yarışı: henüz elenmemiş yerler
   /** eleme kararını kim verir: kurucu; o yarıştan çıktıysa yarıştaki en küçük numara */
   const hakem=()=>{const h=host();return h?.yr?h:[...P.values()].filter(p=>p.yr&&!p.uz).sort((a,b)=>a.i-b.i)[0]};
-  const list=()=>{const h=host();all({t:'list',L:[...P.values()].map(p=>({i:p.i,n:p.n,c:p.c,pl:p.pl,m:p.m||'',g:p.g||'',h:p===h?1:0}))})};
+  const list=()=>{const h=host();all({t:'list',L:[...P.values()].map(p=>({i:p.i,n:p.n,c:p.c,pl:p.pl,m:p.m||'',g:p.g||'',o:p.o||'',h:p===h?1:0}))})};
   const drop=p=>{if(P.get(p.i)!==p)return;P.delete(p.i);clearInterval(p.tm);log(`${p.n} ayrıldı (${P.size}/${MAX})`);p.s.destroy();list();degis()};
   // bağlantı koptu: yeri bir süre tutulur, aynı jetonla dönen oyuncu yerini ve kuruculuğunu geri alır
   const kop=(p,s)=>{if(p.s!==s||p.uz)return;if(!p.ok||!sakla)return drop(p);p.uz=Date.now();s.destroy();list()};
   function message(p,m){if(!m||typeof m!=='object')return;
     if(m.t==='s'&&Array.isArray(m.d)&&m.d.length<=40&&m.d.every(Number.isFinite)){p.yr=m.d[22]>0;all({t:'s',i:p.i,d:m.d},p);return} // d[22]: yarışta mı
     if(m.t==='p'){send(p,{t:'p',c:num(m.c,0,1e15),s:Date.now()});return}
-    if(m.t==='hi'){p.n=name(m.n);p.c=String(m.c||'').replace(/[^a-z0-9]/g,'').slice(0,16);p.pl=String(m.pl||'').replace(/[^A-Z0-9 ]/g,'').slice(0,11);p.m=String(m.m||'').replace(/[^0-9a-f]/g,'').slice(0,8);p.g=String(m.g||'').replace(/[^0-9a-z]/g,'').slice(0,40);if(!p.ok){p.ok=1;log(`${p.n} katıldı (${P.size}/${MAX})`)}list();return}
+    if(m.t==='hi'){p.n=name(m.n);p.c=String(m.c||'').replace(/[^a-z0-9]/g,'').slice(0,16);p.pl=String(m.pl||'').replace(/[^A-Z0-9 ]/g,'').slice(0,11);p.m=String(m.m||'').replace(/[^0-9a-f]/g,'').slice(0,8);p.g=String(m.g||'').replace(/[^0-9a-z]/g,'').slice(0,40);p.o=String(m.o||'').replace(/[^0-9a-z]/g,'').slice(0,12);if(!p.ok){p.ok=1;log(`${p.n} katıldı (${P.size}/${MAX})`)}list();return}
     // eleme: yalnız hakem bildirir, yalnız yarıştaki biri bir kez elenir, kaçıncı olduğunu sunucu sayar
     if(m.t==='ele'){const A=kalan?[...kalan].filter(i=>P.get(i)?.yr):[];if(A.length<2||!A.includes(m.i)||p!==hakem())return;kalan.delete(m.i);all({t:'ele',i:m.i,p:A.length});if(A.length===2)kalan=null;return}
     if(m.t==='fin'){all({t:'fin',i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});return}
@@ -76,7 +76,7 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
 /** Kişisel müzik klasörü (muzik/): telifli parçalar yalnız bu bilgisayardaki tarayıcıya verilir, ağdaki konuklara gitmez. */
 export async function serveMusic(q,r,root){const no=c=>{r.statusCode=c;r.end()};if(!local(q))return no(404);try{const n=decodeURIComponent(new URL(q.url,'http://x').pathname).split('/').pop();if(!/^[a-z0-9-]+\.(m4a|json)$/.test(n))return no(404);const f=join(root,'muzik',n),s=await stat(f),m=/^bytes=(\d*)-(\d*)$/.exec(q.headers.range||'');let a=0,b=s.size-1;if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,s.size-+m[2]);if(a>b){r.setHeader('content-range','bytes */'+s.size);return no(416)}r.statusCode=206;r.setHeader('content-range',`bytes ${a}-${b}/${s.size}`)}
     r.setHeader('content-type',n.endsWith('json')?'application/json':'audio/mp4');r.setHeader('accept-ranges','bytes');r.setHeader('content-length',b-a+1);r.setHeader('cache-control','no-cache');if(q.method==='HEAD')return r.end();createReadStream(f,{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)}catch{no(404)}}
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.hdr':'application/octet-stream','.svg':'image/svg+xml','.m4a':'audio/mp4','.webmanifest':'application/manifest+json','.z':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
+const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.hdr':'application/octet-stream','.svg':'image/svg+xml','.m4a':'audio/mp4','.mp4':'video/mp4','.webm':'video/webm','.webmanifest':'application/manifest+json','.z':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
 /** dist/ klasörünü yerel ağa açar (yalnız okunur) */
 export async function serveDist(dist,R,port,host=process.env.HOST||'0.0.0.0'){const root=await realpath(dist),skor=skorServisi({dosya:SKOR_DOSYA});
   const srv=createServer(async(q,r)=>{try{if(new URL(q.url,'http://x').pathname==='/skor'){await skor(q,r);return}if(q.method!=='GET'&&q.method!=='HEAD'){r.writeHead(405).end();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/mp-info'){r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(R.info(q));return}if(p.startsWith('/muzik/')){await serveMusic(q,r,join(root,'..'));return}if(p.endsWith('/'))p+='index.html';if(p.includes('\0')||/(^|\/)\./.test(p)){r.writeHead(404).end();return}

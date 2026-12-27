@@ -79,7 +79,9 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 
 ### Bu kararın getirdikleri
 
-- **Kayıt:** bugün tek para, tek garaj, tek transkript var. Ayrı ilerleme için kayıt biçiminin sürümü artar (`src/kayit.js`, `SURUM` ve `GOC`). Eski oyuncunun kaydının hangi moda geçeceği **açık** (AS3).
+- **Kayıt (var):** her modun parası, garajı ve ilerlemesi ayrı (#118). Eski oyuncunun parası, garajı ve transkripti Kampüs hayatı'na, tur rekorları Yarış'a, mini oyun rekorları ayrıca Mini oyunlar'a geçer.
+- **Transkript ve mezuniyet** Kampüs hayatı'nındır (**karar**). Kampüs hayatı içinden açılan yarış oraya sayılır.
+- **Odada Kampüs hayatı (var):** oyuncunun o arkadaşının odasına özel ayrı bir kaydı olur. Oda ekranında Sandbox ya da Kampüs hayatı seçilir.
 - **Ortak kalanlar:** ayarlar, oyuncunun adı ve plakası moda bağlı değildir. Karakterin görünüşü de bütün modlarda ortaktır (**karar**).
 - **Ortak olmayan her şey** kendi modunda kalır: bir modda kazanılan para, araba, rekor ve keşif ötekinde görünmez (**karar**).
 - **Birlikte oyun:** bugün odada haftanın yarışı, telefon mesajları ve kaldığın yerin kaydı çalışmıyor; mini oyunların yalnız üçü arkadaşa karşı oynanıyor. Eksiklerin dökümü [9. bölümde](#9-birlikte-oyun).
@@ -101,7 +103,7 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 
 ### Önceden verilmiş, geçerli kararlar
 
-- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para yok.
+- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız.
 - Arabalar kilitli başlar. Kampüs hayatında ilk araba 2. sınıfta gelir ve kötü bir arabadır; **Chevrolet Kalos, Hyundai i20 ve Suzuki Vitara** bunun için ayrıldı. Şahmeran, Poyraz ve Karaca uzun vadeli hedeftir.
 - Parça, boya ve kıyafet paralı olur. Alınan parça bir daha para istemez, önizleme ücretsizdir.
 - Oyuncunun önceden taktığı parça elinden alınmaz.
@@ -180,6 +182,7 @@ Para değiştiren her yer `islem()` kullanır, hareketler telefondaki Banka'da g
 | Suzuki Vitara | 128 | 1.330 kg | Arazi aracı. İlk arabalardan (**karar**) |
 | Volkswagen Jetta | 125 | 1.345 kg | Sedan |
 | BMW 216i | 122 | 1.420 kg | Gran Coupé |
+| Honda City | 121 | 1.150 kg | Sedan |
 | Hyundai i20 | 100 | 1.165 kg | Hatchback. İlk arabalardan (**karar**) |
 | Chevrolet Kalos | 94 | 1.080 kg | Sedan. İlk arabalardan (**karar**) |
 
@@ -232,7 +235,7 @@ Yalnız mini oyun oynamak isteyenler içindir, haritada gezilmez. Akış: **kata
 | Final sınavı, Ders kaydı, Barista, Tepsi, Dans, Balık tutma, Grup projesi, Gym | Herkes aynı anda oynar, sonunda skorlar yan yana gelir. Yapay zekâ da skor çıkarır | Tek kişilik, puanlı |
 | Kaz kaçışı, Derse yetişme, Kuryelik, Drift, Kampüs yarışı | Katalogda yok: haritaya bağlılar. Kampüs yarışı Yarış modunda, ötekiler Kampüs hayatında | Haritada |
 
-**Açık:** transkript ve mezuniyet hangi modun (AS12); üç ya da dört kişi iki kişilik oyunu nasıl oynar (AS31).
+**Açık:** üç ya da dört kişi iki kişilik oyunu nasıl oynar (AS31).
 
 ## 7. Kampüs hayatı
 
@@ -402,14 +405,12 @@ Cevaplanan soru buradan silinir, cevabı ilgili bölüme ve karar defterine yaz�
 
 | No | Soru | Beklettiği iş |
 |---|---|---|
-| AS3 | Eski oyuncunun parası, transkripti ve garajı hangi moda geçer? | Kayıt, E2 |
 | AS5 | Her modun ana döngüsü ve uzun vadeli hedefi ne? | Ekonomi, G5 |
 | AS6 | Kampüs hayatında ve Yarış'ta para neyle kazanılır, neye harcanır? | E1, E3, E4, E5 |
 | AS7 | Ekonominin hızı ne, tekrar nasıl sınırlanır? | E1, E4 |
 | AS8 | Odada herkes kendi arabalarıyla mı? | E2 |
 | AS9 | Gerçek marka adları kalacak mı? | Y2 |
 | AS10 | Garaja hangi parçalar eklenecek? | E6 |
-| AS12 | Transkript ve mezuniyet hangi modun? | Kayıt, G4 |
 | AS14 | Bölümler ne kadar sürer, bölüm nasıl biter, yan karakterler kim? | G4, G5 |
 | AS15 | Kampüste kimlerle, ne konuşulur? | C7 |
 | AS17 | Birlikte oynanan görev kimin kaydında ilerler, biri çıkınca ne olur? | G5, G6 |

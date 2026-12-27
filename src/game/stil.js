@@ -6,7 +6,8 @@ import {BOLGE,KAMERA,Yerler,okSay} from '../stil/stil-yer.js';
 import {titre} from './kol.js';
 import {motor} from '../gorev/calisan.js';
 import {D,G,S,cam,foot,opt,park,scene,ski,snd,store,ui,w,wOut} from './state.js';
-const eski=store.get('stil',{}),kayit={en:+eski?.en||0,b:eski?.b&&typeof eski.b==='object'?eski.b:{}},sakla=()=>store.set('stil',kayit);
+const kayit={},yukle=()=>{const e=store.get('stil',{});kayit.en=+e?.en||0;kayit.b=e?.b&&typeof e.b==='object'?e.b:{}},sakla=()=>store.set('stil',kayit);
+yukle();store.modda(yukle);
 let efekt=null,acik=false;
 export const stil=new Stil((ad,v)=>{if(ad==='hamle'){efekt.hamle(v);v.tur==='kil'?snd.cal('stilKil'):snd.cal('stilTemas',{perde:1+(stil.carpan-1)*.16});titre(v.tur==='kil'?.3:.14,90)}
   else if(ad==='kat')efekt.kat();else if(ad==='banka'){const r=v.puan>kayit.en;if(r){kayit.en=v.puan;sakla()}efekt.banka(v,r&&v.puan>=500);snd.cal('stilBanka',{siddet:v.puan>=500?1:.5,perde:v.derece==='Efsane'?1.19:v.derece==='Şov'?1.09:1})}

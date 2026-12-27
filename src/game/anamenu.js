@@ -8,6 +8,8 @@ import {devamKart} from './devam.js';
 import {start} from './flow.js';
 import {haftaKart} from './hafta.js';
 import {git,panel} from './kol.js';
+import {ekranKayit} from './modkayit.js';
+import {setup} from './setup.js';
 import {D,S,net,opt,store,ui} from './state.js';
 
 let ek='ana';
@@ -19,8 +21,8 @@ const HARITALI=['kaz','yetis','kurye','drift','yaris'];
 const el=(t,c,x)=>{const q=document.createElement(t);if(c)q.className=c;if(x!==undefined)q.textContent=x;return q};
 const kip=e=>e==='yaris'?opt.mode==='time'?'time':'race':e==='oda'?'net':e==='ana'&&opt.mode!=='net'?opt.mode:'free';
 
-export function ekranAc(e){const m=ui.q('#menu'),eski=ek,k=kip(e);ek=e;m.dataset.e=e;m.querySelectorAll('[data-m]').forEach(q=>q.hidden=!q.dataset.m.split(' ').includes(e));ui.q('#mL').hidden=e==='ana';ui.q('#mL').scrollTop=0;ui.q('#mT').textContent=AD[e]||'';
-  if(k!==opt.mode){opt.mode=k;ui.on.change('mode')}
+export function ekranAc(e){const m=ui.q('#menu'),eski=ek,k=kip(e),yeni=ekranKayit(e);ek=e;m.dataset.e=e;m.querySelectorAll('[data-m]').forEach(q=>q.hidden=!q.dataset.m.split(' ').includes(e));ui.q('#mL').hidden=e==='ana';ui.q('#mL').scrollTop=0;ui.q('#mT').textContent=AD[e]||'';
+  if(k!==opt.mode){opt.mode=k;ui.on.change('mode')}else if(yeni&&S.state==='menu')setup(true)
   if(e==='yaris')haftaKart();if(e==='hayat')hayatKart();if(e==='mini')miniListe();ui.sync();ui.net(net);
   if(e==='ana'&&eski!=='ana'&&!PHONE)m.querySelector(`[data-git="${eski}"]`)?.focus({preventScroll:true})}
 /** oyundan çıkınca: odadaysa oda ekranı, değilse dört mod */

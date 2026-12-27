@@ -21,3 +21,4 @@ export function yer(h){let q=yerler.get(h);if(q!==undefined)return q;const P=h.y
 const uzaklik=(p,q,yol)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(!yol)return d;const P=nav.path(p.x,p.y,q.x,q.y);let l=0;if(P)for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l||d*1.4};
 const dunya={kisi(){const p=who();return{x:p.x,y:-p.z,yaya:foot.on&&!S.pas,hiz:p.speed}},uzaklik,oda:(x,y)=>w.rooms.at(x,y),araba:()=>S.me.p,ayak:()=>foot,kazlar:w.spots.animals,mesgul:()=>BAG.mesgul()};
 export const motor=new Gorevler({liste:LISTE,isler:ISLER,store,yer,dunya,durum:()=>({para:bakiye(store),kredi:BAG.kredi(),yer:seen}),olay:(ad,b)=>BAG.olay(ad,b||{}),not:(id,p)=>BAG.not(id,p)});
+store.modda(()=>motor.oku());

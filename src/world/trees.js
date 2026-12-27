@@ -176,14 +176,11 @@ export class Forest{
   farCasters(){const g=new THREE.Group(),M=new THREE.Matrix4();for(const k in this.kinds){const o=this.kinds[k],D=o.list.filter(it=>!it.f),me=new THREE.InstancedMesh(o.L[1].g.leaf,o.dm,Math.max(1,D.length));me.count=D.length;D.forEach((it,i)=>me.setMatrixAt(i,this.mat(it,M)));me.frustumCulled=false;g.add(me)}return g}
 }
 
-/** Çalılar, göbekteki kırmızı çit ve yol kenarı çitleri */
+/** Çalılar ve yol kenarı çitleri (göbeğinki gobek.js) */
 export function buildHedges(scene,m,ground){
-  const g=new Geo,r=rng(5);const[cx,cyy,R]=m.roundabout,cz=-cyy;
+  const g=new Geo,r=rng(5);
   const blob=(x,z,rx,ry,rz,col)=>{const y=ground.h(x,z),k=g.count,A=12,B=6;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*Math.PI*2,p=b/B*Math.PI*.55,w=1+.10*Math.sin(t*5+x)*Math.sin(p*7+z)+.06*Math.sin(t*9),n=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];const s=.55+.5*n[1];g.vert(x+n[0]*rx*w,y+n[1]*ry*w-.05,z+n[2]*rz*w,...n,a/A*rx*5,b/B*ry*3,[col[0]*s,col[1]*s,col[2]*s,0])}
     for(let b=0;b<B;b++)for(let a=0;a<A;a++){const v=k+b*(A+1)+a;g.i.push(v,v+1,v+A+1,v+1,v+A+2,v+A+1)}};
-  // göbek: tek sıra budanmış çit, içi düz çim
-  const N=112,ring=(rad,w,h,col)=>{for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad;blob(x,z,w*(.9+.2*r()),h*(.9+.2*r()),w*(.9+.2*r()),col)}};
-  const rad=R-4.2-2.1;ring(rad-1.6,.86,.95,[1.12,.96,.62]);
   // Spor ve Gösteri merkezlerinin arasındaki iki tarhın çiti (tools/build-map.py TARH)
   for(const T of[[[-343.9,179.5],[-316.4,188],[-312,173],[-339,164.4]],[[-302.8,191.7],[-275,200.6],[-270.9,185.4],[-297.9,177.2]]]){const mx=T.reduce((s,p)=>s+p[0]/4,0),my=T.reduce((s,p)=>s+p[1]/4,0),I=T.map(p=>{const l=Math.hypot(p[0]-mx,p[1]-my);return[p[0]+(mx-p[0])*3/l,p[1]+(my-p[1])*3/l]});I.forEach((p,i)=>{const q=I[(i+1)%4],n=Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/1.15);for(let k=0;k<n;k++){const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n;blob(x,-y,.85*(.92+.16*r()),.72*(.92+.16*r()),.85*(.92+.16*r()),[.88,1.02,.66])}})}
   // yol kenarında seyrek, yayvan ardıç öbekleri (halkanın iç yanı)

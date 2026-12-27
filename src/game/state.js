@@ -25,7 +25,7 @@ import * as THREE from 'three';
 export const Q=new URLSearchParams(location.search),DEV=Q.has('dev');
 export {store};
 ayarYukle(store);export const skor=new Skor(store);
-export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,isik:1,akis:1,hava:2,trafik:1,hasar:1,stil:1,arac:0,cam:0,laps:3,eleme:0,route:0,yer:0,yaya:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
+export const opt=Object.assign({mode:'race',car:'sahmeran',sky:'day',diff:1,quality:1,haze:1,isik:1,akis:1,hava:2,trafik:1,hasar:1,stil:1,arac:0,cam:0,laps:3,eleme:0,route:0,yer:0,yaya:0,odaKayit:0},store.get('opt',{}));for(const k of['mode','car','sky'])if(Q.has(k))opt[k]=Q.get(k);if(Q.has('route'))opt.route=+Q.get('route');if(Q.has('laps'))opt.laps=+Q.get('laps');if(Q.has('quality'))opt.quality=+Q.get('quality');if(/^#[A-Za-z]{4,5}$/.test(location.hash))opt.mode='net';
 // bozuk ya da eski bir kayıt oyunu açılmaz hâle getirmesin
 if(!SPECS[opt.car])opt.car='sahmeran';if(!['day','sunset','night'].includes(opt.sky))opt.sky='day';if(!['race','time','free','net'].includes(opt.mode))opt.mode='race';if(![0,1,2].includes(opt.quality))opt.quality=1;
 // oda yalnız davet bağlantısıyla ya da ?mode=net ile kendiliğinden açılır; geçen seferden kalan oda ayarı dört modla başlar
@@ -56,8 +56,13 @@ export const keys={};
 export const who=()=>S.pas?S.pas.p:foot.on?{x:foot.x,z:foot.z,y:foot.y,psi:foot.a,speed:foot.speed,wvx:foot.vx,wvz:foot.vz,walk:1}:S.me.p;
 /** adı değişen ya da kalkan yerler: eski kayıttaki keşifler yeni adıyla sayılır */
 const YENIAD={'Sabancı Odeon':'Amfi Tiyatro',Konteyner:'Containerlar','AmfiBank (AB)':null};
-export const seen=new Set(store.get('seen',[]).map(n=>n in YENIAD?YENIAD[n]:n).filter(Boolean));
+const yerOku=()=>store.get('seen',[]).map(n=>n in YENIAD?YENIAD[n]:n).filter(Boolean);
+export const seen=new Set(yerOku());
 export const bulgu=new Set(store.get('bulgu',[]));
+// mod değişince keşifler yeniden okunur, eldeki yiyecek öteki moda geçmez
+store.modda(()=>{for(const[s,L]of[[seen,yerOku()],[bulgu,store.get('bulgu',[])]]){s.clear();for(const q of L)s.add(q)}foot.item=null});
+// bu oyuncunun kurduğu odanın kalıcı kimliği: oda kodu her seferinde değişir, odadaki Kampüs hayatı kaydı bununla bulunur
+net.odaBen=store.get('odaKim','');if(!/^[0-9a-z]{12}$/.test(net.odaBen)){net.odaBen=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>(b%36).toString(36)).join('');store.set('odaKim',net.odaBen)}
 export const E=new THREE.Euler(0,0,0,'YZX');
 export const kc={};
 

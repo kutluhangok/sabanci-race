@@ -14,7 +14,7 @@ addEventListener('resize',fit);
 
 /** ışık efektleri: hüzme, lens çizgisi, yansıma */
 export const isikAyar=()=>{post.isik.k=ISIK[opt.isik?opt.quality:0];post.isik.derle(post)};
-export function applyQuality(){const q=QUAL[opt.quality];w.sky.setHaze(opt.haze);D.scale=1;dyn.st={i:0};AD.f=AD.t=0;D.lowered=0;w.grass.mesh.geometry.instanceCount=26000*q.grass|0;const sh=w.sky.sun.shadow;if(sh.mapSize.x!==q.sm){sh.mapSize.set(q.sm,q.sm);sh.map?.dispose();sh.map=null}sh.camera.far=q.far;D.tier=0;w.lite.far=q.li;w.lite.sabit(q.sb);w.crowd.k=q.ki*q.ki;w.crowd.last=null;scene.userData.parked.ar=q.ar;scene.userData.parked.update(cam.position,true);fit();isikAyar();w.forest.last=null}
+export function applyQuality(){const q=QUAL[opt.quality];w.sky.setHaze(opt.haze);D.scale=1;dyn.st={i:0};AD.f=AD.t=0;D.lowered=0;w.grass.mesh.geometry.instanceCount=26000*q.grass|0;w.gobek.kalite(q.grass);const sh=w.sky.sun.shadow;if(sh.mapSize.x!==q.sm){sh.mapSize.set(q.sm,q.sm);sh.map?.dispose();sh.map=null}sh.camera.far=q.far;D.tier=0;w.lite.far=q.li;w.lite.sabit(q.sb);w.crowd.k=q.ki*q.ki;w.crowd.last=null;scene.userData.parked.ar=q.ar;scene.userData.parked.update(cam.position,true);fit();isikAyar();w.forest.last=null}
 /** masaüstünde kalite değişti: oyun açık kalır, dokular ve gökyüzü arkada inip yerinde değişir */
 export async function refresh(){if(PHONE)return;const q=opt.quality;dosyaBoyu(q);await Promise.all([w.sky.set(opt.sky),swapTextures(ren,()=>opt.quality===q)]).catch(e=>console.warn('kalite dosyaları inmedi',e))}
 /** bütün gölgelendiriciler yükleme ekranında, tarayıcının izin verdiği kadar paralel derlenir; yoksa ilk saniyeler donar */

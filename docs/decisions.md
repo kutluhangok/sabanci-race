@@ -581,6 +581,16 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Lamba ışığı yerden 3,5 metreden sonra azalır; ağaçların tepesi daha koyu kalır.
 - **Etkisi:** D4 (#30); `src/world/lamba.js`, `src/world/props.js`, `src/core.js`, `docs/raporlar/30-gece.md`
 
+## 2026-12-27 · Honda City
+- **Kim:** İşi Çağdaş tanımladı (Y7, #152), Batu ya da Kutlu onayladı (Çağdaş iletti). Görünüşü ve rengi Çağdaş seçti; kalanı Claude, onaysız
+- **Karar:** 2023 model, makyaj öncesi sedan; fabrika rengi meteor gri. Türkiye'de 2023'te satılanın hangi yüz olduğunu kaynaklar yazmıyor.
+- **Karar:** Güç ve tork gerçek araçtaki gibidir (121 bg, 145 Nm). Ağırlık kaynaklara göre 1.107-1.189 kg arasında, 1.150 alındı. CVT yerine altı vites var, oyunda CVT yok. 0-100 gerçeğinden yaklaşık bir saniye kısa; öbür günlük arabalarla aynı ölçüde.
+- **Karar:** City de gerçeği gibi önden çeker. Y6'daki sekiz arabayla aynı kurala uyar: yalnız oyuncu sürerken.
+- **Karar:** Kilitler gelince (E2) City kilitli başlar. Baştan açık kalanlar yine Kalos, i20 ve Vitara'dır.
+- **Karar:** Hazır model kullanılmadı, öbür günlük arabalar gibi ölçüden üretildi. Farların arasındaki krom bant için boyaya krom eklendi; yalnız City'de açık, öbür arabaların görüntüsü değişmedi. Marka amblemi çizilmedi.
+- **Yan etkisi:** Haftanın yarışındaki araba sırası değişir, site hafta ortasında güncellenmemeli. 308'in rakiplerinde Vitara'nın, Corsa'nınkilerde BMW 320'nin yerini City alır.
+- **Etkisi:** Y7 (#152), Y2 (#44), Y6 (#151), E2 (#20); `src/car/physics.js`, `src/car/model.js`, `src/ses/motor-ses.js`
+
 ## 2026-12-27 · Dengeli sürüş: klavye ve önden çekiş
 - **Kim:** İşi Çağdaş tanımladı ve yönü seçti (Y6, #151). Görevin alınmasını Batu ya da Kutlu onayladı (Çağdaş iletti). Sayılar ve ayrıntılar Claude, onaysız
 - **Karar:** Klavyede tuş, hızlı giderken kırmanın %40'ına çabuk, kalanına yavaş döner. Baştan sona aynı hızla dönmesi denendi ve bırakıldı: ilk tepki geciktiği için sanal sürücünün turları %3-7 uzadı.
@@ -617,3 +627,58 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Gizli göldeki laptop kalktı, videosu Bilgi Merkezi'nin 2. katındaki boş bir bilgisayarda açılır. Göl gizli yer olarak durur.
 - **Karar:** Susimit ile Starbucks arasındaki merdivenin önündeki ve üstündeki lamba direği kalktı, ışığı durur.
 - **Etkisi:** `src/world/landmarks.js`, `src/nav.js`, `src/game/roam.js`, `src/world/ic/subway.js`, `src/world/lamba.js`, `src/world/kaynak-esya.js`
+## 2026-12-27 · Garaj kamerası duvara girmez
+- **Kim:** Hata Honda City (Y7, #152) denenirken görüldü; görevin başlaması onaylandı (Çağdaş iletti), ayrıntılar Claude, onaysız
+- **Karar:** Modifiye ekranında kamera duvarda durur, araç aynı boyda kalsın diye görüş açısı genişler. Yalnız açık kapıdan dışarı çıkabilir. Garajın ölçüsü ve arabanın yeri değişmedi.
+- **Karar:** Spoyler tam arkadan değil, sol arka köşeden gösterilir: arabanın arkasında duvara yalnız 1,4 metre var.
+- **Karar:** Tezgâhtaki usta bilgisayarın yanına geçti, eski yerinde kanadın önünü kesiyordu.
+- **Karar:** 700 pikselden dar pencerede modifiye paneli alta iner; yanda durunca arabayı bütünüyle örtüyordu. Telefon düzeni aynı.
+- **Etkisi:** Y9 (#157); `src/world/garaj-yer.js`, `src/world/garage.js`, `src/game/camera.js`, `src/css/style.css`
+## 2026-12-27 · Yükleme ekranı: gece kampüs filmi
+- **Kim:** Ada istedi ve onayladı; ayrıntılar Claude
+- **Karar:** Siyah yükleme ekranının yerine kampüsün gece ışıklarında üç yerden göründüğü 12,6 saniyelik film gelir. Önce gün batımında kayan araba denendi, bulanık ve yapay durduğu için bırakıldı.
+- **Karar:** Film hazır videodur, çünkü yüklenirken sayfa takılır ve 3B dünya daha yoktur. Kampüs değişince kendiliğinden güncellenmez, `node tools/yukleme-filmi.mjs` ile yeniden çekilir.
+- **Karar:** Filmin göğü ve duvar ışıkları filme özeldir, oyundaki gece değişmez.
+- **Karar:** "1-2 dakika sürer" yazısı kalktı. Çubuk biten işe göre değil, aşamaların ölçülen süresine göre ilerler. Altta beş ipucu döner.
+- **Karar:** Bu ekran #69'u kapatmaz: örnek ekranın hangisi olacağı ve arayüz kuralları hâlâ Batu'nun kararı.
+- **Etkisi:** C8 (#69); `src/yukleme.js`, `src/css/yukleme.css`, `src/css/acilis/`, `src/ui.js`, `tools/yukleme-filmi.mjs`
+
+## 2026-12-27 · Göbek gerçeğine göre yenilendi, üstünden geçilir
+- **Kim:** Çağdaş (görünüm, duvarın kalkması, gerçekçi ezilme); ayrıntılar Claude, onaysız
+- **Karar:** Rektörlük'ün önündeki kavşağın ortası 2014 Street View görüntülerine göre kuruldu: geniş beton, tuğla kenar, çiçek tarhı, geçitli alçak çit, kısa çim. Arabayı durduran duvar kalktı; çit yalnız yayayı durdurur, yaya geçitlerden girer. Çit, çiçek ve çim araba geçince yatar, 16-24 saniye sonra yavaşça doğrulur. Çit hasar vermez. Gezinti dışındaki modlarda çit daha çok tutar ve göbeğin toprağı yavaşlatır.
+- **Neden:** Kalıcı ezilme seçilmedi, kavşak kısa sürede hep çiğnenmiş görünürdü. Yavaşlatma olmadan göbekten geçmek yarışta yaklaşık 2 saniye kazandırıyordu (içinden 2,6, çevresinden 4,7 sn); şimdi içinden 5,2-5,9, çevresinden 4,6-4,9 sn (Şahmeran ve Karaca, benzetim).
+- **Etkisi:** `src/world/gobek.js` (yeni), `src/world/index.js`, `trees.js`, `ground.js`, `src/game/sim.js`, `quality.js`. Harita dosyaları değişmedi. Görev numarası yok
+## 2026-12-27 · Düz saha, yeni kale ve gol anı
+- **Kim:** İki kişilik denemede görüldü (#35), isteyen alpergun44; ayrıntılar Claude, onaysız
+- **Karar:** Halı saha ve büyük saha teraziye alındı. Halı sahada köşeler arasında 1,15 m, büyük sahada iki kenar arasında 6 m kot farkı vardı. Fark sahanın dışındaki çim şevde kapanır, yanlarındaki asfalt yerinde kalır.
+- **Karar:** Düzleme harita dosyasında değil, oyun açılırken yapılır. Harita dosyaları tek elde ve şu an Batu'nun zemin işinde (#71). Harita yeniden üretilirse bu adım aynen çalışır.
+- **Karar:** Kaleler yuvarlak direkli, arkası ve yanları fileli. Fileden artık geçilmez.
+- **Karar:** Gol olunca file topun girdiği yerden şişer, büyük "GOL!" yazısı çıkar, seyirci sesi gelir ve kamera filenin arkasına geçip sevinci gösterir. Gol sonrası bekleme bunun için 1,15 saniye uzadı, iki oyuncuda da aynı.
+- **Karar:** Direk, kurtarış ve dışarı giden top da kendi sesini ve yolunu aldı. Atışın zorluğu ve kurtarış kuralı değişmedi.
+- **Karar:** Bilgisayarda hareketi azaltma ayarı açıksa sarsıntı ve yakınlaşma olmaz.
+- **Etkisi:** B1 (#35); `src/world/ground.js` (`sahaDuz`), `src/world/kale.js`, `src/world/props.js`, `src/oyun/penalti.js`, `src/ses/sesler.js`, `tools/test-sim.mjs` (`saha`)
+
+## 2026-12-27 · Her modun kaydı ayrı, arkadaşın odasında ayrı öğrencilik (#118)
+- **Kim:** Batu; Claude önerdi, Batu değiştirip onayladı
+- **Karar:** Para, garaj ve ilerleme her modda ayrıdır; ad, plaka, karakter ve ayarlar ortaktır. Transkript ve mezuniyet Kampüs hayatı'nındır.
+- **Karar:** Eski kaydın parası, garajı ve transkripti Kampüs hayatı'na, yarış rekorları Yarış'a, mini oyun rekorları Mini oyunlar'a geçer. Takılı parçalar öbür modlara kopyalanmaz, orada arabalar fabrika çıkışı başlar.
+- **Karar:** Sandbox'ta para sınırsızdır. Önceki "Sandbox'ta para yok" kararının yerine geçer.
+- **Karar:** Arkadaşın odasında Kampüs hayatı oynanınca o odanın ayrı kaydı olur, tek başına oynanana karışmaz. Odada Sandbox gezilirse Sandbox'a, oradan açılan yarış Yarış'a yazılır.
+- **Etkisi:** K4 (#118), E2 (#20), B6 (#123); `src/kayit.js`, `src/game/modkayit.js`, `docs/gdd.md` (AS3 ve AS12 cevaplandı)
+
+## 2026-12-27 · Mod kayıtlarında Claude'un verdiği küçük kararlar (#118)
+- **Kim:** Claude, onaysız
+- **Karar:** Oda ekranına "Sandbox / Kampüs hayatı" seçimi kondu, varsayılan Sandbox. Herkes kendi kaydını seçer; B6 (#123) bunu değiştirebilir.
+- **Karar:** Oda kodu her açılışta değiştiği için kayıt kurucunun kalıcı, rastgele kimliğine bağlanır. Başka arkadaş kurarsa ayrı kayıt olur. Eski sürümle kurulan odaların kimliği yoktur, hepsi tek kaydı paylaşır.
+- **Karar:** Kampüs hayatı içinden (Mete'nin daveti ya da odada Kampüs hayatı seçiliyken) açılan yarış o kayda sayılır, yoksa zorunlu RACE 210 geçilemez. Yarış modunda transkripte not yazılmaz.
+- **Karar:** İlk adımlar rehberi bütün modlarda ortaktır, her modda yeniden başlamaz (AS18 açık kalır).
+- **Karar:** `npm run test:acilis` süre sınırı 150'den 240 saniyeye çıktı: yeni denemeyle 147 saniye sürüyordu. İki parçaya bölüp aynı anda koşturmak denendi, bilgisayarı boğup boşuna hata verdiği için bırakıldı.
+- **Etkisi:** B6 (#123), G4 (#19); `tools/mp.mjs`, `src/net.js`, `tools/acilis.mjs`
+
+## 2026-12-27 · Elemede kapı kararı geçiş saatine göre
+- **Kim:** Hata üç oyunculu denemede görüldü (Y1, #33); ayrıntılar Claude, onaysız
+- **Karar:** Odada elenen, kapıdan geçiş saatine göre belli olur. Önceden kurucunun ekranında görünen yere bakılıyordu; arkadaşın aracı orada biraz geriden geldiği için finali konuk önce bitirse de kurucu kazanmış sayılıyordu.
+- **Karar:** Son iki kişiden biri geçince karar yarım saniye bekler, yavaş bağlantıda biraz daha. O arada gelen bitiş haberi hesaba girer.
+- **Karar:** Odada elemenin finalinde çizgide "BİTİŞ" yazar, "KAZANDIN!" ya da "2. OLDUN" karar gelince çıkar. Yazı ile tablo artık ayrı şey söylemez.
+- **Karar:** Bilgisayara karşı eleme ve odadaki Klasik yarış değişmedi.
+- **Etkisi:** Y1 (#33); `src/eleme.js` (`hakemKarar`), `src/game/race.js`, `src/net.js` (`GECIKME`)

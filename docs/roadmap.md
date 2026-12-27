@@ -175,4 +175,4 @@ Birbirini beklemezler ama aynı dosyaya yazarlar. Sırayla yapılır ya da tek k
 
 ## Batu'dan cevap bekleyenler
 
-Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, K4, Y4, O2, O3, O4, Z5, G7, B6.
+Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, Y4, O2, O3, O4, Z5, G7, B6.

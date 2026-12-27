@@ -20,6 +20,7 @@ export const menuHtml=(seg,keys)=>`<section id="menu" data-e="ana" hidden>
  <div id="mO" data-m="mini"></div>
  <div data-m="yaris">${seg('mode',[['race','Rakiplerle'],['time','Süreli tur']])}</div>
  <div data-m="yaris sandbox oda"><p class="hint" id="modeH"></p></div>
+ <div data-m="oda"><label>Ne oynuyorsun?</label>${seg('odaKayit',[[0,'Sandbox'],[1,'Kampüs hayatı']])}<p class="hint" id="okH"></p></div>
  <div id="netW"><label for="nm">Adın</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false"><label>Oyuncular</label><ul id="pl"></ul><div id="lnk"></div></div>
  <div id="rtW"><label>Rota</label><div class="carsel"><button data-r="-1" aria-label="Önceki rota">‹</button><div><b id="rn"></b><span id="rd"></span></div><button data-r="1" aria-label="Sonraki rota">›</button></div><canvas id="rm" width="696" height="230"></canvas></div>
  <div data-m="sandbox oda"><div id="ygW"><label>Başlangıç yeri</label><div class="carsel"><button data-y="-1" aria-label="Önceki yer">‹</button><div><b id="yn"></b><span id="yd"></span></div><button data-y="1" aria-label="Sonraki yer">›</button></div>${seg('yaya',[[0,'Arabayla'],[1,'Yaya']])}</div>

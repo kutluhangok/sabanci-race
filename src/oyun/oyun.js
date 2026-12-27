@@ -41,7 +41,7 @@ export class Karne{
   get gpa(){let k=0,p=0;const L=this.L;for(const d of DERS){const q=L[d[0]];if(!q)continue;k+=d[3];p+=d[3]*harf(q.s)[2]}return k?p/k:null}
   get kredi(){const L=this.L;return ZORUNLU.reduce((a,d)=>a+(L[d[0]]&&L[d[0]].s>=60?d[3]:0),0)}
   get top(){return ZORUNLU.reduce((a,d)=>a+d[3],0)}
-  get mezun(){const L=this.L;return ZORUNLU.every(d=>L[d[0]]?.s>=60)}
+  get mezun(){if(this.s.serbest)return false;const L=this.L;return ZORUNLU.every(d=>L[d[0]]?.s>=60)}
   unvan(){const g=this.gpa;if(this.mezun)return g>=3.5?'Yüksek onurla mezun':g>=3?'Onurla mezun':'Mezun';return g===null?'Kaydın açık, ders almadın':g>=3.5?'Yüksek onur listesi':g>=3?'Onur listesi':g>=2?'Yolunda':'Sınamalı öğrenci'}
 }
 export class Oyun{

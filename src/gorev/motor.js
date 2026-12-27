@@ -16,9 +16,11 @@ export class Gorevler{
   is=null;nobet=new KazNobeti();
   /** liste: görevler; isler: kısa işler; store: kayıt; yer(hedef): {x, y, r, R: yerin kendi yarıçapı} ya da null; durum(): {para, kredi, yer: Set} başlama koşulları için; olay(ad, bilgi): ekrana haber;
    *  dunya: işlerin baktığı şeyler {kisi, uzaklik, oda, araba, ayak, kazlar, mesgul}; not(iş, puan): transkripte yazar */
-  constructor({liste,isler=[],store,yer,durum=()=>({}),olay=()=>{},dunya={},not=()=>({})}){Object.assign(this,{store,yer,durum,olay,dunya,not});this.T=new Map(liste.map(g=>[g.id,g]));this.I=new Map(isler.map(g=>[g.id,g]));this.n=-1;this.bek=0;
+  constructor({liste,isler=[],store,yer,durum=()=>({}),olay=()=>{},dunya={},not=()=>({})}){Object.assign(this,{store,yer,durum,olay,dunya,not});this.T=new Map(liste.map(g=>[g.id,g]));this.I=new Map(isler.map(g=>[g.id,g]));this.oku()}
+  /** kayıttan; mod değişince yeniden çağrılır */
+  oku(){this.n=-1;this.bek=0;
     // K = {s: takip edilen, L: {görev: {a: adım, f: 1 yük alındı, t: kalan sn, v: başlarken verilenler}}, B: {görev: kaç kez bitti}}. Listede artık olmayan görevin kaydı silinmez, yalnız görünmez
-    const o=store.get('gorev',null),L={},B={};if(nesne(o?.L))for(const id in o.L){const q=o.L[id],g=this.T.get(id);if(!nesne(q))continue;if(!g){L[id]=q;continue}
+    const o=this.store.get('gorev',null),L={},B={};if(nesne(o?.L))for(const id in o.L){const q=o.L[id],g=this.T.get(id);if(!nesne(q))continue;if(!g){L[id]=q;continue}
         const a=g.adim.find(a=>a.id===q.a)||g.adim[0],ayni=a.id===q.a,f=ayni&&a.tip==='tasi'&&q.f===1?1:0;L[id]={a:a.id,f};if(nesne(q.v))L[id].v=q.v;if(this.sureli(a,f))L[id].t=ayni?ara(q.t,Math.min(5,a.sure),a.sure,a.sure):a.sure}
     if(nesne(o?.B))for(const id in o.B)if(o.B[id]>=1)B[id]=Math.floor(o.B[id]);
     this.K={s:typeof o?.s==='string'&&L[o.s]&&this.T.has(o.s)&&!this.T.get(o.s).arka?o.s:null,L,B};this.K.s??=this.acik()[0]?.id??null}

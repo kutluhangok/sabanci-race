@@ -23,7 +23,7 @@ export function setup(menu){if(D.S_ex)examEnd();oyun.close(true);motor.isBirak()
   S.gps=null;S.wash=null;S.near=null;
   if(menu){me.p.T=null;me.p.hint=-1;me.p.place(...HERO);S.cars=[me];if(!free)me.s=0}else if(free){freeStart(me);S.cars=[me];if(net.play)net.peers.forEach(addPeer);else freeBots()}else if(net.play){const g=S.grid||[net.slot];gridPos(me,Math.max(0,g.indexOf(net.slot)));S.cars=[me];net.peers.forEach(addPeer)}else if(race){const ks=rivals(opt.car),slot=3,sk=[.80,.885,.965][opt.diff];let g=0;for(let i=0;i<=NAMES.length;i++){if(i===slot){gridPos(me,i);S.cars.push(me);continue}const e=entry(ks[g%3],LIV[g],['06 KMP 14','35 FEN 77','34 FSS 08'][g],NAMES[g],false);gridPos(e,i);e.ai=new Driver(e.p,D.T,D.line,sk*(1-.012*g+.012),g+3,HUYLAR[g]);S.cars.push(e);g++}}
   else{gridPos(me,0);S.cars.push(me);const gh=store.get('ghost_'+rk(),null);S.best=store.get('best_'+rk(),null);const rq=D.rakip?.rota===opt.route?D.rakip:null;if(rq||gh)mkGhost(rq||gh)}
-  S.ele=menu||!race||D.hafta?0:net.play?(S.eleN&&S.grid?.length>2?S.grid.length:0):opt.eleme?S.cars.length:0;S.eleU=S.eleG=0; // eleme yarışı: race.js
+  S.ele=menu||!race||D.hafta?0:net.play?(S.eleN&&S.grid?.length>2?S.grid.length:0):opt.eleme?S.cars.length:0;S.eleU=S.eleG=0;S.eleK=null;S.sonB=false; // eleme yarışı: race.js
   if(Q.has('auto')&&!free)me.ai=new Driver(me.p,D.T,D.line,+Q.get('auto')||.95,1);
   w.crowd.near=menu?49:0;w.crowd.last=null;S.t=0;S.raceT=0;D.acc=0;D.ghostRec=[];S.results=null;S.me.p.assist=true;S.me.p.destek=true;oyuncuCekisi(S.me.p);S.cars.forEach(e=>sync(e,0));camD.set(Math.cos(me.p.psi),0,Math.sin(me.p.psi));camP.set(0,0,0);w.forest.last=null;post.first=true;if(menu)yerles();else w.crowd.dirty=true;
 }

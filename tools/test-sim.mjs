@@ -1,9 +1,12 @@
 // Fizik ve yapay zekâ için görüntüsüz test: node tools/test-sim.mjs [rota no | fizik | drift] [islak]
 import fs from 'fs';
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
-const {Track}=await import('../src/world/track.js'),{Ground}=await import('../src/world/ground.js'),{Car,SPECS,HAVA,carVsCar}=await import('../src/car/physics.js'),{racingLine,Driver,HUY}=await import('../src/car/ai.js');
+const {Track}=await import('../src/world/track.js'),{Ground}=await import('../src/world/ground.js'),{Car,SPECS,HAVA,carVsCar}=await import('../src/car/physics.js'),{racingLine,Driver,HUY}=await import('../src/car/ai.js'),{polyDist}=await import('../src/core.js');
 const m=JSON.parse(fs.readFileSync('public/campus.json')),b=fs.readFileSync('public/map.bin'),G=new Ground(m,b.buffer.slice(b.byteOffset,b.byteOffset+b.length),null),arg=process.argv[2]??'fizik';
 if(process.argv[3]==='islak')HAVA.mu=.8; // hava.js TUTUS
+// spor sahaları düz mü, düzlenirken yandaki yol oynadı mı (cm)
+if(arg==='saha'){const V=new Int16Array(G.bin,m.H[0],m.H[1]),H0=Float32Array.from(V,v=>v/500+26),H1=G.H,R=[];for(const P of m.pitch){if(P[0][1]>1000)continue;const c=[0,1].map(k=>P.reduce((s,q)=>s+q[k],0)/P.length),L=[];for(let u=0;u<=20;u++)for(let v=0;v<=20;v++){const q=[0,1].map(k=>{const a=u/20,b=v/20,e=(P[0][k]*(1-a)+P[1][k]*a)*(1-b)+(P[3][k]*(1-a)+P[2][k]*a)*b;return c[k]+(e-c[k])*.92});L.push(G.h(q[0],-q[1]))}
+  let yol=0;for(let x=c[0]-80;x<c[0]+80;x+=2)for(let y=c[1]-95;y<c[1]+95;y+=2)if(G.dA(x,-y)<0&&polyDist(x,y,P)<20){const a=G.h(x,-y);G.H=H0;yol=Math.max(yol,Math.abs(a-G.h(x,-y)));G.H=H1}R.push({egri:(Math.max(...L)-Math.min(...L))*100,yol:yol*100})}console.log(JSON.stringify(R));process.exit()}
 // el freniyle drift: 70 km/s, düz asfalt. y: [direksiyon, gaz, el freni]; açı derece
 if(arg==='drift'){const kos=(y,destek=true)=>{const c=new Car(SPECS.sahmeran,{surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}});c.place(0,0,0);c.vx=70/3.6;c.destek=destek;let sn=0,mx=0;for(let i=0;i<240*5;i++){const[s,g,h]=y(i/240);Object.assign(c.in,{steer:s,thr:g,hb:h});c.step(1/240);const a=Math.abs(Math.atan2(c.vy,c.vx))*57.3;mx=Math.max(mx,a);if(a>15)sn+=1/240}return{sn:+sn.toFixed(2),mx:Math.round(mx),son:Math.round(Math.abs(Math.atan2(c.vy,c.vx))*57.3),iz:[c.x,c.z,c.psi].join()}},el=s=>t=>[1,t<s?0:1,t<s],duz=()=>[1,1,0];
  console.log(JSON.stringify({kisa:kos(el(.5)),uzun:kos(el(1)),birak:kos(t=>[t<2?1:0,t<.5?0:1,t<.5]),gazsiz:kos(t=>[1,t<.5||t>2?0:1,t<.5]),ayni:kos(duz).iz===kos(duz,false).iz}));process.exit()}

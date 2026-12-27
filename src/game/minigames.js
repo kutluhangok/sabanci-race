@@ -1,4 +1,4 @@
-// Sınav, ders çalışma, mini oyunlar ve süreli işler
+// Sınav, ders çalışma ve mini oyunlar
 import {U} from '../core.js';
 import {Exam} from '../oyun/exam.js';
 import {BPM} from '../ses/music.js';
@@ -7,7 +7,6 @@ import {Basket} from '../oyun/basket.js';
 import {Dans} from '../oyun/dans.js';
 import {Kim,Es} from '../oyun/es.js';
 import {Drip} from '../oyun/drip.js';
-import {Gorev} from '../oyun/gorev.js';
 import {Gym} from '../oyun/gym.js';
 import {Kafa} from '../oyun/kafa.js';
 import {Kahve} from '../oyun/kahve.js';
@@ -31,30 +30,29 @@ import {A as AN} from '../world/people.js';
 import {Bilardo} from '../oyun/bilardo.js';
 import {tunel} from '../world/tunel.js';
 import {zipline} from '../world/zipline.js';
+import {motor} from '../gorev/calisan.js';
 import {tc,pause} from './input.js';
 import {unlock,lock,getOut} from './onfoot.js';
-import {gpsTo,gpsStep} from './roam.js';
-import {ui,snd,D,foot,store,lec,kc,S,seen,scene,w,opt,post,who,nav,net,keys,ski,M} from './state.js';
+import {gpsTo} from './roam.js';
+import {ui,snd,D,foot,store,lec,kc,S,seen,scene,w,opt,post,net,keys,ski,M} from './state.js';
 import * as THREE from 'three';
 
 /** E: yakındaki şeyi kullan */
 export const exam=new Exam(ui,snd,(r,done)=>{if(!done){D.S_ex=0;foot.pl=null;ui.msg('Sınavdan çıktın','Bu sayılmaz',1.8);return}const q=store.get('sinav',{n:0,g:0});q.n++;if(r.ok)q.g++;store.set('sinav',q);oyun.note('sinav',r.s)});
 export function examStart(){if(D.S_ex)return;lec.stop();study(null);for(const k in kc)kc[k]=0;D.S_ex=1;unlock();D.music?.hush(true);exam.start()}
 export function examEnd(){D.S_ex=0;exam.stop();foot.pl=null;D.music?.hush(false);if(foot.on&&S.state==='race'&&!D.paused)lock()}
-// --- mini oyunlar ve süreli işler
+// --- mini oyunlar
 export const oyun=new Oyun({ui,snd,store,gor:n=>seen.has(n),foot,scene,crowd:w.crowd,sinif:w.spots.E.sinif,mz:()=>{if(opt.mode==='free')gpsTo(PLACES.findIndex(p=>p[0]==='Sabancı Odeon'))},unlock:()=>unlock(),cut:()=>{post.first=true;w.forest.last=null},beat:()=>U.uBeat.value,bps:()=>(D.music?.cur?.d.tr?.bpm||BPM)/60,after:()=>{D.MG=0;if(foot.on&&S.state==='race'&&!D.paused)lock()}});
 for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti,balik:Balik,tepsi:Tepsi,kutu:Kutu,yer:Yer,proje:Proje,toren:Toren,kim:Kim,tavla:Tavla,basket:Basket,gym:Gym,kaynak:Kaynak,panel:Panel,drip:Drip,manti:Manti,bilardo:Bilardo}))oyun.add(k,C);
-export const gorev=new Gorev({O:oyun,hay:w.spots.animals,who:()=>who(),at:(x,y)=>w.rooms.at(x,y),rooms:w.rooms.rooms,places:PLACES,nav,foot,car:()=>S.me.p,gps:(n,x,y)=>{if(!n){if(S.gps?.q)S.gps=null;return}S.gps={i:null,n,q:1,R:0,x,y,p:null,t:0};gpsStep(1)}});
 export function mini(id,arg){if(oyun.on&&oyun.id==='kim')oyun.close(true);if(oyun.on||D.S_ex||S.state!=='race'||D.paused||S.pz||S.map)return;const es2=!arg?.ag&&!arg?.bot&&['kafa','penalti','tavla'].includes(id)&&net.play&&net.peers.size;lec.stop();study(null);for(const k in kc)kc[k]=0;for(const k in keys)keys[k]=0;tc?.release();D.MG=1;foot.vx=foot.vz=0;if(es2)es.sor(id,arg);else oyun.open(id,arg)}
-export const es=new Es({net,oyun,mini,kale:i=>w.kale(i),uygun:()=>S.state==='race'&&opt.mode==='free'&&!oyun.on&&!D.S_ex&&!gorev.on&&!S.pz&&!S.map&&!S.pas&&!S.tune&&!ski.on,in:()=>{if(!foot.on)getOut();return foot.on}});net.cb.mg=m=>es.al(m);oyun.yine=(id,arg)=>{const p=net.peers.get(arg.ag.i);D.MG=0;mini(id,{...arg,ag:null,bot:0});if(p&&oyun.id==='kim')oyun.g.cagir(p)};
-export function isle(id){gorev.basla(id)}
+export const es=new Es({net,oyun,mini,kale:i=>w.kale(i),uygun:()=>S.state==='race'&&opt.mode==='free'&&!oyun.on&&!D.S_ex&&!motor.is&&!S.pz&&!S.map&&!S.pas&&!S.tune&&!ski.on,in:()=>{if(!foot.on)getOut();return foot.on}});net.cb.mg=m=>es.al(m);oyun.yine=(id,arg)=>{const p=net.peers.get(arg.ag.i);D.MG=0;mini(id,{...arg,ag:null,bot:0});if(p&&oyun.id==='kim')oyun.g.cagir(p)};
 export function karne(v=true){const r=ui.q('#mg');if(!v){r.hidden=true;r.replaceChildren();return}transkript(r,oyun.karne,{seen,kapat:()=>karne(false),git:S.state==='race'&&opt.mode==='free'?n=>{karne(false);pause(false);gpsTo(PLACES.findIndex(p=>p[0]===n))}:null})}
-mekanlar(w,M,{mezun:()=>oyun.karne.mezun,iz:k=>store.set(k,1),oyun:mini,gorev:isle,mesgul:()=>!!gorev.on||oyun.on,hiz:()=>S.me.p.speed});
+mekanlar(w,M,{mezun:()=>oyun.karne.mezun,iz:k=>store.set(k,1),oyun:mini,gorev:id=>motor.isBasla(id),mesgul:()=>!!motor.is||oyun.on,hiz:()=>S.me.p.speed});
 w.spots.E.haber=(a,b)=>ui.msg(a,b,2.6);
-kulupMekan(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,kombin:t=>{store.set('karakter',t);net.g=t;net.hi(ui.name())}});
+kulupMekan(w,{oyun:mini,mesgul:()=>!!motor.is||oyun.on,kombin:t=>{store.set('karakter',t);net.g=t;net.hi(ui.name())}});
 tunel(w,{scene,foot,snd,ui,kes:()=>{post.first=true}});
 zipline(w,{scene,foot,snd,kes:()=>{post.first=true},de:(a,b)=>ui.msg(a,b,2.6)});
-kaynaklar(w,{oyun:mini,mesgul:()=>!!gorev.on||oyun.on,snd});
+kaynaklar(w,{oyun:mini,mesgul:()=>!!motor.is||oyun.on,snd});
 for(const[n,d]of[['keydown',true],['keyup',false]])addEventListener(n,e=>{if(!oyun.on||D.paused||S.pz)return;if(oyun.key(e,d)&&d){e.preventDefault();e.stopImmediatePropagation()}},true);
 /** sınavdayken bütün tuşlar kağıda gider */
 addEventListener('keydown',e=>{if(!D.S_ex||D.paused)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const k=/^[a-dA-D]$/.test(e.key)?e.key.toUpperCase():/^Key[A-D]$/.test(e.code)&&!/^[a-z]$/i.test(e.key)?e.code[3]:null;if(exam.fin){if(e.code==='KeyE'||e.code==='Enter')exam.start();else if(e.code==='Escape'||e.code==='KeyF')examEnd();return}if(e.code==='Escape'){examEnd();return}if(k)exam.key(k);else if(/^Key|^Digit/.test(e.code)&&exam.k?.trap)exam.key(k||'X')},true);

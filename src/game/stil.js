@@ -4,7 +4,7 @@ import {Stil} from '../stil/stil.js';
 import {StilEfekt} from '../stil/stil-efekt.js';
 import {BOLGE,KAMERA,Yerler,okSay} from '../stil/stil-yer.js';
 import {titre} from './kol.js';
-import {gorev} from './minigames.js';
+import {motor} from '../gorev/calisan.js';
 import {D,G,S,cam,foot,opt,park,scene,ski,snd,store,ui,w,wOut} from './state.js';
 const eski=store.get('stil',{}),kayit={en:+eski?.en||0,b:eski?.b&&typeof eski.b==='object'?eski.b:{}},sakla=()=>store.set('stil',kayit);
 let efekt=null,acik=false;
@@ -22,6 +22,6 @@ export const stilCarp=h=>{if(acik)stil.carp(h)};
 export function stilSifir(){stil.sifir();yerler.sifir();efekt?.sifir()}
 export function stilAdim(dt){const me=S.me,gez=opt.mode==='free',iyi=!!opt.stil&&!!me&&(S.state==='race'||S.state==='finish')&&!foot.on&&!S.pas&&!ski.on&&!S.wash&&!S.tune&&!D.MG&&!D.S_ex;
   if(!iyi){if(acik){acik=false;if(S.state!=='menu'&&stil.puan)stil.banka();stilSifir()}if(efekt)efekt.i.gr.visible=!!opt.stil&&gez&&S.state==='race';return}
-  efekt??=new StilEfekt(scene,ui,(x,z)=>G.surface(x,z,-1,wOut).y,PHONE);acik=true;if(D.paused||S.pz)return;const p=me.p,on=S.state==='race'&&!me.done&&!gorev.on;
+  efekt??=new StilEfekt(scene,ui,(x,z)=>G.surface(x,z,-1,wOut).y,PHONE);acik=true;if(D.paused||S.pz)return;const p=me.p,on=S.state==='race'&&!me.done&&!motor.is;
   if(on){const L=[];for(const e of S.cars)if(e!==me)L.push(e.p);const R=[];for(const l of park.L)if(!l.p&&Math.abs(l.x-p.x)<16&&Math.abs(l.z-p.z)<16)R.push(l);stil.adim(Math.min(dt,.1),p,L,R);if(gez){yerler.adim(dt,p);const o=yerler.on;if(o)efekt.bant(o.b.ad,okK(o.b.s,o.p),sayi(o.p))}}else if(stil.puan)stil.banka();
   efekt.adim(dt,{st:stil,e:me,cam,gece:w.sky.K.far>0?1:0,yuk:D.RH*1.25,ic:opt.cam>0,gez})}

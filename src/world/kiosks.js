@@ -1,4 +1,4 @@
-// Sonradan baştan çizilen küçük yapılar: SUCool ve Susimit büfesi
+// Sonradan baştan çizilen küçük yapılar: SUCool ve Susimit büfesi. Coffy büfesinin gövdesi Blender'dan gelir (blender/coffy.blend), burada yalnız ölçüleri var
 import {lerp} from '../core.js';
 import {taper} from './landmarks.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4;
@@ -48,3 +48,7 @@ export function susimit(c){const{P,W,wall,flat,ground,signs}=c,y0=ground.surface
     const f=w.Q(L/2,y0+3.30,.42);signs.add('SUSİMİT',[f[0],f[1],-f[2]],w.n,3.4,.62,{fg:'#ffe08a'});{const g=w.Q(L/2,y0+2.72,.06);signs.add('',[g[0],g[1],-g[2]],w.n,4.4,.24,{bg:'#f2e6c8',lines:[['simit · poğaça · açma · çay · ayran',1,'#5a2a12']],em:.1})}})});
   // düz çatı ve kırmızı alınlık
   for(let i=0;i<P.length;i++)wall(P[i],P[(i+1)%P.length],w=>w.band(-.3,w.len+.3,top-.08,top+.82,.36,FL,RD));flat(P,[],top+.7,[.55,.53,.50])}
+
+/** Coffy: kütüphanenin revakının altında, ikinci gözde duran konteyner büfe. t duvar boyunca (karşıdan bakınca soldan sağa), v duvardan dışarı; gövde t -0,15..4,05, v 0..2,1.
+ *  Aynı taban tools/build-map.py içinde, aynı ölçüler blender/coffy.blend içinde: biri değişirse üçü birlikte değişir */
+export const COFFY={A:[-92.32,-128.17],n:[.6633,.7483],a:Math.atan2(.7483,.6633),at(t,v){const{A,n}=this;return[A[0]-n[1]*t+n[0]*v,A[1]+n[0]*t+n[1]*v]}};COFFY.o=[[-.15,2.1],[4.05,2.1],[4.05,0],[-.15,0]].map(q=>COFFY.at(...q));

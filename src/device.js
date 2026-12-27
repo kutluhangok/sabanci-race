@@ -7,11 +7,12 @@ export const IOS=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.ma
 export const PHONE=Q.has('mobil')||!Q.has('masaustu')&&(IOS||/Android/i.test(ua)||mq('(hover:none) and (pointer:coarse)'));
 /** ana ekrandan açılmış mı (tarayıcı çubuğu yok) */
 export const APP=!!globalThis.navigator?.standalone||mq('(display-mode:standalone)')||mq('(display-mode:fullscreen)');
-/** küçültülmüş doku ve gökyüzü: telefonda hep, masaüstünde yalnız "Hızlı" kalitede. Kalite değişince main.js günceller. */
-const fast=()=>{try{return+(Q.get('quality')??store.get('opt',{}).quality)===0}catch{return false}};
-export const FILES={small:PHONE||!!globalThis.location&&fast()};
+/** dosya boyu. small: küçük doku ve gökyüzü (telefonda hep, masaüstünde "Hızlı"); orta: zemin dokularının 1024'lük hâli ("Dengeli"). Kalite değişince game/quality.js günceller. */
+export const FILES={small:PHONE,orta:false};
+export const dosyaBoyu=q=>{FILES.small=PHONE||q===0;FILES.orta=!FILES.small&&q!==2};
+{let q=1;try{q=+(Q.get('quality')??store.get('opt',{}).quality??1)}catch{}dosyaBoyu(q)}
 /** dosyanın küçültülmüş ya da asıl adı. Zemin türü haritası (splat) sürüşü etkilediği için masaüstünde hep aslıdır. */
-export const asset=(p,small=FILES.small)=>small&&p.startsWith('textures/')?'m/t/'+p.slice(9).replace(/\.\w+$/,'.webp'):PHONE&&p==='splat.png'?'m/splat.webp':p;
+export const asset=p=>FILES.small&&p.startsWith('textures/')?'m/t/'+p.slice(9):FILES.orta&&/^textures\/(grass|asphalt)_/.test(p)?'textures/orta/'+p.slice(9):PHONE&&p==='splat.png'?'m/splat.webp':p;
 /** aynı cümlenin tuşlu (masaüstü) ve dokunmatik (telefon) hâli */
 export const say=(desk,touch)=>PHONE?touch:desk;
 /** gzip'li dosya; tarayıcı açamıyorsa null */

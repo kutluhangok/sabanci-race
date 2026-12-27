@@ -14,6 +14,7 @@
     "wifi": "vite build && node server.mjs",
     "oda": "node tools/oda.mjs",
     "map": "python3 tools/build-map.py",
+    "bina": "node tools/bina.mjs",
     "deploy": "sh tools/deploy.sh"
   },
   "dependencies": {

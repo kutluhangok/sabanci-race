@@ -1,5 +1,5 @@
 // Zaman akışı: gezintide saat işler, gökler birbirine karışarak değişir. Yalnız saat birden atlarsa (odaya katılmak, gerçek saat) ekran kısa süre kararır
-import {GECIS,GUN,ILK,agir,gercek,gok,mod24,ortak,sirada} from '../saat.js';
+import {GECIS,GUN,ILK,SABIT,agir,gercek,gok,mod24,ortak,sirada} from '../saat.js';
 import {applySky,gokSayi} from './quality.js';
 import {D,S,opt,post,w,ui,net} from './state.js';
 export const AKIS=[[0,'Sabit'],[1,'Oyun saati'],[2,'Gerçek saat']];
@@ -11,7 +11,7 @@ export const zaman=()=>({s,fade,m:w.sky.m});
 /** ekrandaki saat; akış kapalıysa null */
 export const saat=()=>akar()?s:null;
 async function gec(){D.don=true;try{opt.sky=agir(s);await applySky();ui.sync()}catch(x){console.warn('gök değişmedi',x);opt.sky=w.sky.name}finally{D.don=false;yon=1;D.last=performance.now();post.first=true;w.forest.last=null}}
-export function zamanAdim(dt){if(yon){fade=Math.min(1,Math.max(0,fade+yon*dt*1.8));post.fin.uniforms.fade.value=fade;if(yon<0&&fade<=0){yon=0;gec();return}if(yon>0&&fade>=1)yon=0}
+export function zamanAdim(dt){w.crowd.saat=opt.mode!=='free'||S.state==='menu'?null:akar()?s:SABIT[opt.sky]??SABIT.day;if(yon){fade=Math.min(1,Math.max(0,fade+yon*dt*1.8));post.fin.uniforms.fade.value=fade;if(yon<0&&fade<=0){yon=0;gec();return}if(yon>0&&fade>=1)yon=0}
   if(!akar()||S.state!=='race'||yon<0)return;
   s=opt.akis===2?gercek():net.play?ortak(Date.now()):mod24(s+dt*24/GUN);
   const g=gok(s),K=w.sky,n=sirada(s);K.akar=true;

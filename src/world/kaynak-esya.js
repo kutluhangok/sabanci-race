@@ -2,8 +2,8 @@
 // index.js mekânlar kurulduktan sonra bir kez çağırır; kimsenin rastgele dizisine dokunmaz. Yerleri src/oyun/kaynak-mekan.js kullanır.
 import * as THREE from 'three';
 import {Geo,canvasTex} from '../core.js';
-import {im} from './interiors.js';
-import {FMANF} from './fman.js';
+import {im} from './ic/ortak.js';
+import {FMANF} from './ic/fman.js';
 const GRI=[.60,.61,.63,8],SIYAH=[.03,.03,.035,8],MESE=[.62,.43,.25,6],CELIK=[.62,.63,.64,8],KAGIT=[.93,.92,.87,7],LAC=[.07,.14,.34,7],F='"Avenir Next","Helvetica Neue",Arial';
 const V=new THREE.Vector3(),yon=t=>t+Math.PI/2; // t: nesnenin baktığı yön (x doğu, y kuzey), three'deki dönüşü
 /** x doğu, y kuzey, h kot, t bakılan yön */

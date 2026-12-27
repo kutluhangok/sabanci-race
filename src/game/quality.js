@@ -1,6 +1,6 @@
 // Kalite, çözünürlük, gölgelendirici derleme ve kareyi çizme
 import {swapTextures} from '../core.js';
-import {PHONE,FILES} from '../device.js';
+import {PHONE,dosyaBoyu} from '../device.js';
 import {DynRes} from '../goruntu/dynres.js';
 import {ISIK} from '../goruntu/isik.js';
 import {ren,QUAL,opt,D,post,cam,w,scene,lamp,smoke,S,foot,cube,skids} from './state.js';
@@ -9,14 +9,14 @@ import * as THREE from 'three';
 export const dyn=PHONE?{ok:false,scale:1,reset(){},begin(){},end(){}}:new DynRes(ren);
 export const AD={f:0,s:1,t:0}; // uyarlanabilir çözünürlük: denemeden önceki kare süresi ve ölçek
 export function fit(){const q=QUAL[opt.quality],p=Math.min(devicePixelRatio,q.px,Math.sqrt((PHONE?q.mx:q.mp*1e6)/(innerWidth*innerHeight)))*(dyn.ok?1:D.scale); // mp: en çok kaç milyon piksel çizilir
-  D.RW=Math.max(320,Math.round(innerWidth*p));D.RH=Math.max(200,Math.round(innerHeight*p));ren.setSize(D.RW,D.RH,false);post.samples=q.ms;post.setSize(Math.round(D.RW*dyn.scale),Math.round(D.RH*dyn.scale),D.RW,D.RH);dyn.reset();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+  D.RW=Math.max(320,Math.round(innerWidth*p));D.RH=Math.max(200,Math.round(innerHeight*p));ren.setSize(D.RW,D.RH,false);post.samples=q.ms;post.komsu=opt.quality>0;post.setSize(Math.round(D.RW*dyn.scale),Math.round(D.RH*dyn.scale),D.RW,D.RH);dyn.reset();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);
 
 /** ışık efektleri: hüzme, lens çizgisi, yansıma */
 export const isikAyar=()=>{post.isik.k=ISIK[opt.isik?opt.quality:0];post.isik.derle(post)};
 export function applyQuality(){const q=QUAL[opt.quality];w.sky.setHaze(opt.haze);D.scale=1;dyn.st={i:0};AD.f=AD.t=0;D.lowered=0;w.grass.mesh.geometry.instanceCount=26000*q.grass|0;const sh=w.sky.sun.shadow;if(sh.mapSize.x!==q.sm){sh.mapSize.set(q.sm,q.sm);sh.map?.dispose();sh.map=null}sh.camera.far=q.far;D.tier=0;w.lite.far=q.li;w.lite.sabit(q.sb);w.crowd.k=q.ki*q.ki;w.crowd.last=null;scene.userData.parked.ar=q.ar;scene.userData.parked.update(cam.position,true);fit();isikAyar();w.forest.last=null}
 /** masaüstünde kalite değişti: oyun açık kalır, dokular ve gökyüzü arkada inip yerinde değişir */
-export async function refresh(){if(PHONE)return;const small=FILES.small=opt.quality===0;await Promise.all([w.sky.set(opt.sky),swapTextures(ren,small,()=>FILES.small===small)]).catch(e=>console.warn('kalite dosyaları inmedi',e))}
+export async function refresh(){if(PHONE)return;const q=opt.quality;dosyaBoyu(q);await Promise.all([w.sky.set(opt.sky),swapTextures(ren,()=>opt.quality===q)]).catch(e=>console.warn('kalite dosyaları inmedi',e))}
 /** bütün gölgelendiriciler yükleme ekranında, tarayıcının izin verdiği kadar paralel derlenir; yoksa ilk saniyeler donar */
 export async function derle(){post.first=true;ren.setRenderTarget(post.rt);const p=ren.compileAsync(scene,cam);ren.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,20000))]).catch(()=>{})}
 /** göğe bağlı öbür sayılar: farlar, sıcak renk, duman, festivalin gece hâli */

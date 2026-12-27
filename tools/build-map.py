@@ -169,9 +169,9 @@ for i,b in enumerate(blds):
     for j in _t.query(b['g'],predicate='intersects'):
         c=blds[j]
         if j>i and b['t']['building']!='roof' and c['t']['building']!='roof' and .3<b['g'].intersection(c['g']).area<.3*min(b['g'].area,c['g'].area):c['g']=P_(c['g'].difference(b['g'].buffer(.4,join_style='mitre')));kirp+=1
-# Coffy kütüphaneye bitişik: arkasındaki 2-5 m'lik yarık kapatılır, ön cephesi yerinde kalır
+# Coffy: kütüphanenin revakının altında 4,2 x 2,1 m'lik büfe (OSM'deki 100 m²'lik taban gerçekte yok). Modeli blender/coffy.blend, ölçüleri src/world/kiosks.js COFFY
 for b in blds:
-    if b['t'].get('name')=='Coffy':b['g']=P_([(-77.61,-130.53),(-89.2,-118.59),(-94.2,-124.05),(-91.42,-126.3),(-88.45,-129.8),(-85.2,-134.6),(-83.21,-134.16)])
+    if b['t'].get('name')=='Coffy':b['g']=P_([(-90.82,-126.7),(-93.96,-123.91),(-95.35,-125.48),(-92.21,-128.27)])
 log('kırpılan bina',kirp)
 BU=unary_union([b['g'] for b in blds if b['t']['building']!='roof'])
 # ---------------------------------------------------------------- alanlar
@@ -226,7 +226,8 @@ P=P.buffer(.02).buffer(-.32,quad_segs=4).buffer(.3,quad_segs=4).difference(_dis)
 _h=unary_union([A,S,P]);_ar=[g for g in geo(_h.buffer(.4,quad_segs=4).buffer(-.42,quad_segs=4).difference(unary_union([_h,BU,WU,D])).intersection(CAMP)) if g.area>.02]
 S=unary_union([S]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)<=g.distance(P)]);P=unary_union([P]+[g.buffer(.03).difference(A) for g in _ar if g.distance(S)>g.distance(P)]).difference(S);S=unary_union([g for g in geo(S) if g.area>.5]);P=unary_union([g for g in geo(P) if g.area>.5]);log('kapatılan aralık %.0f m²'%sum(g.area for g in _ar))
 # revak altı ve FASSHANE'nin açık bölümü: akademik binaların dış çizgisinin 4,2 m içi de taş, sütunların arkasından yürünüyor
-_rv=unary_union([b['g'].intersection(b['g'].boundary.buffer(4.2)) for b in blds if b['i'] in AKA]+[b['g'] for b in blds if b['t'].get('name')=='FASSHANE']).difference(unary_union([A,S,WU]));P=unary_union([P,_rv.buffer(.03).difference(unary_union([A,S]))]);P=unary_union([g for g in geo(P) if g.area>.5])
+KREV=P_([(-85.4,-134.7),(-88.6,-130),(-91.6,-126.4),(-96.2,-122.8),(-96.3,-123.1),(-91.6,-138.4),(-90.3,-138)]) # kütüphanenin revakı daha derin (blender/bilgi-merkezi.blend)
+_rv=unary_union([b['g'].intersection(b['g'].boundary.buffer(4.2)) for b in blds if b['i'] in AKA]+[b['g'] for b in blds if b['t'].get('name')=='FASSHANE']+[KREV]).difference(unary_union([A,S,WU]));P=unary_union([P,_rv.buffer(.03).difference(unary_union([A,S]))]);P=unary_union([g for g in geo(P) if g.area>.5])
 log('asfalt %.0f m², kaldırım %.0f m², taş %.0f m², toprak %.0f m²'%(A.area,S.area,P.area,D.area))
 # ---------------------------------------------------------------- yol kotları: kavşaklarda ortak, boyunca yumuşak
 key={};PX=[];rows=[];cols=[];vals=[];rhs=[];nr=0
@@ -363,14 +364,36 @@ def otoparkKot():
         gr=np.hypot(*np.gradient(H[j0:j1,i0:i1],CELL))[ic];log('otopark %d,%d: en çok %.2f m, eğim ort %%%.1f en dik %%%.1f'%(cx,cy,np.abs(f).max(),gr.mean()*100,gr.max()*100))
 def fmanKot():
     """FMAN'ın kapı önleri bina planındaki kotta düz: batı revakı 22,0, doğu girişi ve güneydoğudaki iniş merdiveninin başı 26,2.
-    Yükseklik verisi 25 m aralıklı olduğundan buradaki setleri yumuşatmış. Bina altı ve avlu burada kazılmaz: o zemini oyun kendi örer (src/world/fman.js)."""
+    Yükseklik verisi 25 m aralıklı olduğundan buradaki setleri yumuşatmış. Bina altı ve avlu burada kazılmaz: o zemini oyun kendi örer (src/world/ic/fman.js)."""
     o=np.array([-5.4,2.8]);us=np.array([70.1,22.3]);us/=np.hypot(*us);u=(gx-o[0])*us[0]+(gy-o[1])*us[1];v=-(gx-o[0])*us[1]+(gy-o[1])*us[0]
     # güney: revakın önü çimin ortasına kadar düz, doğu ucunda dik çim yamaçla Üniversite Merkezi önüne çıkar (Street View)
     d=np.hypot(np.maximum((-9-u)/9,0)+np.maximum((u-57)/17,0),np.maximum((-24-v)/22,0)+np.maximum((v-3)/5,0));t=np.clip(1-d,0,1);t=t*t*(3-2*t);f=(21.96-H)*t;log('FMAN çimi: en çok %.2f m'%np.abs(f).max());H[:]+=f
     for u0,v0,u1,v1,k,w in((-5,-3,2,76,21.96,13),(-3,-4,7,2,21.96,9),(69,-3,79,11,26.17,11),(70,54,82,63.5,26.17,10)):
         d=np.hypot(np.maximum(np.maximum(u0-u,u-u1),0),np.maximum(np.maximum(v0-v,v-v1),0));t=np.clip(1-d/w,0,1);t=t*t*(3-2*t);f=(k-H)*t
         log('FMAN önü %.1f: en çok %.2f m'%(k,np.abs(f).max()));H[:]+=f
-STAIR=yayaKot();otoparkKot();fmanKot()
+def umKot():
+    """Üniversite Merkezi'nin iki binası arasındaki dış merdiven ve üst meydan (Street View, docs/raporlar/71-universite-merkezi.md).
+    Yükseklik verisi burayı düz yokuş yapmıştı: gerçekte batı meydanından 26 basamakla çıkılır, üst meydan doğudaki kotla aynı düzlüktür.
+    u ikinci binanın güney duvarı boyunca (doğuya), v ona dik (kuzeye); başlangıç o duvarın güneybatı köşesi."""
+    global H,STAIR;o=np.array([86.32,23.65]);d_=np.array([45.03,2.93]);d_/=np.hypot(*d_);UST,ALT=32.35,28.2
+    u=(gx-o[0])*d_[0]+(gy-o[1])*d_[1];v=-(gx-o[0])*d_[1]+(gy-o[1])*d_[0];sm=lambda t:(lambda q:q*q*(3-2*q))(np.clip(t,0,1))
+    U0,U1,U2,U3=14.3,21.6,22.8,25;Z1=ALT+(UST-ALT)*20/26 # alt kol 20, üst kol 6 basamak, arada sahanlık
+    # merdivenin altı basamakların 12 cm altında; dibinde batı meydanı 28,2, güneye doğru bugünkü kota karışır
+    z=np.interp(u,[U0-.4,U1,U2,U3],[ALT,Z1-.12,Z1-.12,UST-.12]);z=np.where(u>U3+.6,UST,z)
+    k=sm((u-U0+9)/8)*sm((v+17+6*(u>U3))/5)*sm((9-v)/6)*sm((74-u)/14);k=np.where(u<U0,k*sm((v+15)/12),k)
+    # güneyde kubbeli bölümün duvarı: Starbucks kapısının önü (x 146) bugünkü kotunda kalır
+    k*=1-sm((u-46)/8)*sm((-17-v)/7)
+    ym=np.full(NY*NX,99.);ym[np.flatnonzero(ok)]=e;k*=np.clip((ym.reshape(NY,NX)-1.2)/5,0,1);f=(z-H)*k;H=H+f
+    log('Üniversite Merkezi üst meydanı: %d hücre, en çok %.2f m'%((np.abs(f)>.05).sum(),np.abs(f).max()))
+    P2=lambda a,b,h:[round(float(o[0]+d_[0]*a-d_[1]*b),2),round(float(o[1]+d_[1]*a+d_[0]*b),2),round(h,2)]
+    STAIR=[s for s in STAIR if not(94<s['p'][0][0]<108 and 9<s['p'][0][1]<17)] # yokuşun eski üç basamağı
+    # güney kenarı (g) kubbeli bölümün eğik duvarını izler: parça parça daralır, yoksa basamaklar içerideki koridora taşar. Sondaki düz taş 2 m'lik arazi ızgarasının yuvarladığı ağzı örter
+    UA=U0+(U1-U0)*.6;ZA=ALT+(Z1-ALT)*.6
+    for a,b,za,zb,g in((U0,UA,ALT,ZA,-14.5),(UA,U1,ZA,Z1,-13.6),(U1,U2,Z1,Z1,-13.35),(U2,U3,Z1,UST,-12.85),(U3,U3+2.4,UST-.04,UST-.04,-12.3)):
+        m=(g-.2)/2;STAIR.append({'w':round(-.2-g,2),**({'d':1} if za==zb else {}),'p':[P2(a,m,za),P2(b,m,zb)]})
+STAIR=yayaKot();otoparkKot();fmanKot();umKot()
+for s in STAIR:
+    if abs(s['p'][0][0]-59.1)<.5 and abs(s['p'][0][1]+30.3)<.5:s['r']=1 # çimdeki renkli merdiven, src/world/renkli.js çizer
 Hf=lambda x,y:map_coordinates(H,[(np.asarray(y)-Y0)/CELL,(np.asarray(x)-X0)/CELL],order=1,mode='nearest')
 # ---------------------------------------------------------------- uzaklık alanları ve sınıflar
 rA=rasterD(A,2);rS=rasterD(S,2);rP=rasterD(P,2);rD=rasterD(D,2)

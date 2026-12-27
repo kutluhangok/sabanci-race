@@ -1,0 +1,4 @@
+/* menüde "Devam et": sol panelin başında, kayıt varken */
+#dvm{display:flex;align-items:center;gap:14px;padding:0 0 13px;margin:0 0 2px;border-bottom:1px solid var(--line)}#dvm[hidden]{display:none}
+#menu #dvm .go{width:auto;margin:0;padding:12px 18px;font-size:17px;flex:none}#dvm p{margin:0;font-size:15px;line-height:1.35;color:var(--dim)}
+.tel #dvm{padding:10px 0 12px}.tel #dvm p{font-size:13.5px}

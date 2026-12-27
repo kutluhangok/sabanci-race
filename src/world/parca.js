@@ -1,5 +1,6 @@
 // Blender'da üretilen ucuz parçalar (public/m/parca.z): NPC araçları, bisiklet, skuter, çiçek ve çalı. Her tür tek örgüdür, kopyaları
 // örneklenerek çizilir: yakında ayrıntılı, uzakta sade hâli, daha uzakta hiç. Parçaları açıp kapatmak: yeni.js PARCA ('arac', 'bitki').
+import {renkliBitki} from './renkli.js';
 import * as THREE from 'three';
 import {U,VIEW,patch,rng,yukle} from '../core.js';
 import {PHONE,unzip} from '../device.js';
@@ -59,6 +60,6 @@ export function parcaYerleri(m,G,col,agac,npc=[]){
         while(s+l>sonraki){const t=sonraki-s,x=a[0]+u[0]*t,y=a[1]+u[1]*t;sonraki+=(PHONE?46:24)+r()*22;const yan=r()<.5?1:-1,tur=r(),renk=r(),kay=r();let en=null,ed=1e9;for(const q of B){const d=Math.hypot(q[0]-x,q[1]-y);if(d<ed){ed=d;en=q}}if(!en||ed>75)continue;
           const ad=en[2]?(tur<.4?'gul':tur<.75?'tarh':'cali'):(tur<.35?'lavanta':tur<.6?'ot':tur<.8?'cali':'gul'),ara={gul:.95,lavanta:.7,tarh:.9,cali:1.15,ot:.8}[ad],n=ad==='cali'?4:7,o=((f.w||2)/2+.95)*yan,D=[];
           for(let k=0;k<n;k++){const v=(k-(n-1)/2)*ara,X=x+u[0]*v-u[1]*(o+(kay-.5)*.2),Y=y+u[1]*v+u[0]*(o+(kay-.5)*.2);if(!cim(X,Y)||!cim(X-u[1]*yan*.5,Y+u[0]*yan*.5)||dolu(X,Y))break;D.push({ad,x:X,y:Y,a:r()*6.28,s:.82+.36*r(),c:ad==='gul'?RG[renk*RG.length|0]:RT[(renk*RT.length+(ad==='tarh'?k%2:0)|0)%RT.length]})}
-          if(D.length===n&&!cizgi(x,y))L.push(...D)}s+=l}}}
+          if(D.length===n&&!cizgi(x,y))L.push(...D)}s+=l}}L.push(...renkliBitki(m))}
   for(const l of npc){const t=K[l.ad].t,d=l.ad==='otobus'?[]:l.ad==='golf'?[0]:[1.6,0,-1.6];for(const k of d)col.circle(l.x+Math.cos(l.a)*k,-(l.y+Math.sin(l.a)*k),l.ad==='golf'?.75:1)}
   return L}

@@ -1,6 +1,6 @@
 // Ortak yardımcılar, paylaşılan shader değişkenleri ve malzeme yamaları
 import * as THREE from 'three';
-import {PHONE,FILES,asset} from './device.js';
+import {PHONE,asset} from './device.js';
 
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -21,7 +21,7 @@ function noiseTex(){
 }
 export const U={
   uTime:{value:0},uBeat:{value:0},tNoise:{value:noiseTex()},tFarShadow:{value:null},tLamba:{value:null},uLamba:{value:new THREE.Vector4(0,0,1,1)},uFarMat:{value:new THREE.Matrix4()},uFarOn:{value:0},uSabit:{value:PHONE?1:0},
-  uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},
+  uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uFogSun:{value:new THREE.Color(0,0,0)},uOrt:{value:new THREE.Color(1,1,1)},
   uLit:{value:0},uWet:{value:0},/* yağmurun şiddeti, bulutun rengi, bulut gölgesinin koyuluğu ve kayması: hava.js */uYag:{value:0},uGri:{value:new THREE.Color()},uBulut:{value:new THREE.Vector3()},tBulut:{value:null},tCube:{value:null},uCam:{value:new THREE.Vector3()},
 };
 
@@ -67,6 +67,8 @@ if(!C.shadowmap_pars_fragment.includes('? farShadow(')||!C.shadowmap_pars_fragme
 // Yağmurda parlak yüzeyler güneşli göğü değil bulutu yansıtır
 {const a=C.envmap_physical_pars_fragment,b='vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );';if(!a.includes(b))console.error('bulut yansıması yaması uygulanamadı');
   C.envmap_physical_pars_fragment=a.replace(b,()=>b+'\n\t\t\tenvMapColor.rgb=mix(envMapColor.rgb,uGri*mix(.55,1.05,smoothstep(-.1,.35,reflectVec.y)),uYag*.94);').replace('#ifdef USE_ENVMAP','#ifdef USE_ENVMAP\n\tuniform float uYag; uniform vec3 uGri;')}
+// Dağınık ışığın rengi: güneş almayan yer griye değil maviye döner. Yansımalar değişmez
+{const a=C.envmap_physical_pars_fragment,b='return PI * envMapColor.rgb * envMapIntensity;';if(!a.includes(b))console.error('gölge rengi yaması uygulanamadı');C.envmap_physical_pars_fragment=a.replace(b,'return PI * envMapColor.rgb * envMapIntensity * uOrt;').replace('uniform float uYag;','uniform float uYag; uniform vec3 uOrt;')}
 // Güneşe doğru parlayan hava perspektifi
 C.fog_pars_vertex=`#ifdef USE_FOG
  varying vec3 vFogPos;
@@ -86,12 +88,16 @@ C.fog_fragment=`#ifdef USE_FOG
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in U)s.uniforms[k]=U[k]};
 
 // Sokak lambalarının ışığı: yüklenirken bir kez hesaplanan harita (props.js). Gündüz okunmaz, gece piksel başına tek doku okumasıdır
-const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|bark|leaf|grass|parcaB?)$/,lambaV=[['#include <common>','#include <common>\nvarying vec2 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
+const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|teker|bark|leaf|grass|parcaB?|person)$/,lambaV=[['#include <common>','#include <common>\nvarying vec3 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
  { vec4 lw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  lw=instanceMatrix*lw;
  #endif
- vLw=(modelMatrix*lw).xz; }`]],lambaF=[['#include <common>','#include <common>\nvarying vec2 vLw; uniform sampler2D tLamba; uniform vec4 uLamba; /*LIT*/'],['#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uLit>0.){ vec2 lq=(vLw-uLamba.xy)/uLamba.zw; if(all(lessThan(abs(lq-.5),vec2(.499)))) totalEmissiveRadiance+=diffuseColor.rgb*textureLod(tLamba,lq,0.).r*uLit*vec3(1.15,.80,.44); }']];
+ vLw=(modelMatrix*lw).xzy; vLw.z=0.;
+ #ifdef USE_INSTANCING
+ vLw.z=max(0.,lw.y-instanceMatrix[3].y-3.5); // yerden yüksekliğin lambayı aşan payı
+ #endif
+ }`]],lambaF=[['#include <common>','#include <common>\nvarying vec3 vLw; uniform sampler2D tLamba; uniform vec4 uLamba; /*LIT*/'],['#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uLit>0.){ vec2 lq=(vLw.xy-uLamba.xy)/uLamba.zw; if(all(lessThan(abs(lq-.5),vec2(.499)))) totalEmissiveRadiance+=diffuseColor.rgb*textureLod(tLamba,lq,0.).r*uLit*vec3(1.15,.80,.44)/(1.+.16*vLw.z*vLw.z); }']];
 /** Malzemeye ortak değişkenleri bağlar ve parça değiştirmeleri uygular. */
 export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
   if(LAMBA.test(key)){const var_=f.some(q=>/uniform float [^;]*\buLit\b/.test(q[1]));v=[...lambaV,...v];f=[...lambaF.map(([a,b])=>[a,b.replace('/*LIT*/',var_?'':'uniform float uLit;')]),...f]}
@@ -108,12 +114,12 @@ export function patch(mat,{uniforms={},v=[],f=[],key=''}={}){
 const TL=new THREE.TextureLoader();
 const SH=new Map(); // telefonda aynı dosya tek doku olur
 const TEX=new Set(); // masaüstünde kalite değişince yerinde yenilenecek dokular
-/** Oyun açıkken dokuların küçük ya da asıl hâline geçer: hepsi arkada iner, sonra sırayla değişir. go() false dönerse bırakır */
-export async function swapTextures(ren,small,go=()=>true){const by=new Map();for(const t of TEX)if(t.userData.small!==small)by.set(t.userData.url,[...(by.get(t.userData.url)||[]),t]);
-  const wait=n=>new Promise(r=>setTimeout(r,n)),L=await Promise.all([...by].map(async([u,ts])=>{try{const im=await new THREE.ImageLoader().loadAsync(asset(u,small));await Promise.race([im.decode(),wait(1500)]).catch(()=>{});return[im,ts]}catch{return null}})); // decode() arka plandaki sekmede hiç dönmeyebiliyor
-  for(const q of L){if(!q)continue;for(const t of q[1]){if(!go())return;t.dispose();t.image=t.userData.im=q[0];t.userData.small=small;t.needsUpdate=true;ren.initTexture(t);await wait(16)}}}
+/** Oyun açıkken dokuların seçilen kalitedeki boyuna geçer: hepsi arkada iner, sonra sırayla değişir. go() false dönerse bırakır */
+export async function swapTextures(ren,go=()=>true){const by=new Map();for(const t of TEX){const u=asset(t.userData.url);if(t.userData.dosya!==u)by.set(u,[...(by.get(u)||[]),t])}
+  const wait=n=>new Promise(r=>setTimeout(r,n)),L=await Promise.all([...by].map(async([u,ts])=>{try{const im=await new THREE.ImageLoader().loadAsync(u);await Promise.race([im.decode(),wait(1500)]).catch(()=>{});return[im,ts,u]}catch{return null}})); // decode() arka plandaki sekmede hiç dönmeyebiliyor
+  for(const q of L){if(!q)continue;for(const t of q[1]){if(!go())return;t.dispose();t.image=t.userData.im=q[0];t.userData.dosya=q[2];t.needsUpdate=true;ren.initTexture(t);await wait(16)}}}
 export function tex(url,{srgb=true,rep=true,aniso=8}={}){if(PHONE){if(SH.has(url))return SH.get(url);aniso=Math.min(aniso,4)}
-  const t=TL.load(asset(url),q=>{const im=q.userData.im;if(im){q.image=im;q.needsUpdate=true}});if(!PHONE){t.userData.url=url;t.userData.small=FILES.small;TEX.add(t)}if(PHONE){SH.set(url,t);t.onUpdate=()=>{t.source.data=null;t.onUpdate=null}}t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+  const t=TL.load(asset(url),q=>{const im=q.userData.im;if(im){q.image=im;q.needsUpdate=true}});if(!PHONE){t.userData.url=url;t.userData.dosya=asset(url);TEX.add(t)}if(PHONE){SH.set(url,t);t.onUpdate=()=>{t.source.data=null;t.onUpdate=null}}t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
   if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t;
 }
 export function canvasTex(w,h,draw,{srgb=true,rep=false,aniso=8,px}={}){if(PHONE)return lazyTex(w,h,draw,{srgb,rep,px});

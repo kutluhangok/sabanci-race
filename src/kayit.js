@@ -4,10 +4,10 @@ export const SURUM=1;
 const ON='sr_',ANA=ON+'kayit',YEDEK=ON+'kayit_yedek',BOZUK=ON+'kayit_bozuk',HAYALET='ghost_'; // hayaletler büyük ve yenilenebilir: ayrı durur, yer kalmazsa önce onlar gider
 /** bölüm: {koddaki ad: [kayıttaki ad, tür]}; tür n sayı, s yazı, d dizi, o nesne, b açık/kapalı. Türü tutmayan değer okunmaz, oyun varsayılanı kullanır */
 export const YERLER={
-  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],paylas:['paylas','n'],oneri:['oneri','n']},
+  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],oneri:['oneri','n']},
   oyuncu:{name:['ad','s'],plate:['plaka','s'],karakter:['karakter','s'],kim:['kimlik','s']},
   para:{atm:['bakiye','n'],hesap:['hareketler','d'],canta:['canta','d']},
-  ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],rehber:['rehber','o'],footTip:['yayaIpucu','n'],stil:['stil','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],bilardo:['bilardo','n'],basket:['basket','n'],gym:['gym','n']}};
+  ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],devam:['kalinanYer','o'],gorev:['gorevler','o'],rehber:['rehber','o'],footTip:['yayaIpucu','n'],stil:['stil','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],bilardo:['bilardo','n'],basket:['basket','n'],gym:['gym','n']}};
 /** sonuna araç, rota ya da yer adı gelen anahtarlar: her biri ayrı bölümdür */
 export const ONEKLER={tune_:['parca','s'],hasar_:['hasar','s'],dirt_:['kir','n'],best_:['rekor','n'],iz_:['iz','n']};
 const YER=new Map(),TUR=new Map();for(const b in YERLER)for(const k in YERLER[b]){const[ad,t]=YERLER[b][k];YER.set(k,[b,ad]);TUR.set(b+'\n'+ad,t)}

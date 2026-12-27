@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {Geo,canvasTex} from '../core.js';
 import {A,FL as PF} from './people.js';
-import {im} from './interiors.js';
+import {im} from './ic/ortak.js';
 import {cer,yazi,ayri} from './yapi.js';
 /** atölyenin sınırı, kitaplık ızgarasının ölçüsünde (interiors.js): u0,v0,u1,v1. Kitaplıklar burayı boş bırakır */
 export const COS={u0:7.6,v0:-25,u1:26,v1:-8.6};

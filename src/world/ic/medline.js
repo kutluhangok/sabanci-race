@@ -1,0 +1,22 @@
+// Medline
+import {clean} from '../buildings.js';
+import {nearEdge} from './ortak.js';
+import {A} from '../people.js';
+
+export function plan(m,G,{near,door,cut,fin}){
+  const P=clean(near('dorm',351.2,15.3).o),e=nearEdge(P,345.8,9.9),R={name:'Medline',H:2.75,shop:1};door(R,e,e.l/2,2.6,2.45,{main:1,ramp:1.8});R.front=[[e,e.l/2-1.5,e.l/2+1.5]];cut(R,e,e.l/2-1.5,e.l/2+1.5,2.6,-.8);R.P=[e.at(.3,.3),e.at(e.l-.3,.3),e.at(e.l-.3,11),e.at(.3,11)];fin('med',R)
+}
+
+export function insa(E,rooms,K){
+  const{shop,iwall,chair,plant,pick,EMP,STEEL,BLK,WHT}=K;
+  shop('med',{floor:[.80,.84,.84,2],wall:[.93,.95,.95,0],ceil:[.96,.96,.96,10],front:{cl:[.75,.76,.77,4],bc:[.75,.76,.77,4],step:1.5},n:7,fill(S,f,R,d){const BL=[.05,.34,.60,0],TQ=[.40,.70,.72,7],H=2.75,DOC={an:A.IDLE,...EMP,top:0xf4f4f2,bot:0x2b4a5e,fem:1};
+    f.box(4.9,.55,3.2,.75,1.1,3.2,[.90,.91,.92,0]);f.box(4.9,1.12,3.2,.85,.05,3.3,BL);f.solid(4.5,1.6,5.3,4.8);f.man(5.8,3.2,Math.PI,{an:A.SERVE,...EMP,top:0x2b7f8c,fem:1});f.box(4.95,1.35,2.6,.05,.34,.5,BLK);f.sign('DANIŞMA',4.5,3.2,.68,-1,0,1.6,.3,{fg:'#0a5a9c'});
+    for(let i=0;i<4;i++){chair(f,-6.9,1.4+i*.85,0,TQ,STEEL);if(i%2===0)f.man(-6.9,1.4+i*.85,0,{an:pick([A.SIT,A.SITCUP])})}for(let i=0;i<3;i++)chair(f,-4.6+i*.8,.75,Math.PI/2,TQ,STEEL);plant(f,-2.0,.9,1.0);f.sign('SESSİZ OLALIM',-7.38,3.0,1.9,1,0,1.2,.5,{bg:'#0a5a9c',em:.4});f.sign('ACİL 112',-7.38,4.6,1.9,1,0,.9,.5,{bg:'#c01612',em:.5});
+    // muayene odası (solda) ve gözlem odası (sağda)
+    iwall(S,f,[-7.4,5.6],[7.4,5.6],H,[.93,.95,.95,0],[[5.0,6.0],[8.9,9.9]],2.1);iwall(S,f,[0,5.6],[0,10.95],H,[.93,.95,.95,0]);f.sign('MUAYENE',-1.9,5.5,2.35,0,-1,1.1,.24,{bg:'#0a5a9c',em:.6});f.sign('GÖZLEM',2.0,5.5,2.35,0,-1,1.1,.24,{bg:'#0a5a9c',em:.6});
+    const bed=(u,v)=>{f.box(u,.58,v,2.0,.10,.78,[.92,.93,.93,7]);f.box(u,.66,v,1.96,.06,.74,TQ);f.box(u-.82,.74,v,.34,.10,.52,WHT);for(const a of[-.85,.85])for(const b of[-.32,.32])f.box(u+a,.28,v+b,.05,.56,.05,STEEL);f.shade(u,v,2.6,1.3);f.solid(u-1,v-.38,u+1,v+.38,{y0:R.y-1,y1:R.y+1.2})};
+    bed(-5.4,9.6);f.box(-1.0,.74,9.8,1.4,.05,.75,[.85,.80,.70,6]);f.box(-1.6,.37,9.8,.05,.74,.7,WHT);f.box(-.4,.37,9.8,.05,.74,.7,WHT);f.box(-1,.98,10.0,.55,.36,.04,BLK);f.box(-1,.98,9.97,.50,.31,.01,[.45,.75,.95,9]);f.solid(-1.75,9.4,-.25,10.2);chair(f,-1,9.1,Math.PI/2,BLK,STEEL);f.box(-7.1,1.0,7.0,.45,2.0,1.2,[.88,.90,.91,8]);for(let i=0;i<8;i++)f.box(-6.86,.6+(i>>2)*.55,6.6+(i%4)*.25,.05,.22,.12,pick([[.8,.2,.15,0],[.95,.95,.95,0],[.2,.5,.8,0]]));f.sign('',-3.2,10.88,1.75,0,-1,.55,.95,{bg:'#f6f6f2',lines:[['E',1.5,'#111'],['F P',1,'#111'],['T O Z',.8,'#111'],['L P E D',.6,'#111'],['P E C F D',.45,'#111']],em:.5});f.box(-6.9,.9,9.6,.05,1.8,.05,STEEL);f.box(-6.9,1.75,9.6,.34,.03,.03,STEEL);f.box(-6.78,1.55,9.6,.10,.24,.04,[.85,.92,.95,8]);f.box(-4.0,2.2,10.3,.05,1.1,.05,STEEL);f.box(-4.2,1.95,9.9,.42,.08,.42,[1,.98,.92,9]);
+    f.man(-3.9,8.5,Math.PI*.72,DOC);bed(3.0,9.8);bed(6.0,9.8);{const p=f.at(3.1,9.8);E.C.add(p[0],p[1],f.a,{an:A.LIE,h:R.y+.66,room:R,fixed:1})}for(const u of[1.7,4.7]){f.box(u,1.0,10.4,.04,2,.04,STEEL);f.box(u,1.85,10.4,.12,.26,.05,[.80,.88,.92,8])}f.box(4.5,1.05,8.6,.03,2.0,2.4,[.55,.78,.80,7]);f.man(2.7,8.7,1.4,{an:A.SERVE,...EMP,top:0x2b7f8c});f.box(1.0,.5,6.6,.5,1.0,.8,[.88,.90,.91,8]);for(const[u,v]of[[-3.7,3],[3.4,3],[0,3],[-3.7,8.2],[3.7,8.2]])f.box(u,H-.02,v,1.2,.03,.5,[1,1,.98,9]);
+    // muayene: sedyeye uzan, doktor sırayla bakar
+    const b=f.at(-5.35,9.6),p=f.at(-4.6,8.7);E.acts.add({x:p[0],y:p[1],h:R.y,r:1.9,t:'doktora muayene ol',ok:()=>!R.busy,fn:({foot,ui,snd})=>{R.busy=1;const x0=foot.x,z0=foot.z;Object.assign(foot,{x:b[0],z:-b[1],vx:0,vz:0});foot.up=.68;foot.play(A.LIE,60,-f.a);foot.put();const L=[['Doktor','Hoş geldin, şöyle uzan. Şikâyetin nedir?'],['Doktor',pick(['Final haftası mı? Anlaşıldı, uykusuzluk var.','Halısahadan mı geliyorsun? Bileğine de bakalım.','Dün gece Offtown’daydın galiba, sesin kısılmış.'])],['Doktor','Tansiyonun 12’ye 8, nabzın 68. Gayet iyi.'],['Doktor','Derin nefes al… ver. Ciğerler tertemiz.'],['Doktor','Bir şeyin yok. Bol su iç, bu gece erken yat. Geçmiş olsun!']];let i=0;const end=()=>{R.busy=0;ui.say(null);foot.up=0;if(foot.on&&Math.hypot(foot.x-b[0],foot.z+b[1])<1.2){foot.x=x0;foot.z=z0}foot.pl=null},step=()=>{if(!foot.on||foot.pl?.an!==A.LIE){end();return}if(i>=L.length){end();ui.msg('Muayene bitti','Turp gibisin',2.2);return}if(i===2||i===3)snd.cal('adim',{perde:i===2?1.15:.8});ui.say(...L[i++]);setTimeout(step,3300)};step()}})}});
+}

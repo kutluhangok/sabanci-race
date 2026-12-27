@@ -39,7 +39,7 @@ Dikey ekranda oyun durur ve telefonu yan çevirmeni ister.
 
 ## Küçük dosyalar
 
-Telefon 100 MB yerine yaklaşık 6 MB indirir. Dosyalar `public/m/` içindedir ve asıllarından üretilir. Sıkıştırılmış haritayı ve hazır rotaları masaüstü de kullanır, "Hızlı" kalite küçük dokuları ve gökyüzünü de. Bu yüzden harita, doku ya da yol verisi değişince **mutlaka** yeniden çalıştır, yoksa oyun eski haritayı açar:
+Telefon küçültülmüş dosyaları indirir, yaklaşık 6 MB. Dosyalar `public/m/` içindedir ve asıllarından üretilir. Dokular ve gökler `tools/boya.py`'den çıkar. Sıkıştırılmış haritayı ve hazır rotaları masaüstü de kullanır, "Hızlı" kalite küçük dokuları ve gökyüzünü de. Bu yüzden harita ya da yol verisi değişince **mutlaka** yeniden çalıştır, yoksa oyun eski haritayı açar:
 
 ```bash
 python3 tools/build-mobile.py
@@ -49,7 +49,7 @@ python3 tools/build-mobile.py
 node tools/build-routes.mjs
 ```
 
-İlki dokuları, gökyüzünü ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi uzun yarış rotalarını hazırlar; unutulursa oyun rotaları kendisi hesaplar, açılış uzar.
+İlki arazi boyamasını ve yükseklik haritasını küçültür (Pillow ve numpy ister). İkincisi uzun yarış rotalarını hazırlar; unutulursa oyun rotaları kendisi hesaplar, açılış uzar.
 
 ## Bilinmesi gerekenler
 

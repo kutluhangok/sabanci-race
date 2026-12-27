@@ -14,7 +14,7 @@ const kosul=s=>`${GOK[s.sky]}${s.hava?', yağmurlu':''}`;
 /** menüdeki kart */
 export function haftaKart(){const k=ui.q('#hft');if(!k)return;const{h,s}=bu(),e=store.get('hafta',null),b=el('button','go','Yarışa gir'),u=el('div','hu'),a=el('div','ha');b.id='hfG';b.onclick=()=>basla(b);u.append(el('b','','Haftanın yarışı'),el('span','',kalan(h)));
   a.append(b,el('p','',e?.no===h.no?`En iyin: ${e.p}. sıra, ${fmt(e.t)}`:`Birinciye ${tl(ODUL[0])}, ikinciye ${tl(ODUL[1])}`));k.replaceChildren(u,el('h2','',M.routes[s.route].n),el('p','hk',`${SPECS[s.car].name} · ${kosul(s)} · ${s.laps} tur · Rakipler: ${ZOR[s.diff]}`),a)}
-async function basla(b){if(D.hafta||b.disabled)return;b.disabled=true;const{h,s}=bu();D.hafta={h,s,eski:{mode:opt.mode,route:opt.route,car:opt.car,sky:opt.sky,laps:opt.laps,diff:opt.diff,hava:opt.hava}};Object.assign(opt,s,{mode:'race'});D.rakip=null;
+async function basla(b){if(D.hafta||b.disabled)return;b.disabled=true;D.mod='yaris';const{h,s}=bu();D.hafta={h,s,eski:{mode:opt.mode,route:opt.route,car:opt.car,sky:opt.sky,laps:opt.laps,diff:opt.diff,hava:opt.hava}};Object.assign(opt,s,{mode:'race'});D.rakip=null;
   try{if(w.sky.name!==opt.sky)await gok();await start();ui.msg('Haftanın yarışı',`${M.routes[s.route].n} · ${SPECS[s.car].name}`,3)}finally{b.disabled=false}}
 async function gok(){ui.busy(true);await new Promise(r=>setTimeout(r,30));try{await applySky();if(PHONE)await derle()}finally{ui.busy(false);w.forest.last=null}}
 /** menüye ya da başka yarışa geçince oyuncunun kendi seçimleri geri gelir */

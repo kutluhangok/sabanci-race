@@ -19,8 +19,8 @@ export class Sound{
     this.wind=noise('lowpass',500,.4);this.road=noise('lowpass',230,.7);this.sq=noise('bandpass',480,1.1);this.sq2=noise('bandpass',820,1.8);this.dirt=noise('bandpass',420,.7);this.wash=noise('highpass',2400,.5);this.yag=noise('bandpass',2100,.35);this.yag2=noise('lowpass',420,.4);this.on=true}
   /** aracın motoru: silindir ve karakter yalnız araç değişince yazılır */
   motor(e,sp){if(e.sp===sp||!e.n)return;e.sp=sp;const[cyl,kar]=sesOf(sp);e.n.parameters.get('cyl').value=cyl;e.n.parameters.get('kar').value=kar}
-  /** olay sesi; adlar ve anlamları sesler.js LISTE, o: {perde, siddet} */
-  cal(ad,o){return this.on?kur(this.ctx,this.efk,this.nb,ad,o):0}
+  /** olay sesi; adlar ve anlamları sesler.js LISTE, o: {perde, siddet}. secim: oyuncunun telefonda değiştirdiği sesler */
+  cal(ad,o){ad=this.secim?.[ad]??ad;return this.on&&ad?kur(this.ctx,this.efk,this.nb,ad,o):0}
   /** telefon: ses bağlamı kullanıcı dokunuşu içinde kurulur ya da uyandırılır. Sessiz anahtarı oyunu susturmasın diye "playback" istenir. */
   unlock(n,first){try{if(!this.ctx){if(navigator.audioSession)navigator.audioSession.type='playback';this.start(n).catch(()=>{});first?.()}else if(this.ctx.state!=='running'&&!document.hidden)this.ctx.resume()}catch{}}
   mute(m){if(this.out)this.out.gain.setTargetAtTime(m?0:this.vol,this.ctx.currentTime,.12)}

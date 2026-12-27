@@ -1,0 +1,30 @@
+/* ana menü: açılıştaki dört mod kartı, modların ilk ekranı */
+#menu [hidden]{display:none!important}
+#ui #menu[data-e=ana]{align-items:stretch}
+#ana{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto auto;gap:14px;align-content:stretch}
+#ana header{grid-area:1/1;text-shadow:0 2px 14px rgba(0,0,0,.55)}#ana .sub{margin:8px 0 0;color:var(--ink)}
+#kose{grid-area:1/2;display:flex;gap:8px;align-items:flex-start}#kose button,#ana #krE{background:var(--panel);font-size:16px}#kose button:hover,#ana #krE:hover{background:rgba(48,55,61,.92)}
+#oner{grid-area:2/1/3/3;align-self:start;justify-self:start;max-width:390px}#menu #ana #oner{width:auto;padding:14px 16px;font-size:14px}
+#mK{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:1320px;justify-self:center}
+.kart{display:flex;flex-direction:column;align-items:stretch;padding:0 0 16px;overflow:hidden;text-align:left;background:rgba(12,15,18,.86);border-radius:14px;transition:background .15s}.kart:hover{background:rgba(38,44,50,.95)}
+.kart i{display:block;aspect-ratio:16/9;margin-bottom:14px;background:#2a3238 center/cover}
+.kart b{font:700 27px/1.05 var(--f);padding:0 18px}.kart span{font-size:16px;font-weight:500;line-height:1.3;color:var(--dim);padding:6px 18px 0}
+.g-yaris{background-image:url(./menu/yaris.webp)!important}.g-mini{background-image:url(./menu/mini.webp)!important}.g-hayat{background-image:url(./menu/hayat.webp)!important}.g-sandbox{background-image:url(./menu/sandbox.webp)!important}
+#ana #krE{grid-area:4/1/5/3;justify-self:center;width:auto;margin:0;padding:14px 26px;font-size:18px}
+/* modun ilk ekranı */
+.mb{display:flex;align-items:center;gap:14px;margin-bottom:14px}.mb h2{margin:0}.mb button{padding:10px 14px;font-size:16px}
+.genis{width:100%;margin-top:10px}#mL #modeH{margin:10px 0 0}
+#mO ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#mO li{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid var(--line)}#mO b{font-weight:600;font-size:18px}#mO span{font-size:14.5px;color:var(--dim)}
+#menu[data-e=mini] #mL{flex-basis:540px}#menu[data-e=mini] #go{display:none}
+/* kaynak yazısı iki satıra inince düğmeye değmesin */
+@media(max-width:1420px){body:not(.tel) #ui #menu[data-e=ana]{padding-bottom:52px}}
+@media(max-height:760px){.kart b{font-size:23px}.kart span{font-size:15px}.kart i{aspect-ratio:2/1;margin-bottom:11px}#menu .mb{margin-bottom:8px}}
+@media(max-width:860px){body:not(.tel) #mK{grid-template-columns:1fr 1fr}body:not(.tel) #ana{align-content:start;grid-template-rows:auto auto auto auto}}
+/* devam kaydı varken asıl düğme "Devam et"tir */
+#menu[data-e=hayat] #mL:has(#dvm:not([hidden])) #go{background:#2b3238}#menu[data-e=hayat] #dvm{border:0;padding:16px 0 0}
+/* telefon: yatay ekranda dört kart yan yana */
+.tel #ana{gap:8px;grid-template-rows:auto auto 1fr auto}.tel #ana .sub{display:none}.tel #mK{gap:8px;align-self:stretch}.tel .kart{padding-bottom:8px;border-radius:11px}.tel .kart i{aspect-ratio:auto;flex:1;min-height:40px;margin-bottom:8px}.tel .kart b{font-size:18px;padding:0 11px}.tel .kart span{font-size:13px;line-height:1.2;padding:3px 11px 0}
+.tel #kose button{font-size:14.5px;padding:12px 13px}.tel #ana #krE{padding:12px 22px;font-size:15.5px}.tel #ana #oner{padding:10px 12px}
+.tel #tel1{margin:0}.tel #tel1 p{max-width:210px}.tel #menu[data-e=ana] .credit{display:block;left:var(--l);right:auto;bottom:calc(var(--b) + 12px);padding:0;font-size:10.5px;text-align:left;max-width:200px}
+.tel .mb{margin-bottom:8px;gap:11px}.tel .mb h2{font-size:23px}.tel .mb button{padding:11px 14px;font-size:15px}.tel #menu[data-e=mini] #mL,.tel #menu[data-e=hayat] #mL{max-width:none}.tel #menu[data-e=hayat] #mL{flex:0 1 430px!important}
+@media(prefers-reduced-motion:reduce){.kart{transition:none}}

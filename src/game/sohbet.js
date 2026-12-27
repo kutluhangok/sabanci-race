@@ -21,7 +21,7 @@ export function giris(ip,bitti){const f=el('form','sg'),i=el('input'),b=el('butt
   // oyunun tuşları yazarken çalışmaz; kutu açılırken basılı kalan tuş da yazıya karışmaz
   i.onkeydown=e=>{e.stopPropagation();if(e.repeat&&kc[kod(e.code)])e.preventDefault();else if(e.key==='Escape'){e.preventDefault();i.value='';i.blur();bitti?.(i)}};f.append(i,b);return f}
 export function gonder(t){const n=performance.now();son=son.filter(x=>n-x<5000);if(!net.on||son.length>=5)return false;son.push(n);net.send({t:'yaz',m:[...t].slice(0,UZUN).join('')});return true}
-export function yazAc(){if(acik||S.map||S.pz||D.paused||D.MG||D.S_ex||S.tune||S.wash)return;if(!net.play){ui.msg('Sohbet','Birlikte modunda arkadaşlarınla yazışırsın',2);return}kur();acik=true;unlock();gir.hidden=false;kap.classList.add('ac');yaziOkundu();const L=kap.firstChild;if(!L.childElementCount)for(const y of yazilar.slice(PHONE?-3:-5))satir(y);gir.firstChild.focus({preventScroll:true})}
+export function yazAc(){if(acik||S.map||S.pz||D.paused||D.MG||D.S_ex||S.tune||S.wash)return;if(!net.play){ui.msg('Sohbet','Bir odada arkadaşlarınla yazışırsın',2);return}kur();acik=true;unlock();gir.hidden=false;kap.classList.add('ac');yaziOkundu();const L=kap.firstChild;if(!L.childElementCount)for(const y of yazilar.slice(PHONE?-3:-5))satir(y);gir.firstChild.focus({preventScroll:true})}
 function kapat(){if(!acik)return;acik=false;gir.hidden=true;gir.firstChild.value='';gir.firstChild.blur();kap.classList.remove('ac');for(const s of kap.querySelectorAll('.eski'))s.remove();if(foot.on&&!S.pas&&!S.map&&!S.pz&&!D.paused&&S.state!=='menu')lock()}
 /** menüye dönünce ya da oda bitince */
 export function sohbetKapat(){kapat();kap?.firstChild.replaceChildren()}

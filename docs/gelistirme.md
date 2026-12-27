@@ -43,40 +43,56 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/` kökü | Birçok yerin kullandığı dosyalar: `core`, `device`, `ui`, `ayar`, `keys`, `touch`, `nav`, `net`, `para`, `canta`, `saat` gibi. Yeni dosya önce bir klasöre konur |
 | `src/game/` | Oyun akışı: ortak durum (`state.js`), yarış, gezinti, kamera, girdi, kalite, Wi‑Fi, garaj |
 | `src/car/` | Araç fiziği, modeli ve yapay zekâ sürücüsü |
+| `src/car/girdi.js` | Oyuncunun direksiyonu: klavye, oyun kolu ve dokunmatiğin yumuşatılması (`raporlar/151-dengeli-surus.md`) |
+| `src/car/arac-ici.js`, `src/car/direksiyon.js` | Direksiyon kamerasında araç içi; simidin tekerleği izlemesi. Yeni gövde `ICLI` listesine eklenir, ölçüleri gövdeden türer. Çerçeve gövdenin kendisidir: `uIc` açıkken `model.js` camları çizmez ([rapor](raporlar/149-arac-ici.md)) |
+| `src/car/teker.js` | Hızlanınca jant kollarının yerine beliren bulanık disk. Ölçüleri `model.js` içindeki `wheelGeo` ile aynı tutulur |
 | `src/car/park.js`, `src/car/hasar.js` | Park etmiş araçların itilmesi; görsel hasarın hesabı (çizimi `model.js` içinde) |
 | `src/world/` | Zemin, binalar, iç mekânlar, ağaçlar, insanlar, gökyüzü, özel noktalar |
 | `src/kayit.js` | Oyuncunun tek kaydı: okuma, yazma, eski kaydı taşıma ([aşağıda](#kayıt)) |
+| `src/game/anamenu.js`, `src/game/anamenu-html.js` | Ana menü: dört mod, modların ilk ekranı ve oda ekranı; iskeleti. Öğenin hangi ekranlarda görüneceği `data-m`'de yazar. `opt.mode` eski değerleriyle kalır (`race`, `time`, `free`, `net`), oynanan mod `D.mod`'dadır (`yaris`, `hayat`, `sandbox`, `oda`) |
+| `src/css/menu/`, `tools/kart.mjs` | Mod kartlarının görüntüleri ve onları oyundan çeken araç |
 | `src/karakter/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/karakter/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
 | `src/karakter/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
 | `src/world/yeni.js`, `public/m/bina.z` | Blender haritasından gelen binalar ve hangi parçaların açık olduğu (`PARCA`). `?harita=eski` hepsini kapatır |
-| `src/world/fman.js` | FMAN'ın dört katı, avlusu, merdivenleri ve kazılan zemini. Ölçüler binanın kendi eksenlerinde (u doğu, v kuzey), kotlar mutlak. Çok katlı oda için: `icinde(x,y,h)` kişinin hangi katta olduğunu, `gor(x,y,h)` katın ne zaman çizileceğini söyler; engellere `y0,y1` verilmezse bütün katlara işler |
-| `src/saat.js`, `src/game/zaman.js` | Oyun saati: geçiş saatleri (`GECIS`), günün uzunluğu (`GUN`); saatin göğü sürmesi |
+| `public/m/bina/`, `tools/bina.mjs`, `tools/bina.py`, `tools/binalar.mjs` | Bina başına dosya, `bina.z` içindeki eski hâlin yerine geçer. `npm run bina <ad>` üretir, elle değiştirme ([blender/README.md](../blender/README.md)). Oyunda bilerek farklı duran dört yapının farkı `blender/oyun/` içinde. Klasörün listesini derleme çıkarır (`virtual:binalar`) |
+| `src/world/agac.json`, `blender/agaclar.blend`, `tools/agac.py` | Ağaç modelleri. Blender'da elle düzelttiysen `blender -b --python tools/agac.py -- aktar`; `aktar` yazmazsan modeller baştan kurulur ve elle yapılan iş silinir |
+| `src/world/perde.js` | Binaların arkasında kalan ağaçları bulur, onlar çizilmez. Yeni bina kendiliğinden girer, revakın altı açık sayılır |
+| `src/world/bina-oku.js` | Bina dosyasının biçimi ve malzeme tablosu: oyun, aktarma ve test aynı kodu kullanır |
+| `src/world/interiors.js`, `src/world/ic/` | İçine girilen binalar. Her mekân `ic/` içinde kendi dosyasındadır: `plan(m,G,T)` binalar çizilmeden önce zemini ve kapıyı ayırır, `insa(E,rooms,K)` içini kurar. `uc-` Üniversite Merkezi, `hangar-` hangar demektir. `ortak.js` malzeme, bina kenarı ve odayı ören `RB`; `esya.js` masa, tezgâh, pano ve dükkân kabuğu; `bagimsiz.js` güney yolundaki dükkânların dış kabuğu. Yeni mekân: dosyayı ekle, `interiors.js`'teki iki listeye yaz. İnşa sırasını değiştirme: mekânlar tek rastgele diziyi paylaşır, sonrakilerin insanları ve eşyaları kayar |
+| `src/world/ic/fman.js` | FMAN'ın dört katı, avlusu, merdivenleri ve kazılan zemini. Ölçüler binanın kendi eksenlerinde (u doğu, v kuzey), kotlar mutlak. Çok katlı oda için: `icinde(x,y,h)` kişinin hangi katta olduğunu, `gor(x,y,h)` katın ne zaman çizileceğini söyler; engellere `y0,y1` verilmezse bütün katlara işler |
+| `src/saat.js`, `src/game/zaman.js` | Oyun saati: geçiş saatleri (`GECIS`), günün uzunluğu (`GUN`), yerlerin saate göre doluluğu (`YOGUN`); saatin göğü sürmesi. Hangi oda ve alanın hangi yere sayıldığı `src/world/people.js`'te (`ODA`, `ACIK`) |
 | `src/world/sky.js`, `src/world/gok.js`, `src/world/gokisci.js` | Gökyüzü, güneş, ortam ışığı ve uzak gölge; göklerin renk ayarları ve dosya açma; o işi oyunu dondurmadan arka planda yapan işçi. Gök adını (`opt.sky`) değil, geçişte de doğru olan `w.sky.K` değerlerini kullan |
 | `src/world/parca.js`, `public/m/parca.z` | Blender'da üretilen NPC araçları, bisiklet, skuter, çiçek ve çalılar: kopyalanarak çizilir, uzakta sadeleşir |
-| `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz |
+| `src/world/lamba.js` | Gece ışığı ve yol boyu: sokak ve yaya yolu lambaları, otopark direkleri, kapı önleri, bank ve çöp kutuları. Işık yüklenirken tek haritaya işlenir, malzemeler onu `src/core.js` içindeki `LAMBA` ile okur |
+| `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz. Yeni duruş 32'den devam eder ve `YEDEK`'e en yakın eski duruşu yazılır; kendisi `src/karakter/anim.js`'teki `DURUS` tablosuna eklenir. Unutulursa `npm test` geçmez |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |
 | `public/hata.js` | Hata ekranı (derlenmez, import etmez) |
+| `src/eleme.js` | Eleme yarışının hesabı: kapıların yeri ve kimin elendiği. Oyundaki uygulaması `src/game/race.js` içinde |
+| `src/hata/`, `tools/hatalar.mjs`, `hatalar/` | Oyun içi hata bildirme (K): düğme ve ekran görüntüsü, dosyaya yazan taraf, kayıtlar ([hatalar/README.md](../hatalar/README.md)). Yalnız geliştirme sunucusu sayfaya ekler, oyunun kodu bunları import etmez; kutu açıkken döngüyü `D.dur` durdurur |
 | `src/hafta.js`, `src/game/hafta.js` | Haftanın yarışı: tarihten seçim ve ödül hesabı; menü kartı ve sonuç |
 | `src/stil/stil.js`, `src/stil/stil-yer.js`, `src/stil/stil-efekt.js`, `src/game/stil.js` | Stil puanı: kurallar ve zincir; drift bölgeleri ile hız kameralarının yerleri; halka, taneler, yazı ve yol işaretleri; oyuna bağlantısı ve kaydı |
 | `src/stil/kayma.js` | Drift ölçüsü: süreli drift görevi ve stil puanı aynı hesabı kullanır |
+| `src/game/telefonum.js`, `public/duvar/` | Telefonum uygulaması: duvar kağıdı, bildirim ve zil sesi seçimi; hazır resimler |
+| `src/world/kiyi.js` | Göl kıyısı: kayalar, çakıl bandı, kamış, nilüfer |
 | `src/ses/sesler.js`, `src/ses/motor-ses.js` | Kısa seslerin tek listesi ([sesler.md](sesler.md)); motor ve lastik sesinin üretimi |
 | `src/rehber.js`, `src/game/rehber.js` | İlk iki dakikanın adımları ve bir kez çıkan ipuçları; ekranı ve ölçümü |
 | `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/ses/audio.js` içinde) |
 | `public/radyosu/`, `tools/radyosu.mjs` | RadyoSU 102.4'ün anons ve program kayıtları; kayıt ekleme aracı |
 | `src/canta.js`, `src/game/bag.js` | Eşyalar, fiyatlar, etkiler; çanta ve dükkân ekranı |
-| `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/tunel.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, odayı internete açan tünel, çok odalı sunucu |
+| `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/tunel.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, odayı internete açan tünel, çok odalı sunucu. Oyuncunun durumu `net.js`'teki sıralı dizidir: alanın yeri ve anlamı değişmez, yenisi sona eklenir, yoksa eski sürümle aynı odada oynanamaz. Çarptığın arkadaşın arabası, kendi ekranındaki yanıt sana dönene kadar senin ekranında itilmiş gibi yürür (`itilir`, `itilmis`) |
+| `src/gorev/` | Görev motoru, görevler, süreli kısa işler (kuryelik, derse yetişme, drift, kaz) ve oyuna bağlantısı ([gorevler.md](gorevler.md)) |
 | `src/oyun/` | Mini oyunlar, sınav, dinlenen dersler ve transkript |
 | `src/world/spor.js` | Spor Merkezi'ndeki potalar ve ağırlıklar, Fasshane'deki tavla masası ([salon-oyunlari.md](salon-oyunlari.md)) |
 | `src/oyun/kaynak*.js`, `src/world/kaynak-esya.js` | Kampüse saklanan videolar ve yazılar ([kaynaklar.md](kaynaklar.md)) |
 | `src/oyun/panel.js`, `src/oyun/drip.js`, `src/oyun/manti.js`, `src/oyun/bilardo.js`, `src/oyun/dogrula.js` | IES paneli, SuModa drip check, SuGastro mantısı, bilardo, SuCourse doğrulama kodu ([kulupler.md](kulupler.md)) |
 | `src/world/kulupler.js`, `cospace.js`, `tunel.js`, `zipline.js`, `bilardo-masa.js`, `yapi.js` | Kulüp köşeleri, CoSpace, yeraltı tüneli, zipline, bilardo masası, ortak yardımcılar ([kulupler.md](kulupler.md)) |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
-| `src/goruntu/isik.js` | Işık efektleri: güneş hüzmesi, lens çizgisi, gölde ve ıslak yolda yansıma. Yansıyan malzeme bunu alfa kanalıyla söyler (`raporlar/29-isik-ve-su.md`) |
-| `src/goruntu/post.js`, `src/goruntu/dynres.js`, `src/goruntu/perf.js` | Görüntü sonrası işlemler, akıllı çözünürlük, performans testi |
+| `src/goruntu/isik.js` | Işık efektleri: köşe gölgesi, güneş hüzmesi, lens çizgisi, gölde ve ıslak yolda yansıma. Yansıyan malzeme bunu alfa kanalıyla söyler (`raporlar/29-isik-ve-su.md`) |
+| `src/goruntu/post.js`, `src/goruntu/dynres.js`, `src/goruntu/perf.js` | Görüntü sonrası işlemler ve bütün oyunun ortak renk ayarı (`renk()`), akıllı çözünürlük, performans testi. Gölgelerin mavisi `src/world/gok.js`'te (`ort`) (`raporlar/129-isik.md`) |
 | `tools/`, `data/`, `public/` | Haritayı ve dosyaları üretenler, ham veri, oyunun yüklediği dosyalar |
 
 **Kurallar**
@@ -84,8 +100,10 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 - `src/game/state.js` öbür `game/` dosyalarını import etmez. Oyunun durumu `S`, birden çok dosyanın değiştirdiği değerler `D` nesnesindedir (`D.paused`, `D.time`, `D.music`).
 - `game/` dosyaları birbirini döngüsel import eder: başka dosyanın sabitini en üst düzeyde değil, fonksiyon içinde kullan.
 - Haritada `x` doğu, `y` kuzeydir; sahnede `z = -y` olur.
-- `PHONE` yalnızca cihazı anlatır. Küçük dosya kullanımı ayrıdır: `FILES.small`.
-- Harita, doku ya da yol verisi değişince `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştır. Masaüstü de sıkıştırılmış haritayı açar.
+- `PHONE` yalnızca cihazı anlatır. Dosya boyu ayrıdır: `FILES.small` (Hızlı ve telefon), `FILES.orta` (Dengeli).
+- Dokular ve gökler elle değiştirilmez, `tools/boya.py` üretir; üç kalitenin boyu tek asıldan çıkar. Göğün kaynağı depoda yok, önce `python tools/fetch-assets.py`. Yeni doku eklerken rengini GDD'deki paletten al.
+- Harita ya da yol verisi değişince `python3 tools/build-mobile.py` ve `node tools/build-routes.mjs` çalıştır. Masaüstü de sıkıştırılmış haritayı açar.
+- `tools/build-map.py` başka bilgisayarda aynı sonucu vermez: yükseklikler aynı kalır ama 80 kadar yerde zemin çizgisi birkaç piksel, bir binanın köşe sayısı da oynar. Küçük bir değişiklikte aynı bilgisayarda önce ve sonra üretip yalnız aradaki farkı depodaki dosyalara işle (örnek: `docs/raporlar/65-coffy.md`).
 - Zemin sırası alttan üste çim, toprak, taş, kaldırım, asfalt. Yükseklik için tek kaynak `ground.js` içindeki `kotKur`/`kt`; kaplamaya elle yükseklik ekleme, `surface()` ile çizim ayrışır.
 - Karakterde yeni satır ve yeni seçenek hep sona eklenir, yoksa eski kayıtlar kayar. Eklerken `G.kadro` ile bak (ayrıntı `batu-dev.md`, 4. aşama).
 - `main`'den birleştirirken `main.js`'e eklenmiş satırları ilgili `src/game/` dosyasına taşı.
@@ -104,6 +122,8 @@ Para, karakter, ilerleme, ayarlar ve rekorlar tarayıcıda tek metindedir: `sr_k
 - **Bozulursa:** türü tutmayan değer yok sayılır. Kayıt hiç açılmazsa son açılıştaki yedek (`sr_kayit_yedek`), o da yoksa eski anahtarlar okunur; bozuk metin `sr_kayit_bozuk`'ta kalır.
 - **Yer kalmazsa** önce yedek, sonra en büyük tur hayaleti silinir. Yine yazılamazsa oyun bellekteki kayıtla sürer ve oyuncuya bir kez söyler.
 - **İki sekme** birbirinin yazdığını silmez, yalnız kendi değiştirdiği anahtarları yazar.
+- **Kaldığın yer** (`devam`): araba, yaya yeri ve katı, saat, hedef ve süren iş. `src/game/devam.js` tek başına Kampüs hayatı'nda üç saniyede bir, iş ilerleyince, menüye dönünce ve sayfa kapanırken yazar; Sandbox'ta, yarışta ve odada yazmaz. Biçimi ve denetimi `src/devam.js`'te. Yeni bir iş türü saklanacaksa `Gorev.sakla` ve `Gorev.yukle`'ye eklenir.
+- **Testler:** `npm test` modülü tek başına dener. `npm run test:acilis` oyunu tarayıcıda eski, bozuk, boş ve dolu kayıtla açar. `SURUM` artınca eski sürümün kaydı da `tools/acilis.mjs`'teki `kayitlar` listesine eklenir.
 - **Ayrı duranlar:** tur hayaletleri (`sr_ghost_...`, büyük ve yeniden yapılabilir) ve fotoğraflar (IndexedDB `sr_foto`).
 - **Eski `sr_atm` gibi anahtarlar** ilk açılışta taşınır, silinmez; oyun artık onlara yazmaz.
 

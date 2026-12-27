@@ -4,7 +4,7 @@ import {kulupler} from './kulupler.js';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
-import {buildInteriors} from './interiors.js';import {buildTeras} from './fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
+import {buildInteriors} from './interiors.js';import {buildTeras} from './ic/fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT,COFFY} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4,TAU=6.2832;
 const WOOD=[.46,.31,.19,FL],BLK=[.035,.035,.04,FL],ALU=[.68,.69,.71,FL],WHT=[.93,.93,.91,FL],CON=[.62,.61,.58,PL];
 
@@ -309,7 +309,7 @@ export function buildSpots(scene,m,ground,col,bld){
     for(const[U,v]of[[3.4,-.8],[3.5,.5]]){const p=f.at(U,v);C.add(p[0],p[1],Math.atan2(-n[1],-n[0])+v,{an:v>0?A.IDLE:A.CROSS,top:v>0?0xb3201c:0xf0f0ee,bot:v>0?0x8f1a17:0xe6e6e4,no:PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.STRIPE|PF.BAG|PF.PACK|PF.CAP})}S.done()}
 
   // Üniversite Merkezi batı meydanı: çimlere arabayla inilebilsin diye duvarsız ----
-  {const S=new Spot(E);C.ring(97,-41,4,1.0);C.ring(112,20,3,.9);sounds.push({x:92,y:-20,k:null,n:16});S.done()}
+  {const S=new Spot(E);C.ring(97,-41,4,1.0);C.ring(122,19,3,.9);sounds.push({x:92,y:-20,k:null,n:16});S.done()}
   // Konteynerler: servis alanında yük konteynerleri ve araba buluşması ------
   {const S=new Spot(E),box=(x,y,a,cl,lv=0,open=false)=>{const h=Math.min(...[-2.6,2.6].map(u=>E.gy(x+Math.cos(a)*u,y+Math.sin(a)*u)))+.04+lv*2.62,f=S.fr(x,y,a,h),D=cl.map(c=>c*.8);f.box(0,1.3,0,5.98,2.42,2.34,[...cl,FL]);for(const s of[-1,1]){for(let i=0;i<19;i++)f.box(-2.74+i*.304,1.3,s*1.19,.15,2.26,.06,[...(i%2?cl:D),FL]);for(const z of[.09,2.51])f.box(0,z,s*1.17,6.06,.18,.12,[...D,FL])}
       for(const s of[-1,1]){for(const v of[-1.16,1.16])f.box(s*2.98,1.3,v,.14,2.6,.14,[...D,FL]);for(const z of[.09,2.51])f.box(s*2.98,z,0,.12,.18,2.34,[...D,FL])}for(let i=0;i<8;i++)f.box(-3.0,1.3,-1+i*.286,.05,2.2,.13,[...(i%2?cl:D),FL]);for(const v of[-.62,-.2,.2,.62]){f.box(3.06,1.3,v,.05,2.4,.05,[.62,.63,.65,FL]);f.box(3.09,1.0,v,.04,.06,.2,[.62,.63,.65,FL])}f.box(3.02,1.3,0,.03,2.3,.03,[.02,.02,.02,FL]);
@@ -343,11 +343,28 @@ export function buildSpots(scene,m,ground,col,bld){
     for(let i=0;i<4;i++){const q=p(.2+jig(C,.25),1.7+i*.85);C.add(q[0],q[1],yw+Math.PI+jig(C,.2),{an:[A.IDLE,A.PHONE,A.CROSS,A.IDLE][i]})}
     for(const[t,o]of[[-4.8,3.0],[4.6,3.2]]){const q=p(t,o),h=E.sf(...q);prism(S.w,q[0],q[1],h,h+1.06,.05,.05,8,0,BLK);prism(S.w,q[0],q[1],h+1.06,h+1.11,.36,.36,16,0,WOOD);prism(S.w,q[0],q[1],h,h+.04,.26,.26,12,0,BLK);col.circle(q[0],-q[1],.3);for(let i=0;i<2;i++){const a=i*2.6+t;C.add(q[0]+Math.cos(a)*.62,q[1]+Math.sin(a)*.62,a+Math.PI,{an:i?A.DRINK:A.IDLE})}}
     S.done();sounds.push({x:78,y:26,k:null,n:9})}
-  // SUCool terası ve göl kıyısındaki kırmızı koşu yolu ----------------------
-  {const S=new Spot(E),F=COOL;const tag={tag:'sucool'};for(const[U,v,k]of[[3.5,-3.4,3],[8.6,-3.2,2],[14.6,-3.5,3],[20,-3.2,2]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{n:k,wood:[.55,.38,.22]})}for(const[U,v,c]of[[4.4,-10.6,[.92,.90,.84]],[10.4,-11.4,[.92,.90,.84]],[16.6,-10.4,[.92,.90,.84]]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{um:c,n:3})}
-    for(let i=0;i<15;i++)for(let j=0;j<13;j++){const p=coolAt(1.1+i*1.55,-.55-j*1.05);S.w.box(p[0],E.gy(...p)-.02,-p[1],1.53,.16,1.03,F.a,[.60+.05*((i*7+j*3)%4)/4,.57,.52,PL])}
-    const T=[[-238.6,363.9],[-246,358.2],[-252.5,351.1],[-255.6,344.6],[-256.8,338.5],[-257.8,331],[-258.4,325.6],[-260.4,318],[-263.1,311.7],[-269.4,307.4],[-276.6,303.9],[-281,305.4]],ribbon=(W2,col2,lift)=>{let prev=null,d=0;for(let i=0;i+1<T.length;i++){const a=T[i],b=T[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(l/1.2);for(let k=i?1:0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m),q=T[Math.min(T.length-1,i+(k/m>.5?2:1))],o=T[Math.max(0,i-(k/m>.5?0:1))],e=Math.hypot(q[0]-o[0],q[1]-o[1]),n=[-(q[1]-o[1])/e,(q[0]-o[0])/e],cur=[-1,-.33,.33,1].map(s=>{const X=x+n[0]*s*W2/2,Y=y+n[1]*s*W2/2;return[X,Math.max(E.sf(X,Y),E.gy(X,Y))+lift,-Y]});if(prev)for(let j=0;j<3;j++)S.w.quad(prev[j],cur[j],cur[j+1],prev[j+1],[0,1,0],[[d,0],[d+1.2,0],[d+1.2,1],[d,1]],col2);prev=cur;d+=1.2}}};
-    ribbon(3.0,[.50,.13,.09,PL],.035);for(let q=0;q<2;q++){const p=[[-250.5,353.6],[-258.6,322.4]][q];C.add(p[0],p[1],q?-1.75:2.35,{an:A.RUN,no:PF.SKIRT|PF.BAG|PF.PACK|PF.HOOD|PF.PUFF|PF.GLASS})}S.done();sounds.push({x:coolAt(12,-8)[0],y:coolAt(12,-8)[1],k:null,n:16})}
+  // Coffy büfesi: gövdesi Blender'dan (blender/coffy.blend); burada ışığı, yazısı, ekranı, çalışanı ve pencereden satışı --------
+  {const S=new Spot(E),F=COFFY,h=Math.max(...F.o.map(p=>E.gy(...p)))+.02,f=S.fr(...F.A,F.a,h),p=(t,v)=>F.at(t,v);
+    // tavan ışığı ve ekran hep yanar; arka duvar ve tavan yalnız hava kararınca aydınlanır (renk.a: 0 sabit, 4 gece)
+    for(const t of[1.75,2.75])f.lit(1.2,2.29,t,.9,.03,.5,[1,.88,.62,0]);f.lit(.45,1.33,2.25,.02,.74,2.46,[.20,.125,.06,4]);f.lit(.45,2.05,2.25,.02,.5,2.46,[.16,.10,.05,4]);f.lit(1.2,2.315,2.25,1.5,.012,2.46,[.20,.15,.09,4]);
+    f.lit(2.16,1.45,3.64,.02,.98,.48,[.10,.22,.55,0]);for(const[z,w,c]of[[1.72,.34,[.7,.72,.75,0]],[1.58,.26,[.7,.72,.75,0]],[1.2,.2,[.75,.5,.16,0]]])f.lit(2.18,z,3.64,.02,z<1.3?.34:.05,w,c);
+    {const q=p(2.24,2.12);signs.add('COFFY',[q[0],h+.52,q[1]],F.n,1.5,.4,{fg:'#15181c',font:'900',ls:.03})}
+    {const q=p(2.0,3.0);acts.add({x:q[0],y:q[1],r:2.3,n:'Coffy',items:[['Filtre Kahve',PF.CUP],['Latte',PF.CUP],['Ice Americano',PF.CUP],['Cappuccino',PF.CUP],['Kruvasan',PF.SAND]]})}
+    {const q=p(2.05,1.25);C.add(q[0],q[1],F.a,{an:A.SERVE,h:h+.05,fixed:1,top:0x1c2024,flags:PF.CAP,no:PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.STRIPE|PF.BAG|PF.PACK})}
+    for(const[t,v,a,an]of[[2.15,3.05,Math.PI,A.IDLE],[1.9,3.95,Math.PI-.15,A.PHONE],[2.4,4.85,Math.PI+.2,A.CROSS],[5.05,2.2,Math.PI+.1,A.DRINK]]){const q=p(t,v);C.add(q[0],q[1],F.a+a,{an})}
+    // kütüphanenin önündeki dört taş bank (blender/bilgi-merkezi.blend M_bank): üstü [2], eni 1 m; üstünden yüksekte duran geçer
+    for(const[a,b,y]of[[[-85.24,-129.5],[-78.42,-125.32],16.04],[[-88.99,-124.91],[-83.53,-119.07],15.4],[[-93.82,-121.49],[-90.13,-114.4],15.1],[[-99.4,-119.49],[-97.72,-111.66],14.68]]){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=-(b[1]-a[1])/l*.5,z=(b[0]-a[0])/l*.5,Q=[[a[0]+x,a[1]+z],[b[0]+x,b[1]+z],[b[0]-x,b[1]-z],[a[0]-x,a[1]-z]];Q.forEach((q,i)=>{const w=Q[(i+1)%4];col.seg(q[0],-q[1],w[0],-w[1],{y0:y-3,y1:y-.02,low:1})})}
+    // sağındaki ayaküstü rafı ve çöp kovaları
+    {const a=p(4.05,1.85),b=p(4.9,1.85),c=p(5.52,1.55),d=p(5.52,.95);for(const[q,w]of[[a,b],[b,c],[c,d]])col.seg(q[0],-q[1],w[0],-w[1])}
+    S.done();const q=p(2,2.5);sounds.push({x:q[0],y:q[1],k:null,n:8})}
+  // SUCool terası ve önündeki koşu yolunda koşanlar -------------------------
+  {const S=new Spot(E);for(const[U,v,k]of[[3.5,-3.4,3],[8.6,-3.2,2],[14.6,-3.5,3],[20,-3.2,2]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{n:k,wood:[.55,.38,.22]})}for(const[U,v,c]of[[4.4,-10.6,[.92,.90,.84]],[10.4,-11.4,[.92,.90,.84]],[16.6,-10.4,[.92,.90,.84]]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{um:c,n:3})}
+    // taş döşeme zemini izler (düz taşlar yamaçta çime gömülüyordu). Koşu yoluna gelen köşe yolun altına iner, kenarı temiz kalır
+    {const nx=15,ny=13,V=[],q=(i,j)=>V[j*(nx+1)+i];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const p=coolAt(.33+i*1.55,-.02-j*1.05),tas=ground.c(p[0],-p[1])&2,yol=tas&&i>8&&j>8;V.push([p[0],E.sf(...p)+(yol?-.12:tas?.03:.06),-p[1],yol])}
+      const yuz=(A,B,C2,D,n,c)=>S.w.quad(A,B,C2,D,n,[[A[0],A[2]],[B[0],B[2]],[C2[0],C2[2]],[D[0],D[2]]],c),kenar=(A,B)=>{if(!A[3]&&!B[3]){const l=Math.hypot(B[0]-A[0],B[2]-A[2]),n=[(A[2]-B[2])/l,0,(B[0]-A[0])/l];yuz([A[0],A[1]-.35,A[2]],[B[0],B[1]-.35,B[2]],B,A,n,[.50,.47,.43,PL])}};
+      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const K=[q(i,j+1),q(i+1,j+1),q(i+1,j),q(i,j)];if(K.every(k=>k[3]))continue;{const t=.90+.16*((i*7+j*11+i*j)%5)/4;yuz(...K,[0,1,0],[.60*t,.565*t,.51*t,PL])}}
+      for(let i=0;i<nx;i++)kenar(q(i,ny),q(i+1,ny));for(let j=0;j<ny;j++){kenar(q(0,j),q(0,j+1));kenar(q(nx,j+1),q(nx,j))}}
+    for(let q=0;q<2;q++){const p=[[-250.5,353.6],[-258.6,322.4]][q];C.add(p[0],p[1],q?-1.75:2.35,{an:A.RUN,no:PF.SKIRT|PF.BAG|PF.PACK|PF.HOOD|PF.PUFF|PF.GLASS})}S.done();sounds.push({x:coolAt(12,-8)[0],y:coolAt(12,-8)[1],k:null,n:16})}
 
   // BÜYÜK HALISAHA: bir yarıda amerikan futbolu, öbür yarıda kadın flag futbol antrenmanı
   {const S=new Spot(E),pa=Math.atan2(106,-18),F=S.fr(20,330.5,pa,0),MV=[],KIT=PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.BAG|PF.PACK|PF.GLASS|PF.CHAIN|PF.CAP|PF.CUP|PF.PHONES;
@@ -406,6 +423,11 @@ export function buildSpots(scene,m,ground,col,bld){
     tick.push((dt,cam,cars)=>{for(let i=bits.length-1;i>=0;i--){const b=bits[i],m=b.m;if((b.t+=dt)>14){scene.remove(m);m.geometry.dispose();bits.splice(i,1);continue}if(b.st)continue;b.v[1]-=9.8*dt;m.position.x+=b.v[0]*dt;m.position.y+=b.v[1]*dt;m.position.z+=b.v[2]*dt;m.rotation.x+=b.w[0]*dt;m.rotation.y+=b.w[1]*dt;m.rotation.z+=b.w[2]*dt;const g=E.sf(m.position.x,-m.position.z)+.06;if(m.position.y<g){m.position.y=g;if(Math.abs(b.v[1])<1.4){b.st=1;m.rotation.x=0;m.rotation.z=0}else{b.v[1]*=-.35;b.v[0]*=.55;b.v[2]*=.55;for(let k=0;k<3;k++)b.w[k]*=.4}}}
       if(O.broken>0&&(O.broken-=dt)<=0){if(cars.some(c=>Math.hypot(c.x-GATEP.x,c.z+GATEP.y)<9))O.broken=2;else{O.broken=0;arm.visible=true;ang=0}}if(Math.hypot(cam.position.x-GATEP.x,cam.position.z+GATEP.y)>240)return;let op=!O.near||O.ok;const e=op?1.30:0;if(Math.abs(ang-e)>.002){ang+=clamp(e-ang,-dt*1.5,dt*1.5);arm.rotation.x=ang;}
       const w=O.st===3?(O.t<4.2?[-7.8,1.5]:P0):P0,dx=w[0]-pu,dy=w[1]-pv2,l=Math.hypot(dx,dy),k=Math.min(l,dt*2.6);if(l>.03){pu+=dx/l*k;pv2+=dy/l*k}const p=f.at(pu,pv2);G1.x=G1.hx=p[0];G1.z=G1.hz=-p[1];G1.y=E.sf(...p);const wa=l>.05,an=wa?A.WALK:O.st===2?A.SERVE:O.st===3?A.SERVE:O.st===1?A.WAVE:A.IDLE;const nd=wa?a+Math.atan2(dy,dx):O.st===3?a-Math.PI/2-.2:a+Math.PI+(O.near?.5:0);if(wa||G1.an!==an||Math.abs(G1.a-nd)>.01){G1.an=an;G1.a=G1.ca=nd;C.dirty=true}});S.done()}
+
+  // Ziyaretçi girişi: sağ kanadın kampüs yüzündeki tabelalar ve bank. Duvarı, kapısı blender/ana-giris-3.blend; t kapı köşesinden duvar boyunca, v duvardan dışarı
+  {const S=new Spot(E),n=[.6409,.7674],p=(t,v)=>[-362.55+t*n[1]+v*n[0],-221.49-t*n[0]+v*n[1]],MV={bg:'#1d3f94',fg:'#ffffff'};
+    for(const[t,w,h,L]of[[4.06,.52,.46,['GİRİŞ']],[5.74,1,.78,['ZİYARETÇİ','KAYIT YERİ']],[7.46,.47,.43,['ÇIKIŞ']]]){const q=p(t,.04);sign('',[q[0],-.95,q[1]],n,w,h,{...MV,lines:L.map(s=>[s,1,'#ffffff'])})}
+    const q=p(5.1,.5);bench(S,q[0],q[1],Math.atan2(n[1],n[0]),{l:1.6,h:E.sf(...q)});col.circle(q[0],-q[1],.6);S.done()}
 
   // OTOPARKTA YIKAMA: Üniversite Merkezi'nin yanındaki otoparkta seyyar ekip
   {const S=new Spot(E),x=-78,y=70,a=1.27,h=E.sf(x,y),f=S.fr(x,y,a,h),BL=[.05,.28,.62,FL];WASHES.push({x,z:-y,y:h,a:-a});f.box(0,.03,0,5.6,.012,3.2,[.22,.25,.28,FL]);for(const s of[-1,1]){f.box(0,.045,s*1.6,5.6,.03,.08,BL);f.box(s*2.8,.045,0,.08,.03,3.2,BL)}

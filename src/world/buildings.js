@@ -1,10 +1,11 @@
 // Kampüs binaları: ayak izinden cephe, pencere, saçak ve çatı üretimi
+import {modelPerdesi} from './perde.js';
 import {sucool,susimit,coolAt,COOL,SIMIT} from './kiosks.js';
 import * as THREE from 'three';
 import {U,patch,Geo,rng,clamp,segDist} from '../core.js';
 import {LM,POST,extras,Signs} from './landmarks.js';
 import {PHONE,asset} from '../device.js';
-import {terasta} from './fman.js';
+import {terasta} from './ic/fman.js';
 import {yeniBinalar} from './yeni.js';
 
 export const L={stone:0,brick:1,plaster:2,roof:3,flat:4};
@@ -25,13 +26,13 @@ export async function buildBuildings(scene,m,ground,col,plan){
   const cell=(x,y)=>{const k=Math.floor(x/170)+','+Math.floor(y/170);let c=cells.get(k);if(!c)cells.set(k,c={w:new Geo,g:new Geo});return c};
   const V=(x,h,y)=>[x,h,-y];
   Object.assign(LM,{sucool,susimit});for(const[sira,b]of m.buildings.entries()){
-    if(b.n==='SuCool'){b.s='sucool';b.o=[coolAt(0,0),coolAt(COOL.w,0),coolAt(COOL.w,COOL.d),coolAt(0,COOL.d)]}else if(b.n==='Sabanci Simit'){b.s='susimit';b.o=SIMIT.o}else if(b.n==='Hangar')b.l=1;
+    if(yeni.has(sira)&&(b.n==='SuCool'||b.n==='Sabanci Simit')){/* oyun bu ikisini başka tabana çizer; kendi dosyası gelince haritadaki tabanda durur */}else if(b.n==='SuCool'){b.s='sucool';b.o=[coolAt(0,0),coolAt(COOL.w,0),coolAt(COOL.w,COOL.d),coolAt(0,COOL.d)]}else if(b.n==='Sabanci Simit'){b.s='susimit';b.o=SIMIT.o}else if(b.n==='Hangar')b.l=1;
     const P=clean(b.o);if(P.length<3)continue;
     const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length,C=cell(cx,cy),W=C.w,G=C.g;
     const far=b.f===1&&Math.hypot(cx+390,cy-1140)>170;
     const gh=p=>ground.h(p[0],-p[1]);const hs=P.map(gh),mx=Math.max(...hs),mn=Math.min(...hs);
     const rings=[P,...b.h.map(clean)];
-    if(!['canopy','amphi','opetroof','rotunda','fasshane'].includes(b.s)){const I=yeni.get(sira)?.bilgi;for(const r of b.n==='FMAN'?[]/* duvarları fman.js örer */:I?.ic||rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length];segs.push([a[0],-a[1],c[0],-c[1]])}for(const[x,y,r=.8]of I?.ayak||[])col.circle(x,-y,r)/* revakın altına girilir: duvar içeride, sütunlar engel */}
+    if(yeni.has(sira)||!['canopy','amphi','opetroof','rotunda','fasshane'].includes(b.s)){const I=yeni.get(sira)?.bilgi;for(const r of b.n==='FMAN'?[]/* duvarları ic/fman.js örer */:I?.ic||rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length];segs.push([a[0],-a[1],c[0],-c[1]])}for(const[x,y,r=.8]of I?.ayak||[])col.circle(x,-y,r)/* revakın altına girilir: duvar içeride, sütunlar engel */}
     let st=b.s==='library'?'academic':b.s==='shop'?'apt':b.s;const fh=st==='academic'?4.2:st==='dorm'?3.05:st==='industrial'?4.5:st==='apt'||st==='shop'?3.05:3.2;
     const base=mn+Math.min(mx-mn,st==='academic'?(mx-mn)*.3:(mx-mn)*.6)-.2,top=base+fh*b.l;
     const wall=(a,c,fn)=>{const u=sub(c,a),len=Math.hypot(...u);u[0]/=len;u[1]/=len;const n=[u[1],-u[0]],N=[n[0],0,-n[1]];
@@ -49,9 +50,10 @@ export async function buildBuildings(scene,m,ground,col,plan){
     const floorsFrom=gmin=>{let k=0;while(base+k*fh>gmin-.4&&k>-4)k--;return k};
 
     const ctx={m,onRoad:(x,y,d)=>m.roads.some(R=>R.k!==9&&R.p.some((p,i)=>i&&Math.abs(p[0]-x)<60&&segDist(x,y,R.p[i-1],p)<d)),b,P,cx,cy,W,G,V,wall:(a,c,f)=>wall(a,c,f),flat,hipRoof,cone,gh,mn,mx,base,top,R,signs,col,rings,convex,ground,area,dome,solar};
-    if(yeni.has(sira)){const t=yeni.get(sira)({W,G,gh});if(st==='uc'&&t)m.ucN=t-.9; // terastaki sohbet (spots.js)
+    if(yeni.has(sira)){const i0=W.i.length,t=yeni.get(sira)({W,G,gh}),pe=b.n!=='FMAN'&&modelPerdesi(W,i0,yeni.get(sira).bilgi?.ic||[P]);if(pe)(m.perde??=[]).push(pe);if(st==='uc'&&t)m.ucN=t-.9; // terastaki sohbet (spots.js)
       POST(t?{...ctx,top:t-1.2}:ctx);continue}
     if(LM[st]){LM[st](ctx);if(st==='uc')POST(ctx);continue}
+    if(b.n!=='FMAN'&&['academic','dorm','generic','house','apt'].includes(st))(m.perde??=[]).push({P:P.map(p=>[p[0],-p[1]]),ust:top}); // dolu duvarlı: arkasındaki ağaçlar çizilmez (perde.js)
     if(st==='academic'){
       const S=[1,.985,.94];
       for(const r of rings)for(let i=0;i<r.length;i++)wall(r[i],r[(i+1)%r.length],w=>{
@@ -118,6 +120,8 @@ export async function buildBuildings(scene,m,ground,col,plan){
     function solar(P,holes,h,on=true){if(!on)return;let bi=0,bl=0;for(let i=0;i<P.length;i++){const u=sub(P[(i+1)%P.length],P[i]),l=Math.hypot(...u);if(l>bl){bl=l;bi=i}}const u=sub(P[(bi+1)%P.length],P[bi]);u[0]/=bl;u[1]/=bl;const v=[-u[1],u[0]],xs=P.map(p=>p[0]*u[0]+p[1]*u[1]),ys=P.map(p=>p[0]*v[0]+p[1]*v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       const ok=(x,y)=>inP(x,y,P)&&!holes.some(q=>inP(x,y,q)),sx=5.2,sy=3.1,A=Math.atan2(u[1],u[0]);for(let a=x0+3;a<x1-3;a+=sx+.5)for(let c=y0+3;c<y1-3;c+=sy+1.1){if(Math.floor((a-x0)/28)%4===3||Math.floor((c-y0)/17)%3===2)continue;const X=(s,t)=>[(a+s)*u[0]+(c+t)*v[0],(a+s)*u[1]+(c+t)*v[1]];const Q=[X(0,0),X(sx,0),X(sx,sy),X(0,sy)],Z=[X(-1.6,-1.6),X(sx+1.6,-1.6),X(sx+1.6,sy+1.6),X(-1.6,sy+1.6)];if(!Z.every(q=>ok(...q)))continue;W.quad(V(Q[0][0],h+.12,Q[0][1]),V(Q[1][0],h+.12,Q[1][1]),V(Q[2][0],h+.5,Q[2][1]),V(Q[3][0],h+.5,Q[3][1]),[-v[0]*.12,.99,v[1]*.12],[[0,0],[1,0],[1,1],[0,1]],[.035,.05,.10,L.flat])}}
   }
+  // haritada olmayan, yalnız Blender'dan gelen yapılar
+  for(const{kur,P,c}of yeni.ek||[]){const C=cell(...c);kur({W:C.w,G:C.g,gh:p=>ground.h(p[0],-p[1])});P.forEach((a,i)=>{const q=P[(i+1)%P.length];segs.push([a[0],-a[1],q[0],-q[1]])})}
   const EX={w:new Geo,g:new Geo};extras({W:EX.w,G:EX.g,V,signs,col,ground,R,scene,m,gecit:yeni.gecit});cells.set('ex',EX);
   if(plan)for(const c of cells.values()){c.w.carve(plan.cuts);c.g.carve(plan.cuts)}
   let tris=0;
@@ -129,7 +133,7 @@ export async function buildBuildings(scene,m,ground,col,plan){
 async function materials(){
   const S=PHONE?512:1024,names=['stone','brick','plaster','roof'],load=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=asset(u)});
   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});
-  const mk=async(suf,srgb,fill)=>{const d=new Uint8Array(S*S*4*5);const ims=await Promise.all(names.map(n=>load(`textures/${n}_${suf}.jpg`)));ims.forEach((im,i)=>{g.drawImage(im,0,0,S,S);d.set(g.getImageData(0,0,S,S).data,i*S*S*4)});for(let k=4*S*S*4;k<d.length;k+=4){d[k]=fill[0];d[k+1]=fill[1];d[k+2]=fill[2];d[k+3]=255}
+  const mk=async(suf,srgb,fill)=>{const d=new Uint8Array(S*S*4*5);const ims=await Promise.all(names.map(n=>load(`textures/${n}_${suf}.webp`)));ims.forEach((im,i)=>{g.drawImage(im,0,0,S,S);d.set(g.getImageData(0,0,S,S).data,i*S*S*4)});for(let k=4*S*S*4;k<d.length;k+=4){d[k]=fill[0];d[k+1]=fill[1];d[k+2]=fill[2];d[k+3]=255}
     const t=new THREE.DataArrayTexture(d,S,S,5);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?4:8;if(PHONE)t.onUpdate=()=>{t.image.data=null};t.needsUpdate=true;return t};
   const[dif,nor]=await Promise.all([mk('diff',true,[255,255,255]),mk('nor',false,[128,128,255])]).catch(async()=>[await mk('diff',true,[255,255,255]),await mk('nor',false,[128,128,255])]);
   const w=patch(new THREE.MeshStandardMaterial({roughness:.85}),{key:'wall',uniforms:{tD:{value:dif},tN:{value:nor}},
@@ -139,7 +143,7 @@ async function materials(){
        vec4 t=texture(tD,vec3(q,lay)); gNm=texture(tN,vec3(q,lay)).xyz*2.-1.; vec3 c=t.rgb;
        float n1=texture2D(tNoise,vec2(vW.x+vW.z,vW.y)/27.).r,n2=texture2D(tNoise,vec2(vW.x-vW.z,vW.y*.35)/7.).r;
        if(lay<.5){ c=mix(vec3(dot(c,vec3(.33))),c,.40); c=mix(vec3(.95,.905,.82),c*1.9,.34); float y=mod(vQ.y,1.05),fw=fwidth(vQ.y); float st=1.-smoothstep(.085-fw,.085+fw,abs(y-.525)); st*=step(abs(vWN.y),.5); c=mix(c,vec3(.36,.12,.075)*(.8+.4*n2),st*.92*(1.-smoothstep(.16,.6,fw)));c=mix(c,mix(c,vec3(.36,.12,.075),.15),smoothstep(.16,.6,fw)*step(abs(vWN.y),.5)); }
-       else if(lay<1.5){ c=mix(c,vec3(.33,.125,.085),.35)*vec3(1.95,1.25,1.1); }
+       else if(lay<1.5){ c=mix(c,vec3(.33,.125,.085),.35)*vec3(1.52,1.27,1.22); }
        else if(lay<2.5){ c=mix(vec3(1.),c/.42,.35); }
        else if(lay<3.5){ c*=vec3(1.05,.88,.8)*1.15; }
        c*=vC.rgb; c*=mix(.80,1.1,n1)*mix(.92,1.05,n2); if(abs(vWN.y)<.5&&lay<2.5) c*=mix(.80,1.,smoothstep(0.,1.3,vQ.y+n2*.7)+step(vQ.y,-.4));

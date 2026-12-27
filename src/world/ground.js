@@ -104,7 +104,7 @@ export class Ground{
     const kn=this.kesDoku();
     const st=new THREE.Texture(this.splatImg);st.flipY=false;st.colorSpace=THREE.NoColorSpace;st.anisotropy=8;st.generateMipmaps=true;st.minFilter=THREE.LinearMipmapLinearFilter;st.needsUpdate=true;this.splatTex=st;if(PHONE){this.splatImg=null;st.onUpdate=()=>{st.source.data=null;st.onUpdate=null}}
     const mk=out=>patch(new THREE.MeshStandardMaterial({roughness:.95}),{key:'terrain'+out,
-      uniforms:{tS:{value:st},tG:{value:this.grassTex=tex('textures/grass_diff.jpg')},tGn:{value:tex('textures/grass_nor.jpg',{srgb:false})},tA:{value:tex('textures/asphalt_diff.jpg')},tP:{value:tex('textures/paving_diff.jpg')},tK:{value:kn},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)}},
+      uniforms:{tS:{value:st},tG:{value:this.grassTex=tex('textures/grass_diff.webp')},tGn:{value:tex('textures/grass_nor.webp',{srgb:false})},tA:{value:tex('textures/asphalt_diff.webp')},tP:{value:tex('textures/paving_diff.webp')},tK:{value:kn},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)}},
       v:[['#include <common>','#include <common>\nvarying vec3 vW;'+(out?' attribute vec2 aLand; varying vec2 vL;':'')],['#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'+(out?'vL=aLand;':'')]],
       f:[['#include <common>',`#include <common>
         varying vec3 vW; uniform sampler2D tS,tG,tGn,tA,tP,tNoise; uniform vec4 uB; ${out?'':'uniform sampler2D tK;'} uniform float uWet; float gHard; vec3 gN; ${out?'varying vec2 vL; float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}':''}`],
@@ -115,7 +115,7 @@ export class Ground{
         vec2 wr=mat2(.8,-.6,.6,.8)*w;
         vec3 ga=texture2D(tG,w/2.6).rgb,gb=texture2D(tG,wr/7.3).rgb; vec3 g0=mix(ga,gb,clamp(.35+dist/60.,.35,.75));
         float gl=dot(g0,vec3(.3,.55,.15));
-        vec3 fresh=vec3(.50,.98,.22)*gl*1.42,dry=vec3(.82,.98,.36)*gl*1.36;
+        vec3 fresh=vec3(.53,.94,.26)*gl*1.40,dry=vec3(.88,.95,.40)*gl*1.36;
         vec3 grass=mix(mix(fresh,dry,smoothstep(.50,.92,n1*.6+n2*.5)),g0,.14);
         grass*=.72+.5*n2;
         vec3 floorC=mix(vec3(.75,.58,.40)*gl*1.15,fresh*.5,smoothstep(.45,.62,n2));
@@ -131,7 +131,7 @@ export class Ground{
     const mat=this.mat=mk('');
     const cs=PHONE?80:40,g=new THREE.Group(),H=this.H;this.chunks=[];
     const Y=new Float32Array(NX*NZ);
-    for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*CELL,z=Z0+j*CELL,d=this.sd(this.sU,x,z);let y=this.h0(x,z);const c=this.c(x,z);if(c&64)y-=.03;else if(this.kot[j*NX+i])y+=CURB-.035;else if(!(c&32)){y+=this.off(d)}Y[j*NX+i]=y}
+    for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*CELL,z=Z0+j*CELL,d=this.sd(this.sU,x,z);let y=this.h0(x,z);const c=this.c(x,z);if(c&64)y-=.03;else if(this.kot[j*NX+i])y+=CURB-.035-(c&2?.09*smooth(.6,1.6,-d):0);/* kaplamanın iyice altındaki köşe biraz aşağıda: çim kaplamayı delmesin */else if(!(c&32)){y+=this.off(d)}Y[j*NX+i]=y}
     const nrm=(i,j)=>{const a=H[j*NX+Math.max(i-1,0)],b=H[j*NX+Math.min(i+1,NX-1)],c=H[Math.max(j-1,0)*NX+i],d=H[Math.min(j+1,NZ-1)*NX+i];const x=(a-b)/(2*CELL),z=(c-d)/(2*CELL),l=Math.hypot(x,1,z);return[x/l,1/l,z/l]};
     const mn=(i,j,r)=>{let m=1e9;for(let b=-r;b<=r;b+=2)for(let a=-r;a<=r;a+=2)m=Math.min(m,Y[clamp(j+b,0,NZ-1)*NX+clamp(i+a,0,NX-1)]);return m};
     const cache={};
@@ -146,12 +146,13 @@ export class Ground{
     // haritanın bittiği yerin ötesi
     const o=this.outer=new Outer(this,this.far);o.terrain(scene,this.outMat=mk('dis'));o.roads(scene);o.buildings(scene);
   }
-  lod(p){for(const c of this.chunks){const n=Math.max(Math.abs(c.x-p.x),Math.abs(c.z-p.z))<(PHONE?150:165);c.L[0].visible=n;c.L[1].visible=!n}}
+  lod(p){for(const[L,b,R]of this.yakin||[]){const g=Math.hypot(Math.max(b[0]-p.x,p.x-b[1],0),Math.max(b[2]-p.z,p.z-b[3],0))<R;for(const o of L)o.visible=g} // uzakta gizlenenler (kiyi.js)
+    for(const c of this.chunks){const n=Math.max(Math.abs(c.x-p.x),Math.abs(c.z-p.z))<(PHONE?150:165);c.L[0].visible=n;c.L[1].visible=!n}}
 
   buildRoads(scene){
     const m=this.m,u8=new Uint8Array(GX*GZ);for(let i=0;i<u8.length;i++)u8[i]=this.sA[i]+128;
     const ts=new THREE.DataTexture(u8,GX,GZ,THREE.RedFormat);ts.magFilter=ts.minFilter=THREE.LinearFilter;ts.unpackAlignment=1;ts.needsUpdate=true;const uB={value:new THREE.Vector4(X0,Z0,GX,GZ)};
-    const T={tA:{value:tex('textures/asphalt_diff.jpg',{aniso:16})},tAn:{value:tex('textures/asphalt_nor.jpg',{srgb:false,aniso:16})},tP:{value:tex('textures/paving_diff.jpg',{aniso:16})},tPn:{value:tex('textures/paving_nor.jpg',{srgb:false})}};
+    const T={tA:{value:tex('textures/asphalt_diff.webp',{aniso:16})},tAn:{value:tex('textures/asphalt_nor.webp',{srgb:false,aniso:16})},tP:{value:tex('textures/paving_diff.webp',{aniso:16})},tPn:{value:tex('textures/paving_nor.webp',{srgb:false})}};
     const vs=[['#include <common>','#include <common>\nvarying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvW=position;']],nf=['#include <normal_fragment_maps>','{float k=gNk*exp(-length(vViewPosition)/30.); normal=normalize(normal+(viewMatrix*vec4(gNt.x*k,0.,-gNt.y*k,0.)).xyz);}'];
     const road=out=>patch(new THREE.MeshStandardMaterial(),{key:'road2'+(out?'d':''),uniforms:{...T,tSd:{value:ts},uB},v:out?[[vs[0][0],vs[0][1]+' attribute float aE; varying float vE;'],[vs[1][0],vs[1][1]+'vE=aE;']]:vs,
       f:[['#include <common>',`#include <common>
@@ -177,7 +178,7 @@ export class Ground{
         float t=vA.y; p=mix(p,bt,step(.5,t)); gNk=.8*(1.-.7*step(.5,t)); gNt=texture2D(tPn,w/${sc}).xyz*2.-1.;
         ${red?'vec3 kk=vec3(.37,.155,.085)*mix(.82,1.12,kir)*(.75+.8*sp); p=mix(p,kk,step(2.5,t)); gNk*=1.-step(2.5,t);'
           :`{float m2=texture2D(tNoise,z/31.+.3).r,m1=texture2D(tNoise,z/173.).r; vec3 g0=mix(texture2D(tG,z/2.6).rgb,texture2D(tG,(mat2(.8,-.6,.6,.8)*z)/7.3).rgb,clamp(.35+length(vViewPosition)/60.,.35,.75)); float gl=dot(g0,vec3(.3,.55,.15));
-          vec3 ot=mix(mix(vec3(.50,.98,.22)*gl*1.42,vec3(.82,.98,.36)*gl*1.36,smoothstep(.50,.92,m1*.6+m2*.5)),g0,.14)*(.72+.5*m2); float ct=smoothstep(1.45,1.55,t); p=mix(p,ot,ct); gNk*=1.-ct;}`}
+          vec3 ot=mix(mix(vec3(.53,.94,.26)*gl*1.40,vec3(.88,.95,.40)*gl*1.36,smoothstep(.50,.92,m1*.6+m2*.5)),g0,.14)*(.72+.5*m2); float ct=smoothstep(1.45,1.55,t); p=mix(p,ot,ct); gNk*=1.-ct;}`}
         diffuseColor.rgb=p*(1.-.34*uWet); gYan=uWet*.32${red?'':'*(1.-step(1.5,vA.y))'};`],
        ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.85,.40,uWet);'],nf,YANSI]});
     const tur=this.tur=this.yayaTuru();this.drape(m.mesh.asphalt,this.roadMat,0,scene);this.drape(m.mesh.walk,pav('walk','1.9',false),CURB,scene,true,0,tur.walk);this.drape(m.mesh.pave,pav('pave','2.4',true),.04,scene,true,0,tur.pave,true);
@@ -196,7 +197,7 @@ export class Ground{
       G.quad(O(bx,bz,nb,.02,yb+c),O(ax,az,na,.02,ya+c),O(ax,az,na,w,ya+c),O(bx,bz,nb,w,yb+c),[0,1,0],[[s+L,.2],[s,.2],[s,.4],[s+L,.4]],g0);
       G.quad(O(ax,az,na,w,ya+c),O(ax,az,na,w,ya-.2),O(bx,bz,nb,w,yb-.2),O(bx,bz,nb,w,yb+c),yat(na),[[s,.4],[s,.7],[s+L,.7],[s+L,.4]],g0)});
     run(this.m.mesh.skirt,(ax,az,bx,bz,na,nb,s,L)=>{const mx=(ax+bx)/2+na[0]*-.3,mz=(az+bz)/2+na[1]*-.3,sw=this.c(mx,mz)&16?CURB:0,G=cell(ax,az),ya=this.h(ax,az)+sw,yb=this.h(bx,bz)+sw,n=yat(na),ot=sw&&this.tur.walk(mx,-mz)[1]===2;if(!sw&&this.kt(ax,az)>.3)return;/* bordürle kaldırım arasındaki artık parça */G.quad([ax,ya,az],[ax,ya-.5,az],[bx,yb-.5,bz],[bx,yb,bz],n,[[s,0],[s,.5],[s+L,.5],[s+L,0]],ot?[.60,1.02,.24,0]:[.72,.70,.66,0])});
-    const mat=patch(new THREE.MeshStandardMaterial({roughness:.88,side:THREE.DoubleSide}),{key:'curb',uniforms:{tP:{value:tex('textures/paving_diff.jpg')}},v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;vQ=uv;vW=position;']],
+    const mat=patch(new THREE.MeshStandardMaterial({roughness:.88,side:THREE.DoubleSide}),{key:'curb',uniforms:{tP:{value:tex('textures/paving_diff.webp')}},v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC; varying vec2 vQ; varying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;vQ=uv;vW=position;']],
       f:[['#include <common>','#include <common>\nvarying vec4 vC; varying vec2 vQ; varying vec3 vW; uniform sampler2D tP,tNoise;'],['#include <map_fragment>','vec3 c=mix(texture2D(tP,vQ/3.).rgb*.95+.06,vec3(.40,.375,.33),.6); float fw=fwidth(vQ.x)*.7; float j=1.-smoothstep(.009,.009+fw+.001,abs(fract(vQ.x)-.5)); diffuseColor.rgb=c*vC.rgb*(1.-.5*j*(1.-smoothstep(.05,.3,fw)))*mix(.72,1.1,texture2D(tNoise,vW.xz/13.).r);'],['#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal); // çift yüzlü malzeme arkadan bakınca normali ters çeviriyor, kenar siyah çizgiye dönüyordu']]});
     for(const G of cells.values()){const me=new THREE.Mesh(G.build(),mat);me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}
   }

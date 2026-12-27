@@ -46,6 +46,10 @@ Ekipten herkes görev açabilir. Yeni görev panoda **Backlog** sütununa girer.
 
 Backlog'daki görev, Batu ya da Kutlu Todo'ya almadan alınmaz. Oyunu açılmaz hâle getiren ya da kayıt bozan hata bunun dışındadır: görevi açılır ve hemen alınabilir.
 
+### Oyunda hata görünce
+
+`npm start` ile açılan oyunda sol kenardaki **Hata** düğmesine ya da **K**'ye bas. Görüntü, mod ve koordinat `hatalar/` klasörüne yazılır; ekip görsün diye bir sonraki PR'ına ekle. Klasördeki her kayıt açık bir hatadır, düzelten aynı PR'da siler. Ayrıntı: [hatalar/README.md](hatalar/README.md).
+
 **İki tür görev var:** `belirli` görevde ne yapılacağı yazılıdır. `ucu açık` görevde hedef yazılıdır, nasılı sahibi seçer ve seçimini karar defterine yazar.
 
 Aynı anda kişi başı tek görev In progress'te olsun. Birkaç günden uzun sürecek işi böl.
@@ -57,16 +61,16 @@ Her görevin bir alanı var. Kendi alanının dosyalarında serbestsin, başka a
 | Alan | Dosyalar |
 |---|---|
 | `kayıt` | `src/kayit.js` |
-| `görev` | `src/gorev/` (yeni), `src/oyun/gorev.js`, `src/game/mesaj.js` |
+| `görev` | `src/gorev/`, `src/game/mesaj.js` |
 | `ekonomi` | `src/para.js`, `src/canta.js`, `src/game/bag.js`, `src/game/garage.js` |
 | `dış çevre` | `tools/build-*.py`, `data/`, `public/campus.json`, `public/map.bin`, `public/m/`, `src/world/` içinde `ground`, `buildings`, `landmarks`, `trees`, `props`, `yeni`, `parca`; `blender/` |
-| `iç mekân` | `src/world/` içinde `interiors`, `fens`, `fman`, `loft`, `venues`, `kiosks`, `spor` |
+| `iç mekân` | `src/world/ic/` (her mekân kendi dosyasında); `src/world/` içinde `interiors`, `loft`, `kiosks`, `spor` |
 | `gezinti` | `src/game/` içinde `roam`, `flow`, `setup`, `onfoot`, `zaman`; `src/saat.js`, `src/dogma.js`; `src/world/` içinde `sky`, `gok`, `gokisci`, `hava` |
 | `yarış ve sürüş` | `src/car/`, `src/stil/`, `src/hafta.js`, `src/game/race.js`, `src/game/trafik.js`, `src/game/stil.js` |
-| `mini oyun` | `src/oyun/` (`gorev.js` hariç) |
+| `mini oyun` | `src/oyun/` |
 | `birlikte oyun` | `src/net.js`, `src/game/multi.js`, `src/game/sohbet.js`, `tools/mp.mjs`, `tools/oda.mjs` |
 | `karakter ve arayüz` | `src/karakter/`, `src/world/hero.js`, `src/world/people.js`, `src/ui.js`, `src/css/`, `src/rehber.js`, `src/game/rehber.js`, `src/game/phone.js`, `src/ses/`, ses dosyaları |
-| `altyapı` | testler, `.github/`, `src/goruntu/`, `src/game/quality.js` |
+| `altyapı` | testler, `.github/`, `src/hata/`, `hatalar/`, `src/goruntu/`, `src/game/quality.js` |
 
 - **Harita tek elde:** `public/map.bin`, `public/campus.json` ve `public/m/` elle birleştirilemez. Bunları değiştiren tek bir görev In progress'te olabilir.
 - **Binalar bina bina:** `blender/` içindeki her dosyada aynı anda tek kişi çalışır, `.blend` birleştirilemez. N1 bitince her bina oyuna kendi dosyasıyla gider ve üstteki kural bina görevlerini kapsamaz.
@@ -104,7 +108,7 @@ Batu ya da Kutlu PR'ı açar, şunlar tamamsa birleştirir:
 
 - Hiçbir yerde emoji yok.
 - Animasyonlar doğal ve düzgün durur, komik ya da abartılı değil.
-- Yakında gerçekçi, uzakta sade. Kazanç getirmeyen performans değişikliği geri alınır.
+- Yakında ayrıntılı, uzakta sade. Kazanç getirmeyen performans değişikliği geri alınır.
 - README bilerek gizemli, oyunun içeriği oraya yazılmaz.
 - Kayıt dosyası indirme ve yükleme düğmesi yok (denendi, kaldırıldı).
 - `map rnd` klasörü ve bina fotoğrafları depoya girmez. Bölünmüş bina dosyaları `blender/` klasöründedir.

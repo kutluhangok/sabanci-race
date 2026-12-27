@@ -1,6 +1,6 @@
 // Klavye, oyun kolu, dokunmatik ve duraklatma
 import {kod} from '../ayar.js';
-import {clamp} from '../core.js';
+import {Direksiyon} from '../car/girdi.js';
 import {PHONE} from '../device.js';
 import {blessAudio} from '../ses/music.js';
 import {Touch} from '../touch.js';
@@ -34,5 +34,6 @@ if(PHONE){// ses ilk dokunuşta açılır; telefon kilitlenince ya da başka uyg
   document.addEventListener('visibilitychange',()=>{if(document.hidden){tc.release();if(!net.play&&!S.map&&!oyun.g?.video)pause(true);snd.ctx?.suspend();D.hidden=performance.now()}else{D.last=performance.now();snd.ctx?.resume()}});
   ui.on.dik=v=>{if(v){tc.release();if(!net.play&&!S.map)pause(true)}};
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ui.lostView()})}
-export function input(p){if(S.tune){p.in.steer=p.in.thr=p.in.brk=0;p.in.hb=1;return}if(S.pz||S.map){p.in.steer=p.in.thr=0;p.in.brk=p.vx>1?.35:0;p.in.hb=p.speed<1;return}let st=(keys.r?1:0)-(keys.l?1:0),th=keys.up?1:0,br=keys.dn?1:0,hb=!!keys.hb;const g=kolBul();if(g){const x=g.axes[0]||0;if(Math.abs(x)>.08)st=Math.sign(x)*Math.pow((Math.abs(x)-.08)/.92,1.4);th=Math.max(th,g.buttons[7]?.value||0);br=Math.max(br,g.buttons[6]?.value||0);hb=hb||g.buttons[0]?.pressed;}if(tc){st=clamp(st+tc.steer,-1,1);th=Math.max(th,tc.gas?1:0);br=Math.max(br,tc.brk?1:0);hb=hb||tc.hb}p.in.steer=st;p.in.thr=th;p.in.brk=br;p.in.hb=hb}
+const dir=new Direksiyon;let dirP=null;
+export function input(p,dt){if(dirP!==p||S.tune||S.pz||S.map){dir.sifirla();dirP=p}if(S.tune){p.in.steer=p.in.thr=p.in.brk=0;p.in.hb=1;return}if(S.pz||S.map){p.in.steer=p.in.thr=0;p.in.brk=p.vx>1?.35:0;p.in.hb=p.speed<1;return}let tus=(keys.r?1:0)-(keys.l?1:0),kol=0,dok=0,th=keys.up?1:0,br=keys.dn?1:0,hb=!!keys.hb;const g=kolBul();if(g){const x=g.axes[0]||0;if(Math.abs(x)>.08){kol=Math.sign(x)*Math.pow((Math.abs(x)-.08)/.92,1.4);tus=0}th=Math.max(th,g.buttons[7]?.value||0);br=Math.max(br,g.buttons[6]?.value||0);hb=hb||g.buttons[0]?.pressed;}if(tc){dok=tc.steer;th=Math.max(th,tc.gas?1:0);br=Math.max(br,tc.brk?1:0);hb=hb||tc.hb}p.in.steer=dir.adim(dt,{tus,kol,dok},p);p.in.thr=th;p.in.brk=br;p.in.hb=hb}
 export function pause(v){if(S.state!=='race'&&S.state!=='count')return;if(!oyun.on)karne(false);if(S.tune)tuneEnd(false);if(net.play){S.pz=v;if(v)unlock();else if(foot.on&&!S.pas)lock();ui.pause(v,net);return}D.paused=v;if(v)unlock();else if(foot.on)lock();snd.mute(v);ui.pause(v);D.last=performance.now()}

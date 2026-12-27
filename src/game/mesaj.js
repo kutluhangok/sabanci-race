@@ -1,17 +1,17 @@
 // Telefondaki mesajlar: Mete yarışa çağırır, Onat iş ve ipucu yollar, Alper fotoğraf ister. Kayıt: store 'mesaj'.
+// İşi yürüten görev motorudur: yarış ve fotoğraf arka plan görevi (src/gorev/liste.js 'davet', 'foto'), kuryelik kısa iş. Buradaki yalnız konuşma.
 // Yeni teklif türü: gelen() içinde yaz, kabul() içinde karşıla.
 import {PHONE} from '../device.js';
-import {islem} from '../para.js';
+import {HABER,motor} from '../gorev/calisan.js';
+import {yarisaGit} from '../gorev/oyunda.js';
 import {PLACES} from '../world/landmarks.js';
 import {arabada} from './bakis.js';
-import {begin} from './flow.js';
-import {gorev,isle} from './minigames.js';
 import {cepAc} from './phone.js';
 import {gpsTo} from './roam.js';
-import {S,D,M,foot,net,opt,saveOpt,seen,snd,store,ui} from './state.js';
+import {S,D,M,foot,net,seen,snd,store,ui} from './state.js';
 
 export const KISI={mete:['Mete','#d9480f'],onat:['Onat','#2f9e5b'],alper:['Alper','#1c6fd0']};
-const sec=L=>L[Math.floor(Math.random()*L.length)],YARIS=200,FOTO=80;
+const sec=L=>L[Math.floor(Math.random()*L.length)],odul=id=>motor.T.get(id).odul.para,YARIS=odul('davet'),FOTO=odul('foto');
 const FYER=['Göl','Kule','Bilgi Merkezi','Sabancı Odeon','Gösteri Merkezi','Göbek','Çeşmeli meydan','Helikopter pisti','Ana kapı'];
 /** kişi başına {L: [[benMi, yazı]], y: okunmamış, t: açık teklif} */
 const kayit=(()=>{const o=store.get('mesaj',null),r={};for(const k in KISI){const q=o?.[k],t=q?.t;r[k]={L:Array.isArray(q?.L)?q.L.filter(m=>Array.isArray(m)&&typeof m[1]==='string').slice(-30):[],y:+q?.y||0,t:t&&typeof t==='object'&&(t.tip!=='yaris'||M.routes[t.r])?t:null}}return r})();
@@ -34,21 +34,26 @@ function gelen(k){const q=kayit[k],yeni=PLACES.filter(p=>!p[4]&&!seen.has(p[0])&
   sakla()}
 let sure=25,son=null;
 /** gezintide akar; iş, sınav ya da mini oyun sürerken susar */
-export function mesajStep(dt){if(net.play||gorev.on||D.S_ex||D.MG||S.tune||S.wash)return;if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
+export function mesajStep(dt){if(net.play||motor.is||D.S_ex||D.MG||S.tune||S.wash)return;if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
 
 export const EVET={yaris:'Geliyorum',kurye:'Ben alırım',foto:'Çekerim',yol:'Yolu at'};
 /** null: olur; yazı: neden olmaz */
-export const engel=t=>gorev.on?'Önce elindeki işi bitir.':net.play&&(t.tip==='yaris')?'Birlikte oynarken yarışı kurucu başlatır.':null;
+export const engel=t=>motor.is?'Önce elindeki işi bitir.':net.play&&(t.tip==='yaris')?'Birlikte oynarken yarışı kurucu başlatır.':null;
 export function kabul(k){const q=kayit[k],t=q.t;if(!t||t.aktif||engel(t))return;ekle(k,EVET[t.tip],1);
-  if(t.tip==='foto'){t.aktif=1;ekle(k,t.self?'Süper. Telefondan Kamera’yı aç, ön kameraya geç.':'Süper. Yakınına gidip Kamera’yla çek, gerisi bende.');gpsTo(PLACES.findIndex(p=>p[0]===t.y));return}
-  q.t=null;sakla();cepAc(false);if(t.tip==='kurye')isle('kurye');else if(t.tip==='yol')gpsTo(PLACES.findIndex(p=>p[0]===t.y));
-  else{D.davet={k,eski:{mode:opt.mode,route:opt.route}};opt.mode='race';opt.route=t.r;begin()}}
-export function reddet(k){const q=kayit[k],a=q.t?.aktif;if(!q.t)return;q.t=null;ekle(k,a?'Bu işi yapamayacağım':'Bugün olmaz',1);ekle(k,sec(k==='mete'?['Korktun tabii.','Tamam, garajda pas tutsun araban.']:['Sorun değil, başkasına sorarım.','Tamam, haber ederim yine.']))}
+  if(t.tip==='foto'){t.aktif=1;fotoKoy(k,t);ekle(k,t.self?'Süper. Telefondan Kamera’yı aç, ön kameraya geç.':'Süper. Yakınına gidip Kamera’yla çek, gerisi bende.');gpsTo(PLACES.findIndex(p=>p[0]===t.y));return}
+  q.t=null;sakla();cepAc(false);if(t.tip==='kurye')motor.isBasla('kurye');else if(t.tip==='yol')gpsTo(PLACES.findIndex(p=>p[0]===t.y));
+  else{const rota=M.routes[t.r].n;motor.basla('davet',{k,rota});yarisaGit(rota)}}
+export function reddet(k){const q=kayit[k],a=q.t?.aktif;if(!q.t)return;q.t=null;if(a)motor.birak('foto');ekle(k,a?'Bu işi yapamayacağım':'Bugün olmaz',1);ekle(k,sec(k==='mete'?['Korktun tabii.','Tamam, garajda pas tutsun araban.']:['Sorun değil, başkasına sorarım.','Tamam, haber ederim yine.']))}
 /** kamera her çekimde sorar; iş tamamsa ekrana yazılacak yazıyı döndürür */
-export function fotoIsi(self){for(const k in kayit){const t=kayit[k].t;if(t?.tip!=='foto'||!t.aktif)continue;const p=PLACES.find(q=>q[0]===t.y);if(!p)continue;const dx=p[1]-foot.x,dz=-p[2]-foot.z,d=Math.hypot(dx,dz),c=(dx*Math.cos(foot.yaw)+dz*Math.sin(foot.yaw))/(d||1);
-    if(d>p[3]+(self?10:45))continue;if(!!t.self!==self)return t.self?'Alper özçekim istiyordu: kamerayı çevir':`Alper özçekim değil, ${t.y} fotoğrafı istiyordu`;if(!self&&d>p[3]*.6&&c<.8)return`${t.y} karede yok, ona dön`;
-    kayit[k].t=null;islem(store,'Fotoğraf işi',FOTO);if(S.gps?.n===t.y)gpsTo(null);gelsin(k,sec([`Çok iyi olmuş! ${FOTO} ₺ hesabında.`,`Tam istediğim kare. ${FOTO} ₺ yolladım.`]));return`Alper’e gönderildi, +${FOTO} ₺`}return null}
+export function fotoIsi(self){const s=motor.foto({x:foot.x,y:-foot.z,yon:foot.yaw,on:self});if(!s)return null;const{k,yer,on}=s.v,ad=KISI[k][0];
+  if(s.neden==='kamera')return on?`${ad} özçekim istiyordu: kamerayı çevir`:`${ad} özçekim değil, ${yer} fotoğrafı istiyordu`;if(s.neden)return`${yer} karede yok, ona dön`;
+  kayit[k].t=null;if(S.gps?.n===yer)gpsTo(null);gelsin(k,sec([`Çok iyi olmuş! ${FOTO} ₺ hesabında.`,`Tam istediğim kare. ${FOTO} ₺ yolladım.`]));return`${ad}’e gönderildi, +${FOTO} ₺`}
+function fotoKoy(k,t){motor.basla('foto',{k,yer:t.y,on:t.self?1:0})}
+/** açılışta bir kez (main.js; dosyalar yüklenirken değil, görev ekranı hazır olunca): kabul edilmiş fotoğraf işi motorda yoksa (eski kayıt) konur, mesajı kalmamışsa silinir */
+export function mesajKur(){const k=Object.keys(kayit).find(k=>kayit[k].t?.tip==='foto'&&kayit[k].t.aktif);if(!k)motor.birak('foto');else if(!motor.K.L.foto)fotoKoy(k,kayit[k].t)}
 /** davetle gelinen yarış bitti */
-export function davetBitti(pos){const v=D.davet;if(!v||v.bitti)return;v.bitti=1;if(pos===1){islem(store,'Yarış ödülü',YARIS);gelsin(v.k,sec([`Tamam, bu sefer sen aldın. ${YARIS} ₺ hesabında.`,`Şansına. ${YARIS} ₺’yi yolladım, rövanşı isterim.`]));bildirimKapat();setTimeout(()=>ui.msg(`+${YARIS} ₺`,'Mete ödülünü yolladı',2.6),3000)}else gelsin(v.k,sec(['Demiştim. Biraz daha antrenman yap.','Fena değildin ama yetmedi. Yine çağırırım.']))}
-/** menüye dönünce oyuncunun eski mod ve rota seçimi geri gelir */
-export function davetKapat(){const v=D.davet;if(!v)return;D.davet=null;if(!v.bitti)gelsin(v.k,'Yarışın ortasında nereye? Bunu yazdım bir kenara.');Object.assign(opt,v.eski);saveOpt()}
+HABER.davet={
+  bitti({v}){gelsin(v.k,sec([`Tamam, bu sefer sen aldın. ${YARIS} ₺ hesabında.`,`Şansına. ${YARIS} ₺’yi yolladım, rövanşı isterim.`]));bildirimKapat();setTimeout(()=>ui.msg(`+${YARIS} ₺`,`${KISI[v.k][0]} ödülünü yolladı`,2.6),3000)},
+  kaybetti({v}){gelsin(v.k,sec(['Demiştim. Biraz daha antrenman yap.','Fena değildin ama yetmedi. Yine çağırırım.']))}};
+/** menüye dönünce yarım kalan davet düşer; mod ve rotayı gorevKapat geri getirir */
+export function davetKapat(){const q=motor.K.L.davet;if(!q)return;motor.birak('davet');gelsin(q.v.k,'Yarışın ortasında nereye? Bunu yazdım bir kenara.')}

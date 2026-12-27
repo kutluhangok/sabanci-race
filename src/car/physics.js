@@ -8,23 +8,25 @@ export const SPECS={
   sahmeran:{name:'Şahmeran',desc:'Dengeli. İlk yarış için en doğru seçim.',color:0xa50d12,m:1390,hp:395,tq:470,mu:1.17,front:.52,drag:.40,red:7400,gears:[3.35,2.25,1.66,1.29,1.03,.84],fd:3.55,bal:0},
   poyraz:{name:'Poyraz',desc:'Düzlükte çok hızlı, virajda ağır.',color:0x0b3f9c,m:1510,hp:470,tq:590,mu:1.15,front:.54,drag:.37,red:6900,gears:[3.1,2.1,1.56,1.21,.97,.79],fd:3.45,bal:-.02},
   karaca:{name:'Karaca',desc:'Hafif ve çevik. Virajda kazanır.',color:0xd98a00,m:1230,hp:335,tq:390,mu:1.215,front:.50,drag:.42,red:8200,gears:[3.5,2.4,1.8,1.42,1.15,.95],fd:3.75,bal:.015},
-  // kampüste görülen günlük araçlar: ölçüler ve güçler fabrika verilerine yakın tutuldu
-  p308:{kind:'p308',name:'Peugeot 308 GT',yr:2023,desc:'2023 · zeytin yeşili · hatchback',color:0x5c6237,m:1420,hp:131,tq:300,mu:1.03,front:.60,drag:.39,red:5200,gears:[3.9,2.25,1.45,1.05,.82,.66],fd:3.6,bal:-.01},
+  // kampüste görülen günlük araçlar: ölçüler ve güçler fabrika verilerine yakın tutuldu. on: önden çekişli
+  p308:{kind:'p308',on:1,name:'Peugeot 308 GT',yr:2023,desc:'2023 · zeytin yeşili · hatchback',color:0x5c6237,m:1420,hp:131,tq:300,mu:1.03,front:.60,drag:.39,red:5200,gears:[3.9,2.25,1.45,1.05,.82,.66],fd:3.6,bal:-.01},
   b320:{kind:'b320',name:'BMW 320 ED',yr:2015,desc:'2015 · gri · sedan',color:0x74787c,m:1495,hp:163,tq:380,mu:1.05,front:.51,drag:.36,red:5000,gears:[4.1,2.35,1.55,1.12,.84,.67],fd:3.2,bal:0},
-  kalos:{kind:'kalos',name:'Chevrolet Kalos Sedan',yr:2004,desc:'2004 · bordo · sedan',color:0x5d0f1c,m:1080,hp:94,tq:130,mu:.95,front:.60,drag:.42,red:6400,gears:[3.55,1.95,1.36,1.03,.82,.70],fd:4.1,bal:-.02},
-  corsa:{kind:'corsa',name:'Opel Corsa',yr:2025,desc:'2025 · nar çiçeği · hatchback',color:0xe0341f,m:1230,hp:130,tq:230,mu:1.02,front:.60,drag:.38,red:6200,gears:[3.7,2.1,1.42,1.06,.85,.70],fd:3.9,bal:-.01},
-  i20:{kind:'i20',name:'Hyundai i20',yr:2022,desc:'2022 · kırmızı · hatchback',color:0xb80d14,m:1165,hp:100,tq:172,mu:1.00,front:.60,drag:.39,red:6300,gears:[3.6,2.0,1.38,1.04,.84,.70],fd:4.0,bal:-.01},
-  jetta:{kind:'jetta',name:'Volkswagen Jetta',yr:2015,desc:'2015 · beyaz · sedan',color:0xf2f3f2,m:1345,hp:125,tq:220,mu:1.00,front:.59,drag:.38,red:6100,gears:[3.75,2.1,1.42,1.06,.84,.70],fd:3.8,bal:-.01},
-  byd:{kind:'byd',name:'BYD Seal U DM-i',yr:2025,desc:'2025 · koyu gri · SUV',color:0x5a6066,m:1940,hp:218,tq:300,mu:1.02,front:.56,drag:.44,red:6800,gears:[3.5,2.2,1.55,1.18,.94,.78],fd:3.8,bal:-.02},
-  qashqai:{kind:'qashqai',name:'Nissan Qashqai',yr:2025,desc:'2025 · koyu gri · SUV',color:0x4a4e53,m:1430,hp:158,tq:270,mu:1.01,front:.59,drag:.43,red:6100,gears:[3.7,2.15,1.46,1.09,.86,.71],fd:3.9,bal:-.02},
+  kalos:{kind:'kalos',on:1,name:'Chevrolet Kalos Sedan',yr:2004,desc:'2004 · bordo · sedan',color:0x5d0f1c,m:1080,hp:94,tq:130,mu:.95,front:.60,drag:.42,red:6400,gears:[3.55,1.95,1.36,1.03,.82,.70],fd:4.1,bal:-.02},
+  corsa:{kind:'corsa',on:1,name:'Opel Corsa',yr:2025,desc:'2025 · nar çiçeği · hatchback',color:0xe0341f,m:1230,hp:130,tq:230,mu:1.02,front:.60,drag:.38,red:6200,gears:[3.7,2.1,1.42,1.06,.85,.70],fd:3.9,bal:-.01},
+  i20:{kind:'i20',on:1,name:'Hyundai i20',yr:2022,desc:'2022 · kırmızı · hatchback',color:0xb80d14,m:1165,hp:100,tq:172,mu:1.00,front:.60,drag:.39,red:6300,gears:[3.6,2.0,1.38,1.04,.84,.70],fd:4.0,bal:-.01},
+  jetta:{kind:'jetta',on:1,name:'Volkswagen Jetta',yr:2015,desc:'2015 · beyaz · sedan',color:0xf2f3f2,m:1345,hp:125,tq:220,mu:1.00,front:.59,drag:.38,red:6100,gears:[3.75,2.1,1.42,1.06,.84,.70],fd:3.8,bal:-.01},
+  byd:{kind:'byd',on:1,name:'BYD Seal U DM-i',yr:2025,desc:'2025 · koyu gri · SUV',color:0x5a6066,m:1940,hp:218,tq:300,mu:1.02,front:.56,drag:.44,red:6800,gears:[3.5,2.2,1.55,1.18,.94,.78],fd:3.8,bal:-.02},
+  qashqai:{kind:'qashqai',on:1,name:'Nissan Qashqai',yr:2025,desc:'2025 · koyu gri · SUV',color:0x4a4e53,m:1430,hp:158,tq:270,mu:1.01,front:.59,drag:.43,red:6100,gears:[3.7,2.15,1.46,1.09,.86,.71],fd:3.9,bal:-.02},
   vitara:{kind:'vitara',name:'Suzuki Vitara',yr:2004,desc:'2004 · siyah · arazi aracı',color:0x0b0b0d,m:1330,hp:128,tq:182,mu:.96,front:.54,drag:.52,red:6500,gears:[3.8,2.2,1.5,1.12,.90,.76],fd:4.2,bal:-.02},
-  b216:{kind:'b216',name:'BMW 216i',yr:2023,desc:'2023 · siyah · Gran Coupé',color:0x111216,m:1420,hp:122,tq:230,mu:1.04,front:.58,drag:.37,red:6300,gears:[3.7,2.1,1.44,1.08,.85,.69],fd:3.8,bal:-.01},
+  b216:{kind:'b216',on:1,name:'BMW 216i',yr:2023,desc:'2023 · siyah · Gran Coupé',color:0x111216,m:1420,hp:122,tq:230,mu:1.04,front:.58,drag:.37,red:6300,gears:[3.7,2.1,1.44,1.08,.85,.69],fd:3.8,bal:-.01},
 };
+/** oyuncunun arabası kendi çekişiyle sürer. Rakipler ve trafik hep arkadan iter: yapay zekânın dengesi buna göre kuruldu */
+export const oyuncuCekisi=c=>{c.onden=!!c.sp.on};
 const DACI=.60; // yardımın tuttuğu kayma açısı (radyan), tam direksiyonda
 const WB=2.69,TR=1.60,HCG=.47,RW=.345;
 export class Car{
   constructor(spec,ground){this.sp=spec;this.g=ground;this.x=this.z=this.y=0;this.psi=0;this.speed=0;this.beta=0;this.vx=this.vy=this.r=0;this.vv=0;this.steer=0;this.thr=0;this.brk=0;this.hb=0;this.in={thr:0,brk:0,steer:0,hb:0};
-    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.kay=0;/* drift gösterisinde arka tutuş gevşer */this.destek=false;this.kd=0;/* el freniyle başlayan kaymada aynı kolaylık: driftDestek */this.hit=0;this.air=false;
+    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.kay=0;/* drift gösterisinde arka tutuş gevşer */this.onden=false;/* çekiş önde: oyuncuCekisi */this.destek=false;this.kd=0;/* el freniyle başlayan kaymada aynı kolaylık: driftDestek */this.hit=0;this.air=false;
     this.itil=0;/* başka araç iterken saniye: durma kilidi açılır */this.has=null;this.hasN=0;/* görsel hasar, src/car/hasar.js */this.a=WB*(1-spec.front);this.b=WB*spec.front;this.Iz=spec.m*1.62;this.q=[{},{},{},{}];this.c={};this.t={s:0,d:0,i:-1};this.T=null;this.tcAct=0}
   track(){if(!this.T)return;const t=this.T.find(this.x,this.z,this.hint,this.t);this.hint=t?t.i:-1;if(!t)this.t.i=-1}
   place(x,z,psi){this.x=x;this.z=z;this.psi=psi;this.vx=this.vy=this.r=this.vv=this.sv=this.steer=0;this.lm=undefined;this.load=1;this.air=false;this.gear=1;this.kd=0;const o=this.g.surface(x,z,-1,this.c);this.track();this.y=o.y;this.gp=this.gr=0;this.pitch=this.roll=this.pv=this.rv=0;for(let i=0;i<4;i++)this.wheelY(i)}
@@ -66,16 +68,16 @@ export class Car{
     // lastikler
     let Fx=0,Fy=0,Mz=0;const cs=Math.cos(this.steer),sn=Math.sin(this.steer);let act=0,gripS=0;const ez=this.easy;
     for(let i=0;i<4;i++){
-      const f=i<2,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*HAVA.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:(1.05+S.bal)*(kay?.90:1));const cap=mu*Fz[i];
+      const f=i<2,cek=f===this.onden,lx=f?this.a:-this.b,lz=i%2?TR/2:-TR/2,su=this.surf[i];const mu=S.mu*HAVA.mu*(su===0?1:su===1?.93:su===3?(ez?.88:.80):ez?.90:.72)*(1-.05*(Fz[i]/(S.m*G/4)-1))*(f?1-S.bal:(1.05+S.bal)*(kay?.90:1));const cap=mu*Fz[i];
       let ux=this.vx-this.r*lz,uy=this.vy+this.r*lx;if(f){const t=ux*cs+uy*sn;uy=-ux*sn+uy*cs;ux=t}
       const al=Math.atan2(uy,Math.max(Math.abs(ux),2.2)),B=su===2?(ez?9.8:8.4):su===3?(ez?9.4:8.2):f?10.8:12.4,C=1.36;let fy=-cap*Math.sin(C*Math.atan(B*al)); // boylamsal/yanal birleşik
       const hb=!f&&this.hb;let fx=0;
-      if(!f)fx+=(drive+eb)/2;const bf=(brake+(this.hb&&f&&sp<7&&!this.itil?.7:0))*S.m*G*1.18*(f?.31:.19);if(bf>0)fx-=Math.sign(ux)*Math.min(bf,Math.abs(ux)*S.m*.25/dt*.5);
-      const lat=Math.min(.999,Math.abs(fy)/cap),room=Math.sqrt(1-lat*lat)*cap;let want=Math.abs(fx),lim=this.assist?Math.max(room*.97,cap*(fx*this.vx>0?kay&&sp>9?.60:.34:.62)):cap;if(want>lim){act+=(want-lim)/cap*(fx>0&&!f?1:0);fx=Math.sign(fx)*lim}
+      if(cek)fx+=(drive+eb)/2;const bf=(brake+(this.hb&&f&&sp<7&&!this.itil?.7:0))*S.m*G*1.18*(f?.31:.19);if(bf>0)fx-=Math.sign(ux)*Math.min(bf,Math.abs(ux)*S.m*.25/dt*.5);
+      const lat=Math.min(.999,Math.abs(fy)/cap),room=Math.sqrt(1-lat*lat)*cap;let want=Math.abs(fx),lim=this.assist?Math.max(room*.97,cap*(fx*this.vx>0?kay&&sp>9?.60:.34:.62)):cap;if(want>lim){act+=(want-lim)/cap*(fx>0&&cek?1:0);fx=Math.sign(fx)*lim}
       if(hb){fx=-Math.sign(ux)*Math.min(cap*.62,Math.abs(ux)*S.m*.25/dt*.5);fy*=.52}
       else{const u=Math.min(.995,Math.abs(fx)/cap);fy*=Math.sqrt(1-u*u)}
       if(su===2)fx-=clamp(ux,-1,1)*Fz[i]*(ez?.026:.05);else if(su===3)fx-=clamp(ux,-1,1)*Fz[i]*.028;else fx-=clamp(ux,-1,1)*Fz[i]*.012;
-      this.slip[i]=(Math.max(0,Math.abs(al)-.10)*4+(hb?.8:0)+Math.max(0,want/cap-1.15)*.35*(sp<14||fx<0?1:.3))*Math.min(1,sp/4+(!f?this.thr*.5:0));gripS+=this.slip[i];
+      this.slip[i]=(Math.max(0,Math.abs(al)-.10)*4+(hb?.8:0)+Math.max(0,want/cap-1.15)*.35*(sp<14||fx<0?1:.3))*Math.min(1,sp/4+(cek?this.thr*.5:0));gripS+=this.slip[i];
       const X=f?fx*cs-fy*sn:fx,Y=f?fx*sn+fy*cs:fy;Fx+=X;Fy+=Y;Mz+=X*-lz+Y*lx;
     }
     this.tcAct+=(Math.min(1,act)-this.tcAct)*Math.min(1,dt*12);
@@ -93,7 +95,7 @@ export class Car{
     const c=Math.cos(this.psi),s=Math.sin(this.psi);this.x+=(c*this.vx-s*this.vy)*dt;this.z+=(s*this.vx+c*this.vy)*dt;this.psi+=this.r*dt;
     // gövde salınımı (görsel)
     const pt=-this.ax*.0052,rt=this.ay*.0062;this.pv+=((pt-this.pitch)*120-this.pv*13)*dt;this.pitch+=this.pv*dt;this.rv+=((rt-this.roll)*110-this.rv*12)*dt;this.roll+=this.rv*dt;
-    this.spin+=this.vx/RW*dt*(1+this.tcAct*.6)*(this.hb?0:1);this.fspin+=this.vx/RW*dt;this.speed=sp;this.beta=beta;this.hit=Math.max(0,this.hit-dt*3);
+    const pat=1+this.tcAct*.6;this.spin+=this.vx/RW*dt*(this.onden?1:pat)*(this.hb?0:1);this.fspin+=this.vx/RW*dt*(this.onden?pat:1);this.speed=sp;this.beta=beta;this.hit=Math.max(0,this.hit-dt*3);
   }
   get wvx(){return Math.cos(this.psi)*this.vx-Math.sin(this.psi)*this.vy} get wvz(){return Math.sin(this.psi)*this.vx+Math.cos(this.psi)*this.vy}
   setW(wx,wz){const c=Math.cos(this.psi),s=Math.sin(this.psi);this.vx=c*wx+s*wz;this.vy=-s*wx+c*wz}
@@ -129,5 +131,5 @@ export class Colliders{
 export function carVsCar(A,B){
   if((A.x-B.x)**2+(A.z-B.z)**2>30||Math.abs(A.y-B.y)>2.4)return 0;let hit=0;for(const la of[1.35,0,-1.3])for(const lb of[1.35,0,-1.3]){const ax=A.x+Math.cos(A.psi)*la,az=A.z+Math.sin(A.psi)*la,bx=B.x+Math.cos(B.psi)*lb,bz=B.z+Math.sin(B.psi)*lb;let nx=ax-bx,nz=az-bz;const d=Math.hypot(nx,nz),pen=1.88-d;if(pen<=0||d<1e-4)continue;nx/=d;nz/=d;A.x+=nx*pen*.5;A.z+=nz*pen*.5;B.x-=nx*pen*.5;B.z-=nz*pen*.5;
     // itme sayılması için gaz ya da gerçek hareket gerekir; zincirde zayıflayarak yayılır. Yoksa yokuşta birbirine dayanıp duranlar hiç kilitlenmez, yavaşça kayar
-    const it=A.zor||B.zor?.12:Math.max(A.itil,B.itil)-.01;if(it>0){A.itil=Math.max(A.itil,it);B.itil=Math.max(B.itil,it)}const px=(ax+bx)/2,pz=(az+bz)/2,rv=((A.wvx-A.r*(pz-A.z))-(B.wvx-B.r*(pz-B.z)))*nx+((A.wvz+A.r*(px-A.x))-(B.wvz+B.r*(px-B.x)))*nz;if(rv<0){const j=-rv*1.2/(1/A.sp.m+1/B.sp.m)*.62;A.impulse(px,pz,nx,nz,j);B.impulse(px,pz,-nx,-nz,j);hit=Math.max(hit,-rv);if(rv<-1.8){darbe(A,px,pz,-rv);darbe(B,px,pz,-rv)}}}
+    const it=A.zor||B.zor?.12:Math.max(A.itil,B.itil)-.01;if(it>0){A.itil=Math.max(A.itil,it);B.itil=Math.max(B.itil,it)}const px=(ax+bx)/2,pz=(az+bz)/2,rv=((A.wvx-A.r*(pz-A.z))-(B.wvx-B.r*(pz-B.z)))*nx+((A.wvz+A.r*(px-A.x))-(B.wvz+B.r*(px-B.x)))*nz;if(rv<0){const j=-rv*1.2/(1/A.sp.m+1/B.sp.m)*.62;A.impulse(px,pz,nx,nz,j,0,B);B.impulse(px,pz,-nx,-nz,j,0,A);hit=Math.max(hit,-rv);if(rv<-1.8){darbe(A,px,pz,-rv);darbe(B,px,pz,-rv)}}}
   if(hit>1){A.hit=Math.max(A.hit,Math.min(1,hit/10));B.hit=Math.max(B.hit,Math.min(1,hit/10))}return hit}

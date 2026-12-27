@@ -13,7 +13,9 @@ export function onRoad(e,x,y,psi=null){const q=safeSpot(x,y,psi);if(q)e.p.place(
 const fS={};
 /** bina sayılan yerden duvara çarpmadan dışarı çıkılıyor mu: amfi ve revak açıktır, kapalı bina değildir */
 function acikta(x,z,y){let n=0;for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);for(let d=4;d<=60;d+=4)if(!(G.c(x+c*d,z+s*d)&128)){if(col.ray(x,z,x+c*d,z+s*d,y+.8)>=1)n++;break}}return n>2}
-function durulur(x,z){const c=G.c(x,z),R=w.rooms.at(x,-z);if(c&32)return null;const y=G.foot(x,z,R?R.y+.3:G.surface(x,z,-1,fS).y,fS),q={x,z,y};col.walk(q);w.rooms.walk(q);if(Math.hypot(q.x-x,q.z-z)>.06||c&128&&!R&&!acikta(x,z,y))return null;
+function durulur(x,z,h){const c=G.c(x,z),R=w.rooms.at(x,-z,h);if(c&32)return null;const y=G.foot(x,z,h!==undefined?h:R?R.y+.3:G.surface(x,z,-1,fS).y,fS),q={x,z,y};col.walk(q);w.rooms.walk(q);if(Math.hypot(q.x-x,q.z-z)>.06||c&128&&!R&&!acikta(x,z,y))return null;
   let n=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(col.ray(x,z,x+Math.cos(a)*1.5,z+Math.sin(a)*1.5,y+.8)>=1)n++}return n>2?y:null}
+/** h yüksekliğinde (katı da seçer) yaya hâlâ durabiliyor mu; zemin yüksekliği ya da null */
+export function yerinde(x,z,h){const y=durulur(x,z,h);return y!==null&&Math.abs(y-h)<.7?y:null}
 export function footSpot(x,y){for(let r=0;r<400;r+=r<12?.6:2.5){const n=Math.max(1,Math.ceil(r*2*Math.PI/(r<12?.8:3)));for(let i=0;i<n;i++){const a=i/n*2*Math.PI,X=x+Math.cos(a)*r,Z=-y+Math.sin(a)*r,h=durulur(X,Z);if(h!==null)return[X,Z,h,r]}}return null}
 export function respawn(e=S.me){if(S.wash||S.tune||S.pas)return;if(ski.on){ski.reset();ski.mount(foot);post.first=true;return}if(foot.on&&e===S.me){if(!foot.exit(e.p)){onRoad(e,e.p.x,-e.p.z,e.p.psi);foot.exit(e.p)}post.first=true;return}if(opt.mode==='free'){onRoad(e,e.p.x,-e.p.z,e.p.psi);post.first=true;S.cy=undefined;S.stk=0;camD.set(Math.cos(e.p.psi),0,Math.sin(e.p.psi));skids.last.clear();return}const s=e.s,p=D.T.pos(s,D.line.o[((Math.floor(s/D.T.step)%D.T.n)+D.T.n)%D.T.n]);e.p.place(p.x,p.z,Math.atan2(p.tz,p.tx));post.first=true;if(e.hero){camD.set(p.tx,0,p.tz);skids.last.clear()}}

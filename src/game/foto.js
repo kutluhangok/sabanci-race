@@ -15,6 +15,7 @@ const ac=()=>db??=new Promise(r=>{try{const q=indexedDB.open('sr_foto',1);q.onup
 const iste=async(m,f)=>{const d=await ac();if(!d)return null;return new Promise((r,x)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>x(t.error)})};
 /** yeniden eskiye [{id,yer,self,blob}] */
 export const fotolar=async()=>[...bellek,...await iste('readonly',s=>s.getAll()).catch(()=>null)||[]].sort((a,b)=>b.id-a.id);
+export const fotoBul=async id=>bellek.find(f=>f.id===id)||await iste('readonly',s=>s.get(id));
 export const fotoSil=async id=>{bellek=bellek.filter(f=>f.id!==id);await iste('readwrite',s=>s.delete(id)).catch(()=>{})};
 const yerAdi=()=>{let n='Kampüs',b=9;for(const p of PLACES){if(p[4]&&!seen.has(p[0]))continue;const d=Math.hypot(foot.x-p[1],-foot.z-p[2])/p[3];if(d<Math.min(1.15,b)){b=d;n=p[0]}}return n};
 

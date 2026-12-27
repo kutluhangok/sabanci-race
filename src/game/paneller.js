@@ -4,7 +4,8 @@ import {AY,SESLER,TUSLAR,ayarSakla,isTus,tusVer,tusSifirla} from '../ayar.js';
 import {SPECS} from '../car/physics.js';
 import {PHONE} from '../device.js';
 import {legend,short} from '../keys.js';
-import {fmt} from '../ui.js';
+import {DAVET,fmt} from '../ui.js';
+import {KAYNAK} from './anamenu-html.js';
 import {HAVALAR} from '../world/hava.js';
 import {start} from './flow.js';
 import {haftaKapat} from './hafta.js';
@@ -39,7 +40,7 @@ function ayarKur(){const P=A.firstElementChild,h=el('div','ayh'),x=el('button','
   if(!PHONE){s2.append(el('h3','','Tuşlar'));const t=el('div','ayt');for(const[is,ad]of TUSLAR){const b=el('button','',isTus(is));b.dataset.is=is;b.setAttribute('aria-label',ad+' tuşunu değiştir');b.onclick=()=>bek?.b===b?bekle(null):(bekle(null),bekle(b,is));t.append(el('span','',ad),b)}const r=el('button','','Tuşları sıfırla');r.id='ayS';r.onclick=()=>{bekle(null);tusSifirla();tusYenile()};s2.append(t,el('p','hint','Oklar ve Esc sabittir. Mini oyunlardaki tuşlar değişmez.'),r)}
   const ti=el('button','',''),ty=()=>{ti.textContent=AY.titresim?'Açık':'Kapalı';ti.classList.toggle('on',!!AY.titresim)};ti.id='ayT';ti.onclick=()=>{AY.titresim=AY.titresim?0:1;ayarSakla();ty();titre(.7,220)};ty();const kd=el('p','hint','');kd.id='ayKol';
   const rb=el('button','','İlk adımları yeniden göster');rb.id='ayR';rb.onclick=()=>{rehberBastan();rb.textContent='Oyuna girince başlayacak'};s2.append(el('h3','','Oyun yardımı'),rb);
-  s2.append(el('h3','','Oyun kolu'),satir('Titreşim',ti),kd);G.append(s1,s2);P.replaceChildren(h,G)}
+  s2.append(el('h3','','Oyun kolu'),satir('Titreşim',ti),kd);G.append(s1,s2);const dv=el('div');dv.innerHTML=DAVET;P.replaceChildren(h,G,dv,el('p','kaynak',KAYNAK))}
 export function ayarAc(q){if(!A.firstElementChild.firstChild)ayarKur();const g=kolBul();A.querySelector('#ayKol').textContent=g?'Bağlı. A seç, B geri, X etkileşim, Y kamera, LB bin ve in, RB radyo, sol çubuğa basınca korna, Back harita, Start duraklat.':'Kol bağlı değil. Takıp bir düğmesine basınca tanınır.';ui.sync();ac(A,q)}
 
 // --- sıralama

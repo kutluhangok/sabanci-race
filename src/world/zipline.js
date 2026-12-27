@@ -2,7 +2,7 @@
 // aşağıdan ve haritada görünmez.
 import * as THREE from 'three';
 import {TOWER} from './landmarks.js';
-import {FMANF} from './fman.js';
+import {FMANF} from './ic/fman.js';
 import {A} from './durus.js';
 import {DURUS,SURER,EK,el,v3} from '../karakter/anim.js';
 const SARK=5,ASKI=2.45,YAN=.42,cl=(x,a,b)=>x<a?a:x>b?b:x,HZ0=1.2;

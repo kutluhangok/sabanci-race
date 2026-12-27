@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Geo,canvasTex,patch} from '../core.js';
 import {A,FL as PF} from './people.js';
-import {im} from './interiors.js';
+import {im} from './ic/ortak.js';
 import {cer,yazi,ayri} from './yapi.js';
 import {HX,HY,R as TR,CEP,AX,AY,diz} from '../oyun/bilardo-kural.js';
 const CU=21.95,CV=10.15,Z=.80,CUHA=[.025,.30,.33,7],CUHB=[.02,.24,.27,7],AHSAP=[.30,.13,.06,6],SIY=[.03,.03,.035,8],PIR=[.72,.55,.24,8];

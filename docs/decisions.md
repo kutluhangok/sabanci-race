@@ -598,3 +598,13 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Kenar düzeltmesi "Hızlı"da kapalıdır, telefonda hareket bulanıklığı zaten yoktur. Son görüntü geçişi M1 Pro'da "Dengeli"de 0,32'den 1,10 ms'ye, "Yüksek"te 0,63'ten 1,48 ms'ye çıktı; "Hızlı"da değişmedi.
 - **Karar:** Karşıdan gelen araçlar net kalır ve bulanıklığın genel şiddeti değişmez.
 - **Etkisi:** Y8 (#154). Y2 (#44), E6 (#45), Y7 (#152): kol sayısı ya da jant ölçüsü değişirse disk de değişmeli; `src/car/teker.js`, `src/car/model.js`, `src/game/cars.js`, `src/world/raid.js`, `src/goruntu/post.js`, `src/game/quality.js`
+
+## 2026-12-27 · Harita sadeleşti, containerlar taşındı, Circus ipe çıktı
+- **Kim:** Kutluhan
+- **Karar:** Containerlar Kuzey Kapısı ile halı saha arasındaki birikintinin yanında, okul sınırındadır. Eski yer boş servis alanıdır.
+- **Karar:** Haritada not harfi yazılmaz. Mini oyunlar küçük noktadır, adları yakınlaşınca çıkar. Yer listesinde 2 işaretli yer (tünel) bulunsa da haritada görünmez.
+- **Karar:** Ateş çemberi kalktı. Yerine iki ağaç arasında ip var, E ile yürünür.
+- **Karar:** "Müziğin akışına gir" yalnız `akis:1` olan ses kaynaklarında çıkar: iki Offtown sahnesi, RadyoSU stüdyosu, hangar.
+- **Karar:** GNO yerine GPA yazılır. Sabancı Odeon'un adı Amfi Tiyatro oldu. AmfiBank yer olmaktan çıktı, insanlar duruyor.
+- **Neden:** Harita kalabalıktı, alevler her karede yüzlerce parça çiziyordu, containerların yeri gerçeğe uymuyordu.
+- **Etkisi:** Eski kayıttaki yer adları `src/game/state.js` içindeki tabloyla yenisine çevrilir. Seçmeli derslere `ip` eklendi.

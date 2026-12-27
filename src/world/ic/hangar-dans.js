@@ -25,5 +25,5 @@ export function insa(E,rooms,K){
     // on dansçı ve aynadaki eşleri: ph>=1 olan kişi hareketi ters yüz oynar
     const N=PF.SKIRT|PF.BAG|PF.PACK|PF.PUFF|PF.CUP|PF.GLASS|PF.CAP,UST=[0xe9e6dc,0xc9242e,0x1d6b8f,0x7a2fb0,0x15161a];for(let i=0;i<10;i++){const r0=i<5,u=uc+(r0?[-5.25,-3.15,-1.05,1.05,3.15][i]:[-4.2,-2.1,0,2.1,4.2][i-5]),v=r0?2.95:1.75;if(i===7)continue;const p=f.man(u,v,Math.PI/2,{an:A.HIPHOP,fem:i%2,top:UST[i%5],bot:i%3?0x1d1f24:0x3b3f48,no:N,flags:i%4===1?PF.HOOD|PF.SLEEVE:0}),q=f.man(u,2*M-v,-Math.PI/2,{an:A.HIPHOP,no:N});p.ph=.31;Object.assign(q,{c:p.c,f:p.f,sc:p.sc,w:p.w,ph:1.31})}
     {const p=f.man(u1-1.1,2.2,Math.PI/2+.5,{an:A.HIPHOP,fem:1,no:N,top:0xe9e6dc}),q=f.man(u1-1.1,2*M-2.2,-Math.PI/2-.5,{an:A.HIPHOP,no:N});p.ph=.31;Object.assign(q,{c:p.c,f:p.f,sc:p.sc,w:p.w,ph:1.31})}
-    R.sahne={p:f.at(uc,4.15),yaw:-(f.a+Math.PI/2)};/* dünyadaki bir noktanın aynadaki yeri */{const a=f.at(0,M),nn=f.n(0,1);R.ayna={a,n:nn}}const p=f.at(uc,1);E.sounds.push({x:p[0],y:p[1],h:R.y,k:'hiphop',v:.75,R:9,n:0,room:R})}});
+    R.sahne={p:f.at(uc,4.15),yaw:-(f.a+Math.PI/2)};/* dünyadaki bir noktanın aynadaki yeri */{const a=f.at(0,M),nn=f.n(0,1);R.ayna={a,n:nn}}const p=f.at(uc,1);E.sounds.push({x:p[0],y:p[1],h:R.y,k:'hiphop',v:.75,R:9,n:0,room:R,akis:1})}});
 }

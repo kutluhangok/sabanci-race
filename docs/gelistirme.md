@@ -88,7 +88,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/oyun/` | Mini oyunlar, sınav, dinlenen dersler ve transkript |
 | `src/world/spor.js` | Spor Merkezi'ndeki potalar ve ağırlıklar, Fasshane'deki tavla masası ([salon-oyunlari.md](salon-oyunlari.md)) |
 | `src/oyun/kaynak*.js`, `src/world/kaynak-esya.js` | Kampüse saklanan videolar ve yazılar ([kaynaklar.md](kaynaklar.md)) |
-| `src/oyun/panel.js`, `src/oyun/drip.js`, `src/oyun/manti.js`, `src/oyun/bilardo.js`, `src/oyun/dogrula.js` | IES paneli, SuModa drip check, SuGastro mantısı, bilardo, SuCourse doğrulama kodu ([kulupler.md](kulupler.md)) |
+| `src/oyun/panel.js`, `src/oyun/drip.js`, `src/oyun/manti.js`, `src/oyun/bilardo.js`, `src/oyun/ip.js`, `src/oyun/dogrula.js` | IES paneli, SuModa drip check, SuGastro mantısı, bilardo, SuCourse doğrulama kodu ([kulupler.md](kulupler.md)) |
 | `src/world/kulupler.js`, `cospace.js`, `tunel.js`, `zipline.js`, `bilardo-masa.js`, `yapi.js` | Kulüp köşeleri, CoSpace, yeraltı tüneli, zipline, bilardo masası, ortak yardımcılar ([kulupler.md](kulupler.md)) |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |
 | `src/goruntu/isik.js` | Işık efektleri: köşe gölgesi, güneş hüzmesi, lens çizgisi, gölde ve ıslak yolda yansıma. Yansıyan malzeme bunu alfa kanalıyla söyler (`raporlar/29-isik-ve-su.md`) |

@@ -2,7 +2,7 @@
 import {hasarYaz} from '../car/hasar.js';
 import {smooth} from '../core.js';
 import {STATIONS} from '../ses/music.js';
-import {DERS,harf} from '../oyun/oyun.js';
+import {DERS} from '../oyun/oyun.js';
 import {GATEP,PLACES,WASHES} from '../world/landmarks.js';
 import {cantaAc,cantali} from './bag.js';
 import {tuneEnd,tuneStart} from './garage.js';
@@ -40,14 +40,14 @@ export function freeStep(dt){const p=S.me.p,wh=who();gpsStep(dt);let n=null;cons
 /** radyo: Q ile kanal değişir; tercih saklanır */
 export function radio(){kanal(D.station+1>=STATIONS.length?-1:D.station+1)}
 export function kanal(i){D.station=i;store.set('radio',D.station);const k=D.station<0?null:STATIONS[D.station][0];D.music?.radio(k);ui.msg(k?STATIONS[D.station][1]:'Radyo kapalı',k?D.music?.place?'Buranın müziği çalıyor, uzaklaşınca duyulur':D.music?.ready&&D.music.deck(k).name||'Radyo':'',1.5)}
-/** yaya bir etkinliğin içindeyse oranın müzik kaynağı */
-export function event(){if(!foot.on||S.wash)return null;const h=w.rooms.at(foot.x,-foot.z,foot.y);let b=null,bd=1e9;for(const q of w.spots.sounds){if(!q.k||!q.v||q.studio||q.room&&q.room!==h||!q.room&&h)continue;const d=Math.hypot(q.x-foot.x,q.y+foot.z);if((q.room||d<(q.zone||q.R*1.7))&&d<bd){bd=d;b=q}}return b}
+/** yaya bir sahnenin önündeyse oranın müzik kaynağı. "Müziğin akışına gir" yalnız akis:1 olan yerlerde çıkar: iki Offtown sahnesi, RadyoSU stüdyosu, hangar */
+export function event(){if(!foot.on||S.wash)return null;const h=w.rooms.at(foot.x,-foot.z,foot.y);let b=null,bd=1e9;for(const q of w.spots.sounds){if(!q.akis||!q.k||!q.v||q.room&&q.room!==h||!q.room&&h)continue;const d=Math.hypot(q.x-foot.x,q.y+foot.z);if((q.room||d<(q.zone||q.R*1.7))&&d<bd){bd=d;b=q}}return b}
 const keyOf=q=>typeof q.k==='function'?q.k():q.k;
 function flow(q){foot.flow(q?keyOf(q):null);if(q)ui.msg('Müziğin akışındasın',D.music?.now||'Yürüyünce çıkarsın',2)}
 export function act(){if(S.state!=='race'||D.paused||S.pz||S.map||S.pas||foot.ride?.kilit)return;if(S.tune){tuneEnd(true);return}if(ski.on){getOut();return}if(S.study){study(null,1);return}if(lec.label(foot)&&(lec.on||!S.act||foot.pl)){lec.toggle(foot);return}if(!foot.on&&w.spots.gate.can&&w.spots.gate.near){showId();return}if(!foot.on&&S.canWash){wash();return}if(foot.on&&foot.fl){foot.flow(null);return}const a=S.act;if(!a){if(S.ev)flow(S.ev);return}if(a.items)cantaAc(true,a);else a.fn({foot,ui,snd,S,store,wash,music:D.music,lec,study,tune:tuneStart,exam:examStart,oyun:mini,gorev:id=>motor.isBasla(id)})}
 export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.wash={t:0,d:S.me.dirt};let a=S.ws.a;if(Math.cos(a-p.psi)<0)a+=Math.PI;p.place(S.ws.x,S.ws.z,a);S.cy=undefined}
-/** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar, en iyi notuyla */
-const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null})).concat(opt.stil?stilHar():[])};
+/** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar. Not yazılmaz, haritayı kalabalıklaştırıyordu */
+const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2]})).concat(opt.stil?stilHar():[])};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
 export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(S.map===4){fotoKapat(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v){showMap();S.hb=1}else ui.map(null);D.last=performance.now()}
 /** haritadaki hedefe geç: yayayken noktanın kendisine, araba yerinde kalır; arabadayken arabayla en yakın yola */

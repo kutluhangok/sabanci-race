@@ -2,6 +2,7 @@
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
 import {tavlaTest} from './test-tavla.mjs';
 import {bilardoTest} from './test-bilardo.mjs';
+import {Denge} from '../src/oyun/ip-kural.js';
 import {TEMA,SATIR,puanla,sonraki} from '../src/oyun/drip-kural.js';
 import {KAYNAK} from '../src/oyun/kaynak-veri.js';
 import {gorevTest} from './test-gorev.mjs';
@@ -74,6 +75,9 @@ binaNode();const[bufe,yeni]=await Promise.all(['kiosks','yeni'].map(f=>import(`.
 
 console.log('Tavla');
 {const t=tavlaTest();ok(!t.bad.length,'kurallar',t.bad.length?t.bad.join('; '):t.ne)}
+
+console.log('İp');
+{let t=11;const R=()=>(t=t*16807%2147483647)/2147483647,yuru=f=>{let n=0;for(let i=0;i<200;i++){const g=new Denge(10.9,R);let r=null;while(!r&&g.t<90)r=g.adim(1/60,f(g),true);if(r==='son')n++;const p=g.puan(r==='son');if(!(p>=0&&p<=100)||r!=='son'&&p>=60)return-1}return n/200},a=yuru(()=>0),b=yuru(g=>{const q=g.d+.35*g.v;return q>.2?-1:q<-.2?1:0});ok(a>=0&&a<.02,'dokunmadan karşıya geçilmez',(a*100).toFixed(0)+'%');ok(b>.95,'dengeyi tutan geçer',(b*100).toFixed(0)+'%')}
 
 console.log('Bilardo');
 {const t=bilardoTest();ok(!t.bad.length,'fizik ve kurallar',t.bad.length?t.bad.join('; '):t.ne)}

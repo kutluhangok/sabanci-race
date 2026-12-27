@@ -15,7 +15,7 @@ const okK=(s,v)=>s.map((q,i)=>{const a=i?s[i-1]:0;return(v-a)/(q-a)}),sayi=v=>Ma
 export const yerler=new Yerler((ad,v)=>{if(ad==='gir'){efekt.bant(v.ad,[0,0,0],'0');snd.cal('dikkat')}else if(ad==='cikti'){efekt.bant(v.ad,[0,0,0],'Bölgeden çıktın',1.6);snd.cal('hata')}
   else{const b=v.b||v.k,y=v.b?v.puan:v.hiz,r=y>(kayit.b[b.id]||0);if(r&&y>0){kayit.b[b.id]=y;sakla()}efekt.bant(b.ad,okK(b.s,y),(v.b?sayi(y):y+' km/s')+(r&&v.ok?' · rekor':''),3,true);if(v.k){efekt.flas();snd.cal('flas')}else snd.cal(v.ok?'odul':'olur')}});
 /** haritadaki işaretler: ad ve en iyi derece */
-export const stilHar=()=>[...BOLGE.map(b=>[b,...(b.c||b.p[b.p.length>>1]),'drift']),...KAMERA.map(k=>[k,k.x,k.y,'hız'])].map(([b,x,y,t])=>({x,y,ad:b.ad,yeni:t,h:kayit.b[b.id]?`${t} ${okSay(b.s,kayit.b[b.id])}/3`:null}));
+export const stilHar=()=>[...BOLGE.map(b=>[b,...(b.c||b.p[b.p.length>>1]),'#ff9d1f']),...KAMERA.map(k=>[k,k.x,k.y,'#ff5a55'])].map(([b,x,y,renk])=>({x,y,ad:b.ad,renk}));
 export const stilKayit=()=>kayit;
 /** çarpma: sim.js her sert temasta bildirir */
 export const stilCarp=h=>{if(acik)stil.carp(h)};

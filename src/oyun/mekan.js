@@ -20,7 +20,7 @@ export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=
   nok('b2','ps',1.2,'PlayStation oyna',()=>{h.iz('iz_ps');h.oyun('kafa')});
   ek('kopuklu',0,2.4,1.7,'paketleri al, kuryeliğe çık',()=>h.gorev('kurye'));
   acts.add({x:-246.7,y:321.5,h:w.ground.lakes.find(l=>l.big).y+.55,r:3,t:'oltayı al, balık tut',ok:bos,fn:()=>h.oyun('balik')});
-  const K=[-94,-343];acts.add({x:K[0],y:K[1],r:17,car:1,t:'drift gösterisine başla',ok:()=>bos()&&h.hiz()<3,fn:()=>h.gorev('drift')})
+  const K=[-488,337];acts.add({x:K[0],y:K[1],r:15,car:1,t:'drift gösterisine başla',ok:()=>bos()&&h.hiz()<3,fn:()=>h.gorev('drift')})
   salonlar({acts,oda,bos,h});
   // haritada görünecek oyunlar: her oyunun yeri bir kez (iki ayrı saha gibi uzak olanlar iki kez); yurttaki PlayStation sır
   const T=[['penaltı at','penalti'],['SuCourse','kayit'],['tepsiyi al','tepsi'],['final haftası','yer'],['grup projesine','proje'],['tezgâha geç','kahve'],['dans kapış','dans'],['aynanın','dans'],['alarmı kapat','yetis'],['paketleri al','kurye'],['oltayı al','balik'],['drift göst','drift'],['otur ve sınava','sinav'],['PlayStation','kafa'],['tavla oyna','tavla'],['basketbol oyna','basket'],['bench press','gym'],['squat yap','gym'],['koşu bandına','gym'],['panele katıl','panel']],L=w.oyunlar=[{id:'kaz',x:-262,y:214}],ps=oda('b2').ps;

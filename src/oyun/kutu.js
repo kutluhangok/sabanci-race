@@ -2,7 +2,6 @@
 import {islem} from '../para.js';
 import {el} from './oyun.js';import {say} from '../device.js';
 const NOT=[
- [O=>O.gor('AmfiBank (AB)'),'Adı banka. İçinde para yok, muhabbet çok.'],
  [O=>O.gor('Gizli göl'),'Büyük gölü herkes bilir. Öbürü kuzeyde, ağaçların arkasında.'],
  [O=>O.gor('Bulldog'),'Göl ile büyük saha arasında adı köpek olan bir yer var. Isırmaz.'],
  [O=>O.gor('Do you want more?'),'Güneydoğuda bir yer sana soru soruyor. Cevap hep evet.'],

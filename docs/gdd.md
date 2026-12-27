@@ -208,13 +208,13 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 | ZOO 201 | Kaz kaçışı | Göl | 2 |
 | YET 151 | Derse yetişme | B2 Yurdu | 3 |
 | KUR 160 | Kuryelik | Köpüklü | 3 |
-| DRF 202 | Drift | Konteyner | 3 |
+| DRF 202 | Drift | Containerlar | 3 |
 | RACE 210 | Kampüs yarışı | Rotalar | 4 |
 | TAV 117 | Tavla (seçmeli) | FASSHANE | 2 |
 | BSK 130 | Basketbol (seçmeli) | Spor Merkezi | 3 |
 | GYM 101 | Gym (seçmeli) | Spor Merkezi | 2 |
 
-- 15 zorunlu dersin hepsi geçilince (44 kredi) mezun olunur ve Odeon'daki tören açılır. Seçmeliler ortalamaya girer, mezuniyet için gerekmez.
+- 15 zorunlu dersin hepsi geçilince (44 kredi) mezun olunur ve Amfi Tiyatro'daki tören açılır. Seçmeliler ortalamaya girer, mezuniyet için gerekmez.
 - Bugün arkadaşa karşı oynananlar: kafa topu, penaltılar, tavla.
 
 ### Mini oyunlar modu (karar)
@@ -223,7 +223,7 @@ Yalnız mini oyun oynamak isteyenler içindir, haritada gezilmez. Akış: **kata
 
 - **Başlangıç ekranı** oyuna göre değişir: rakip ya da arkadaş, varsa oyunun ayarları ve "Başla". Yapay zekânın zorluğu burada seçilir: kolay, orta, zor.
 - **Hareket:** hareket isteyen oyunlarda, örneğin basketbolda, oyuncu yalnız oyunun alanında hareket eder.
-- **Skor ekranı:** maçın sonucu, oyuncunun rekoru ve arkadaşlarla galibiyet sayısı. Harf notu ve GNO bu modda görünmez. Düğmeler: "Tekrar oyna" ve "Kataloğa dön".
+- **Skor ekranı:** maçın sonucu, oyuncunun rekoru ve arkadaşlarla galibiyet sayısı. Harf notu ve GPA bu modda görünmez. Düğmeler: "Tekrar oyna" ve "Kataloğa dön".
 
 | Oyunlar | Bu modda nasıl oynanır | Bugün |
 |---|---|---|

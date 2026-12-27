@@ -14,7 +14,7 @@ import {gorevIz,gorevKoy,gorevYazi} from './oyunda.js';
 
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},yaz=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 const TUR=Object.keys(GTUR),turu=g=>g.tur||'yan',gorunur=g=>g&&!g.arka&&(!g.dene||DEV),sn=t=>Math.max(0,Math.ceil(t))+' sn';
-const KISA=[['kurye','Üç paketi sırayla teslim et. Hızlı olana bahşiş var.'],['yetis','B2 Yurdu’ndaki alarmı kapat, üç derse yetiş.'],['drift','Arabanla Konteyner’e gel, 60 saniye kay.']];
+const KISA=[['kurye','Üç paketi sırayla teslim et. Hızlı olana bahşiş var.'],['yetis','B2 Yurdu’ndaki alarmı kapat, üç derse yetiş.'],['drift','Arabanla Containerlar’a gel, 60 saniye kay.']];
 
 /** büyük harita oyuncuyla hedefi birlikte gösterecek kadar uzaklaşır */
 function sigdir(){const g=S.gps,p=who();if(!ui.mp||!g)return;const x=p.x,y=-p.z;ui.mv={x:(x+g.x)/2,y:(y+g.y)/2,k:Math.max(.2,Math.min(1.35,innerWidth*.36/(Math.abs(g.x-x)+1),innerHeight*.6/(Math.abs(g.y-y)+1)))};ui.drawMap()}

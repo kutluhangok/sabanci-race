@@ -7,6 +7,7 @@ import {Basket} from '../oyun/basket.js';
 import {Dans} from '../oyun/dans.js';
 import {Kim,Es} from '../oyun/es.js';
 import {Drip} from '../oyun/drip.js';
+import {Ip} from '../oyun/ip.js';
 import {Gym} from '../oyun/gym.js';
 import {Kafa} from '../oyun/kafa.js';
 import {Kahve} from '../oyun/kahve.js';
@@ -42,8 +43,8 @@ export const exam=new Exam(ui,snd,(r,done)=>{if(!done){D.S_ex=0;foot.pl=null;ui.
 export function examStart(){if(D.S_ex)return;lec.stop();study(null);for(const k in kc)kc[k]=0;D.S_ex=1;unlock();D.music?.hush(true);exam.start()}
 export function examEnd(){D.S_ex=0;exam.stop();foot.pl=null;D.music?.hush(false);if(foot.on&&S.state==='race'&&!D.paused)lock()}
 // --- mini oyunlar
-export const oyun=new Oyun({ui,snd,store,gor:n=>seen.has(n),foot,scene,crowd:w.crowd,sinif:w.spots.E.sinif,mz:()=>{if(opt.mode==='free')gpsTo(PLACES.findIndex(p=>p[0]==='Sabancı Odeon'))},unlock:()=>unlock(),cut:()=>{post.first=true;w.forest.last=null},beat:()=>U.uBeat.value,bps:()=>(D.music?.cur?.d.tr?.bpm||BPM)/60,after:()=>{D.MG=0;if(foot.on&&S.state==='race'&&!D.paused)lock()}});
-for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti,balik:Balik,tepsi:Tepsi,kutu:Kutu,yer:Yer,proje:Proje,toren:Toren,kim:Kim,tavla:Tavla,basket:Basket,gym:Gym,kaynak:Kaynak,panel:Panel,drip:Drip,manti:Manti,bilardo:Bilardo}))oyun.add(k,C);
+export const oyun=new Oyun({ui,snd,store,gor:n=>seen.has(n),foot,scene,crowd:w.crowd,sinif:w.spots.E.sinif,mz:()=>{if(opt.mode==='free')gpsTo(PLACES.findIndex(p=>p[0]==='Amfi Tiyatro'))},unlock:()=>unlock(),cut:()=>{post.first=true;w.forest.last=null},beat:()=>U.uBeat.value,bps:()=>(D.music?.cur?.d.tr?.bpm||BPM)/60,after:()=>{D.MG=0;if(foot.on&&S.state==='race'&&!D.paused)lock()}});
+for(const[k,C]of Object.entries({kayit:Kayit,kafa:Kafa,kahve:Kahve,dans:Dans,penalti:Penalti,balik:Balik,tepsi:Tepsi,kutu:Kutu,yer:Yer,proje:Proje,toren:Toren,kim:Kim,tavla:Tavla,basket:Basket,gym:Gym,kaynak:Kaynak,panel:Panel,drip:Drip,manti:Manti,bilardo:Bilardo,ip:Ip}))oyun.add(k,C);
 export function mini(id,arg){if(oyun.on&&oyun.id==='kim')oyun.close(true);if(oyun.on||D.S_ex||S.state!=='race'||D.paused||S.pz||S.map)return;const es2=!arg?.ag&&!arg?.bot&&['kafa','penalti','tavla'].includes(id)&&net.play&&net.peers.size;lec.stop();study(null);for(const k in kc)kc[k]=0;for(const k in keys)keys[k]=0;tc?.release();D.MG=1;foot.vx=foot.vz=0;if(es2)es.sor(id,arg);else oyun.open(id,arg)}
 export const es=new Es({net,oyun,mini,kale:i=>w.kale(i),uygun:()=>S.state==='race'&&opt.mode==='free'&&!oyun.on&&!D.S_ex&&!motor.is&&!S.pz&&!S.map&&!S.pas&&!S.tune&&!ski.on,in:()=>{if(!foot.on)getOut();return foot.on}});net.cb.mg=m=>es.al(m);oyun.yine=(id,arg)=>{const p=net.peers.get(arg.ag.i);D.MG=0;mini(id,{...arg,ag:null,bot:0});if(p&&oyun.id==='kim')oyun.g.cagir(p)};
 export function karne(v=true){const r=ui.q('#mg');if(!v){r.hidden=true;r.replaceChildren();return}transkript(r,oyun.karne,{seen,kapat:()=>karne(false),git:S.state==='race'&&opt.mode==='free'?n=>{karne(false);pause(false);gpsTo(PLACES.findIndex(p=>p[0]===n))}:null})}

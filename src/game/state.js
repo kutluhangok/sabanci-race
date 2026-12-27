@@ -54,7 +54,9 @@ export const S={state:'menu',cars:[],t:0},camP=new THREE.Vector3(),camD=new THRE
 export const keys={};
 /** oyuncunun bulunduğu yer: araç ya da yaya */
 export const who=()=>S.pas?S.pas.p:foot.on?{x:foot.x,z:foot.z,y:foot.y,psi:foot.a,speed:foot.speed,wvx:foot.vx,wvz:foot.vz,walk:1}:S.me.p;
-export const seen=new Set(store.get('seen',[]));
+/** adı değişen ya da kalkan yerler: eski kayıttaki keşifler yeni adıyla sayılır */
+const YENIAD={'Sabancı Odeon':'Amfi Tiyatro',Konteyner:'Containerlar','AmfiBank (AB)':null};
+export const seen=new Set(store.get('seen',[]).map(n=>n in YENIAD?YENIAD[n]:n).filter(Boolean));
 export const bulgu=new Set(store.get('bulgu',[]));
 export const E=new THREE.Euler(0,0,0,'YZX');
 export const kc={};

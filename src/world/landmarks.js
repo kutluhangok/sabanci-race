@@ -123,14 +123,8 @@ export const LM={
     for(let i=0;i<15;i++){const t=i/14,w=15.4*(1-t*.82);bx(0,g+6.7+t*.5,-5.3-t*5.4,w,.07,.26,[.60,.62,.65,FL])}for(const s of[-1,1]){const n=9;for(let i=0;i<n;i++){const t=(i+.5)/n;bx(s*7.7*(1-t*.82),g+6.62+t*.5,-5.3-t*5.4,.72,.16,.66,[.48,.50,.53,FL])}const q=at(s*4.4,-8.2);for(let k=0;k<14;k++){const f=(k+.5)/14;bx(s*(4.4+2.4*(1-f)),g+6.95+(1-f)*2.6,-8.2+(1-f)*3.6,.07,.07,.5,[.62,.64,.67,FL])}}
     // giriş kapıları
     for(const u of[-5.1,0,5.1]){const q=at(u,-.28),w=2,A=[sn,0,cs],e=(d,h)=>[q[0]+cs*d,h,-(q[1]+sn*d)];G.quad(e(-w,g+.05),e(w,g+.05),e(w,g+7.6),e(-w,g+7.6),[sn,0,cs],[[0,0],[2*w,0],[2*w,7.55],[0,7.55]],[2*w,7.55,.3+u*.05,1.3])}},
-  // FASSHANE: batı yarısı kapalı kafe, doğu yarısı üstü açık teras
-  fasshane(c){const{W,G,ground,signs,flat,V}=c,a=.27,X=21.2,Y=-143.8,cs=Math.cos(a),sn=Math.sin(a),at=(u,v)=>[X+u*cs-v*sn,Y+u*sn+v*cs],g=ground.h(X+4,-Y),bx=(u,h,v,su,sh,sv,cl)=>{const p=at(u,v);W.box(p[0],h,-p[1],su,sh,sv,a,cl)},WD=[.42,.27,.16,FL],WH=[.94,.93,.90,PL],BK=[.05,.05,.055,FL];
-    // kapalı kısım: u -5.6..0
-    /* arka duvar FASS'a bitişik ve yamacın altına iner: arada ve altta boşluk kalmaz */bx(-5.98,g+.65,0,1.1,7.1,15.4,[1,1,1,BR]);for(const v of[-7.55,7.55])bx(-3.2,g+.65,v,6.4,7.1,.3,[1,1,1,BR]);bx(-3.1,g+4.25,0,7.4,.3,15.8,WH);bx(.4,g+3.75,0,.35,.8,15.4,BK);
-    {const p=at(5.75,-7.4),q=at(5.75,7.4);c.col.seg(p[0],-p[1],q[0],-q[1])}
-    const q=at(.62,0);signs.add('FASSHANE',[q[0],g+3.75,q[1]],[cs,sn],5.6,.62,{bg:'#0d0d0f',fg:'#ffb23a',em:.7});
-    // açık kısım: pergola kirişleri ve direkler
-    for(const v of[-7,-2.4,2.4,7])bx(5.5,g+1.55,v,.16,3.3,.16,BK);for(let i=0;i<9;i++)bx(3,g+3.25,-7+i*1.75,5.4,.14,.08,WD);bx(5.5,g+3.2,0,.14,.2,14.2,BK);for(let i=0;i<10;i++)bx(5.7,g+.35,-7+i*1.55,.45,.7,1.2,i%5===2?[.6,.6,.58,PL]:WD)},
+  // FASSHANE: kafe FASS'ın içinde (ic/fasshane.js), terası blender/fasshane.blend'den gelir
+  fasshane(){},
   greenhouse(c){ // cam sera: açık renk cam, beyaz profiller, uzun kenar boyunca beşik çatı
     const{P,wall,mn,W}=c,CM=[.60,.72,.70,FL],BZ=[.93,.94,.93,FL],h=mn+2.7,hr=mn+4.3;edges(P,(a,q)=>wall(a,q,w=>{w.rect(0,w.len,mn-.8,mn+.45,0,PL,[.8,.8,.78]);w.rect(0,w.len,mn+.45,h,0,FL,CM);const n=Math.max(1,Math.round(w.len/1.5));for(let i=0;i<=n;i++){const t=Math.min(w.len-.04,Math.max(.04,i/n*w.len));w.band(t-.035,t+.035,mn+.45,h,.05,FL,BZ)}for(const z of[mn+.45,mn+1.7,h-.08])w.band(0,w.len,z,z+.08,.06,FL,BZ)}));
     let[A,B,C,D]=P;if(Math.hypot(B[0]-A[0],B[1]-A[1])<Math.hypot(C[0]-B[0],C[1]-B[1]))[A,B,C,D]=[B,C,D,A];const o=(p,y)=>[p[0],y,-p[1]],m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],E=m(A,D),F=m(B,C),L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],uv=[[0,0],[1,0],[1,1],[0,1]],yuz=(p,q,r,s,col,e=0)=>{let u=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],v=[s[0]-p[0],s[1]-p[1],s[2]-p[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;n=n.map(k=>k/l);if(n[1]<-.01){[q,s]=[s,q];n=n.map(k=>-k)}W.quad(...[p,q,r,s].map(k=>[k[0]+n[0]*e,k[1]+n[1]*e,k[2]+n[2]*e]),n,uv,col)};

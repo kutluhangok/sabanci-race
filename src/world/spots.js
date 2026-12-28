@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
-import {buildInteriors} from './interiors.js';import {buildTeras} from './ic/fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT,COFFY} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
+import {buildInteriors} from './interiors.js';import {TERAS,teras} from './ic/fasshane.js';import {buildTeras} from './ic/fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT,COFFY} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4,TAU=6.2832;
 const WOOD=[.46,.31,.19,FL],BLK=[.035,.035,.04,FL],ALU=[.68,.69,.71,FL],WHT=[.93,.93,.91,FL],CON=[.62,.61,.58,PL];
 
@@ -141,11 +141,9 @@ export function buildSpots(scene,m,ground,col,bld){
       q.fillStyle='#b3151b';q.fillRect(-46,50,92,13);q.fillStyle='#e9c25a';q.font='800 25px Arial';q.fillText('BULLDOG',0,-72);q.font='800 19px Arial';q.fillText('AMSTERDAM',0,88);q.restore()},[x+.085,g+1.32,y],n,{em:.05});
     S.done()}
 
-  // 12 — FASSHANE -----------------------------------------------------------
-  {const S=new Spot(E),a=.27,X=21.2,Y=-143.8,c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[X+u*c-v*s,Y+u*s+v*c],g=E.gy(X+4,Y);for(const[u,v,n]of[[2.9,-4.9,2],[2.9,0,3],[2.9,4.9,2]]){const p=at(u,v);cafe(S,C,p[0],p[1],{h:g,n,wood:[.42,.27,.16]})}
-    for(const[u,v,n,um]of[[9.2,-4.6,3,1],[9.4,.6,2,0],[9,5.4,3,1]]){const p=at(u,v);cafe(S,C,p[0],p[1],{n,um:um?[.055,.055,.06]:null,wood:[.42,.27,.16]})}
-    for(let i=0;i<8;i++){const p=at(3,-7+i*2);S.e.box(p[0],g+3.02,-p[1],.09,.12,.09,0,[1,.72,.35,4])}
-    S.done();sounds.push({x:X+6,y:Y+1,k:null,n:16})}
+  // 12 — FASSHANE'nin terası: piknik masalarında oturanlar (masalar blender/fasshane.blend içinde) ----
+  {const S=new Spot(E);TERAS.masa.forEach(([t,d],i)=>{const n=[2,1,2,1,1,2,1,2,1,2][i],h=E.gy(...teras(t,d));for(let k=0;k<n;k++){const s=k%2?1:-1,o=((i+k)%3-1)*.45,p=teras(t+s*.62,d+o),q=teras(t,d+o),c=teras(t+s*.2,d+o);C.add(p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]),{an:C.r()<.55?A.SITCUP:A.SIT,h:h+.05,fixed:1});S.w.box(c[0],h+.81,-c[1],.07,.10,.07,0,WHT)}});
+    S.done();const p=teras(8,5);sounds.push({x:p[0],y:p[1],k:null,n:16})}
 
   // 13 — do you want more? --------------------------------------------------
   {const a=[124,-347],b=[249,-309],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[u[1],-u[0]],p=[b[0]-u[0]*4.6,b[1]-u[1]*4.6];

@@ -1,6 +1,6 @@
 // Penaltılar: sahadaki gerçek kalede sırayla beş atış, beş kurtarış. Nişan iki dokunuşla, zamanlamayla alınır.
 import * as THREE from 'three';
-import {el,pick} from './oyun.js';import {PHONE,say} from '../device.js';import {A,FL} from '../world/people.js';
+import {el,pick} from './oyun.js';import {PHONE,say} from '../device.js';import {A} from '../world/people.js';import {rakipKur} from './rakip.js';
 import {clamp,lerp} from '../core.js';import {derinlik,fileVur} from '../world/kale.js';
 let topM=null,nis=null;
 const SAKIN=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -15,7 +15,7 @@ export class Penalti{
   hukum(u,h,gu,gec){const k=this.k,dis=Math.abs(u)>k.hw-.12||h>k.gh-.1;if(dis)return Math.abs(u)<k.hw+.14&&h<k.gh+.14?2:Math.abs(u)<k.hw&&h<k.gh?0:3;return gu!==null&&gec<.26&&Math.abs(u-gu*k.hw*.66)<.62&&(h<1.45||Math.random()<.45)?1:0}
   /** kaleye göre konum: d sahaya doğru uzaklık, u çizgi boyunca */
   P(d,u,h=0){const k=this.k,c=Math.cos(k.a),s=Math.sin(k.a);return[k.c[0]-c*d-s*u,k.h+h,-(k.c[1]-s*d+c*u)]}
-  start(){const O=this.O,k=this.k;malzeme(O.scene);this.on=k.hw>3?10:6.5;this.T=[[],[]];this.i=0;this.lv=Math.min(3,O.store.get('penalti',0));this.ad=this.net?this.net.n.slice(0,9):pick(['Mete','Onat','Alper']);O.rakip??=O.crowd.avatar({top:0xf2c21b,bot:0x15171c,flags:FL.SLEEVE|FL.SHORT,no:FL.SKIRT|FL.HOOD|FL.PUFF|FL.STRIPE|FL.BAG|FL.PACK|FL.CHAIN|FL.LONG|FL.BUN|FL.CUP|FL.CAP|FL.GLASS});this.r=O.rakip;this.m=O.foot.p;topM.visible=true;this.top(this.on,0,.12);
+  start(){const O=this.O,k=this.k;malzeme(O.scene);this.on=k.hw>3?10:6.5;this.T=[[],[]];this.i=0;this.lv=Math.min(3,O.store.get('penalti',0));this.ad=this.net?this.net.n.slice(0,9):pick(['Bora','Tuna','Selin']);rakipKur(O,this.net?null:this.ad);this.r=O.rakip;this.m=O.foot.p;topM.visible=true;this.top(this.on,0,.12);
     O.foot.ride={on:true,camera:(cam,dt)=>this.kamera(cam,dt)};this.cd=el('div','psk');this.ms=el('p','ip','');O.root.append(this.cd,this.ms);if(PHONE)O.root.append(O.quit());this.d1=el('div','pd tek');if(PHONE)O.root.append(this.d1);O.root.onpointerdown=e=>{if(!e.target.closest('button'))this.key('Space',true)};this.skor();if(this.net){this.lv=0;if(!this.net.ev){this.kal();return}}this.sut()}
   stop(){const f=this.O.foot;this.O.root.onpointerdown=null;topM.visible=nis.visible=false;this.son0();f.ride=null;if(this.r)this.r.hide=true;const p=this.P(this.on+1.2,this.net?this.net.ev?-.7:.7:.4);Object.assign(f,{x:p[0],z:p[2],y:p[1],vx:0,vz:0,vy:0,air:0,cy:undefined,a:-this.k.a,yaw:-this.k.a,pitch:.12});f.put();this.O.crowd.dirty=true;this.O.cut()}
   top(d,u,h){const p=this.P(d,u,h);topM.position.set(...p)}

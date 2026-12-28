@@ -22,7 +22,7 @@ export const DERS=[
  ['kaz','ZOO 201','Kaz kaçışı',2,'Fazla yaklaşma.','Göl'],
  ['yetis','YET 151','Derse yetişme',3,'Alarm çalmamış.','B2 Yurdu'],
  ['kurye','KUR 160','Kuryelik',3,'Paket hazır, bahşiş sana kalır.','Köpüklü'],
- ['drift','DRF 202','Drift',3,'Lastik kokusunu takip et.','Containerlar'],
+ ['drift','DRF 202','Drift',3,'Lastik kokusunu takip et.','Konteyner'],
  ['yaris','RACE 210','Kampüs yarışı',4,'Üç rakip, bir şerit.',null],
  // seçmeliler: ortalamaya girer, mezuniyet için gerekmez (yedinci 1); sekizinci 1: gizli, oynanana kadar ana menüdeki listede yazmaz
  ['tavla','TAV 117','Tavla',2,'Çaylar masada, karşı sandalye dolu.','FASSHANE',1],

@@ -1,4 +1,5 @@
-// Telefondaki mesajlar: Mete yarışa çağırır, Onat iş ve ipucu yollar, Alper fotoğraf ister. Kayıt: store 'mesaj'.
+// Telefondaki mesajlar: Bora yarışa çağırır, Tuna iş ve ipucu yollar, Selin fotoğraf ister. Kayıt: store 'mesaj'.
+// Kişilerin kimliği eski adlarıdır (mete: Bora, onat: Tuna, alper: Selin). Kayıtlar ve süren görevler onlarla yazılı, değiştirme.
 // İşi yürüten görev motorudur: yarış ve fotoğraf arka plan görevi (src/gorev/liste.js 'davet', 'foto'), kuryelik kısa iş. Buradaki yalnız konuşma.
 // Yeni teklif türü: gelen() içinde yaz, kabul() içinde karşıla.
 import {PHONE} from '../device.js';
@@ -12,7 +13,7 @@ import {okunmamisPosta} from './posta.js';
 import {gpsTo} from './roam.js';
 import {S,D,M,foot,net,seen,snd,store,ui} from './state.js';
 
-export const KISI={mete:['Mete','#d9480f'],onat:['Onat','#2f9e5b'],alper:['Alper','#1c6fd0']};
+export const KISI={mete:['Bora','#d9480f'],onat:['Tuna','#2f9e5b'],alper:['Selin','#1c6fd0']};
 const sec=L=>L[Math.floor(Math.random()*L.length)],odul=id=>motor.T.get(id).odul.para,YARIS=odul('davet'),FOTO=odul('foto');
 const FYER=['Göl','Kule','Bilgi Merkezi','Amfi Tiyatro','Gösteri Merkezi','Göbek','Çeşmeli meydan','Helikopter pisti','Ana kapı'];
 /** kişi başına {L: [[benMi, yazı]], y: okunmamış, t: açık teklif} */
@@ -32,7 +33,7 @@ export function bildirimKapat(){if(bil)bil.className=''}
 
 function gelen(k){const q=kayit[k],yeni=PLACES.filter(p=>!p[4]&&!seen.has(p[0])&&Math.hypot(p[1],p[2])<700),ipucu=yeni.length&&(store.serbest||Math.random()<.4);
   if(store.serbest&&!ipucu)return; // Sandbox'ta görev ve ücretli iş yok, arkadaşlar yalnız görmediğin yerleri söyler
-  if(k==='mete'&&!store.serbest){const r=Math.floor(Math.random()*M.routes.length),n=M.routes[r].n;q.t={tip:'yaris',r};gelsin(k,sec([`${n} boş. Kapışalım mı? Birinci olana ${YARIS} ₺.`,`Arabayı yeni yıkattım, tozumu yutarsın. ${n}, ${YARIS} ₺’sine var mısın?`,`Onat’la Alper de geliyor. ${n}, birinciye ${YARIS} ₺. Gel.`]))}
+  if(k==='mete'&&!store.serbest){const r=Math.floor(Math.random()*M.routes.length),n=M.routes[r].n;q.t={tip:'yaris',r};gelsin(k,sec([`${n} boş. Kapışalım mı? Birinci olana ${YARIS} ₺.`,`Arabayı yeni yıkattım, tozumu yutarsın. ${n}, ${YARIS} ₺’sine var mısın?`,`Tuna’yla Selin de geliyor. ${n}, birinciye ${YARIS} ₺. Gel.`]))}
   else if(ipucu){const y=sec(yeni)[0];q.t={tip:'yol',y};gelsin(k,sec([`${y} tarafına hiç uğradın mı? Bir bak derim.`,`Haritanda ${y} eksikmiş. Yolu atayım mı?`,`Az önce ${y} önünden geçtim, seni göremedim.`]))}
   else if(k==='onat'){q.t={tip:'kurye'};gelsin(k,sec(['Köpüklü’de üç paket birikti, yetişemiyorum. Sen alır mısın?','Kurye arıyorlar, parası fena değil. İlgilenir misin?','Bugün üç teslimat var, bende sınav var. Devralsana.']))}
   else{const y=sec(FYER),self=Math.random()<.4;q.t={tip:'foto',y,self};gelsin(k,self?sec([`${y} önünde bir özçekim atsana, ${FOTO} ₺ benden.`,`Kulüp sayfasına ${y} özçekimi lazım. ${FOTO} ₺ veriyoruz.`]):sec([`Dergiye ${y} fotoğrafı lazım. Çekene ${FOTO} ₺.`,`${y} için güzel bir kare arıyorum, ${FOTO} ₺. Yakındaysan çeker misin?`]))}

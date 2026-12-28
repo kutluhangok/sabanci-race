@@ -1,7 +1,7 @@
 // Grup projesi: teslime bir gece var. Dört kişiyi dört işe dağıt, kaybolanı ara, uyuyanı uyandır, dosyayı kurtar.
 import {el,mix,pick} from './oyun.js';import {PHONE,say} from '../device.js';
 const IS=['Araştırma','Kod','Rapor','Sunum'],SURE=62;
-const KISI=[['Sen','Her işten biraz',[1,1,1,1]],['Mete','Kodda çok hızlı',[.6,1.7,.55,.7]],['Onat','Araştırmayı sever',[1.7,.6,1,.5]],['Alper','Sunumu ona bırak',[.5,.55,.9,1.7]]];
+const KISI=[['Sen','Her işten biraz',[1,1,1,1]],['Bora','Kodda çok hızlı',[.6,1.7,.55,.7]],['Tuna','Araştırmayı sever',[1.7,.6,1,.5]],['Selin','Sunumu ona bırak',[.5,.55,.9,1.7]]];
 const OL={yok:[['{} çevrimdışı. Son görülme: az önce','{} "5 dakikaya oradayım" yazdı'],'Ara',3],uyku:[['{} klavyenin üstünde uyudu','{} gözlerini dinlendiriyor'],'Kahve götür',1],dizi:[['{} bir bölüm daha izliyor','{} oyuna girmiş, görünür olmayı unutmuş'],'Uyar',1]};
 const SOHBET=['Font hangisi olsun?','Kaynakça kimdeydi?','Biri dosyayı kapatsın, açamıyorum','Kapağa logo koyduk mu?','Ben yaptım ama kaydetmedim','Hoca süreyi uzatır mı sizce?','Son sürüm hangisi? son_v3 mü, son_SON mu?'];
 export class Proje{
@@ -16,7 +16,7 @@ export class Proje{
   hiz(q){if(q.d||q.is<0||this.P[q.is]>=100)return 0;const n=this.K.filter(z=>z.is===q.is&&!z.d&&z.n!==q.n).length;return q.h[q.is]*2.35/(1+n*.35)*(q.mes>0?.35:1)}
   step(dt){this.t-=dt;this.mt-=dt;for(const q of this.K){if(q.mes>0)q.mes-=dt;const v=this.hiz(q)*dt;if(v){this.P[q.is]=Math.min(100,this.P[q.is]+v);q.top+=v;if(this.P[q.is]>=100){this.O.snd.cal('dogru');this.yaz(IS[q.is]+' bitti.');for(const z of this.K)if(z.is===q.is)z.is=-1;break}}}
     if((this.ne-=dt)<0){this.ne=4.4+this.r()*2.6;const L=this.K.slice(1).filter(q=>!q.d&&q.is>=0);if(L.length>1){const q=pick(L,this.r),d=pick(['yok','uyku','dizi'],this.r);q.d=d;q.k=OL[d][2];this.yaz(pick(OL[d][0]).replace('{}',q.n));this.O.snd.cal('hata')}}
-    if(this.ky>0&&(this.ky-=dt)<=0){const q=pick(this.K.slice(1).filter(q=>!q.d),this.r)||this.K[1];q.d='kapali';q.sn=12;this.yaz(q.n+'\'in telefonu kapalı. İşini başkasına ver.'.replace("'in",q.n==='Mete'?'\'nin':q.n==='Onat'?'\'ın':'\'in'));this.O.snd.cal('uyari')}
+    if(this.ky>0&&(this.ky-=dt)<=0){const q=pick(this.K.slice(1).filter(q=>!q.d),this.r)||this.K[1];q.d='kapali';q.sn=12;this.yaz(q.n+(q.n==='Selin'?'’in':'’nın')+' telefonu kapalı. İşini başkasına ver.');this.O.snd.cal('uyari')}
     for(const q of this.K)if(q.d==='kapali'&&(q.sn-=dt)<=0){q.d='';this.yaz(q.n+' geldi: "Şarjım bitmiş, ne yapıyoruz?"')}
     if(this.ds>0&&(this.ds-=dt)<=0){let i=0;this.P.forEach((p,k)=>{if(p<100&&p>this.P[i]||this.P[i]>=100)i=k});if(this.P[i]<100&&this.P[i]>12){this.bz={i,t:4};this.yaz(IS[i]+' dosyası kapandı! Sütun başlığına bas, yedeği aç.');this.O.snd.cal('uyari');this.C[i].onclick=()=>{if(this.bz){this.bz=null;this.yaz('Yedek açıldı, bir şey kaybolmadı.');this.O.snd.cal('onay')}}}}
     if(this.bz&&(this.bz.t-=dt)<=0){this.P[this.bz.i]=Math.max(0,this.P[this.bz.i]-28);this.yaz(IS[this.bz.i]+' bir saat geriye gitti.');this.bz=null}

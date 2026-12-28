@@ -12,13 +12,13 @@ export function racingLine(T){
 }
 /** Rakiplerin huyu. atak: sollamaya ne kadar erken ve dar yerde girişir; mesafe: önündekine bıraktığı pay (m); hata: dakikada kaç kez freni kaçırır; salla: çizgiden sapması; viraj, duz: virajda ve düzlükte hız payı */
 export const HUY={
-  alper:{atak:1,mesafe:5.6,hata:.9,salla:.55,viraj:.985,duz:1.02},
-  mete:{atak:.35,mesafe:8,hata:.1,salla:.25,viraj:1.005,duz:.985},
-  onat:{atak:.7,mesafe:6.6,hata:1.8,salla:.95,viraj:1.02,duz:1},
+  selin:{atak:1,mesafe:5.6,hata:.9,salla:.55,viraj:.985,duz:1.02},
+  bora:{atak:.35,mesafe:8,hata:.1,salla:.25,viraj:1.005,duz:.985},
+  tuna:{atak:.7,mesafe:6.6,hata:1.8,salla:.95,viraj:1.02,duz:1},
   sakin:{atak:0,mesafe:11,hata:0,salla:.2,viraj:.9,duz:1}};
 const YAN=2.55; // yan yana iki aracın merkezleri arasında istenen en az açıklık
 export class Driver{
-  constructor(car,T,line,skill,seed,huy=HUY.mete){this.c=car;this.T=T;this.l=line;this.h=huy;const v=this.v=line.profile(car.sp.mu*skill*.93*huy.viraj,7.6*skill,78,line.soft);for(let i=0;i<v.length;i++)if(Math.abs(line.k[i])<.004)v[i]*=huy.duz;this.skill=skill;this.off=0;this.want=0;this.r=rng(seed);this.t=0;this.wob=0;this.stuck=0;this.rubber=1;this.yan=0;this.hk=0;this.ht=8+this.r()*30}
+  constructor(car,T,line,skill,seed,huy=HUY.bora){this.c=car;this.T=T;this.l=line;this.h=huy;const v=this.v=line.profile(car.sp.mu*skill*.93*huy.viraj,7.6*skill,78,line.soft);for(let i=0;i<v.length;i++)if(Math.abs(line.k[i])<.004)v[i]*=huy.duz;this.skill=skill;this.off=0;this.want=0;this.r=rng(seed);this.t=0;this.wob=0;this.stuck=0;this.rubber=1;this.yan=0;this.hk=0;this.ht=8+this.r()*30}
   update(dt,cars,go){
     const c=this.c,T=this.T,n=T.n,h=this.h,l=this.l;const i=c.hint>=0?c.hint:(this.li??0);this.li=i;const at=m=>(i+Math.round(m/T.step))%n;
     if(!go){c.in.thr=0;c.in.brk=.4;c.in.steer=0;return}

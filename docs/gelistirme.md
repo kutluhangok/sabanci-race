@@ -60,9 +60,9 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/game/katalog.js` | Yarış kataloğu: haftanın yarışı ve rota kartları. Rota haritasını `ui.js` içindeki `rotaCiz` çizer |
 | `src/kilit.js` | Yayında kapalı duran modlar: Kampüs hayatı derlenmiş sürümde kilitli, `npm start` ile açık. Kilit buradan kalkar |
 | `src/destek.js`, `src/world/destek-pano.js` | Bağış bağlantısı ve kampüsteki üç pano. Bağlantı (`PAYPAL`) bir PayPal havuzu, 1 Mart 2027'de kapanır; o tarihten önce yenilenir. Boşken menüdeki düğme de panolar da görünmez. Başka bağlantı denemek için `npm start` ile `?dev&destek=https://example.com` |
-| `src/game/modkayit.js` | Hangi modun kaydı açık: menü ekranına, oynanan moda ve odaya göre seçer. Sandbox'ın kendi havasını da o takar, çıkınca geri alır |
+| `src/game/modkayit.js` | Hangi modun kaydı açık: menü ekranına, oynanan moda ve odaya göre seçer. Serbest modun (`sandbox`) kendi havasını da o takar, çıkınca geri alır |
 | `src/karakter/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
-| `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
+| `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Bora, Tuna ve Selin'in mesajları ve teklifleri (kayıttaki kimlikleri mete, onat, alper) |
 | `src/game/phone.js`, `src/para.js` | Oyun içi telefon; bakiye ve hesap hareketleri (para değiştiren her yer `islem()` kullanır) |
 | `src/karakter/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
 | `src/karakter/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
@@ -98,7 +98,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/ses/audio.js` içinde) |
 | `public/radyosu/`, `tools/radyosu.mjs` | RadyoSU 102.4'ün anons ve program kayıtları; kayıt ekleme aracı |
 | `src/denge.js`, `src/galeri.js`, `src/parca.js`, `src/game/galeri.js`, `tools/denge.mjs` | Bütün fiyat ve ödüller; araba kilidi ve satın alma; garajdaki parçaların fiyatı ve kimde olduğu (yeni seçenek `src/car/tune.js` ile `PARCA` tablosuna birlikte eklenir); menü ve garajdaki ekranı; kaç dakikada ne alınır (`raporlar/13-ekonomi.md`). Para kazandıran yeni bir şey `kazan()` ile öder, tekrar payı orada düşer |
-| `src/kesif.js`, `src/game/kesif.js` | Sandbox'taki kampüs turu: 19 durak, dört unvan, davet ve cevap yazıları; telefona gelişi, yol tarifi, kutlaması. Yeni durak yalnız `HALKA` tablosuna yazılır |
+| `src/kesif.js`, `src/game/kesif.js` | Serbest moddaki kampüs turu: 19 durak, dört unvan, davet ve cevap yazıları; telefona gelişi, yol tarifi, kutlaması. Yeni durak yalnız `HALKA` tablosuna yazılır |
 | `src/neler.js`, `src/game/neler.js` | Telefondaki Neler var: yapılabilecekler dört grupta (mini oyun, iş, yarış ve sürüş, gezi). Yeni mini oyun `DERS`'ten kendiliğinden gelir, iş ya da yarışsa `SINIF`'a da yazılır |
 | `src/karakter/binek.js`, `src/karakter/binek-durus.js`, `src/world/binek-model.js`, `src/game/binek.js` | Bisiklet ve kaykay: sürüş hesabı ve hız tablosu `TUR`; duruşlar ve ortak ölçüler `BIS`; örgü; duraklar `DURAK`, binip inme ve çizim. Sürerken oyuncu yaya sayılır (`foot.on`), `foot.bk` bindiği araçtır. Arkadaşın aracı ağdan gelen duruştan (33-35) çizilir, ayrı ileti yoktur |
 | `src/odam.js`, `src/game/odam.js`, `src/world/ic/oda-esya.js` | Yurt odasına (B2, 004) alınan eşyalar: liste ve kayıt; telefondaki Odam uygulaması; çizimi. Yeni eşya üç yere yazılır: `src/denge.js` `ODA`, `src/odam.js` `ESYA`, `oda-esya.js` içinde `yap('kimlik',…)`; eksiği `npm test` söyler. Odanın açılıp kapanan parçası `RB.parca()` ile örülür |

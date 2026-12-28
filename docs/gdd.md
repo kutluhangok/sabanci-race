@@ -17,7 +17,7 @@ Açık bir yeri kendi başına doldurma: Batu ya da Kutlu ile konuşulur, karar 
 | | |
 |---|---|
 | Oyun | Sabancı Üniversitesi'nin Tuzla kampüsünde geçen, arabayla ve yaya oynanan üç boyutlu oyun |
-| Modlar | Yarış, Mini oyunlar, Kampüs hayatı, Sandbox (**karar**) |
+| Modlar | Serbest, Mini oyunlar, Yarış, Kampüs hayatı (**karar**) |
 | Oyuncu | Tek başına ya da arkadaşlarıyla, bir odada en çok 4 kişi |
 | Platform | Tarayıcı: bilgisayar, telefon, tablet. Klavye ve fare, dokunmatik, oyun kolu |
 | Dil | Türkçe |
@@ -42,12 +42,12 @@ Açık bir yeri kendi başına doldurma: Batu ya da Kutlu ile konuşulur, karar 
 
 | Mod | Ne oynanır | Bugünkü karşılığı |
 |---|---|---|
-| **Yarış** | Rotalarda rakiplere ya da arkadaşlara karşı yarış | "Yarış" ve "Süreli" modları, haftanın yarışı |
+| **Serbest** | Kampüsü gezme: her şey baştan açık | "Gezinti" ve "Birlikte" modları |
 | **Mini oyunlar** | Kampüsteki oyunlar | Yalnız gezintide, yerine gidip E'ye basınca |
+| **Yarış** | Rotalarda rakiplere ya da arkadaşlara karşı yarış | "Yarış" ve "Süreli" modları, haftanın yarışı |
 | **Kampüs hayatı** | Hikâyeli mod: çoğu şey kapalı başlar, zamanla açılır | "Gezinti" modunun içinde |
-| **Sandbox** | Serbest mod: her şey baştan açık | "Gezinti" ve "Birlikte" modları |
 
-Menüde bu dört mod var (**var**). Birlikte oynamak şimdilik ayrı bir ekrandan, gezintiyle başlar; her modun içinde bir seçenek olacak (**karar**).
+Menüde bu dört mod bu sırayla var (**var**). Serbest'in eski adı Sandbox'tı, kodda ve kayıtta kimliği hâlâ `sandbox`. Birlikte oynamak şimdilik ayrı bir ekrandan, gezintiyle başlar; her modun içinde bir seçenek olacak (**karar**).
 
 ### Açılış ekranları
 
@@ -58,17 +58,17 @@ Menüde bu dört mod var (**var**). Birlikte oynamak şimdilik ayrı bir ekranda
 | Yarış | Yarış kataloğu, sonra araba ve plaka |
 | Mini oyunlar | Kampüste keşfedilebilecek 13 oyunun listesi |
 | Kampüs hayatı | Seçim yok. Ekibin belirleyeceği açılış sahnesiyle başlar |
-| Sandbox | Araba, plaka, doğulacak yer, saat ve hava |
+| Serbest | Araba, plaka, doğulacak yer, saat ve hava |
 
 Birlikte oynanıyorsa odadakiler bu ekranların hepsinde görünür: kim aktif, kim hazır.
 
 **Var:** dört mod, karakter düzenleme ve her modun ilk ekranı (#117). Köşede "Fikrin var mı?", "Arkadaşlarınla oyna" ve "Ayarlar" durur; "Devam et" Kampüs hayatı'nda, sıralama Yarış'tadır. Yarış kataloğu var (#119). Kampüs hayatı yayında kilitli, kartında "Yakında" yazar (#178). Mini oyun kataloğu, açılış sahnesi ve odadakilerin hazır olduğu daha yok. Oyunun ne zaman başladığı **açık** (AS29), açılış sahnesinin içeriği **açık** (AS30).
 
-### Kampüs hayatı ile Sandbox'ın farkı
+### Kampüs hayatı ile Serbest modun farkı
 
 **Karar:** fark, nelerin baştan açık olduğudur.
 
-| | Kampüs hayatı | Sandbox |
+| | Kampüs hayatı | Serbest |
 |---|---|---|
 | Hikâye | Var | Yok |
 | Işınlanma | Kapalı, mezuniyet ödülü olarak açılır | Baştan açık |
@@ -81,7 +81,7 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 
 - **Kayıt (var):** her modun parası, garajı ve ilerlemesi ayrı (#118). Eski oyuncunun parası, garajı ve transkripti Kampüs hayatı'na, tur rekorları Yarış'a, mini oyun rekorları ayrıca Mini oyunlar'a geçer.
 - **Transkript ve mezuniyet** Kampüs hayatı'nındır (**karar**). Kampüs hayatı içinden açılan yarış oraya sayılır.
-- **Odada Kampüs hayatı (var):** oyuncunun o arkadaşının odasına özel ayrı bir kaydı olur. Oda ekranında Sandbox ya da Kampüs hayatı seçilir.
+- **Odada Kampüs hayatı (var):** oyuncunun o arkadaşının odasına özel ayrı bir kaydı olur. Oda ekranında Serbest ya da Kampüs hayatı seçilir.
 - **Ortak kalanlar:** ayarlar, oyuncunun adı ve plakası moda bağlı değildir. Karakterin görünüşü de bütün modlarda ortaktır (**karar**).
 - **Ortak olmayan her şey** kendi modunda kalır: bir modda kazanılan para, araba, rekor ve keşif ötekinde görünmez (**karar**).
 - **Birlikte oyun:** bugün odada haftanın yarışı, telefon mesajları ve kaldığın yerin kaydı çalışmıyor; mini oyunların yalnız üçü arkadaşa karşı oynanıyor. Eksiklerin dökümü [9. bölümde](#9-birlikte-oyun).
@@ -100,13 +100,13 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 
 ### Önceden verilmiş, geçerli kararlar
 
-- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız; görev ve ücretli iş mesajı gelmez, arkadaşlar kampüs turunun sıradaki durağına çağırır, tur bitince gidilmemiş yerleri önerir.
+- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Serbest modda para sınırsız; görev ve ücretli iş mesajı gelmez, arkadaşlar kampüs turunun sıradaki durağına çağırır, tur bitince gidilmemiş yerleri önerir.
 - Arabalar kilitli başlar. Kampüs hayatında ilk araba 2. sınıfta gelir ve kötü bir arabadır; **Chevrolet Kalos, Hyundai i20 ve Suzuki Vitara** bunun için ayrıldı. Şahmeran, Poyraz ve Karaca uzun vadeli hedeftir.
 - Parça, boya ve kıyafet paralı olur. Alınan parça bir daha para istemez, önizleme ücretsizdir.
 - Oyuncunun önceden taktığı parça elinden alınmaz.
 - Hesap ve bulut kaydı sonraya kaldı.
 
-Kilit Kampüs hayatında var, Sandbox'ta yok. Yarış modunda Kalos, i20 ve Vitara baştan açıktır, kalanı kilitlidir (**karar**). Mini oyunlar'da araba kullanılmaz.
+Kilit Kampüs hayatında var, Serbest modda yok. Yarış modunda Kalos, i20 ve Vitara baştan açıktır, kalanı kilitlidir (**karar**). Mini oyunlar'da araba kullanılmaz.
 
 ### Bugünkü durum (var)
 
@@ -118,7 +118,7 @@ Bütün sayılar `src/denge.js`'te durur, kaç dakikada ne alındığı [raporda
 | Yarış | Birinciye kilometre başına 100 ₺; ikinci %60, üçüncü %40, dördüncü %20. Kolayda %70, zorda %135 |
 | Haftanın yarışı | İlk üçe 1.500, 900, 500 ₺; haftada bir kez. Araba ödünç, kilitli olması engel değil |
 | Rota madalyası | Bronz 150, gümüş 300, altın 600 ₺; altı rotada birer kez |
-| Mete'nin yarış daveti | Birinciye 200 ₺, yarış ödülüne ek |
+| Bora'nın yarış daveti | Birinciye 200 ₺, yarış ödülüne ek |
 | Kuryelik | Paket başına 50-150 ₺, üç paket |
 | Fotoğraf işi | 150 ₺ |
 | Ders ve mini oyun | Yalnız Kampüs hayatında: geçer notta puan başına 0,8 ₺, dersi ilk geçişte 250 ₺ burs |
@@ -130,8 +130,8 @@ Bütün sayılar `src/denge.js`'te durur, kaç dakikada ne alındığı [raporda
 | Odalar | Bütün arabalar herkese açık |
 | Eski oyuncu | O modda parçasını, kirini, hasarını ya da rekorunu bıraktığı arabalar onda kalır |
 | Yiyecek | 10-260 ₺ |
-| Parça ve boya | Kampüs hayatı'nın garajında 250-7.500 ₺; araba başına bir kez ödenir, denemek ve fabrika çıkışına dönmek ücretsiz. Sandbox ve odalarda ücretsiz |
-| Plaka | Garajda 300 ₺, her değiştirmede. Menüden (Yarış, Sandbox) hâlâ ücretsiz |
+| Parça ve boya | Kampüs hayatı'nın garajında 250-7.500 ₺; araba başına bir kez ödenir, denemek ve fabrika çıkışına dönmek ücretsiz. Serbest modda ve odalarda ücretsiz |
+| Plaka | Garajda 300 ₺, her değiştirmede. Menüden (Yarış, Serbest) hâlâ ücretsiz |
 
 Para değiştiren her yer `islem()` kullanır, hareketler telefondaki Banka'da görünür.
 
@@ -167,9 +167,9 @@ Yarış'a girince katalog açılır: en üstte haftanın yarışı, altında rot
 
 | Rakip | Sürüşü |
 |---|---|
-| Alper | Atak: erken ve dar yerden sollar |
-| Mete | Temkinli: mesafe bırakır, az hata yapar |
-| Onat | Hızlı ama dalgın: arada freni kaçırır |
+| Selin | Atak: erken ve dar yerden sollar |
+| Bora | Temkinli: mesafe bırakır, az hata yapar |
+| Tuna | Hızlı ama dalgın: arada freni kaçırır |
 
 ### Sürüş (var)
 
@@ -224,7 +224,7 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 | ZOO 201 | Kaz kaçışı | Göl | 2 |
 | YET 151 | Derse yetişme | B2 Yurdu | 3 |
 | KUR 160 | Kuryelik | Köpüklü | 3 |
-| DRF 202 | Drift | Containerlar | 3 |
+| DRF 202 | Drift | Konteyner | 3 |
 | RACE 210 | Kampüs yarışı | Rotalar | 4 |
 | TAV 117 | Tavla (seçmeli) | FASSHANE | 2 |
 | BSK 130 | Basketbol (seçmeli) | Spor Merkezi | 3 |
@@ -235,7 +235,7 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 
 ### Mini oyunlar modu (karar)
 
-İlk sürümde katalog yalnızca oyun adlarını gösterir. Yeni kayıtta her adın altında **Keşfedilmedi** yazar. Oyuncu kampüsteki ilgili etkileşim noktasına ulaştığında bu yazı kalkar. Keşifler Sandbox, Kampüs hayatı ve Wi-Fi odalarından okunur. Puanlar ve diğer ilerlemeler kendi kayıtlarında kalır.
+İlk sürümde katalog yalnızca oyun adlarını gösterir. Yeni kayıtta her adın altında **Keşfedilmedi** yazar. Oyuncu kampüsteki ilgili etkileşim noktasına ulaştığında bu yazı kalkar. Keşifler Serbest, Kampüs hayatı ve Wi-Fi odalarından okunur. Puanlar ve diğer ilerlemeler kendi kayıtlarında kalır.
 
 Oyunlar yalnızca kampüsteki yerlerinde E tuşu veya dokunmatik etkileşim düğmesiyle başlatılır. Keşiften sonra da katalogdan oyun başlatılamaz. Ek gizli oyunların adları ancak oynandıktan sonra listede görünür.
 
@@ -302,19 +302,20 @@ Bugün telefonda yalnız üç kişiyle birebir mesajlaşma var, grup yok.
 - **Var:** görev defteri. Telefondaki ve araç ekranındaki Görevler uygulaması takip edilen, bekleyen, mesajla gelen ve alınabilecek görevleri ana, yan ve günlük diye ayırır. Takip edilen görev ekranın üstünde ve araç ekranının haritasında durur.
 - **Karar:** günlük görevler (G6).
 
-### Kampüs turu (var, yalnız Sandbox)
+### Kampüs turu (var, yalnız Serbest mod)
 
 Kampüs hayatı kilitliyken yeni oyuncuya düzenli bir akış verir. Hikâye değildir, hiçbir şeyi kilitlemez.
 
-- İlk adımlar bitince Alper, Onat ya da Mete mesajla bir oyuna ya da yere çağırır. Aynı anda tek davet durur.
+- İlk adımlar bitince Selin, Tuna ya da Bora mesajla bir oyuna ya da yere çağırır. Aynı anda tek davet durur.
 - "Yolu at" yol tarifi verir, "Bugün olmaz" durağı sona bırakır. Oyunun haritadaki noktası davetle açılır.
 - Oyunu oynamak yeter, not önemli değildir. Durak bitince cevap gelir, sayaç artar, sıradaki açılır. Kendi bulup oynadığı oyun da sayılır.
+- İlk durak Göl, ikincisi Amfi Tiyatro: tur gezmeyle başlar, araba oyunları sonraki halkalardadır.
 - 16 oyun ve 3 yer dört halkadır. Halka bitince unvan değişir: Tanıdık yüz, Kampüsün müdavimi, Herkesin tanıdığı, Kampüsün yerlisi.
 - Durum telefonda, Neler var'ın başında yazar. Haritada görünmeyen oyunlar tura girmez.
 
 ### Telefondaki kişiler (var)
 
-Mete yarışa çağırır, Onat kurye işi verir, Alper fotoğraf ister. Onat ve Alper gidilmemiş yerleri de önerir. Hikâyede yer alıp almayacakları AS14'e bağlı.
+Bora yarışa çağırır, Tuna kurye işi verir, Selin fotoğraf ister. Tuna ve Selin gidilmemiş yerleri de önerir. Hikâyede yer alıp almayacakları AS14'e bağlı.
 
 ### Zaman ve hava (var)
 
@@ -381,7 +382,7 @@ Bunlar boyanın tonlarıdır; ekrandaki renk güneşe, gölgeye ve saate göre d
 | Yarış | Kurucu başlatır, bütün rotalar | Haftanın yarışı, süreli tur |
 | Mini oyunlar | Kafa topu, penaltı, tavla, basketbol, Yer kapma, sekiz oyunda skor yarışı | İki kişilik oyunlarda üç ve dört kişi (AS31) |
 | Kampüs hayatı | Yok | Görev ve hikâyenin odada kimin kaydında, nasıl ilerlediği (AS17) |
-| Sandbox | Gezinti, arkadaşın arabasına binme, sohbet, jetski | Trafik; kaldığın yerin kaydı |
+| Serbest | Gezinti, arkadaşın arabasına binme, sohbet, jetski | Trafik; kaldığın yerin kaydı |
 
 - **Karar:** oda sahibine yönetim menüsü: oyuncu atma, saat ve hava, yanına çağırma, yarış başlatma (B2).
 - **İleride:** yakındakiyle sesli konuşma (B3).

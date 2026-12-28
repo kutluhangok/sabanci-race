@@ -1253,3 +1253,13 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Karar (Claude, onaysız):** PR'ın tamamı geri alınmadı, yalnız NPC'nin oyuna konduğu çağrı kaldırıldı. `src/world/arda.js` ile Krem renk, Sarmaşık desen ve Siyah kısa çorap duruyor.
 - **Neden:** Bu kıyafetleri seçmiş oyuncunun kaydı bozulmasın, NPC iki satırla geri gelsin.
 - **Etkisi:** `src/world/ic/uc-ogrenci-birligi.js`
+
+## 2026-12-28 · Oyun gezmeyle başlar: Serbest mod en başta, tur Göl'den, yeni isimler
+- **Kim:** Kutlu; işaretli olanları Claude önerdi, onaysız
+- **Karar (Kutlu):** Sandbox'ın adı Serbest oldu ve menüde ilk sırada. Oyun yarıştan açık dünyaya ve hikâyeye kayıyor, ilk açan kampüsü gezmek isteyecek.
+- **Karar (Claude):** Sıra Serbest, Mini oyunlar, Yarış, Kampüs hayatı. Kampüs hayatı kilitli olduğu için sonda, açılınca yeri yeniden konuşulur.
+- **Karar (Kutlu):** Telefondaki kişiler ve rakipler Bora, Tuna ve Selin oldu (eskiden Mete, Onat, Alper). Selin kadın, basketbolda ve penaltılarda da öyle görünür.
+- **Karar (Kutlu):** Tur ders kaydı, kafa topu ya da driftle başlamaz. **(Claude)** İlk iki durak Göl ve Amfi Tiyatro, sonra Barista ve Kafa topu. Ders kaydı ikinci halkaya geçti.
+- **Karar (Kutlu):** Containerlar'ın adı yeniden Konteyner.
+- **Karar (Claude, onaysız):** Serbest kartının resminde araba yerine göl kıyısında yürüyen biri var.
+- **Etkisi:** Kayıttaki kimlikler değişmedi (`sandbox`, `mete`, `onat`, `alper`), eski kayıtlar bozulmaz. `src/kesif.js`, `src/game/anamenu-html.js`, `src/game/mesaj.js`, `src/oyun/rakip.js` (yeni)

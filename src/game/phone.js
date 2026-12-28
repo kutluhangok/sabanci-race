@@ -9,6 +9,7 @@ import {yazi} from '../saat.js';
 import {saat as oyunSaati} from './zaman.js';
 import {DERS,harf} from '../oyun/oyun.js';
 import {bakiye,tl} from '../para.js';
+import {haritada} from '../nav.js';
 import {PLACES} from '../world/landmarks.js';
 import {fotoAc,fotoOlur,fotoSil,fotoTemiz,fotolar} from './foto.js';
 import {EVET,KISI,bildirimKapat,engel,kabul,kisi,okundu,okunmamis,reddet} from './mesaj.js';
@@ -104,12 +105,12 @@ function haritaCiz(c){const g=c.getContext('2d'),t=document.createElement('canva
     const a=o*co,b=o*si;g.setTransform(a,b,-b,a,cx*o,cy*o);g.drawImage(t,(tx-X)*k-R,(Y-ty)*k-R,2*R,2*R);
     const L=S.gps?.p;if(L){g.beginPath();g.moveTo(0,0);for(let i=1;i<L.length;i++)g.lineTo((L[i][0]-X)*k,(Y-L[i][1])*k);g.lineJoin=g.lineCap='round';g.lineWidth=9;g.strokeStyle='#5b2a86';g.stroke();g.lineWidth=5.5;g.strokeStyle='#d08bff';g.stroke()}
     g.setTransform(o,0,0,o,0,0);g.textBaseline='middle';g.lineJoin='round';g.font='700 14px Arial';const at=(x,y)=>{const u=(x-X)*k,v=(Y-y)*k;return[cx+u*co-v*si,cy+u*si+v*co]},nk=(a,b,r,cl)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=cl;g.fill();g.lineWidth=2;g.strokeStyle='#0b0d0f';g.stroke()},K=[];
-    for(const q of PLACES){if(q[4]&&!seen.has(q[0]))continue;const[a,b]=at(q[1],q[2]);if(a<0||b<0||a>W||b>H)continue;nk(a,b,4.5,seen.has(q[0])?'#FFD3A0':'#fff');let w=gen.get(q[0]);if(!w)gen.set(q[0],w=g.measureText(q[0]).width);if(a+w+9>W||K.some(o=>Math.abs(o[1]-b)<17&&a<o[0]+o[2]+12&&o[0]<a+w+12))continue;K.push([a,b,w]);g.lineWidth=3.5;g.strokeStyle='rgba(11,13,15,.9)';g.strokeText(q[0],a+9,b);g.fillStyle='#fff';g.fillText(q[0],a+9,b)}
+    for(const q of PLACES){if(!haritada(q,seen))continue;const[a,b]=at(q[1],q[2]);if(a<0||b<0||a>W||b>H)continue;nk(a,b,4.5,seen.has(q[0])?'#FFD3A0':'#fff');let w=gen.get(q[0]);if(!w)gen.set(q[0],w=g.measureText(q[0]).width);if(a+w+9>W||K.some(o=>Math.abs(o[1]-b)<17&&a<o[0]+o[2]+12&&o[0]<a+w+12))continue;K.push([a,b,w]);g.lineWidth=3.5;g.strokeStyle='rgba(11,13,15,.9)';g.strokeText(q[0],a+9,b);g.fillStyle='#fff';g.fillText(q[0],a+9,b)}
     if(foot.on){const[a,b]=at(S.me.p.x,-S.me.p.z);nk(a,b,5,'#ff9f2e')}if(S.gps){const[a,b]=at(S.gps.x,S.gps.y);nk(a,b,7,'#d08bff')}
     g.translate(cx,cy);if(!yon)g.rotate(p.psi+Math.PI/2);g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.lineWidth=3.5;g.strokeStyle='#0b0d0f';g.stroke();g.fillStyle='#fff';g.fill()};
   tikler.push(olc);canli.push(ciz)}
 function harita(ic,tik){const is=!!motor.is;
-  const liste=n=>{const p=who();PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).filter(([q])=>!q[4]||seen.has(q[0])).sort((a,b)=>a[2]-b[2]).slice(0,n).forEach(([q,i,d])=>{const b=dug('',()=>{gpsTo(i);yerler=false;yenile();ic.scrollTop=0},'sr'+(S.gps?.i===i?' on':''),is);b.append(el('span','',q[0]),el('i','',mesafe(d)));ic.append(b)});if(is)ic.append(el('p','al','Görev bitene kadar hedef değişmez.'))};
+  const liste=n=>{const p=who();PLACES.map((q,i)=>[q,i,yol(p,q[1],q[2])]).filter(([q])=>haritada(q,seen)).sort((a,b)=>a[2]-b[2]).slice(0,n).forEach(([q,i,d])=>{const b=dug('',()=>{gpsTo(i);yerler=false;yenile();ic.scrollTop=0},'sr'+(S.gps?.i===i?' on':''),is);b.append(el('span','',q[0]),el('i','',mesafe(d)));ic.append(b)});if(is)ic.append(el('p','al','Görev bitene kadar hedef değişmez.'))};
   if(aMod&&yerler){const h=ic.querySelector('header');h.lastChild.textContent='Nereye?';h.firstChild.onclick=()=>{yerler=false;yenile()};liste(30);return}
   const c=el('canvas'),z=el('div','zm'),kap=el('div','hr');for(const[t,n,k]of[['+','Yakınlaş',1.6],['−','Uzaklaş',1/1.6]]){const b=dug(t,()=>zoom=Math.max(.2,Math.min(3,zoom*k)));b.setAttribute('aria-label',n);z.append(b)}kap.append(c,z);const buyuk=()=>{cepAc(false);mapOpen(true)};
   if(aMod){ic.className='ic tam';const a=el('div','alt'),b=el('b'),d=el('span'),m=el('div');m.append(b,d);a.append(m);if(S.gps&&!is)a.append(dug('Kaldır',()=>{gpsTo(null);yenile()}));if(!is)a.append(dug(S.gps?'Değiştir':'Yer seç',()=>{yerler=true;yenile();ic.scrollTop=0},'go'));const t=dug('Büyük harita',buyuk,'bh');kap.append(t,a);ic.replaceChildren(kap);const o=!!S.gps;tik(()=>{if(!!S.gps!==o){yenile();return}yaz(b,S.gps?S.gps.n:'Hedef yok');yaz(d,S.gps?mesafe(S.gps.d||0):'Bir yer seç, yolu çizeyim')});haritaCiz(c);return}
@@ -121,7 +122,7 @@ function muzik(ic,tik){if(aMod){muzikA(ic,tik);return}const c=el('div','cl'),a=e
   const sec=i=>{kanal(i);if(i>=0&&foot.on&&!S.pas&&!D.kulak){D.kulak=true;store.set('kulak',true)}yenile()};[...STATIONS.map(s=>s[1]),'Kapat'].forEach((n,j)=>{const i=j<STATIONS.length?j:-1;ic.append(dug(n,()=>sec(i),'sr'+(D.station===i?' on':'')))})}
 function banka(ic,tik){const c=el('div','cl'),a=el('b','bk');c.append(el('span','','Bakiyen'),a);ic.append(c,el('h3','','Son hareketler'));tik(()=>yaz(a,tl(bakiye(store))));const L=store.get('hesap',[]);if(!Array.isArray(L)||!L.length)ic.append(el('p','al',store.serbest?'Sandbox’ta para sınırsız, hareketler yazılmaz.':'Henüz hareket yok. Kuryelik para kazandırır, büfeler harcatır.'));else for(const[n,t]of L){const r=el('div','sr');r.append(el('span','',n),el('i',t>0?'art':'',(t>0?'+':'−')+tl(Math.abs(t))));ic.append(r)}}
 const gorevler=(ic,tik)=>defter(ic,tik,{yenile,git,mesafe});
-function sucourse(ic){const k=oyun.karne,L=k.L,g=k.gno,c=el('div','cl');c.append(el('span','','GNO'),el('b','bk',g===null?'–':g.toFixed(2).replace('.',',')),el('span','',`${k.kredi} / ${k.top} kredi`));ic.append(c,el('h3','','Derslerin'));
+function sucourse(ic){const k=oyun.karne,L=k.L,g=k.gpa,c=el('div','cl');c.append(el('span','','GPA'),el('b','bk',g===null?'–':g.toFixed(2).replace('.',',')),el('span','',`${k.kredi} / ${k.top} kredi`));ic.append(c,el('h3','','Derslerin'));
   for(const d of DERS){const q=L[d[0]],bil=q||!d[5]||seen.has(d[5]),r=el(d[5]&&bil?'button':'div','sr');const s=el('span','',bil?d[2]:'?');s.append(el('small','',bil?`${d[1]}, ${d[3]} kredi`:d[4]));r.append(s,el('i',q?q.s>=60?'art':'eks':'',q?harf(q.s)[1]:'–'));if(d[5]&&bil){r.disabled=!!motor.is;r.title='Yol tarifi al';r.onclick=()=>git(d[5])}ic.append(r)}ic.append(el('p','al','Bildiğin bir derse dokun, yolunu tarif edeyim.'))}
 let sohbet=null,resim=null,url=[];
 const birak=()=>{url.forEach(u=>URL.revokeObjectURL(u));url=[]},adres=b=>{const u=URL.createObjectURL(b);url.push(u);return u};

@@ -80,6 +80,13 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 | `kaybet` | oyun kötü bitti |
 | `mezun` | mezuniyet |
 
+**Kampüs**
+
+| Ses | Ne zaman |
+|---|---|
+| `kapak` | demir kapak kaydı |
+| `damla` | tünelde su damlası |
+
 **Yemekhane**
 
 | Ses | Ne zaman |
@@ -105,6 +112,8 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 | Motor | `src/ses/motor-ses.js`, işlemci `eng` | Devir, gaz, silindir sayısı ve aracın karakteri (`SES`); `acik` 0 ise hesaplanmaz. Egzoz patlaması açılışta üretilen altı kısa sesten çalınır |
 | Lastik | `src/ses/motor-ses.js`, işlemci `las` | Kayma, hız, yolun ıslaklığı |
 | Vites, çarpma, ağaç, korna, rüzgâr | `src/ses/audio.js` | Olayın şiddeti |
+| Zipline makarası | `src/world/zipline.js` | Hız |
+| Tünel uğultusu | `src/world/tunel.js` | Tünelin içinde olmak |
 
 Motor ve lastik AudioWorklet ile çalışır. Şifresiz adreste (Wi‑Fi odası, `http://192.168...`) tarayıcı buna izin vermez; orada eski, daha sade motor sesi çalar.
 

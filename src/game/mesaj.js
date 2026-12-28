@@ -13,7 +13,7 @@ import {S,D,M,foot,net,seen,snd,store,ui} from './state.js';
 
 export const KISI={mete:['Mete','#d9480f'],onat:['Onat','#2f9e5b'],alper:['Alper','#1c6fd0']};
 const sec=L=>L[Math.floor(Math.random()*L.length)],odul=id=>motor.T.get(id).odul.para,YARIS=odul('davet'),FOTO=odul('foto');
-const FYER=['Göl','Kule','Bilgi Merkezi','Sabancı Odeon','Gösteri Merkezi','Göbek','Çeşmeli meydan','Helikopter pisti','Ana kapı'];
+const FYER=['Göl','Kule','Bilgi Merkezi','Amfi Tiyatro','Gösteri Merkezi','Göbek','Çeşmeli meydan','Helikopter pisti','Ana kapı'];
 /** kişi başına {L: [[benMi, yazı]], y: okunmamış, t: açık teklif} */
 const kayit={},yukle=()=>{const o=store.get('mesaj',null),r=kayit;for(const k in KISI){const q=o?.[k],t=q?.t;r[k]={L:Array.isArray(q?.L)?q.L.filter(m=>Array.isArray(m)&&typeof m[1]==='string').slice(-30):[],y:+q?.y||0,t:t&&typeof t==='object'&&(t.tip!=='yaris'||M.routes[t.r])?t:null}}};yukle();
 const sakla=()=>store.set('mesaj',kayit);

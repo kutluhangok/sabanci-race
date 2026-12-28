@@ -1,5 +1,6 @@
 // Kampüsün 22 özel noktası: Öğrenci Birliği, otopark partileri, Offtown Festival, kafeler, gizli köşeler
 import * as THREE from 'three';
+import {kulupler} from './kulupler.js';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
@@ -213,7 +214,7 @@ export function buildSpots(scene,m,ground,col,bld){
     // giriş takı ve bayraklar
     {const p=[-11,-29],h=S.fr(p[0],p[1],a);for(const v of[-6,6]){truss(S,h,[0,-.5,v],[0,5.2,v],.5);const q=h.at(0,v);col.circle(q[0],-q[1],.45)}truss(S,h,[0,5.2,-6.2],[0,5.2,6.2],.5);h.box(0,6.1,0,.16,1.5,10.4,BLK);for(const s of[1,-1]){const q=h.at(.1*s,0);sign('OFFTOWN FESTIVAL',[q[0],h.h+6.1,q[1]],h.n(s,0),10.2,1.35,{bg:'#0b0b0e',lines:[['OFFTOWN',1.5,'#ff3d7f'],['FESTIVAL',.8,'#ffffff']],em:1.1})}for(let i=0;i<13;i++)h.lit(0,4.85,-5.5+i*.917,.1,.12,.1,[1,.7,.3,4])}
     for(let i=0;i<8;i++){const u=20+Math.floor(i/2)*9.5,v=(i%2?1:-1)*(17.5+u*.06),p=f.at(u,v),h=S.fr(p[0],p[1],a);h.box(0,2.6,0,.07,5.4,.07,ALU);h.box(.45,4.1,0,.82,2.1,.02,[[.9,.12,.42],[.12,.35,.9],[.95,.55,.08],[.5,.15,.8]][(i>>1)%4].concat(FL));col.circle(p[0],-p[1],.12)}
-    S.done();sounds.push({x:cx+Math.cos(a)*5,y:cy+Math.sin(a)*5,k:()=>E.nite?'tiesto':'gunduz',v:1.5,R:30,n:500});nights.push(v=>{if(E.nite===v)return;E.nite=v;tx.userData.draw(v)});tx.userData.draw(false)}
+    S.done();sounds.push({x:cx+Math.cos(a)*5,y:cy+Math.sin(a)*5,k:()=>E.nite?'tiesto':'gunduz',v:1.5,R:30,n:500,akis:1});nights.push(v=>{if(E.nite===v)return;E.nite=v;tx.userData.draw(v)});tx.userData.draw(false)}
 
   // 15, 16, 17 — karavanlar -------------------------------------------------
   const truck=(x,y,a,{name,sub,c,c2,q=5})=>{const S=new Spot(E),h=E.gy(x,y),f=S.fr(x,y,a,h),B=[...c,FL],T2=[...c2,FL]; // tezgâh +v yönüne bakar
@@ -309,21 +310,24 @@ export function buildSpots(scene,m,ground,col,bld){
 
   // Üniversite Merkezi batı meydanı: çimlere arabayla inilebilsin diye duvarsız ----
   {const S=new Spot(E);C.ring(97,-41,4,1.0);C.ring(122,19,3,.9);sounds.push({x:92,y:-20,k:null,n:16});S.done()}
-  // Konteynerler: servis alanında yük konteynerleri ve araba buluşması ------
+  // Containerlar: Kuzey Kapısı ile halı saha arasında, birikintinin yanındaki okul sınırında; araba buluşması ------
   {const S=new Spot(E),box=(x,y,a,cl,lv=0,open=false)=>{const h=Math.min(...[-2.6,2.6].map(u=>E.gy(x+Math.cos(a)*u,y+Math.sin(a)*u)))+.04+lv*2.62,f=S.fr(x,y,a,h),D=cl.map(c=>c*.8);f.box(0,1.3,0,5.98,2.42,2.34,[...cl,FL]);for(const s of[-1,1]){for(let i=0;i<19;i++)f.box(-2.74+i*.304,1.3,s*1.19,.15,2.26,.06,[...(i%2?cl:D),FL]);for(const z of[.09,2.51])f.box(0,z,s*1.17,6.06,.18,.12,[...D,FL])}
       for(const s of[-1,1]){for(const v of[-1.16,1.16])f.box(s*2.98,1.3,v,.14,2.6,.14,[...D,FL]);for(const z of[.09,2.51])f.box(s*2.98,z,0,.12,.18,2.34,[...D,FL])}for(let i=0;i<8;i++)f.box(-3.0,1.3,-1+i*.286,.05,2.2,.13,[...(i%2?cl:D),FL]);for(const v of[-.62,-.2,.2,.62]){f.box(3.06,1.3,v,.05,2.4,.05,[.62,.63,.65,FL]);f.box(3.09,1.0,v,.04,.06,.2,[.62,.63,.65,FL])}f.box(3.02,1.3,0,.03,2.3,.03,[.02,.02,.02,FL]);
       if(!lv){for(const u of[-2.2,0,2.2]){const p=f.at(u,0);col.circle(p[0],-p[1],1.28)}}return f};
     const RED=[.50,.07,.05],BLU=[.03,.16,.36],GRN=[.05,.26,.16],ORG=[.62,.22,.03],GRY=[.42,.44,.45];
-    const a=1.52;box(-109.7,-323.2,a,BLU);box(-109.2,-329.6,a,RED);box(-108.6,-336,a,GRY);box(-109.6,-323.4,a,ORG,1);box(-109.0,-330.2,a+.05,GRN,1);const g=box(-103.2,-321.2,.02,GRN),h=box(-96.7,-321.3,-.02,ORG);box(-100.2,-321.2,.03,BLU,1);
-    {const q=g.at(.2,-1.24);sign('KONTEYNER',[q[0],g.h+1.55,q[1]],g.n(0,-1),4.2,.85,{fg:'#f3efe2'})}{const q=h.at(0,-1.24);sign('SU GARAGE',[q[0],h.h+1.5,q[1]],h.n(0,-1),4.4,.8,{fg:'#16181b'})}
-    // iki sıra araç: güneyde yola paralel, kuzeyde konteynerlerin önünde
-    const cl=[0xb01116,0x101113,0xe8e8e6,0x1450b4,0xdfa400,0x2e4b3c];for(let i=0;i<6;i++){const t=i*3.05,x=-97.2+t*.915,y=-336.3-t*.40,yw=1.157;if(i===1||i===4)tailgate(E,C,x,y,yw,cl[i],2);else E.cars.push([x,y,yw,['super','party','sedan','super','party','hatch'][i],cl[i]])}
-    E.cars.push([-88.6,-320.6,-1.62,'super',0x6f7377],[-85.2,-320.4,-1.56,'hatch',0xe8e8e6]);
-    C.ring(-91.5,-331.6,5,1.1);C.ring(-85.6,-334.4,4,1.0,{drip:1});C.ring(-98.4,-328.2,4,1.0);for(const[x,y,yw,an]of[[-94.2,-324,-1.5,A.DRINK],[-99.6,-323.6,-1.3,A.PHONE],[-101.4,-323.7,-1.8,A.CROSS],[-88.4,-323.9,1.5,A.IDLE],[-87.2,-324.1,1.9,A.PHONE]])C.add(x,y,yw,{an});
-    const f=S.fr(-105.6,-326.4,-.35,E.gy(-105.6,-326.4));speaker(f,0,0,1.5);col.circle(-105.6,326.4,.5);for(const[x,y]of[[-105.4,-331],[-100.6,-334.6]]){const z=S.fr(x,y,.6);z.box(0,.44,0,.58,.88,.58,[.30,.10,.05,FL]);z.lit(0,.9,0,.44,.05,.44,[1,.42,.08,4]);col.circle(x,-y,.35)}
-    // konteynerin üstünde oturanlar
-    for(const[u,w]of[[-1.2,.1],[-.5,-.1],[1.5,.05]]){const q=h.at(u,-1.08);C.add(q[0],q[1],-Math.PI/2+w,{an:A.DANGLE,h:h.h+2.62,fixed:1,cup:u<0})}
-    S.done();sounds.push({x:-105.6,y:-326.4,k:'techno',v:.55,R:11,n:20})}
+    // sınır çitinin iç köşesi: o (0,0) batı sırasının ortası, u okulun içine, v kuzeye
+    const T=.297,cT=Math.cos(T),sT=Math.sin(T),o=(u,v)=>[-498+u*cT-v*sT,347+u*sT+v*cT],kut=(u,v,a,...q)=>box(...o(u,v),a+T,...q);
+    kut(-.5,6.4,1.52,BLU);kut(0,0,1.52,RED);kut(.6,-6.4,1.52,GRY);kut(-.4,6.2,1.52,ORG,1);kut(.2,-.6,1.57,GRN,1);const g=kut(6.0,8.4,.02,GRN),h=kut(12.5,8.3,-.02,ORG);kut(9,8.4,.03,BLU,1);
+    for(const[u,v,a]of[[-.5,6.4,1.52],[0,0,1.52],[.6,-6.4,1.52],[6,8.4,.02],[12.5,8.3,-.02]]){const p=o(u,v),k=S.fr(...p,a+T);for(const e of[-2.5,0,2.5])k.box(e,-.32,0,.5,.8,2.3,CON)} // eğimde beton takozlar
+    {const q=g.at(.2,-1.24);sign('CONTAINERLAR',[q[0],g.h+1.55,q[1]],g.n(0,-1),4.6,.72,{fg:'#f3efe2'})}{const q=h.at(0,-1.24);sign('SU GARAGE',[q[0],h.h+1.5,q[1]],h.n(0,-1),4.4,.8,{fg:'#16181b'})}
+    // iki sıra araç: güneyde yola paralel, kuzeyde containerların yanında
+    const cl=[0xb01116,0x101113,0xe8e8e6,0x1450b4,0xdfa400,0x2e4b3c];for(let i=0;i<6;i++){const x=-490.4+i*2.84,y=341.3+i*1.12,yw=.377+Math.PI/2;if(i===1||i===4)tailgate(E,C,x,y,yw,cl[i],2);else E.cars.push([x,y,yw,['super','party','sedan','super','party','hatch'][i],cl[i]])}
+    for(const[u,v,a,kd,c]of[[20.2,8.6,-1.62,'super',0x6f7377],[23.6,8.8,-1.56,'hatch',0xe8e8e6]]){const p=o(u,v);E.cars.push([p[0],p[1],a+T,kd,c])}
+    for(const[u,v,n,R,q]of[[15,.4,5,1.1],[20.4,3.2,4,1,{drip:1}],[8.6,-.6,4,1]])C.ring(...o(u,v),n,R,q);for(const[u,v,yw,an]of[[15,5.8,-1.5,A.DRINK],[9.6,6.2,-1.3,A.PHONE],[7.8,6.1,-1.8,A.CROSS],[17.8,7.2,-1.2,A.IDLE],[18.4,8.6,3.0,A.PHONE]]){const p=o(u,v);C.add(p[0],p[1],yw+T,{an})}
+    const hp=o(3.4,4.6),f=S.fr(...hp,T-.5,E.gy(...hp));speaker(f,0,0,1.5);col.circle(hp[0],-hp[1],.5);for(const[u,v]of[[3.8,-1.2],[11.6,2.4]]){const p=o(u,v),z=S.fr(...p,.6);z.box(0,.44,0,.58,.88,.58,[.30,.10,.05,FL]);z.lit(0,.9,0,.44,.05,.44,[1,.42,.08,4]);col.circle(p[0],-p[1],.35)}
+    // containerın üstünde oturanlar
+    for(const[u,w]of[[-1.2,.1],[-.5,-.1],[1.5,.05]]){const q=h.at(u,-1.08);C.add(q[0],q[1],-Math.PI/2+T+w,{an:A.DANGLE,h:h.h+2.62,fixed:1,cup:u<0})}
+    S.done();sounds.push({x:hp[0],y:hp[1],k:'techno',v:.55,R:11,n:20})}
   // Opet: bekleyen ekip ------------------------------------------------------
   {const S=new Spot(E),wx=-306.2,wy=-347.8,n=[-.742,-.670],yw=Math.atan2(n[1],n[0]),at=(t,o)=>[wx-n[1]*t+n[0]*o,wy+n[0]*t+n[1]*o];
     // market duvarına yaslananlar, bankta oturanlar, kaldırımda bekleyenler
@@ -457,16 +461,16 @@ export function buildSpots(scene,m,ground,col,bld){
     S.done();
     // çevrede park etmiş araçlar hep durur
     for(const[x,y,w,kd,c]of[[-332,92,2.2,'super',0x7a10d8],[-329.6,96.4,2.2,'super',0xf2f2f0],[-370,90.5,.55,'sedan',0x101113],[-373.4,95.6,.5,'hatch',0x9b1c1f],[-376,101,.45,'super',0xf0a000]])E.cars.push([x,y,w,kd,c]);(E.noPark??=[]).push([CX,CY,31]);
-    const mine=C.L.slice(n0).filter(p=>!p.dyn),sd={x:f.at(14,0)[0],y:f.at(14,0)[1],k:'party',v:0,R:22,n:0,zone:46};for(const p of mine)p.hide=true;sounds.push(sd);
+    const mine=C.L.slice(n0).filter(p=>!p.dyn),sd={x:f.at(14,0)[0],y:f.at(14,0)[1],k:'party',v:0,R:22,n:0,zone:46,akis:1};for(const p of mine)p.hide=true;sounds.push(sd);
     const pl=PLACES.find(q=>q[0].startsWith('Offtown After'));nights.push(v=>{if(pl)pl[3]=v?36:0;if(grp.visible===v)return;grp.visible=v;for(const p of mine)p.hide=!v;sd.v=v?1:0;sd.n=v?150:0;for(const o of new Set([...col.h.values()].flat()))if(o.y0===1e6||o.pn){o.pn=1;o.y0=v?o.ac?.[0]??-1e3:1e6;o.y1=v?o.ac?.[1]??1e3:1e7}C.last=null;C.dirty=true});}
 
   {const S=new Spot(E);destekPano(S,{sign,acts,col,sf:E.sf});S.done()}
-  scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],[-275,386,10.5],...(E.noPark||[])];
+  scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-486,350,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],[-275,386,10.5],...(E.noPark||[])];
   const S9=new Spot(E);Object.assign(E,{C,ground,signs,sounds,cafe:(x,y,um,n)=>cafe(S9,C,x,y,{um,n})});const rooms=buildInteriors(E,bld.plan);S9.done();ground.decks.push(...KAT,...(ground.basamak||[]));{const T=new Spot(E);buildTeras(E,rooms.rooms,T,bench);T.done()}ground.decks.push({b:[TOWER.x-5.4,TOWER.x+5.4,TOWER.y0-5.4,TOWER.y0+5.4],in:(x,y)=>Math.hypot(x-TOWER.x,y-TOWER.y0)<5.3,y:()=>TOWER.y});
   {const S2=new Spot(E),L=ground.lakes.find(l=>l.big);buildGarage(S2,E);buildDock(S2,E,col,ground.decks,L.y);S2.done();
     // göl balkonunun üstüne çıkılabilir: basamak rampası, döşeme ve korkuluk
     const h=L.y+.55,c=Math.cos(-.36),s=Math.sin(-.36),X=-247.5,Y=321.8,g=ground.surface(X-3.7*c,-(Y-3.7*s),0,{}).y,at=(u,v)=>[X+u*c-v*s,Y+u*s+v*c];ground.decks.push({b:[X-5,X+6,Y-5,Y+5],in:(x,y)=>{const u=(x-X)*c+(y-Y)*s,v=-(x-X)*s+(y-Y)*c;return u>-3.7&&u<4.3&&Math.abs(v)<(u<-1.9?1.25:2)},y:(x,y)=>{const u=(x-X)*c+(y-Y)*s;return u<-2?g+(h-g)*Math.max(0,(u+3.7)/1.7):h}});for(const[a,b]of[[[-1.7,-1.9],[4.15,-1.9]],[[-1.7,1.9],[4.15,1.9]],[[4.15,-1.9],[4.15,1.9]]]){const p=at(...a),q=at(...b);col.seg(p[0],-p[1],q[0],-q[1],{low:1,y0:h-2,y1:h+1})}}E.rooms=rooms;const animals=buildAnimals(E);
-  E.sinif=sinif(C);C.build();
+  kulupler(E);E.sinif=sinif(C);C.build();
   return{E,animals,rooms,crowd:C,sounds,acts,lec:E.lec,kit:E.kit,gate:E.gate,night(v){for(const f of nights)f(v)},update(dt,cam,cars){for(const f of tick)f(dt,cam,cars);C.update(dt,cam.position,cars);const x=cam.position.x,y=-cam.position.z;for(const f of fades){const o=1-smooth(f.a,f.b,Math.hypot(x-f.x,y-f.y));f.q.material.opacity=o;f.q.visible=o>.01}
     if(E.beams)E.flash.visible=E.beams.visible=Math.hypot(x+80,y+28)<620}};
 }

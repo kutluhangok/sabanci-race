@@ -224,20 +224,20 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 | ZOO 201 | Kaz kaçışı | Göl | 2 |
 | YET 151 | Derse yetişme | B2 Yurdu | 3 |
 | KUR 160 | Kuryelik | Köpüklü | 3 |
-| DRF 202 | Drift | Konteyner | 3 |
+| DRF 202 | Drift | Containerlar | 3 |
 | RACE 210 | Kampüs yarışı | Rotalar | 4 |
 | TAV 117 | Tavla (seçmeli) | FASSHANE | 2 |
 | BSK 130 | Basketbol (seçmeli) | Spor Merkezi | 3 |
 | GYM 101 | Gym (seçmeli) | Spor Merkezi | 2 |
 
-- 15 zorunlu dersin hepsi geçilince (44 kredi) mezun olunur ve Odeon'daki tören açılır. Seçmeliler ortalamaya girer, mezuniyet için gerekmez.
+- 15 zorunlu dersin hepsi geçilince (44 kredi) mezun olunur ve Amfi Tiyatro'daki tören açılır. Seçmeliler ortalamaya girer, mezuniyet için gerekmez.
 - Bugün arkadaşa karşı oynananlar: kafa topu, penaltılar, tavla, basketbol, Yer kapma. Sekiz oyunda da skor yarışı var ([rapor](raporlar/125-arkadasa-karsi.md)).
 
 ### Mini oyunlar modu (karar)
 
 İlk sürümde katalog yalnızca oyun adlarını gösterir. Yeni kayıtta her adın altında **Keşfedilmedi** yazar. Oyuncu kampüsteki ilgili etkileşim noktasına ulaştığında bu yazı kalkar. Keşifler Sandbox, Kampüs hayatı ve Wi-Fi odalarından okunur. Puanlar ve diğer ilerlemeler kendi kayıtlarında kalır.
 
-Oyunlar yalnızca kampüsteki yerlerinde E tuşu veya dokunmatik etkileşim düğmesiyle başlatılır. Keşiften sonra da katalogdan oyun başlatılamaz.
+Oyunlar yalnızca kampüsteki yerlerinde E tuşu veya dokunmatik etkileşim düğmesiyle başlatılır. Keşiften sonra da katalogdan oyun başlatılamaz. Ek gizli oyunların adları ancak oynandıktan sonra listede görünür.
 
 | Oyunlar | Oynanış | Bugün |
 |---|---|---|

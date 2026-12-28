@@ -1,6 +1,9 @@
 // Tek komutla bütün görüntüsüz testler: npm test
 // Fizik, 6 rotada yapay zekâ yarışı ve depodaki sıkıştırılmış haritaların güncelliği. Sınır aşılırsa 1 ile çıkar.
 import {tavlaTest} from './test-tavla.mjs';
+import {Denge} from '../src/oyun/ip-kural.js';
+import {TEMA,SATIR,puanla,sonraki} from '../src/oyun/drip-kural.js';
+import {KAYNAK} from '../src/oyun/kaynak-veri.js';
 import {gorevTest} from './test-gorev.mjs';
 import {tepsiTest} from './test-tepsi.mjs';
 import {direksiyonTest} from './test-direksiyon.mjs';
@@ -98,6 +101,12 @@ console.log('Tavla');
   let g,k,h='';try{g=oyna(1);k=oyna(0)}catch(e){h=e.message}ok(!h&&g.son?.ok&&g.ses==='kazan'&&k.son?.ok===false&&k.ses==='kaybet','final sınavı',h||`geçen ${g.son?.s}, kalan ${k.son?.s}; ikisinde de sınav bitiyor`)}
 {const t=tavlaTest();ok(!t.bad.length,'kurallar',t.bad.length?t.bad.join('; '):t.ne)}
 
+console.log('İp');
+{let t=11;const R=()=>(t=t*16807%2147483647)/2147483647,yuru=f=>{let n=0;for(let i=0;i<200;i++){const g=new Denge(10.9,R);let r=null;while(!r&&g.t<90)r=g.adim(1/60,f(g),true);if(r==='son')n++;const p=g.puan(r==='son');if(!(p>=0&&p<=100)||r!=='son'&&p>=60)return-1}return n/200},a=yuru(()=>0),b=yuru(g=>{const q=g.d+.35*g.v;return q>.2?-1:q<-.2?1:0});ok(a>=0&&a<.02,'dokunmadan karşıya geçilmez',(a*100).toFixed(0)+'%');ok(b>.95,'dengeyi tutan geçer',(b*100).toFixed(0)+'%')}
+
+
+console.log('Drip check');
+for(const T of TEMA){let az=101,en=0,bozuk=0;for(let i=0;i<150;i++){const L=rastgele();for(let k=0;k<24;k++){const[q]=SATIR[Math.random()*SATIR.length|0];const e=puanla(L,T).s,o=L[q];L[q]=sonraki(L,q,1);const s=puanla(L,T).s;if(!(s>=0&&s<=100))bozuk++;az=Math.min(az,s);en=Math.max(en,s);if(s<e)L[q]=o}}ok(!bozuk&&en>=80&&az<50,T.ad,`en düşük ${az}, en yüksek ${en}`)}
 console.log('Tepsi');
 tepsiTest(ok);
 aynaTest(ok,camp);
@@ -176,10 +185,10 @@ console.log('Kayıt');
     const t=kayitAc(d),kalan=M.every((m,i)=>{t.mod(m);return t.get('atm')===i+1&&Object.entries({...ayri,...ortak}).every(([k,v])=>JSON.stringify(t.get(k,null))===JSON.stringify(v))});ok(!yabanci.length&&kalan,'mod başına kayıt',yabanci.length?'sızdı: '+yabanci.join():`${M.length} kayıtta ${say(ayri)} anahtar ayrı, ${say(ortak)} anahtar ortak; yenileyince yerinde`);
     let n=0;t.modda(()=>n++);t.mod('hayat');t.mod('hayat');ok(n===1,'mod değişimi','ilerlemeyi bellekte tutanlara bir kez haber verir')}
   {const d=alan(),s=kayitAc(d);s.mod('mini');s.set('karne',{tavla:{s:87,n:1}});
-    const bos=s.oyunKesifleri().size===0;
-    s.mod('sandbox');s.set('bulgu',['gym']);s.mod('oda-abc');s.set('bulgu',['gym','kafa']);s.mod('hayat');s.set('bulgu',['sinav']);s.yaz();
-    const t=kayitAc(d);t.mod('mini');const L=[...t.oyunKesifleri()].sort();
-    ok(bos&&L.join()==='gym,kafa,sinav'&&t.modu==='mini'&&!t.get('bulgu',[]).length&&t.get('karne').tavla.s===87,'katalog keşifleri','konumlar yeniden açılışta hatırlanır, puanlar ve mod kayıtları değişmez')}
+    const bos=s.oyunKesifleri().bulunan.size===0;
+    s.mod('sandbox');s.set('bulgu',['gym']);s.mod('oda-abc');s.set('bulgu',['gym','kafa']);s.set('karne',{ip:{s:72,n:1}});s.mod('hayat');s.set('bulgu',['sinav']);s.yaz();
+    const t=kayitAc(d);t.mod('mini');const {bulunan,oynanan}=t.oyunKesifleri(),L=[...bulunan].sort();
+    ok(bos&&oynanan.has('ip')&&L.join()==='gym,kafa,sinav'&&t.modu==='mini'&&!t.get('bulgu',[]).length&&t.get('karne').tavla.s===87,'katalog keşifleri','konumlar yeniden açılışta hatırlanır, puanlar ve mod kayıtları değişmez')}
   {const s=kayitAc(alan());islem(s,'Kurye',40);s.mod('yaris');const y=bakiye(s);s.mod('sandbox');islem(s,'Tost',-90);const sb=bakiye(s),h=s.get('hesap',[]).length,k=new Karne(s);for(const q of ZORUNLU)k.add(q[0],100);const m1=k.mezun;s.mod('hayat');const m2=k.mezun;for(const q of ZORUNLU)k.add(q[0],100);ok(bakiye(s)===PARA0+40&&y===PARA0&&sb===Infinity&&tl(sb)==='Sınırsız'&&!h&&!m1&&!m2&&k.mezun,'cüzdanlar ve mezuniyet','Kampüs hayatı ve Yarış ayrı, Sandbox sınırsız; Sandbox dersleri mezun etmez')}
   {const v1={v:1,b:{ayar:{genel:{car:'poyraz'}},oyuncu:{ad:'Ada'},para:{bakiye:77},ilerleme:{transkript:{kafa:{s:80,n:2},kurye:{s:60,n:1}},hafta:{no:3,p:1,t:9},rehber:{son:1},yayaIpucu:1,tavla:2,yerler:['Göl']},parca:{poyraz:'cd'},rekor:{x_poyraz:50}}},ham=JSON.stringify(v1),d=alan({sr_kayit:ham}),s=kayitAc(d),g=(m,k)=>{s.mod(m);return s.get(k,null)};
     ok(ana(d).v===SURUM&&d.m.get('sr_kayit_v1')===ham&&g('hayat','atm')===77&&g('hayat','karne').kurye.s===60&&g('hayat','tune_poyraz')==='cd'&&g('hayat','seen')[0]==='Göl'&&g('hayat','hafta')===null&&g('yaris','best_x_poyraz')===50&&g('yaris','hafta').no===3&&g('yaris','atm')===null&&g('yaris','tune_poyraz')===null&&g('mini','karne').kafa.s===80&&!g('mini','karne').kurye&&g('mini','tavla')===2&&g('sandbox','seen')===null&&g('sandbox','rehber').son===1&&s.get('footTip')===1&&s.get('name')==='Ada','sürüm 1 kaydı','modlara dağıldı, eski metin sr_kayit_v1\'de duruyor')}
@@ -431,6 +440,10 @@ console.log('İnternet odaları');
   x.s.close(1000);await W(800);ok(srv.lobi.odalar.size===1,'boş oda','kendiliğinden kapanır');
   const z=await gir('yeni=1','https://baska.test'),y=[];for(let i=0;i<4;i++)y.push((await gir('k=QQQQ'+i)).t);const v=await gir('k=QQQQ9',site,'b');ok(z.t==='ret'&&y.join()==='yok,yok,yok,mesgul'&&v.t==='yok','koruma','başka site giremez, kod denemesi kişi başına sınırlı');
   for(const p of[a2,b])p.s.close();srv.closeAllConnections?.();srv.close()}
+
+console.log('Kaynaklar');
+{const t=n=>new Set(KAYNAK.map(k=>k[n])).size===KAYNAK.length,eksik=KAYNAK.filter(k=>!k.ad||!k.kim||!(/^[\w-]{11}$/.test(k.yt||'')&&k.dk||/^https:\/\//.test(k.url||'')&&(k.ozet?.length||k.abs))),uzun=KAYNAK.filter(k=>k.ozet&&k.ozet.flat().join(' ').length<600);
+  ok(t('id')&&t('ad')&&!eksik.length,'liste',eksik.map(k=>k.id).join(', ')||`${KAYNAK.length} kaynak, hepsi tam`);ok(!uzun.length,'özetler',uzun.map(k=>k.id+' çok kısa').join(', ')||'bölüm bölüm, aslına bağlantı var')}
 
 if(bad.length){console.error('\nBaşarısız: '+bad.join(', '));process.exit(1)}
 console.log('\nHepsi geçti');process.exit(0);

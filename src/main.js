@@ -42,7 +42,7 @@ import {galeriMenu,galeriSecti} from './game/galeri.js';
 import {BAY} from './world/garage.js';
 
 function frame(now){
-  requestAnimationFrame(frame);if(tc){tcMode();tc.yenir(foot.on&&foot.item?.kal>0&&!foot.cep)}tekerBak();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;kol(Math.min(dt,.05),key,kolGeri);if(D.don||D.dur)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(false);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);yaris.adim(dt);gorevAdim(dt);mesajStep(dt);devamAdim(dt)}
+  requestAnimationFrame(frame);if(tc){tcMode();tc.yenir(foot.on&&foot.item?.kal>0&&!foot.cep)}tekerBak();let dt=(now-D.last)/1000;D.last=now;if(dt<=0)return;kol(Math.min(dt,.05),key,kolGeri);if(D.don||D.dur)return;if(D.paused){D.music?.hush(true);lec.hold(true);return}D.music?.hush(!!oyun.g?.video);lec.hold(false);const real=dt;dt=Math.min(dt,.05);D.time+=dt;U.uTime.value=D.time;S.t+=dt;world(dt);if(S.state==='race'&&opt.mode==='free'){lec.update(dt,foot);studyStep(dt);if(D.S_ex)exam.step(dt);oyun.step(dt);yaris.adim(dt);gorevAdim(dt);mesajStep(dt);devamAdim(dt)}
   if(S.state==='count'){const n=3-Math.floor(S.t-1);if(S.t>1&&n!==S.cn){S.cn=n;if(n>0){ui.count(n);snd.cal('sayim')}else{ui.count(0);snd.cal('basla');S.state='race';S.raceT=0}}}
   if(S.state==='finish'){S.fin+=dt;if(S.fin>3.2&&!S.results)showResults()}
   D.acc+=dt;const H=1/240;let it=0;while(D.acc>=H&&it++<16){step(H);D.acc-=H}if(it>16)D.acc=0;

@@ -117,7 +117,7 @@ const KATALOG=`(async()=>{
   };
   liste();
   if(satirlar().some(l=>!l.querySelector('b')||l.querySelector('span')?.textContent!=='Keşfedilmedi'))return 'ilk keşif durumu yanlış';
-  const adlar=satirlar().map(l=>l.querySelector('b').textContent);
+  const adlar=satirlar().map(l=>l.querySelector('b').textContent),eski={yer:G.opt.yer,yaya:G.opt.yaya};
   q('#mG').click();q('[data-git=sandbox]').click();q('[data-k=yaya] [data-v="1"]').click();q('#go').click();await bek();
   const {DERS}=await import('/src/oyun/oyun.js');
   for(const [id,,ad] of DERS){
@@ -132,7 +132,7 @@ const KATALOG=`(async()=>{
     tus('Escape');await bek();
     if(G.S.state!=='race'||G.oyun.on||G.D.S_ex)return ad+' kampüse dönmedi';
   }
-  G.menu();liste();
+  G.menu();Object.assign(G.opt,eski);liste();
   if(satirlar().some((l,i)=>l.textContent!==adlar[i]))return 'keşiften sonra yalnızca oyun adı görünmeli';
   q('#mG').click();return ''
 })()`;

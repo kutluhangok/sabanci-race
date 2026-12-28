@@ -37,12 +37,12 @@ export function menuGeri(){if(ek==='ana')return false;ekranAc(ek==='hazirlik'?'y
 function hayatKart(){devamKart();ui.q('#hyH').textContent=ui.q('#dvm').hidden?'Kampüse ana kapıdan girersin. Derslerin, işlerin ve arkadaşların içeride.':'Kaldığın yerden sürdür ya da ana kapıdan gir. İkisinde de paran ve derslerin yerinde durur.'}
 // Keşfedilenler de yalnızca kampüsteki etkileşim noktasından oynanır.
 function miniListe(){
-  const bulunan=store.oyunKesifleri(),u=el('ul');
-  for(const [id,,ad] of DERS){
-    if(HARITALI.includes(id))continue;
+  const {bulunan,oynanan}=store.oyunKesifleri(),u=el('ul');
+  for(const [id,,ad,,,,,gizli] of DERS){
+    if(HARITALI.includes(id)||gizli&&!oynanan.has(id))continue;
     const satir=el('li');
     satir.append(el('b','',ad));
-    if(!bulunan.has(id))satir.append(el('span','','Keşfedilmedi'));
+    if(!gizli&&!bulunan.has(id))satir.append(el('span','','Keşfedilmedi'));
     u.append(satir);
   }
   ui.q('#mO').replaceChildren(u);

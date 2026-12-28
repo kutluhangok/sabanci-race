@@ -13,7 +13,7 @@ export const etkiYazi=e=>`Koşu %${Math.round((e[0]-1)*100)} hızlı, ${e[1]} sn
 /** kayıttan okunan çanta: bozuk satır boş göz olur */
 export const cantaOku=a=>Array.from({length:GOZ},(_,i)=>{const q=Array.isArray(a)?a[i]:null;return Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<40&&Number.isInteger(q[1])?q[2]>0&&q[2]<9?[q[0],q[1],q[2]|0]:[q[0],q[1]]:null});
 /** hatıralar bulunan yerlerden gelir (store 'seen'); göz kaplamaz, kaybolmaz */
-export const HATIRA=[['AmfiBank (AB)','Amfi bileti'],['Gizli göl','Göl taşı'],['Bulldog','Bulldog rozeti'],['Do you want more?','Duvar çıkartması'],['Kule','Kule kartpostalı'],['Göl balkonu','Kozalak'],['Helikopter pisti','Pervane anahtarlığı'],['Orman yolu','Kuru yaprak']];
+export const HATIRA=[['Gizli göl','Göl taşı'],['Bulldog','Bulldog rozeti'],['Do you want more?','Duvar çıkartması'],['Kule','Kule kartpostalı'],['Göl balkonu','Kozalak'],['Helikopter pisti','Pervane anahtarlığı'],['Orman yolu','Kuru yaprak']];
 const s=(d,x='')=>`<svg viewBox="0 0 48 48" aria-hidden="true">${d}${x}</svg>`,p=(c,d)=>`<path fill="${c}" d="${d}"/>`;
 export const SIMGE={
   bardak:s(p('#f3efe6','M13 14h22l-3 28H16z')+p('#8a5a35','M14.300 22h19.400l-1.200 11H15.500z')+p('#5b3a22','M11 9h26v5H11z')),

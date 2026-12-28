@@ -1171,3 +1171,12 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Hazır motor döngüleri ve daha büyük tampon şimdilik yapılmadı.
 - **Neden:** Yarışta bilgisayar yoğunken 9 saniyede eski ses 72 ve 26 kez koptu, yenisi iki turda da hiç kopmadı. Büyük tampon sesi geciktirirdi.
 - **Etkisi:** S3 (#225); `src/ses/motor-ses.js`, `src/ses/audio.js`, `tools/test-motor.mjs` (yeni)
+
+## 2026-12-28 · Vites garajda ayar olacak, kaykay Shift'le itilecek (#45, #242)
+- **Kim:** Batu
+- **Karar:** Vites zamanı garajda seçilen bir ayar olur. Arabaların bugünkü vitesi değişmez.
+- **Neden:** Batu arabaların vitesi çok geç attığını söyledi.
+- **Karar:** Kaykayda Shift'e her basış bir ayak itişi olur ve biraz daha hızlandırır. Bisiklette basılı tutunca hızlanır (Batu "arabayla" yazdı, bisiklet diye anlaşıldı, #242'de doğrulanacak). İkisiyle de zıplanır.
+- **Neden:** Kaykay gerçekte de adım adım itilir.
+- **Karar:** Z6 Sprint 2'ye, D12 ve N29 Sprint 3'e alındı.
+- **Etkisi:** E6 (#45), Z6 (#242), D12 (#240), N29 (#241); kod değişmedi

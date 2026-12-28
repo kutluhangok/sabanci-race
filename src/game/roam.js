@@ -18,6 +18,7 @@ import {stilHar} from './stil.js';
 import {motor} from '../gorev/calisan.js';
 import {gorevIsin} from '../gorev/oyunda.js';
 import {in_} from './binek.js';
+import {davetli} from './kesif.js';
 import {w,S,ui,snd,D,raid,who,store,opt,nav,seen,foot,smoke,ski,lec,bulgu,M,net,camD,skids,post} from './state.js';
 
 /** Ana kapı: dışarıdan gelen araç durur, E ile kimlik gösterir; bazen bagaj da kontrol edilir */
@@ -51,7 +52,7 @@ export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.
 /** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar. Not yazılmaz, haritayı kalabalıklaştırıyordu */
 /** yeri haritada görünmeyen oyunların noktası da çizilmez */
 const HARITASIZ=new Set(DERS.filter(d=>PLACES.find(p=>p[0]===d[5])?.[4]>1).map(d=>d[0]));
-const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>!HARITASIZ.has(o.id)&&(L[o.id]||bulgu.has(o.id)||o.id==='drift')).map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2]})).concat(opt.stil?stilHar():[])};
+const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>!HARITASIZ.has(o.id)&&(L[o.id]||bulgu.has(o.id)||o.id==='drift'||davetli(o.id))).map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2]})).concat(opt.stil?stilHar():[])};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
 export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(S.map===4){fotoKapat(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v){showMap();S.hb=1}else ui.map(null);D.last=performance.now()}
 /** haritadaki hedefe geç: yayayken noktanın kendisine, araba yerinde kalır; arabadayken arabayla en yakın yola */

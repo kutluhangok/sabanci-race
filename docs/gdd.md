@@ -100,7 +100,7 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 
 ### Önceden verilmiş, geçerli kararlar
 
-- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız; görev ve ücretli iş mesajı gelmez, arkadaşlar yalnız gidilmemiş yerleri önerir.
+- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız; görev ve ücretli iş mesajı gelmez, arkadaşlar kampüs turunun sıradaki durağına çağırır, tur bitince gidilmemiş yerleri önerir.
 - Arabalar kilitli başlar. Kampüs hayatında ilk araba 2. sınıfta gelir ve kötü bir arabadır; **Chevrolet Kalos, Hyundai i20 ve Suzuki Vitara** bunun için ayrıldı. Şahmeran, Poyraz ve Karaca uzun vadeli hedeftir.
 - Parça, boya ve kıyafet paralı olur. Alınan parça bir daha para istemez, önizleme ücretsizdir.
 - Oyuncunun önceden taktığı parça elinden alınmaz.
@@ -303,6 +303,16 @@ Bugün telefonda yalnız üç kişiyle birebir mesajlaşma var, grup yok.
 - **Var:** görev motoru. Görevler veriyle yazılır, adım türleri git, konuş, taşı ve yarış; ilk üçü süreli olabilir. Yalnız takip edilen görev ilerler. Kuryelik, derse yetişme, drift ve telefondan gelen işler de aynı motorda yürür. Yazımı [gorevler.md](gorevler.md) içinde. Oyuncunun göreceği görev daha yok, yalnız deneme görevleri var.
 - **Var:** görev defteri. Telefondaki ve araç ekranındaki Görevler uygulaması takip edilen, bekleyen, mesajla gelen ve alınabilecek görevleri ana, yan ve günlük diye ayırır. Takip edilen görev ekranın üstünde ve araç ekranının haritasında durur.
 - **Karar:** günlük görevler (G6).
+
+### Kampüs turu (var, yalnız Sandbox)
+
+Kampüs hayatı kilitliyken yeni oyuncuya düzenli bir akış verir. Hikâye değildir, hiçbir şeyi kilitlemez.
+
+- İlk adımlar bitince Alper, Onat ya da Mete mesajla bir oyuna ya da yere çağırır. Aynı anda tek davet durur.
+- "Yolu at" yol tarifi verir, "Bugün olmaz" durağı sona bırakır. Oyunun haritadaki noktası davetle açılır.
+- Oyunu oynamak yeter, not önemli değildir. Durak bitince cevap gelir, sayaç artar, sıradaki açılır. Kendi bulup oynadığı oyun da sayılır.
+- 16 oyun ve 3 yer dört halkadır. Halka bitince unvan değişir: Tanıdık yüz, Kampüsün müdavimi, Herkesin tanıdığı, Kampüsün yerlisi.
+- Durum telefonda, Neler var'ın başında yazar. Haritada görünmeyen oyunlar tura girmez.
 
 ### Telefondaki kişiler (var)
 

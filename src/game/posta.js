@@ -15,4 +15,4 @@ export function posta(ic,tik,{el,dug,yenile}){const m=L.find(q=>q.no===acik);
   if(m.y){m.y=0;sakla()}ic.append(el('p','al',`Kampüs Güvenliği, ${m.gun} ${m.saat}`));
   const k=el('div','ttn'),bas=el('div','tb'),satir=(a,b,c='')=>{const r=el('div','ts '+c);r.append(el('span','',a),el('b','',b));k.append(r)};bas.append(el('b','','TUTANAK'),el('span','',`No ${no(m)}`));k.append(bas);
   satir('Plaka',m.plaka);satir('Yer',m.yer);if(m.hiz)satir('Ölçülen hız',`${m.hiz} km/s`);k.append(el('hr'));for(const[s,t]of m.L)satir(SUC[s][0],tl(t));satir('Toplam ceza',tl(m.top),'tt');
-  k.append(el('p','','Görevlinin notu: '+m.not),el('i','dmg','İŞLENDİ'));ic.append(k,el('p','al',m.serbest?'Sandbox’ta para sınırsız, ceza kesilmedi.':m.kesilen<m.top?`Hesabında ${tl(m.kesilen)} vardı, o kadarı kesildi. Kalanı silindi.`:`${tl(m.kesilen)} hesabından kesildi.`))}
+  k.append(el('p','','Görevlinin notu: '+m.not),el('i','dmg','İŞLENDİ'));ic.append(k,el('p','al',m.serbest?'Serbest modda para sınırsız, ceza kesilmedi.':m.kesilen<m.top?`Hesabında ${tl(m.kesilen)} vardı, o kadarı kesildi. Kalanı silindi.`:`${tl(m.kesilen)} hesabından kesildi.`))}

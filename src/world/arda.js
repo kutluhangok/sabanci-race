@@ -10,7 +10,7 @@ const SOZ=[
   ['Dün gece göl tarafında tur attım, arabanın lastikleri bitti.','Virajı geç değil, erken al. Benden duymuş olma.'],
   ['Ders mi? Bugün devamsızlık hakkımı kullanıyorum.','Finalde görüşürüz artık.'],
   ['Güvenliği gördün mü dışarıda?','Korna çalma derim, bu aralar sinirliler.'],
-  ['Mete yine yarışa mı çağırdı?','Onu düzlükte değil, frende geçersin.']];
+  ['Bora yine yarışa mı çağırdı?','Onu düzlükte değil, frende geçersin.']];
 const GORUNUM={ten:0,sac:0,sacR:1,sakal:2,yapi:0,boy:2,ust:1,ustR:16,desen:12,desenR:2,alt:6,altR:3,ayak:0,serit:3,corap:3};
 
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mx=(a,b,k)=>a+(b-a)*k;

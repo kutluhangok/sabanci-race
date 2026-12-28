@@ -1,15 +1,15 @@
 // Spor Merkezi'nde teke tek basketbol: maçı basket-mac.js oynatır, burası girdi, kamera ve çizim.
 import './salon.css';
-import {el,pick} from './oyun.js';import {PHONE,say} from '../device.js';import {A,FL,HELD} from '../world/people.js';
+import {el,pick} from './oyun.js';import {PHONE,say} from '../device.js';import {A,HELD} from '../world/people.js';import {rakipKur} from './rakip.js';
 import {Mac,HEDEF,SURE} from './basket-mac.js';import {YES,TUT,CH} from './basket-fizik.js';import {devral} from './spor-durus.js';
 const OLAY=['yere','sek','sut','sayi','blok','cal','cikar','temiz','saat','dis'];/* konuğa giden olaylar, sırası değişmez */
-const RAKIP=['Alper','Mete','Onat'],smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},ADIM=1/120;
+const RAKIP=['Selin','Bora','Tuna'],smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},ADIM=1/120;
 export class Basket{
   /** k: spor.js'in kurduğu saha {f, cu, vc, top, file, hy} */
   constructor(O,k){this.O=O;this.k=k;this.free=true;this.net=k.ag||null;this.uzak=!!this.net&&!this.net.ev}
   /** saha ekseni (x sağ, d potadan uzaklık, h) -> sahne */
   P(x,d,h=0){const k=this.k,p=k.f.at(k.cu+x,k.vc-d);return[p[0],k.hy+h,-p[1]]}
-  start(){const O=this.O,w=O.store.get('basket',0);this.lv=Math.min(4,w);this.ad=RAKIP[w%3];if(this.net){this.lv=0;this.ad=this.net.n.slice(0,12)}this.calN=0;this.shS=0;this.nt=0;this.m=new Mac(this.lv,Math.random,!!this.net);if(this.uzak){this.m.basla(1,1.2);this.m.P[0].bek=0}this.i={};this.jx=this.jy=0;this.acc=0;this.T=0;this.fs=0;O.rakip??=O.crowd.avatar({top:0xf2c21b,bot:0x15171c,flags:FL.SLEEVE|FL.SHORT,no:FL.SKIRT|FL.HOOD|FL.PUFF|FL.STRIPE|FL.BAG|FL.PACK|FL.CHAIN|FL.LONG|FL.BUN|FL.CUP|FL.CAP|FL.GLASS});this.p=[O.foot.p,O.rakip];this.p1=O.rakip.ph;O.foot.p.f&=~HELD;devral(O.foot.p);this.ph0=O.foot.p.ph;
+  start(){const O=this.O,w=O.store.get('basket',0);this.lv=Math.min(4,w);this.ad=RAKIP[w%3];if(this.net){this.lv=0;this.ad=this.net.n.slice(0,12)}this.calN=0;this.shS=0;this.nt=0;this.m=new Mac(this.lv,Math.random,!!this.net);if(this.uzak){this.m.basla(1,1.2);this.m.P[0].bek=0}this.i={};this.jx=this.jy=0;this.acc=0;this.T=0;this.fs=0;rakipKur(O,this.net?null:this.ad);this.p=[O.foot.p,O.rakip];this.p1=O.rakip.ph;O.foot.p.f&=~HELD;devral(O.foot.p);this.ph0=O.foot.p.ph;
     // sahadaki öbür oyuncular maç boyunca kenara çekilir
     const c=this.P(0,12.4);this.g=O.crowd.L.filter(q=>!q.dyn&&!q.hide&&q.room?.id==='sport'&&q.an!==A.SIT&&q.an!==A.SITCUP&&Math.hypot(q.x-c[0],q.z-c[2])<17&&this.icte(q));for(const q of this.g)q.hide=true;
     this.k.top.visible=true;O.foot.ride={on:true,camera:(cam,dt)=>this.kamera(cam,dt)};

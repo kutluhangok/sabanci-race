@@ -29,8 +29,8 @@ export function setup(menu){if(D.S_ex)examEnd();oyun.close(true);motor.isBirak()
   if(Q.has('auto')&&!free)me.ai=new Driver(me.p,D.T,D.line,+Q.get('auto')||.95,1);
   w.crowd.near=menu?49:0;w.crowd.last=null;S.t=0;S.raceT=0;D.acc=0;D.ghostRec=[];S.results=null;S.me.p.assist=true;S.me.p.destek=S.me.p.denge=true;oyuncuCekisi(S.me.p);S.cars.forEach(e=>sync(e,0));camD.set(Math.cos(me.p.psi),0,Math.sin(me.p.psi));camP.set(0,0,0);w.forest.last=null;post.first=true;if(menu)yerles();else w.crowd.dirty=true;
 }
-/** Alper atak, Mete temkinli, Onat hızlı ama dalgın */
-const HUYLAR=[HUY.alper,HUY.mete,HUY.onat];
+/** Selin atak, Bora temkinli, Tuna hızlı ama dalgın */
+const HUYLAR=[HUY.selin,HUY.bora,HUY.tuna];
 /** araba seçilen yerin en yakın yolunda başlar; odada aynı yeri seçenler yan yana değil arka arkaya durur */
 function freeStart(e){e.p.T=null;e.p.hint=-1;e.s=0;e.prog=0;e.laps=0;e.times=[];const[,x,y,a]=dogma(opt.yer),psi=opt.yer?null:a,P=[...(net.play?net.peers.values():[])].map(p=>net.sample(p)).filter(Boolean),n=net.play?net.slot:0;
   // sıra oyuncu numarasından çıkar: arkadaşın konumu henüz gelmemiş olsa da arabalar üst üste binmez

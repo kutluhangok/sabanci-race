@@ -3,13 +3,13 @@
 export const W=960,H=540,HED=30,SURE=62,KISI=4;
 export const M=[];for(let j=0;j<2;j++)for(let i=0;i<4;i++)M.push({x:112+i*216,y:142+j*214,w:150,h:62});
 export const RENK=['#8a5a3c','#2d5f8a','#a33a3a','#3f7a5a','#6a4a8a','#c08a2a','#444b57','#b56a86'],TEN=['#f0c8a4','#d9a47c','#c98f66','#f3d2b4'],SAC=['#1a120d','#3d2717','#5a3a20','#b08a52'],UST=['#1459d9','#c2561f','#1f8a5b','#8a2f8f'];
-const RK=[['Mete','#7a8a3a'],['Onat','#5b2f92'],['Alper','#0f7a48']],clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,DOLU=0,MONT=1,BOS=2,INS=3,BOT=7;
+const RK=[['Bora','#7a8a3a'],['Tuna','#5b2f92'],['Selin','#0f7a48',1]],clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,DOLU=0,MONT=1,BOS=2,INS=3,BOT=7;
 export class YerMac{
   /** adlar: oyuncular (ilki ev sahibi), ben: benim sıram, ev: kararları bu bilgisayar mı veriyor */
   constructor({r=Math.random,adlar=['Sen'],ben=0,ev=true}={}){this.r=r;this.ben=ben;this.ev=ev;this.t=SURE;this.T=0;this.gir=1.6;this.bit=false;this.E=[];this.ne=.4;this.g0={x:40,y:285,d:1};
     this.S=[];for(const m of M)for(const s of[-1,1])for(const k of[-1,1])this.S.push({x:m.x+m.w/2+k*40,y:m.y+m.h/2+s*50,s,d:'dolu',c:this.sec(RENK),ten:this.sec(TEN),sac:this.sec(SAC),t:0});
     this.P=adlar.map((n,i)=>({n,i,x:480+[0,-70,70,140][i],y:508,vx:0,vy:0,a:-1.57,c:UST[i],ten:TEN[i],sac:SAC[i],me:null,cal:0,kov:0,sus:0,kd:0,i_:{},h:null,var:true}));
-    this.B=RK.slice(0,Math.max(0,KISI-this.P.length)).map(([n,c],i)=>({n,c,x:180+i*300,y:i%2?28:512,h:null,o:null,t:1+i*.4,a:0,ten:TEN[i],sac:SAC[i%2]}))}
+    this.B=RK.slice(0,Math.max(0,KISI-this.P.length)).map(([n,c,uz],i)=>({n,c,uz,x:180+i*300,y:i%2?28:512,h:null,o:null,t:1+i*.4,a:0,ten:TEN[i],sac:SAC[i%2]}))}
   get p(){return this.P[this.ben]}
   sec(L){return L[this.r()*L.length|0]}
   olay(t,o={}){this.E.push({t,...o})}

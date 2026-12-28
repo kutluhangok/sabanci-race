@@ -1,22 +1,23 @@
-// Kampüs turu: Sandbox'ta mini oyunlar ve yerler sırayla açılır, her birini telefondan bir arkadaş haber verir. Yalnız veri ve sıra; mesajı, yol tarifini ve ekranı game/kesif.js yapar.
+// Kampüs turu: Serbest modda mini oyunlar ve yerler sırayla açılır, her birini telefondan bir arkadaş haber verir. Yalnız veri ve sıra; mesajı, yol tarifini ve ekranı game/kesif.js yapar.
 // Hiçbir şeyi kilitlemez: oyuncu sırası gelmeyen oyunu kendisi bulup oynarsa o durak bitmiş sayılır. Bittiği ayrıca saklanmaz, transkriptten ve görülen yerlerden okunur.
 // Yeni durak: istediğin halkaya satır ekle. Oyunun kimliği DERS'te (oyun/oyun.js), yerin adı PLACES'te (world/landmarks.js) olmalı, yoksa npm test geçmez.
-/** her halka bitince oyuncunun unvanı değişir. Durak: [kim, 'oyun' ya da 'yer', kimlik ya da yer adı, davet, bitince gelen cevap] */
+// İlk halka gezmeyle başlar: önce iki yer, sonra iki kolay oyun. Yarış ve araba oyunları sonraki halkalarda kalır.
+/** her halka bitince oyuncunun unvanı değişir. Durak: [kim (game/mesaj.js KISI), 'oyun' ya da 'yer', kimlik ya da yer adı, davet, bitince gelen cevap] */
 export const HALKA=[
   {unvan:'Tanıdık yüz',L:[
-    ['alper','oyun','kayit','Ders kaydı açılmış, herkes Bilgi Merkezi’nde. Kontenjan dolmadan bir bilgisayar kap.','Kaydı hallettin, en zoru buydu. Gerisi gezmek.'],
-    ['onat','oyun','kahve','Starbucks’ta bir kişi eksik. Yemekhanenin üst katından geçip tezgâha gir, vardiya senin.','Kahveyi öğrendin. Yarın benimkini de sen yaparsın.'],
-    ['mete','oyun','kafa','Piazza’nın üst katında kafa topu dönüyor. Merdiveni çık, kolu al, bekliyorum.','İyi maçtı. Rövanşı unutmam.'],
-    ['alper','yer','Göl','Biraz hava al. Göle in, bu saatte çok güzel oluyor.','Orası hep sakin. Kazlara fazla yaklaşma ama.']]},
+    ['alper','yer','Göl','Kampüse hoş geldin, ben Selin. Önce bir etrafı gez. Göle in, en güzel yerimiz orası.','Orası hep sakin. Kazlara fazla yaklaşma ama.'],
+    ['mete','yer','Amfi Tiyatro','Selam, ben Bora. Amfi Tiyatro’nun en üst sırasına çık, kampüse oradan bak.','Mezuniyet orada oluyor. Yerini şimdiden seç.'],
+    ['onat','oyun','kahve','Ben Tuna. Starbucks’ta bir kişi eksik. Yemekhanenin üst katından geçip tezgâha gir, vardiya senin.','Kahveyi öğrendin. Yarın benimkini de sen yaparsın.'],
+    ['mete','oyun','kafa','Piazza’nın üst katında kafa topu dönüyor. Merdiveni çık, kolu al, bekliyorum.','İyi maçtı. Rövanşı unutmam.']]},
   {unvan:'Kampüsün müdavimi',L:[
     ['onat','oyun','tepsi','Yemekhane dolu, elimde dört kap var. Gel, tepsiyi masaya sen taşı.','Dökmeden götürmek büyük iş.'],
     ['mete','oyun','penalti','Halı sahadayız. Kaleci çok konuşuyor, gel birkaç penaltı at.','Kaleci sustu, sağ ol.'],
     ['alper','oyun','balik','Göl balkonunda bir olta duruyor. Sabırlıysan uğra.','Balığı bıraktın değil mi? Bıraktın bıraktın.'],
     ['onat','oyun','kurye','Köpüklü’de üç paket birikti, yetişemiyorum. Bir tur atar mısın?','Paketler gitti, ellerine sağlık.'],
-    ['alper','yer','Amfi Tiyatro','Amfi Tiyatro’nun en üst sırasına çık, kampüse oradan bak.','Mezuniyet orada oluyor. Yerini şimdiden seç.']]},
+    ['alper','oyun','kayit','Ders kaydı açılmış, herkes Bilgi Merkezi’nde. Kontenjan dolmadan bir bilgisayar kap.','Kaydı hallettin, en zoru buydu.']]},
   {unvan:'Herkesin tanıdığı',L:[
     ['alper','oyun','dans','Gösteri Merkezi’nde dans ekibi bir kişi arıyor. Ritmin varsa gel.','Ekip seni sordu, bir daha gelsin diyorlar.'],
-    ['mete','oyun','drift','Containerlar’ın orada yer geniş. Arabayı al gel, altmış saniye kaydır.','Lastiklerin kokusu buraya geldi.'],
+    ['mete','oyun','drift','Konteyner’in orada yer geniş. Arabayı al gel, altmış saniye kaydır.','Lastiklerin kokusu buraya geldi.'],
     ['onat','oyun','tavla','FASSHANE’de çaylar geldi, karşımdaki sandalye boş. Tavla?','Zarın iyiydi, yoksa alırdım.'],
     ['onat','oyun','yetis','B2’de yine alarm çalmamış. İn bakalım, derse yetişebilecek misin?','Hoca fark etmedi bile.'],
     ['mete','yer','Offtown Festival','Offtown’da müzik başladı. Uğra, sahneyi gör.','Akşam daha da kalabalık olur, haberin olsun.']]},

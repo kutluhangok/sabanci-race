@@ -7,12 +7,12 @@ import {DESTEK} from '../destek.js';
 export const KAYNAK='Harita: © OpenStreetMap katkıcıları (ODbL). Gökyüzünün kaynağı: Poly Haven (CC0). Yükseklik: EU-DEM, OpenTopoData. Ders sesi: Allan Adams, MIT OpenCourseWare 8.04 (CC BY-NC-SA). Bazı apartmanlar ve uzak yapılar temsilîdir.';
 /** "Fikrin var mı?" düğmesinin açtığı form: ana ekranın köşesinde ve Ayarlar'ın sonunda */
 export const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeCvlsU8sr3GR3wg--Iyty9nLG3bzbJQwf56eiErw4Bn7Ow-w/viewform';
-/** [ekran, ad, karttaki cümle] */
+/** [ekran, ad, karttaki cümle]. Sıra karttaki sıradır: ilk açan kampüsü gezmek ister, o yüzden Serbest başta. Kayıtta ve kodda kimliği 'sandbox' kalır */
 export const MODLAR=[
- ['yaris','Yarış','Rakiplere ya da kendi süresine karşı.'],
+ ['sandbox','Serbest','Kampüsü gez, nerede ne var keşfet.'],
  ['mini','Mini oyunlar','Kampüste oyunları bul, yerinde oyna.'],
- ['hayat','Kampüs hayatı','Öğrenciliğin kampüste baştan başlıyor.'],
- ['sandbox','Sandbox','Bütün kampüs açık, istediğin gibi gez.']];
+ ['yaris','Yarış','Rakiplere ya da kendi süresine karşı.'],
+ ['hayat','Kampüs hayatı','Öğrenciliğin kampüste baştan başlıyor.']];
 export const menuHtml=(seg,keys)=>`<section id="menu" data-e="ana" hidden>
 <div id="ana" data-m="ana"><header><div><h1 class="logo">${logo('mk-menu')}</h1><p class="sub">Tuzla kampüsü ve çevresi, gerçek ölçülerle.</p></div></header>
  <div id="oner" class="panel" hidden></div>
@@ -26,7 +26,7 @@ export const menuHtml=(seg,keys)=>`<section id="menu" data-e="ana" hidden>
  <div id="mO" data-m="mini"></div>
  <div data-m="hazirlik">${seg('mode',[['race','Rakiplerle'],['time','Süreli tur']])}</div>
  <div data-m="hazirlik sandbox oda"><p class="hint" id="modeH"></p></div>
- <div data-m="oda"><label>Ne oynuyorsun?</label>${HAYAT?seg('odaKayit',[[0,'Sandbox'],[1,'Kampüs hayatı']]):seg('odaKayit',[[0,'Sandbox'],[1,'Kampüs hayatı: yakında']]).replace('data-v="1"','data-v="1" disabled')}<p class="hint" id="okH"></p></div>
+ <div data-m="oda"><label>Ne oynuyorsun?</label>${HAYAT?seg('odaKayit',[[0,'Serbest'],[1,'Kampüs hayatı']]):seg('odaKayit',[[0,'Serbest'],[1,'Kampüs hayatı: yakında']]).replace('data-v="1"','data-v="1" disabled')}<p class="hint" id="okH"></p></div>
  <div id="netW"><label for="nm">Adın</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false"><label>Oyuncular</label><ul id="pl"></ul><div id="lnk"></div></div>
  <div id="rtW"><canvas id="rm" width="696" height="230"></canvas><p class="hint" id="rd"></p></div>
  <div data-m="sandbox oda"><div id="ygW"><label>Başlangıç yeri</label><div class="carsel"><button data-y="-1" aria-label="Önceki yer">‹</button><div><b id="yn"></b><span id="yd"></span></div><button data-y="1" aria-label="Sonraki yer">›</button></div>${seg('yaya',[[0,'Arabayla'],[1,'Yaya']])}</div></div>

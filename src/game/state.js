@@ -54,13 +54,13 @@ export const park=scene.userData.parked.park;
 export const yikim=scene.userData.yikim;
 export const PL=()=>store.get('plate','34 SU 1999');export const isFree=()=>opt.mode==='free'||opt.mode==='net',saveOpt=()=>{if(D.havaEski)store.set('hava',opt.hava);store.set('opt',net.play?{...opt,mode:'net'}:D.hafta?{...opt,...D.hafta.eski}:{...opt,...D.yerEski,...D.havaEski})};
 export const lamp=new THREE.SpotLight(0xfff0d8,0,85,.52,.6,1.35);scene.add(lamp,lamp.target);
-export const LIV=[0x0f5e3a,0xe9e9e6,0x3d1f66],NAMES=['Alper','Mete','Onat'];
+export const LIV=[0x0f5e3a,0xe9e9e6,0x3d1f66],NAMES=['Selin','Bora','Tuna'];
 export const S={state:'menu',cars:[],t:0},camP=new THREE.Vector3(),camD=new THREE.Vector3(1,0,0);
 export const keys={};
 /** oyuncunun bulunduğu yer: araç ya da yaya */
 export const who=()=>S.pas?S.pas.p:foot.on?{x:foot.x,z:foot.z,y:foot.y,psi:foot.a,speed:foot.speed,wvx:foot.vx,wvz:foot.vz,walk:1}:S.me.p;
 /** adı değişen ya da kalkan yerler: eski kayıttaki keşifler yeni adıyla sayılır */
-const YENIAD={'Sabancı Odeon':'Amfi Tiyatro',Konteyner:'Containerlar','AmfiBank (AB)':null};
+const YENIAD={'Sabancı Odeon':'Amfi Tiyatro',Containerlar:'Konteyner','AmfiBank (AB)':null};
 const yerOku=()=>store.get('seen',[]).map(n=>n in YENIAD?YENIAD[n]:n).filter(Boolean);
 export const seen=new Set(yerOku());
 export const bulgu=new Set(store.get('bulgu',[]));

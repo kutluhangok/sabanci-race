@@ -13,7 +13,7 @@ import {yazi} from '../saat.js';
 import {PLACES} from '../world/landmarks.js';
 import {goruntu} from './goruntu.js';
 
-const MOD={yaris:'Yarış',hayat:'Kampüs hayatı',sandbox:'Sandbox',mini:'Mini oyun',oda:'Oda'},GOK={day:'gündüz',sunset:'akşam',night:'gece'},KAL=['Hızlı','Dengeli','Yüksek'],y1=v=>Math.round(v*10)/10;
+const MOD={yaris:'Yarış',hayat:'Kampüs hayatı',sandbox:'Serbest',mini:'Mini oyun',oda:'Oda'},GOK={day:'gündüz',sunset:'akşam',night:'gece'},KAL=['Hızlı','Dengeli','Yüksek'],y1=v=>Math.round(v*10)/10;
 /** o anki durum; kişisel bilgi (oyuncu adı, sohbet, plaka) girmez */
 function durum(){const menu=S.state==='menu',B=[],ek=(a,b)=>B.push([a,b]),e=document.querySelector('#menu')?.dataset.e;let ac='';
   const mod=menu?'Menü':net.play?'Oda':MOD[D.mod]||(opt.mode==='free'?'Serbest gezinti':'Yarış');

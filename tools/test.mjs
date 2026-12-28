@@ -242,6 +242,7 @@ console.log('Stil puanı, sesler ve rehber');
       ok(!kotu.length&&new Set(DURAK.map(a=>a.id)).size===DURAK.length,'kampüs turu',kotu.join()||`${DURAK.length} durak, oyunların ve yerlerin hepsi var, gizli oyun yok`);
       const ilk=siradaki(v),gec=siradaki(v,[ilk.id]),U=[durum(v).unvan],S=[];yap(DURAK[2]);const erken=siradaki(v,[ilk.id,gec.id]);for(let a;a=siradaki(v,[ilk.id]);){S.push(a.id);yap(a);const u=durum(v).unvan;if(u!==U.at(-1))U.push(u)}
       ok(ilk===DURAK[0]&&gec===DURAK[1]&&erken===DURAK[3]&&S.length===DURAK.length-1&&S.at(-1)===ilk.id&&U.join()===[ILK_UNVAN,HALKA.at(-1).unvan].join()&&durum(v).n===DURAK.length,'turun sırası','kendi bulduğu oyun atlanır, geçilen durak sona kalır, not ne olursa olsun sayılır');
+      ok(HALKA[0].L.slice(0,2).every(q=>q[1]==='yer')&&!HALKA[0].L.some(q=>['drift','yetis','kurye','yaris'].includes(q[2])),'tur gezmeyle başlıyor','ilk halkada araba oyunu yok');
       const w2={karne:{},gorulen:new Set()},U2=[];for(let a;a=siradaki(w2);){a.tip==='oyun'?w2.karne[a.ne]={s:1}:w2.gorulen.add(a.ne);U2.push(durum(w2).unvan)}ok([...new Set(U2)].join()===[ILK_UNVAN,...HALKA.map(h=>h.unvan)].join(),'turun unvanları',[...new Set(U2)].join(', '))}
     const g=[];for(let i=0;i<60*600;i++){const q=r2.ipucu(1/60,()=>true);if(q)g.push([q.id,i/60])}ok(g.length===IPUCU.length&&g.every((q,i)=>!i||q[1]-g[i-1][1]>59),'ipuçları','her biri bir kez, en az bir dakika arayla')}}
 direksiyonTest(ok);

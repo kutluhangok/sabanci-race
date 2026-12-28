@@ -1228,3 +1228,10 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar (Claude, onaysız):** Ekibin görevlerindeki yer adları yeni adlara çevrildi: Konteyner yerine Containerlar, Sabancı Odeon yerine Amfi Tiyatro.
 - **Neden:** Kutlu bilardoyu iptal etti. Görev, haritada olmayan bir ada yol çizemez.
 - **Etkisi:** `src/gorev/liste.js`, `src/oyun/`, `src/ses/sesler.js`, `docs/kulupler.md`
+
+## 2026-12-28 · Öğrenci Birliği'ndeki NPC sonraki sürüme kaldı
+- **Kim:** Kutlu
+- **Karar:** PR 192 ile gelen NPC bu sürümde görünmez, sonraki sürümde yer alır.
+- **Karar (Claude, onaysız):** PR'ın tamamı geri alınmadı, yalnız NPC'nin oyuna konduğu çağrı kaldırıldı. `src/world/arda.js` ile Krem renk, Sarmaşık desen ve Siyah kısa çorap duruyor.
+- **Neden:** Bu kıyafetleri seçmiş oyuncunun kaydı bozulmasın, NPC iki satırla geri gelsin.
+- **Etkisi:** `src/world/ic/uc-ogrenci-birligi.js`

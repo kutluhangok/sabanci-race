@@ -32,6 +32,27 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
   const P=new Map(); // yer (0..3) -> oyuncu
   const send=(p,o)=>{if(p.s.writable&&p.s.writableLength<1<<18)p.s.write(frame(typeof o==='string'?o:JSON.stringify(o)))},all=(o,but)=>{const t=JSON.stringify(o);for(const p of P.values())if(p!==but)send(p,t)};
   const host=()=>{let h=null;for(const p of P.values())if(!h||!p.uz&&h.uz||!p.uz===!h.uz&&p.n0<h.n0)h=p;return h};let seq=0;
+  // Klasik yarışta yakın bitişler farklı sırada ulaşabilir. Her süre için
+  // 800 ms bekle, onaylanmış sıraları koru. Ayrılanın derecesi odada kalır.
+  let yaris=null;
+  function kesinlestir(y){
+    if(y!==yaris)return;
+    y.bekleyen.sort((a,b)=>a.T-b.T||a.i-b.i);
+    const simdi=Date.now();
+    while(y.bekleyen.length&&y.bekleyen[0].z<=simdi){
+      const {z,...satir}=y.bekleyen.shift();y.L.push(satir);
+    }
+    if(y.L.length)all({t:'bitis',at:y.at,L:y.L});
+    if(y.bekleyen.length)y.saat=setTimeout(()=>kesinlestir(y),y.bekleyen[0].z-simdi);
+  }
+  function bitir(p,m){
+    const y=yaris;
+    if(!y||m.at!==y.at||y.kimler.get(p.i)!==p.n0)return;
+    if(y.L.some(q=>q.i===p.i)){send(p,{t:'bitis',at:y.at,L:y.L});return}
+    if(y.bekleyen.some(q=>q.i===p.i))return;
+    y.bekleyen.push({i:p.i,n:p.n,T:num(m.T,0,1e5),b:num(m.b,0,1e5),z:Date.now()+800});
+    if(y.bekleyen.length===1)y.saat=setTimeout(()=>kesinlestir(y),800);
+  }
   let kalan=null; // eleme yarışı: henüz elenmemiş yerler
   /** eleme kararını kim verir: kurucu; o yarıştan çıktıysa yarıştaki en küçük numara */
   const hakem=()=>{const h=host();return h?.yr?h:[...P.values()].filter(p=>p.yr&&!p.uz).sort((a,b)=>a.i-b.i)[0]};
@@ -45,7 +66,11 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
     if(m.t==='hi'){p.n=name(m.n);p.c=String(m.c||'').replace(/[^a-z0-9]/g,'').slice(0,16);p.pl=String(m.pl||'').replace(/[^A-Z0-9 ]/g,'').slice(0,11);p.m=String(m.m||'').replace(/[^0-9a-f]/g,'').slice(0,8);p.g=String(m.g||'').replace(/[^0-9a-z]/g,'').slice(0,40);p.o=String(m.o||'').replace(/[^0-9a-z]/g,'').slice(0,12);if(!p.ok){p.ok=1;log(`${p.n} katıldı (${P.size}/${MAX})`)}list();return}
     // eleme: yalnız hakem bildirir, yalnız yarıştaki biri bir kez elenir, kaçıncı olduğunu sunucu sayar
     if(m.t==='ele'){const A=kalan?[...kalan].filter(i=>P.get(i)?.yr):[];if(A.length<2||!A.includes(m.i)||p!==hakem())return;kalan.delete(m.i);all({t:'ele',i:m.i,p:A.length});if(A.length===2)kalan=null;return}
-    if(m.t==='fin'){all({t:'fin',i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});return}
+    if(m.t==='fin'){
+      if(yaris?.klasik){bitir(p,m);return}
+      if(m.at===yaris?.at)all({t:'fin',at:m.at,i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});
+      return
+    }
     // itilen park araçları: [sıra, x, z, yön] satırları
     if(m.t==='park'){if(Array.isArray(m.L)&&m.L.length&&m.L.length<=40&&m.L.every(q=>Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)))all({t:'park',L:m.L},p);return}
     // yıkılan eşyalar: [x, z, yön x, yön z, hız, kaç sn önce] satırları
@@ -55,7 +80,11 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
     // mini oyun iletisi: yalnız hedef oyuncuya gider
     if(m.t==='mg'){const q=P.get(m.to);if(q&&q!==p&&/^[a-z]{1,8}$/.test(m.k)&&Array.isArray(m.d)&&m.d.length<=24&&m.d.every(Number.isFinite))send(q,{t:'mg',i:p.i,k:m.k,d:m.d});return}
     if(p!==host())return; // aşağıdakiler yalnız kurucunun
-    if(m.t==='race'){const g=[...P.keys()].sort((a,b)=>a-b);kalan=m.e&&g.length>2?new Set(g):null;all({t:'race',e:m.e?1:0,r:num(m.r,0,50)|0,l:num(m.l,1,10)|0,at:Date.now()+7500,g})}
+    if(m.t==='race'){const g=[...P.keys()].sort((a,b)=>a-b);kalan=m.e&&g.length>2?new Set(g):null;
+      clearTimeout(yaris?.saat);
+      const at=Math.max(Date.now()+7500,(yaris?.at||0)+1);
+      yaris={at,klasik:!kalan,kimler:new Map(g.map(i=>[i,P.get(i).n0])),bekleyen:[],L:[]};
+      all({t:'race',e:m.e?1:0,r:num(m.r,0,50)|0,l:num(m.l,1,10)|0,at,g,ortak:!kalan})}
     else if(m.t==='raid')all({t:'raid',i:num(m.i,0,1)|0})}
   const same=(a,b)=>{const x=Buffer.from(String(a).toUpperCase().padEnd(8).slice(0,8)),y=Buffer.from(b.padEnd(8));return x.length===y.length&&timingSafeEqual(x,y)};const bad=new Map(); // yanlış kod deneyenler bekletilir
   const bind=server=>server.on('upgrade',(q,s)=>{let u;try{u=new URL(q.url,'http://x')}catch{s.destroy();return}if(u.pathname!==PATH)return;
@@ -69,6 +98,7 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
       p.tm=setInterval(()=>{p.rate=0;const z=Date.now();if(p.uz){if(z-p.uz>sakla)drop(p)}else if(z-p.seen>20000)kop(p,p.s);else if(p.s.writable)p.s.write(Buffer.from([0x89,0]))},1000)}
     const eski=p.s;Object.assign(p,{s,uz:0,buf:Buffer.alloc(0),seen:Date.now(),rate:0});if(eski)eski.destroy();
     s.on('error',()=>kop(p,s));s.on('close',()=>kop(p,s));s.on('end',()=>kop(p,s));elSikis(s,key);send(p,{t:'you',i:p.i,j:p.j,k:code});list();degis();
+    if(eski&&yaris?.L.length)send(p,{t:'bitis',at:yaris.at,L:yaris.L});
     const bit=()=>{if(p.s===s)drop(p)};
     s.on('data',d=>{if(p.s!==s)return;p.seen=Date.now();p.buf=p.buf.length?Buffer.concat([p.buf,d]):d;for(;;){const b=p.buf;if(b.length<2)return;const op=b[0]&15,fin=b[0]&128;let n=b[1]&127,o=2;if(!(b[1]&128)||!fin||n===127)return bit();if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);o=4}if(n>LIMIT)return bit();if(b.length<o+4+n)return;
         const k=b.subarray(o,o+4),x=Buffer.from(b.subarray(o+4,o+4+n));for(let j=0;j<n;j++)x[j]^=k[j&3];p.buf=b.subarray(o+4+n);

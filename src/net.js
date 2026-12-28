@@ -8,6 +8,8 @@ const RATE=1/20,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),r2=v=>Math.round(v*1
 export const YEREL=h=>/^(localhost|\[.*\]|(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+|.+\.trycloudflare\.com)$/.test(h);
 /** internet sunucusu (oda, skor, lig: tools/oda.mjs): derlerken VITE_ODA ile verilir. Boşsa yalnız Wi‑Fi odası vardır */
 export const UZAK=!import.meta.env?.DEV&&YEREL(globalThis.location?.hostname||'')?'':(import.meta.env?.VITE_ODA||'').replace(/\/*$/,'');
+// GitHub Pages yalnızca dosya sunar. Wi-Fi odasına ev sahibinin adresinden girilir.
+export const STATIK=!UZAK&&/\.github\.io$/.test(globalThis.location?.hostname||'');
 export const COLORS=[0xb01116,0x1450b4,0xdfa400,0x0f6b3a];
 /** durum dizisi: 0 zaman, 1-3 konum, 4 yön, 5-6 hız, 7 dönüş, 8 direksiyon, 9 devir, 10 gaz, 11 fren, 12-13 eğim, 14-15 yatma, 16 yaya mı, 17-19 yaya konumu, 20 yaya yönü, 21 duruşun eski karşılığı (0-31) + 32 x eldeki eşya, 22 yarışta mı, 23 ilerleme, 24 tur, 25 bindiği (0 yok, 1-4 o sıradaki oyuncunun arabası, 10 jetski), 26 korna, 27 hasar (altı rakam), 28 tekerlek hareketi (multi.js hareketKod), 29 bakış, 30 duruş. En çok 40 alan (mp.mjs).
  *  Alanın yeri ve anlamı değişmez, yenisi sona eklenir: aynı odada eski ve yeni sürüm buluşabilir */
@@ -31,7 +33,7 @@ export class Net{
   /** yaptığım bir şeyin arkadaşta görünüp yanıtının bana dönmesi: iki ara değerleme, iki gidiş geliş, saniye */
   get yanit(){return .3+Math.min(.6,this.rtt*.002)}
   /** oda bilgisi: davet bağlantısı, kod, Wi‑Fi'ya açılma durumu */
-  async look(){if(UZAK){this.info={ok:1,uzak:1,code:this.on?this.key:''};const u=new URL(location.href);u.hash=this.key;u.search='';this.links=this.on?[u.href]:[];return this.info}try{const r=await fetch(new URL('mp-info',new URL('.',location.href)),{cache:'no-store'});const o=r.ok&&(r.headers.get('content-type')||'').includes('json')?await r.json():null;this.info=o||{};this.links=o?.links||[];return o}catch{this.info={};return null}}
+  async look(){if(STATIK)return null;if(UZAK){this.info={ok:1,uzak:1,code:this.on?this.key:''};const u=new URL(location.href);u.hash=this.key;u.search='';this.links=this.on?[u.href]:[];return this.info}try{const r=await fetch(new URL('mp-info',new URL('.',location.href)),{cache:'no-store'});const o=r.ok&&(r.headers.get('content-type')||'').includes('json')?await r.json():null;this.info=o||{};this.links=o?.links||[];return o}catch{this.info={};return null}}
   /** "Odayı Wi‑Fi'ya aç" ('1'), "Odayı internete aç" ('net') ve kapatma ('kapat'): sunucu işi yapar, bitene kadar durum izlenir */
   async share(ne='1'){await fetch(new URL('mp-open',new URL('.',location.href)),{method:'POST',headers:{'x-oda':ne}}).catch(()=>{});for(let i=0;i<90;i++){await this.look();this.cb.list?.();if(this.info.st!=='derleniyor'&&this.info.net?.st!=='hazirlaniyor')return;await new Promise(r=>setTimeout(r,900))}}
   async open(name,car,pl,m=''){this.name=name;this.car=car;this.pl=pl;this.m=m;if(this.ws||this.bek){this.hi();return this.on||this.soz}this.err='';this.bek=true;return this.soz=this.bagla().finally(()=>this.bek=false)}

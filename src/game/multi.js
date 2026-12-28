@@ -18,7 +18,7 @@ import {unlock,lock} from './onfoot.js';
 import {hasarParcacik} from './parcaciklar.js';
 import {hasarNokta} from '../goruntu/parcacik-kural.js';
 import {safeSpot} from './places.js';
-import {ele,showResults} from './race.js';
+import {bitisAl,ele,showResults} from './race.js';
 import {yikAg,yikYolla} from './yikim.js';
 import {S,park,yikim,w,net,scene,foot,opt,ski,ui,raid,D,M,PL,store,cam,lec,post,camD,snd,G,wOut} from './state.js';
 import * as THREE from 'three';
@@ -39,11 +39,12 @@ park.durdu=l=>{if(net.play)parkYolla([l])};
 export function parkAg(dt){yikAg();if(!net.play||!park.A.length||(pt+=dt)<.25)return;pt=0;parkYolla(park.A)}
 net.cb={...net.cb,yik:m=>{if(net.play&&Array.isArray(m.L))for(const q of m.L)if(Array.isArray(q))yikim.uzak(...q)},park:m=>{if(net.play&&Array.isArray(m.L))for(const q of m.L)park.koy(...q)},join:q=>{if(net.play){if(net.host){parkYolla(park.L.filter(l=>l.oynadi&&!l.p));yikYolla(yikim.A)}addPeer(q);if(performance.now()-net.don>4e3)ui.msg(q.n+' geldi','',2)}},leave:q=>{if(net.on&&net.play&&S.cars.some(e=>e.net===q))ui.msg(q.n+' ayrıldı','',2);es?.gitti(q.i);dropPeer(q)},car:q=>{dropPeer(q);if(net.play)addPeer(q)},list:()=>ui.net(net),raid:m=>{if(net.play&&opt.mode==='free')raid.start(m.i)},
   lost:()=>{if(net.play&&net.err==='koptu'){rejoin();return}if(net.play){net.play=false;S.pz=false;ui.pause(false);ui.msg('Bağlantı koptu','Tek başına devam ediyorsun',4)}},
-  race:m=>{if(!net.play||!M.routes[m.r])return;opt.mode='race';opt.route=m.r;opt.laps=m.l;S.grid=m.g;S.at=m.at;S.eleN=m.e?1:0;begin();ui.msg('Yarış!',M.routes[m.r].n+(M.routes[m.r].laps?', gidiş dönüş':', '+m.l+' tur')+(S.ele?', eleme':m.e?'. Eleme için 3 kişi gerekir':''),3)},
+  race:m=>{if(!net.play||!M.routes[m.r])return;opt.mode='race';opt.route=m.r;opt.laps=m.l;S.grid=m.g;S.at=m.at;S.eleN=m.e?1:0;begin();if(m.ortak)S.klasik={at:m.at,ben:net.slot,L:[],odendi:false};ui.msg('Yarış!',M.routes[m.r].n+(M.routes[m.r].laps?', gidiş dönüş':', '+m.l+' tur')+(S.ele?', eleme':m.e?'. Eleme için 3 kişi gerekir':''),3)},
   ele:m=>{if(net.play&&S.ele&&opt.mode==='race')ele(m.i===net.slot?S.me:S.cars.find(e=>e.net?.i===m.i),m.p)},
-  fin:m=>{const e=S.cars.find(e=>e.net?.i===m.i);if(!e||opt.mode!=='race')return;e.done=true;e.total=m.T;e.times=m.b?[m.b]:[];if(S.results)showResults()}};
+  bitis:bitisAl,
+  fin:m=>{if(S.klasik||m.at!=null&&m.at!==S.at)return;const e=S.cars.find(e=>e.net?.i===m.i);if(!e||opt.mode!=='race')return;e.done=true;e.total=m.T;e.times=m.b?[m.b]:[];if(S.results)showResults()}};
 /** bağlantı koptuysa oyunu durdurmadan geri katıl; telefon uykudaysa ekran açılınca. Sunucu yeri 20 saniye tutar, sonra boş yer varsa yeni oyuncu olarak girilir */
-async function rejoin(){ui.msg('Bağlantı koptu','Odaya dönülüyor…',4);while(document.hidden)await new Promise(r=>setTimeout(r,400));for(let i=0;i<5;i++){if(!net.play||S.state==='menu')return;if(await net.open(ui.name(),opt.car,PL(),store.get('tune_'+opt.car,''))){if(!net.play)return;net.don=performance.now();ui.msg('Odaya geri döndün','',2);return}if(net.err!=='sunucu'&&net.err!=='koptu')break;await new Promise(r=>setTimeout(r,1200+i*900))}if(!net.play)return;net.play=false;S.pz=false;ui.pause(false);ui.msg('Bağlantı koptu','Tek başına devam ediyorsun',4)}
+async function rejoin(){ui.msg('Bağlantı koptu','Odaya dönülüyor…',4);while(document.hidden)await new Promise(r=>setTimeout(r,400));for(let i=0;i<5;i++){if(!net.play||S.state==='menu')return;if(await net.open(ui.name(),opt.car,PL(),store.get('tune_'+opt.car,''))){if(!net.play)return;net.don=performance.now();if(S.klasik?.bildirim&&!S.klasik.odendi)net.send(S.klasik.bildirim);ui.msg('Odaya geri döndün','',2);return}if(net.err!=='sunucu'&&net.err!=='koptu')break;await new Promise(r=>setTimeout(r,1200+i*900))}if(!net.play)return;net.play=false;S.pz=false;ui.pause(false);ui.msg('Bağlantı koptu','Tek başına devam ediyorsun',4)}
 /** ekrandaki ad etiketleri */
 const tv=new THREE.Vector3();export function tags(){if(!net.play){ui.tags([]);return}const L=[];const pas=paxOf();for(const e of S.cars){if(!e.net||!e.st||e.st.ride>0&&e.st.ride<9||oyun.gizle===e.net.i)continue;const f=e.st.foot,x=f?e.st.fx:e.p.x,y=(f?e.st.fy+2.05:e.p.y+1.75),z=f?e.st.fz:e.p.z,d=Math.hypot(x-cam.position.x,z-cam.position.z);if(d>320)continue;tv.set(x,y,z).project(cam);if(tv.z>1||Math.abs(tv.x)>1.05||Math.abs(tv.y)>1.05)continue;L.push({i:e.net.i,n:[e.name,...(pas.get(e.net.i)||[])].join(' + '),x:(tv.x*.5+.5)*100,y:(.5-tv.y*.5)*100,o:e.st.old>1500?.45:1,k:Math.max(.62,Math.min(1,26/d)),c:e.v.paint.color.getStyle()})}ui.tags(L)}
 /** hangi arabada kimler yolcu: sürücünün yeri → adlar */

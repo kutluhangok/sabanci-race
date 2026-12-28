@@ -35,7 +35,7 @@ import {world,step,effects} from './game/sim.js';
 import {trafikKur} from './game/trafik.js';
 import {zamanAdim,zamanSifirla} from './game/zaman.js';
 import {yikKare} from './game/yikim.js';
-import {D,lec,S,park,opt,foot,ui,snd,ski,smoke,planes,cam,w,net,G,scene,QUAL,lamp,raid,who,DEV,Q,PL,store,M,saveOpt,post,loading,ren} from './game/state.js';
+import {D,lec,S,park,opt,foot,ui,snd,ski,smoke,planes,cam,w,net,skor,G,scene,QUAL,lamp,raid,who,DEV,Q,PL,store,M,saveOpt,post,loading,ren} from './game/state.js';
 import {BPM,STATIONS} from './ses/music.js';
 import {spec} from './car/tune.js';
 import {galeriMenu,galeriSecti} from './game/galeri.js';
@@ -68,5 +68,6 @@ ui.on={...ui.on,galeri:galeriMenu,ayarlar:ayarAc,siralama:skorAc,karakter:karakt
 /** davet bağlantısı: oda açıldıysa düğmeye basmadan gir. Bu arada başka ekrana geçen oyuncu rahatsız edilmez */
 async function davetGir(){if(!await net.soz||S.state!=='menu'||ekran()!=='oda'){D.davet=0;return}for(let i=0;i<20&&!net.peers.size&&net.L.length>1;i++)await new Promise(r=>setTimeout(r,100));if(S.state==='menu'&&ekran()==='oda')menuBasla()}
 /* uyuyan sunucu oyun yüklenirken uyansın */if(UZAK)fetch(UZAK+'/',{mode:'no-cors'}).catch(()=>{});
+addEventListener('online',()=>skor.tekrar());
 mesajKur();if(opt.mode==='net')net.open(ui.name(),opt.car,PL(),store.get('tune_'+opt.car,''));applyQuality();w.hava.ayarla(opt.hava,true);setup(true);S.pcars=[S.me.p];VIEW.set(cam,true);w.forest.update(cam,true);scene.userData.parked.update(cam.position,true);await applySky();if(PHONE){loading(.97,'Son rötuşlar');await new Promise(r=>setTimeout(r,30));await derle()}else{loading(.97,'Son hazırlık');await new Promise(r=>setTimeout(r));warm()}loading(1,'Hazır');menu();window.HATA?.acildi();if(D.davet)davetGir();store.sorun(()=>ui.msg('Kayıt yazılamıyor','Sayfa kapanırsa ilerlemen silinir',7));if(!PHONE&&!store.get('oneri',0)&&(!DEV||Q.has('oneri'))){camera(0,0);cam.updateMatrixWorld();const q=pick(frameTime(ren,()=>render(.016)),opt.quality),z=weak(card(ren));if(q!==null||z)ui.advice(q,z)}D.last=performance.now();requestAnimationFrame(frame);
 if(DEV)await import('./game/dev.js');

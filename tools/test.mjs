@@ -20,7 +20,7 @@ import {gunzipSync} from 'node:zlib';
 import {promisify} from 'node:util';
 import {STEPS,karar} from '../src/goruntu/dynres.js';
 import {AY,kod,tusVer,tusSifirla,tusYaz} from '../src/ayar.js';
-import {ac,kisa,sikistir} from '../src/skor.js';
+import {Skor,ac,kisa,sikistir} from '../src/skor.js';
 import {SKIES} from '../src/world/gok.js';
 import {GUN,ILK,SABIT,YOGUN,agir,gok,nadir,ortak,sirada,yazi,yogun} from '../src/saat.js';
 import {DERECE,KURAL,Stil,TUR} from '../src/stil/stil.js';
@@ -140,6 +140,17 @@ console.log('Eleme yarışı');
   ok(oda(1,[[30,1501,0,1490,0],[30.1,1505,0,1500,0],[30.4,1520,0,1515,0]])==='yok'&&oda(1,[[30,1501,0,1490,0],[30.1,1505,0,1500,0],[30.6,1530,0,1525,0]])==='ben 30.6'&&oda(1,[[30,1501,0,1400,0],[30.6,1530,0,1440,0]])==='konuk 30.6','ara kapı','ekrandaki gecikme hesaba katılır, karar yarım saniye sonra')}
 
 console.log('Skor tablosu ve ayarlar');
+{
+  const s=kayitAc(null),rota='Göl turu',tur=t=>({rota,car:'kalos',t}),L=[];
+  s.set('name','Deneme');s.set('paylas',1);
+  const a=new Skor(s);a.iste=async()=>{throw Error('çevrimdışı')};
+  await a.yolla(tur(90));const b=new Skor(s);
+  b.iste=async(_,o)=>{L.push(JSON.parse(o.body).t);return{sira:2}};
+  const p=await b.yolla(tur(91));await b.tekrar();
+  ok(p===2&&L.join()==='90'&&!b.bekliyor(rota),'kesilen skor gönderimi','bağlantı dönünce en hızlı tur bir kez gider');
+  await a.yolla(tur(89));b.kapat();s.set('paylas',1);await b.tekrar();
+  ok(L.length===1&&!b.bekliyor(rota),'paylaşımı kapat','bekleyen tur silinir');
+}
 {const R=ROTA(),r=kisa(camp.routes[0].n),t0=R.get(r)+20,g=o=>temiz({r,n:'Deneme',c:'sahmeran',m:'',t:t0,k:'a'.repeat(24),h:'',...o},R);
   ok(camp.routes.every(q=>R.has(kisa(q.n))&&kisa(q.n)===kisaS(q.n)),'rota adları','oyun ile sunucu aynı');
   ok(g({})&&!g({t:5})&&!g({t:NaN})&&!g({r:'yok'})&&!g({n:'<>'})&&!g({k:'x'})&&!g({c:'../a'})&&g({n:'<b>Ada</b>'}).n==='bAdab','bozuk kayıt','reddedildi');
@@ -173,6 +184,11 @@ console.log('Kayıt');
     const yabanci=[];for(const m of M){s.mod(m);for(const k in ayri){if(s.get(k,null)!==null)yabanci.push(m+' '+k);s.set(k,ayri[k])}s.set('atm',M.indexOf(m)+1)}s.mod('yaris');for(const k in ortak)s.set(k,ortak[k]);s.yaz();
     const t=kayitAc(d),kalan=M.every((m,i)=>{t.mod(m);return t.get('atm')===i+1&&Object.entries({...ayri,...ortak}).every(([k,v])=>JSON.stringify(t.get(k,null))===JSON.stringify(v))});ok(!yabanci.length&&kalan,'mod başına kayıt',yabanci.length?'sızdı: '+yabanci.join():`${M.length} kayıtta ${say(ayri)} anahtar ayrı, ${say(ortak)} anahtar ortak; yenileyince yerinde`);
     let n=0;t.modda(()=>n++);t.mod('hayat');t.mod('hayat');ok(n===1,'mod değişimi','ilerlemeyi bellekte tutanlara bir kez haber verir')}
+  {const d=alan(),s=kayitAc(d);s.mod('mini');s.set('karne',{tavla:{s:87,n:1}});
+    const bos=s.oyunKesifleri().bulunan.size===0;
+    s.mod('sandbox');s.set('bulgu',['gym']);s.mod('oda-abc');s.set('bulgu',['gym','kafa']);s.set('karne',{ip:{s:72,n:1}});s.mod('hayat');s.set('bulgu',['sinav']);s.yaz();
+    const t=kayitAc(d);t.mod('mini');const {bulunan,oynanan}=t.oyunKesifleri(),L=[...bulunan].sort();
+    ok(bos&&oynanan.has('ip')&&L.join()==='gym,kafa,sinav'&&t.modu==='mini'&&!t.get('bulgu',[]).length&&t.get('karne').tavla.s===87,'katalog keşifleri','konumlar yeniden açılışta hatırlanır, puanlar ve mod kayıtları değişmez')}
   {const s=kayitAc(alan());islem(s,'Kurye',40);s.mod('yaris');const y=bakiye(s);s.mod('sandbox');islem(s,'Tost',-90);const sb=bakiye(s),h=s.get('hesap',[]).length,k=new Karne(s);for(const q of ZORUNLU)k.add(q[0],100);const m1=k.mezun;s.mod('hayat');const m2=k.mezun;for(const q of ZORUNLU)k.add(q[0],100);ok(bakiye(s)===PARA0+40&&y===PARA0&&sb===Infinity&&tl(sb)==='Sınırsız'&&!h&&!m1&&!m2&&k.mezun,'cüzdanlar ve mezuniyet','Kampüs hayatı ve Yarış ayrı, Sandbox sınırsız; Sandbox dersleri mezun etmez')}
   {const v1={v:1,b:{ayar:{genel:{car:'poyraz'}},oyuncu:{ad:'Ada'},para:{bakiye:77},ilerleme:{transkript:{kafa:{s:80,n:2},kurye:{s:60,n:1}},hafta:{no:3,p:1,t:9},rehber:{son:1},yayaIpucu:1,tavla:2,yerler:['Göl']},parca:{poyraz:'cd'},rekor:{x_poyraz:50}}},ham=JSON.stringify(v1),d=alan({sr_kayit:ham}),s=kayitAc(d),g=(m,k)=>{s.mod(m);return s.get(k,null)};
     ok(ana(d).v===SURUM&&d.m.get('sr_kayit_v1')===ham&&g('hayat','atm')===77&&g('hayat','karne').kurye.s===60&&g('hayat','tune_poyraz')==='cd'&&g('hayat','seen')[0]==='Göl'&&g('hayat','hafta')===null&&g('yaris','best_x_poyraz')===50&&g('yaris','hafta').no===3&&g('yaris','atm')===null&&g('yaris','tune_poyraz')===null&&g('mini','karne').kafa.s===80&&!g('mini','karne').kurye&&g('mini','tavla')===2&&g('sandbox','seen')===null&&g('sandbox','rehber').son===1&&s.get('footTip')===1&&s.get('name')==='Ada','sürüm 1 kaydı','modlara dağıldı, eski metin sr_kayit_v1\'de duruyor')}
@@ -392,7 +408,20 @@ console.log('Birlikte oyun: bu bilgisayardan açılan oda');
       durum=(an,esya)=>{const d=Array(31).fill(0);d[0]=performance.now();d[16]=1;[d[21],d[30]]=durusYaz(an,esya);return d};
     const y=await coz(b,durum(40,2)),e=await coz(b,durum(A.RUN,8)),es=await coz(b,durum(A.SIT,3).slice(0,30)),bi=await coz(b,Object.assign(durum(A.WAVE,1),{30:77}));delete A.DENEME;delete YEDEK[40];
     ok(y.an===40&&y.esya===2&&e.an===A.RUN&&e.esya===8,'yeni duruş','31\'den büyük numara odadan geçer, eldeki eşya karışmaz');ok(y.d[21]%32===A.CROSS&&y.d[21]>>5===2&&es.an===A.SIT&&es.esya===3&&bi.an===A.WAVE&&bi.esya===1,'eski sürümle aynı oda','bilinmeyen duruşun yerine yakını görünür');
-    a.close();b.close()}srv.close();srv.closeAllConnections?.();
+    // Dört kişilik yerel oda: geç ulaşan birinci, aynı bildirimin tekrarı ve rövanş.
+    const c=await ac(),d=await ac(),gonder=(w,m)=>w.send(JSON.stringify(m)),son=(w,t)=>w.L.filter(m=>m.t===t).at(-1);
+    gonder(c,{t:'hi',n:'Ada'});gonder(d,{t:'hi',n:'Can'});await gelsin(()=>son(a,'list')?.L.length===4);
+    const basla=async()=>{const eski=son(a,'race')?.at;gonder(a,{t:'race',r:0,l:1});await gelsin(()=>son(d,'race')?.at!==eski);return son(d,'race').at};
+    const at=await basla(),bit=(w,T,id=at)=>gonder(w,{t:'fin',at:id,T,b:T});
+    bit(a,90);await bek(30);bit(b,89.98);bit(b,89.98);bit(d,91);
+    const sira=w=>son(w,'bitis')?.L.map(q=>q.i).join();
+    await gelsin(()=>[a,b,c,d].every(w=>sira(w)==='1,0,3'));
+    ok([a,b,c,d].every(w=>sira(w)==='1,0,3'),'Wi-Fi yakın bitiş','dört ekranda aynı sıra, tekrarlı bildirim tek sıra');
+    b.close();await gelsin(()=>son(a,'list').L.length===3);bit(c,95);
+    await gelsin(()=>sira(a)==='1,0,3,2');ok(sira(a)==='1,0,3,2','ayrılan birinci','yarış bitmeden ayrılsa da listede kalır');
+    const yeni=await basla();bit(d,70,at);bit(a,85,yeni);await gelsin(()=>son(a,'bitis')?.at===yeni);
+    ok(sira(a)==='0'&&yeni!==at,'rövanş','eski yarışın bildirimi alınmaz');
+    c.close();d.close();a.close()}srv.close();srv.closeAllConnections?.();
   {const V=Object.values(A),k=V.filter(v=>v>31&&!(YEDEK[v]<32));ok(new Set(V).size===V.length&&!k.length,'duruş numaraları',k.length?'eski karşılığı yok: '+k:V.length+' duruş, numaralar tek')}
   ok(adresBul('x https://api.trycloudflare.com/tunnel y')===''&&adresBul('|  https://ab-cd-1.trycloudflare.com  |')==='https://ab-cd-1.trycloudflare.com','tünel adresi','çıktıdan okunur')}
 console.log('İnternet odaları');

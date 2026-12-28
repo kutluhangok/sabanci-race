@@ -35,8 +35,18 @@ export const menuEkran=()=>ekranAc(opt.mode==='net'?'oda':D.mod==='yaris'?'yaris
 export function menuGeri(){if(ek==='ana')return false;ekranAc(ek==='hazirlik'?'yaris':'ana');return true}
 
 function hayatKart(){devamKart();ui.q('#hyH').textContent=ui.q('#dvm').hidden?'Kampüse ana kapıdan girersin. Derslerin, işlerin ve arkadaşların içeride.':'Kaldığın yerden sürdür ya da ana kapıdan gir. İkisinde de paran ve derslerin yerinde durur.'}
-function miniListe(){const K=store.get('karne',{}),u=el('ul');for(const[id,,ad,,,,,gizli]of DERS){if(HARITALI.includes(id)||gizli&&!K[id])continue;const l=el('li');l.append(el('b','',ad),el('span','',K[id]?`En iyin ${K[id].s} puan`:'Daha oynamadın'));u.append(l)}
-  ui.q('#mO').replaceChildren(el('p','hint','Oyunlar yakında buradan başlayacak. Şimdilik kampüste gezerken oynanıyor.'),u)}
+// Keşfedilenler de yalnızca kampüsteki etkileşim noktasından oynanır.
+function miniListe(){
+  const {bulunan,oynanan}=store.oyunKesifleri(),u=el('ul');
+  for(const [id,,ad,,,,,gizli] of DERS){
+    if(HARITALI.includes(id)||gizli&&!oynanan.has(id))continue;
+    const satir=el('li');
+    satir.append(el('b','',ad));
+    if(!gizli&&!bulunan.has(id))satir.append(el('span','','Keşfedilmedi'));
+    u.append(satir);
+  }
+  ui.q('#mO').replaceChildren(u);
+}
 
 /** başlat düğmesinin yazısı; boşsa ui.js moda göre yazar */
 export const goYazi=()=>ek==='hayat'?ui.q('#dvm').hidden?'Kampüse gir':'Ana kapıdan gir':'';

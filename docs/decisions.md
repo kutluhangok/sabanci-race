@@ -1229,6 +1229,15 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Kutlu bilardoyu iptal etti. Görev, haritada olmayan bir ada yol çizemez.
 - **Etkisi:** `src/gorev/liste.js`, `src/oyun/`, `src/ses/sesler.js`, `docs/kulupler.md`
 
+## 2026-12-28 · İlk sürümde dört kişilik Wi-Fi odası ve yarış sonuçları
+
+Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilgisayara bağlanmasını istedi. Ev sahibi `npm run wifi` ile oyunu açar. Ortak sıralama ve lig bu bilgisayarda çalışır. GitHub Pages üzerinden tek başına oynayanların rekorları tarayıcıda kalır. Derleme varsayılan olarak harici oda adresi kullanmaz.
+
+- Klasik yarışta ev sahibi her bitiş için 800 ms bekler, yakın bitişleri süreye göre sıralar ve kesinleşen sırayı korur. Eşit sürede başlangıç sırası geçerlidir. Menüye dönen oyuncunun süresi rövanşa kadar kalır. İstemci ancak kendi sırası onaylanınca ödülü bir kez verir. Bekleme süresi ve eşitlik kuralı uygulama tercihleridir.
+- Paylaşım açıksa iletilemeyen en iyi tur rota başına saklanır. Bağlantı geri geldiğinde, tablo açıldığında veya aynı rotada yeni tur tamamlandığında tekrar denenir. Paylaşım kapatılınca bekleyenler silinir.
+- Kutlu 13 mini oyunun yalnızca kampüsteki yerlerinde açılmasını istedi. İlk sürümde katalogda oyunun adı ve henüz bulunmadıysa “Keşfedilmedi” yazar. Etkileşim noktasına ulaşmak keşif için yeterlidir. Oyun E tuşu veya dokunmatik etkileşim düğmesiyle başlar. Katalog puan, konum veya başlatma düğmesi göstermez. Bu karar önceki katalogdan başlatma kararının yerini alır.
+- Ana menüye veya bitişe geçişte harita kapanır. Yayın betiği main ve development dallarının GitHub ile aynı commit'te olduğunu kontrol eder.
+
 ## 2026-12-28 · Sandbox'ta kampüs turu: oyunlar mesajla, sırayla açılır
 - **Kim:** Kutlu istedi, ayrıntılar Claude, onaysız
 - **Karar (Kutlu):** Kampüs hayatı ilk yayında kilitli kalır, ona ayrı ve ayrıntılı bir hikâye yazılacak. O zamana kadar oyuncunun kafası karışmasın diye mini oyunlar ve yerler sırayla açılır, telefondaki kişiler oyuncuyu mesajla yönlendirir.
@@ -1237,6 +1246,7 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Kaz kaçışı, kampüs yarışı ve haritada görünmeyen dört oyun tura girmez: ilki kendiliğinden başlar, ikincisi menüdedir, ötekiler sürpriz kalır.
 - **Neden:** Aynı anda birçok öneri gelince ne yapılacağı belli olmuyordu. Sıra tek hedef, unvan da kısa aralıklı bir ödül verir.
 - **Etkisi:** A2 (#37); `src/kesif.js`, `src/game/kesif.js` (yeni), `src/game/mesaj.js`, `src/game/neler.js`, `src/game/roam.js`, `src/kayit.js` (`tur`)
+
 ## 2026-12-28 · Öğrenci Birliği'ndeki NPC sonraki sürüme kaldı
 - **Kim:** Kutlu
 - **Karar:** PR 192 ile gelen NPC bu sürümde görünmez, sonraki sürümde yer alır.

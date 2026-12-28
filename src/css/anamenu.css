@@ -18,7 +18,7 @@
 /* modun ilk ekranı */
 .mb{display:flex;align-items:center;gap:14px;margin-bottom:14px}.mb h2{margin:0}.mb button{padding:10px 14px;font-size:16px}
 .genis{width:100%;margin-top:10px}#mL #modeH{margin:10px 0 0}
-#mO ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#mO li{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid var(--line)}#mO b{font-weight:600;font-size:18px}#mO span{font-size:14.5px;color:var(--dim)}
+#mO ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#mO li{display:flex;flex-direction:column;justify-content:center;min-height:60px;gap:3px;padding:9px 0;border-top:1px solid var(--line)}#mO b{font-weight:600;font-size:18px}#mO span{font-size:14.5px;color:var(--dim)}
 #menu[data-e=mini] #mL{flex-basis:540px}#menu[data-e=mini] #go{display:none}
 /* kaynak yazısı iki satıra inince düğmeye değmesin */
 @media(max-width:1420px){body:not(.tel) #ui #menu[data-e=ana]{padding-bottom:52px}}

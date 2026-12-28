@@ -4,7 +4,7 @@ export const SURUM=2;
 const ON='sr_',ANA=ON+'kayit',YEDEK=ON+'kayit_yedek',BOZUK=ON+'kayit_bozuk',ONCEKI=ON+'kayit_v1',HAYALET='ghost_'; // hayaletler büyük ve yenilenebilir: ayrı durur, yer kalmazsa önce onlar gider
 /** bölüm: {koddaki ad: [kayıttaki ad, tür]}; tür n sayı, s yazı, d dizi, o nesne, b açık/kapalı. Türü tutmayan değer okunmaz, oyun varsayılanı kullanır */
 export const YERLER={
-  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],oneri:['oneri','n'],rehber:['rehber','o'],footTip:['yayaIpucu','n']},
+  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],skorBekle:['skorBekle','o'],oneri:['oneri','n'],rehber:['rehber','o'],footTip:['yayaIpucu','n']},
   oyuncu:{name:['ad','s'],plate:['plaka','s'],karakter:['karakter','s'],kim:['kimlik','s'],odaKim:['odaKimligi','s'],fakulte:['fakulte','s'],lig:['lig','o']},
   para:{atm:['bakiye','n'],hesap:['hareketler','d'],canta:['canta','d'],arabalar:['arabalar','d'],araba:['sonAraba','s'],tekrar:['tekrar','o'],odaEsya:['odaEsya','o']},
   ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],posta:['posta','d'],guvenlik:['guvenlik','o'],devam:['kalinanYer','o'],hava:['hava','n'],gorev:['gorevler','o'],stil:['stil','o'],tur:['kampusTuru','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],basket:['basket','n'],gym:['gym','n'],madalya:['madalya','o']}};
@@ -62,6 +62,22 @@ export function kayitAc(depo){
     mod(m){if(m===mod)return;mod=m;for(const f of dinle)f(m)},
     modda(f){dinle.push(f)},
     get(k,d){if(k.startsWith(HAYALET)){try{return JSON.parse(al(ON+k))??d}catch{return d}}const v=M.get(yolu(k));return v===undefined?d:JSON.parse(v)},
+    /** Katalog kampüste bulunan ve oynanan oyunları okur. Aktif modu ve puanları değiştirmez. */
+    oyunKesifleri(){
+      const bulunan=new Set(),oynanan=new Set(),[bolum,bulgu]=yer('bulgu'),[,karne]=yer('karne');
+      for(const [y,v] of M){
+        const [alan,ad]=y.split('\n');
+        if(yalin(alan)!==bolum)continue;
+        const m=alan.split('.')[0];
+        if(m!=='sandbox'&&m!=='hayat'&&!m.startsWith('oda-')&&m!=='mini')continue;
+        if(ad===bulgu&&m!=='mini'){
+          const ids=JSON.parse(v);
+          if(Array.isArray(ids))for(const id of ids)bulunan.add(id);
+        }
+        if(ad===karne)for(const id of Object.keys(JSON.parse(v)))oynanan.add(id);
+      }
+      return {bulunan,oynanan};
+    },
     /** aynı anda değişenler tek seferde yazılır */
     set(k,v){let t;try{t=JSON.stringify(v)}catch{return}if(k.startsWith(HAYALET)){if(t!==undefined)koy(ON+k,t);return}const y=yolu(k);if(t==='null')t=undefined;if(M.get(y)===t)return;t===undefined?M.delete(y):M.set(y,t);kirli.add(y);if(!sira){sira=true;queueMicrotask(yaz)}},
     /** tarayıcı 'storage' olayı: başka sekme yazdı */

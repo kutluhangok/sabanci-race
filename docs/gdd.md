@@ -56,7 +56,7 @@ Menüde bu dört mod var (**var**). Birlikte oynamak şimdilik ayrı bir ekranda
 | Seçilen | Sonraki ekran |
 |---|---|
 | Yarış | Yarış kataloğu, sonra araba ve plaka |
-| Mini oyunlar | Mini oyun kataloğu, sonra seçilen oyunun başlangıç ekranı |
+| Mini oyunlar | Kampüste keşfedilebilecek 13 oyunun listesi |
 | Kampüs hayatı | Seçim yok. Ekibin belirleyeceği açılış sahnesiyle başlar |
 | Sandbox | Araba, plaka, doğulacak yer, saat ve hava |
 
@@ -235,13 +235,11 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 
 ### Mini oyunlar modu (karar)
 
-Yalnız mini oyun oynamak isteyenler içindir, haritada gezilmez. Akış: **katalog, oyunun başlangıç ekranı, oyun, skor**.
+İlk sürümde katalog yalnızca oyun adlarını gösterir. Yeni kayıtta her adın altında **Keşfedilmedi** yazar. Oyuncu kampüsteki ilgili etkileşim noktasına ulaştığında bu yazı kalkar. Keşifler Sandbox, Kampüs hayatı ve Wi-Fi odalarından okunur. Puanlar ve diğer ilerlemeler kendi kayıtlarında kalır.
 
-- **Başlangıç ekranı** oyuna göre değişir: rakip ya da arkadaş, varsa oyunun ayarları ve "Başla". Yapay zekânın zorluğu burada seçilir: kolay, orta, zor.
-- **Hareket:** hareket isteyen oyunlarda, örneğin basketbolda, oyuncu yalnız oyunun alanında hareket eder.
-- **Skor ekranı:** maçın sonucu, oyuncunun rekoru ve arkadaşlarla galibiyet sayısı. Harf notu ve GPA bu modda görünmez. Düğmeler: "Tekrar oyna" ve "Kataloğa dön".
+Oyunlar yalnızca kampüsteki yerlerinde E tuşu veya dokunmatik etkileşim düğmesiyle başlatılır. Keşiften sonra da katalogdan oyun başlatılamaz. Ek gizli oyunların adları ancak oynandıktan sonra listede görünür.
 
-| Oyunlar | Bu modda nasıl oynanır | Bugün |
+| Oyunlar | Oynanış | Bugün |
 |---|---|---|
 | Tavla, Kafa topu, Penaltılar | Yapay zekâya ya da arkadaşa karşı | İkisi de var |
 | Basketbol, Yer kapma | Yapay zekâya ya da arkadaşa karşı. Yer kapma'da dört kişiye kadar | İkisi de var, kampüsteki yerinden |

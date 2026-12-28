@@ -108,11 +108,67 @@ const SANDBOX=`(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),R=[],q=s=>d
     G.menu();await W(50);ok(o.hava===genel&&G.w.hava.r===0,'yağmur menüye sızdı');q('[data-git=yaris]').click();q('[data-rota="0"]').click();ok(o.hava===genel&&!gor('[data-k=hava]')&&o.car!=='byd','yarışa sızdı: '+o.hava+' '+o.car);q('#mG').click();q('#kat [data-geri]').click();
     q('[data-git=sandbox]').click();ok(o.car==='byd'&&o.yer===4&&o.yaya===1&&o.hava===1&&o.sky==='sunset','son seçim: '+[o.car,o.yer,o.yaya,o.hava,o.sky]);await W(50);const b=JSON.parse(localStorage.getItem('sr_kayit')).b;ok(b['sandbox.ilerleme']?.hava===1&&b['sandbox.para']?.sonAraba==='byd'&&b.ayar.genel.hava===genel,'kayda yazılmadı');q('#mG').click();
     q('[data-git=hayat]').click();q('#go').click();ok(await bek(()=>G.S.state==='race')&&o.hava===genel&&gelen('mete')==='yaris','kampüs hayatında mesajlar değişti: '+mesaj.kisi('mete').t?.tip);G.menu();Object.assign(o,{yer:0,yaya:0});return R.join(', ')})()`;
+// Katalog salt okunur. Sandbox'taki gerçek etkileşim noktalarına yaya gidilir.
+const KATALOG=`(async()=>{
+  const q=s=>document.querySelector(s),satirlar=()=>[...document.querySelectorAll('#mO li')];
+  const tus=code=>document.body.dispatchEvent(new KeyboardEvent('keydown',{code,key:code,bubbles:true,cancelable:true}));
+  const bek=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())));
+  const liste=()=>{
+    q('[data-git=mini]').click();
+    if(satirlar().length!==13||q('#mO button,#mO a,#mO [tabindex]')||q('#go').getClientRects().length)throw Error('katalogda başlatma denetimi var veya sayı yanlış');
+    for(const satir of satirlar())satir.click();
+    tus('Enter');q('#go').click();
+    if(G.S.state!=='menu'||G.oyun.on||G.D.S_ex||q('#menu').dataset.e!=='mini')throw Error('katalogdan oyun açıldı');
+  };
+  liste();
+  if(satirlar().some(l=>!l.querySelector('b')||l.querySelector('span')?.textContent!=='Keşfedilmedi'))return 'ilk keşif durumu yanlış';
+  const adlar=satirlar().map(l=>l.querySelector('b').textContent),eski={yer:G.opt.yer,yaya:G.opt.yaya};
+  q('#mG').click();q('[data-git=sandbox]').click();q('[data-k=yaya] [data-v="1"]').click();q('#go').click();await bek();
+  const {DERS}=await import('/src/oyun/oyun.js');
+  for(const [id,,ad] of DERS){
+    if(!adlar.includes(ad))continue;
+    const yer=G.w.spots.acts.L.find(a=>a.mg===id);
+    if(!yer)return ad+' için etkileşim yeri yok';
+    Object.assign(G.foot,{x:yer.x,z:-yer.y,y:yer.h??G.w.ground.surface(yer.x,-yer.y,0,{}).y,vx:0,vz:0,vy:0,air:0});
+    G.foot.put();G.hud();
+    if(G.S.act?.mg!==id||!G.store.get('bulgu',[]).includes(id))return ad+' yerinde keşfedilmedi';
+    tus('KeyE');await bek();
+    if(!(id==='sinav'?G.D.S_ex:G.oyun.on&&G.oyun.id===id))return ad+' yerinde açılmadı';
+    tus('Escape');await bek();
+    if(G.S.state!=='race'||G.oyun.on||G.D.S_ex)return ad+' kampüse dönmedi';
+  }
+  G.menu();Object.assign(G.opt,eski);liste();
+  if(satirlar().some((l,i)=>l.textContent!==adlar[i]))return 'keşiften sonra yalnızca oyun adı görünmeli';
+  q('#mG').click();return ''
+})()`;
+// Gerçek yerel oda, bir tarayıcı ve ikinci bir oyuncu. Çizgiye kadarki sürüşü atla.
+const BITIS=`(async()=>{
+  const {progress,showResults}=await import('/src/game/race.js'),{net,S,D,store}=G;
+  const q=s=>document.querySelector(s),bek=async f=>{for(let i=0;i<120&&!f();i++)await new Promise(r=>setTimeout(r,50));if(!f())throw Error('Wi-Fi bekleme süresi: '+f)};
+  q('#odA').click();await bek(()=>net.host);
+  const b=new WebSocket('ws://'+location.host+'/mp'),yolla=m=>b.send(JSON.stringify(m));
+  try{
+    await bek(()=>b.readyState===1);yolla({t:'hi',n:'Konuk',c:'kalos'});await bek(()=>net.L.length===2);
+    q('#go').click();await bek(()=>net.play);net.send({t:'race',r:0,l:1,e:0});await bek(()=>S.klasik);
+    const at=S.at,a=S.me,fin={t:'fin',T:89.98,b:89,at};
+    store.set('atm',1860);store.set('lig',null);store.set('tekrar',{});
+    S.state='race';S.raceT=90;G.mapOpen(true);if(q('#map').hidden)return 'harita açılmadı';
+    Object.assign(a,{s:0,prog:D.T.L-.1,laps:1,lapT:1});Object.assign(a.p.t,{i:0,dist:0,s:.2});progress(a,.004);
+    if(store.get('atm')!==1860||S.map||!q('#map').hidden)return 'erken ödeme veya harita açık';
+    yolla(fin);yolla(fin);await bek(()=>S.klasik.odendi);
+    b.close(1000);await bek(()=>net.L.length===1);
+    showResults();if(S.results[0].n!=='Konuk'||!S.results[1]?.me||store.get('atm')!==1980||store.get('lig').g.reduce((a,b)=>a+b,0)!==7)return 'sıra veya ödül yanlış: '+JSON.stringify(S.results);
+    q('#res [data-a=menu]').click();if(q('#menu').hidden||!q('#map').hidden)return 'menüye dönmedi';
+    q('#mG').click();return ''
+  }finally{b.close()}
+})()`;
 const isler=[
   // geliştirme sunucusu: modül sırası derlenmiş sürümden farklıdır, yalnız burada çıkan hatalar olur
   async()=>{const[p,m]=await acilis('geliştirme sürümü',GEL+'?mobil&dev',{kayit:{mesaj:FOTO,opt:'{"quality":0,"mode":"net","yer":2,"yaya":1}'}});if(m){const z=await p.js(GEZ).catch(e=>e.message);ok(!z&&!p.E.length,'menüde gezinme',p.E[0]||z||'klavye, kol, dört mod ve devam kaydı tamam');
     const y=await p.js(MODGEZ).catch(e=>e.message);ok(!y&&!p.E.length,'modların kaydı',p.E[0]||y||'dört mod ve oda ayrı, görev ve stil puanı karışmıyor');
     const x=await p.js(SANDBOX).catch(e=>e.message);ok(!x&&!p.E.length,'sandbox başlangıcı',p.E[0]||x||'araba, yer, saat ve hava hatırlanıyor, 14 araba açık, görev gelmiyor');
+    const wifi=await p.js(BITIS).catch(e=>e.message);ok(!wifi&&!p.E.length,'Wi-Fi bitişi',p.E[0]||wifi||'20 ms fark, ayrılan birinci, ikinciye tek ödeme, harita kapandı');
+    const mini=await p.js(KATALOG).catch(e=>e.message);ok(!mini&&!p.E.length,'mini oyun kataloğu',p.E[0]||mini||'13 oyun yalnızca yerinde açıldı, keşifler listede');
     const r=await p.js(`(async()=>{for(let i=0;i<80&&!window.READY;i++)await new Promise(r=>setTimeout(r,100));G.opt.mode='free';await G.start();const t=G.D.time;for(let i=0;i<450&&G.D.time-t<.5;i++)await new Promise(r=>setTimeout(r,100));return[G.S.state,G.D.time-t>=.5,!!document.querySelector('#hata')].join()})()`).catch(e=>e.message);ok(r==='race,true,false'&&!p.E.length,'gezinti',p.E[0]||(r==='race,true,false'?'başladı, hata yok':r));
     // hata düğmesi: kutu açılınca oyun durur, kaydedince klasöre yazılır, oyun sürer
     const h=await p.js(`(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),q=s=>document.querySelector(s);for(let i=0;i<100&&!q('#htb');i++)await W(100);dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK',key:'k',bubbles:true}));if(q('.hbK').hidden)return'K tuşu kutuyu açmadı';await W(300);const t=G.D.time;await W(500);if(G.D.time!==t)return'oyun durmadı';q('#htb input').value='deneme | satırı';q('.hbK').requestSubmit();for(let i=0;i<300&&!/hatalar\\/|Kaydedilemedi/.test(q('.hbS').textContent);i++)await W(100);const u=G.D.time;for(let i=0;i<300&&G.D.time===u;i++)await W(100);return G.D.time>u?q('.hbS').textContent:'oyun sürmedi'})()`).catch(e=>e.message),hk=readdirSync(HK)[0],ht=hk?readFileSync(join(HK,hk,'rapor.md'),'utf8'):'';

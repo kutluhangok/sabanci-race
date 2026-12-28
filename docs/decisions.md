@@ -223,6 +223,20 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Kayıt yazılamazsa oyuncuya bir kez uyarı çıkar.
 - **Etkisi:** K1 (#11), `src/kayit.js`, `docs/gelistirme.md` "Kayıt" bölümü; K2, K3, E2 ve G5 bunun üstüne kurulur
 
+## 2026-12-27 · Videolar ve yazılar kampüste saklı durur
+- **Kim:** Kutlu
+- **Karar:** Beş video ve dört yazı kampüste bulunur. Listesi ve menüde yeri yoktur. İçerik aslı gibi İngilizcedir.
+- **Karar:** Video oyuna inmez, YouTube'un oynatıcısında açılır. Yazı, sitesi izin veriyorsa kendi sayfasından, vermiyorsa bölüm bölüm özet ve bağlantıyla açılır.
+- **Neden:** Oyun büyümesin ve yavaşlamasın, başkasının eseri depoya kopyalanmasın.
+- **Etkisi:** `docs/kaynaklar.md`
+
+## 2026-12-27 · Kulüpler, CoSpace, tünel ve zipline
+- **Kim:** Kutlu istedi; SuGastro'nun mantı atölyesi ve FMAN G098'de olması, tünelin ikinci çıkışı Claude, onaysız
+- **Karar:** Tünel, zipline, Circus ve SuModa haritada görünmez, bulununca keşfe yazılır. Zipline yalnız kuleye çıkınca E ile çıkar.
+- **Karar:** Panel, drip check ve mantı seçmeli derstir, mezuniyet için gerekmez.
+- **Neden:** Kampüsün bilinen yerleri ve söylentileri oyunda bulunsun, yeni işler eski kayıtları bozmasın.
+- **Etkisi:** `docs/kulupler.md`, duruş 28 (asılı)
+
 ## 2026-12-27 · Kaldığın yerden devam
 - **Kim:** Claude, onaysız
 - **Karar:** Tek kayıt vardır, elle kaydetme yoktur. "Devam et" yalnız tek başına gezintiyi sürdürür; yarış, sınav ve mini oyun yarıda saklanmaz. Yeni gezinti başlatınca eskisinin yerine geçer.
@@ -610,6 +624,24 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Karşıdan gelen araçlar net kalır ve bulanıklığın genel şiddeti değişmez.
 - **Etkisi:** Y8 (#154). Y2 (#44), E6 (#45), Y7 (#152): kol sayısı ya da jant ölçüsü değişirse disk de değişmeli; `src/car/teker.js`, `src/car/model.js`, `src/game/cars.js`, `src/world/raid.js`, `src/goruntu/post.js`, `src/game/quality.js`
 
+## 2026-12-27 · Harita sadeleşti, containerlar taşındı, Circus ipe çıktı
+- **Kim:** Kutluhan
+- **Karar:** Containerlar Kuzey Kapısı ile halı saha arasındaki birikintinin yanında, okul sınırındadır. Eski yer boş servis alanıdır.
+- **Karar:** Haritada not harfi yazılmaz. Mini oyunlar küçük noktadır, adları yakınlaşınca çıkar. Yer listesinde 2 işaretli yer (tünel) bulunsa da haritada görünmez.
+- **Karar:** Ateş çemberi kalktı. Yerine iki ağaç arasında ip var, E ile yürünür.
+- **Karar:** "Müziğin akışına gir" yalnız `akis:1` olan ses kaynaklarında çıkar: iki Offtown sahnesi, RadyoSU stüdyosu, hangar.
+- **Karar:** GNO yerine GPA yazılır. Sabancı Odeon'un adı Amfi Tiyatro oldu. AmfiBank yer olmaktan çıktı, insanlar duruyor.
+- **Neden:** Harita kalabalıktı, alevler her karede yüzlerce parça çiziyordu, containerların yeri gerçeğe uymuyordu.
+- **Etkisi:** Eski kayıttaki yer adları `src/game/state.js` içindeki tabloyla yenisine çevrilir. Seçmeli derslere `ip` eklendi.
+
+## 2026-12-27 · Haritada görünmeyen yerler, Subway'in yönü, göldeki laptop
+- **Kim:** Kutluhan
+- **Karar:** Circus, SuModa, Sokak 18 ve FMAN 1099 haritada görünmez. İlk ikisi gizli yer sayılır (`PLACES` içinde 2). Öbür ikisi olağan keşiftir ama haritada çizilmez (3). Yeri haritada görünmeyen oyunun noktası da çizilmez.
+- **Karar:** SUSAM'ın simgesi palet, Akbank'ınki lira, Şok Market'inki alışveriş arabasıdır.
+- **Karar:** Subway, Pizza Bulls ile aynı yöne bakar: kapısı ve camı batıdaki meydana açılır, yol tarafında yalnız tabelası vardır.
+- **Karar:** Gizli göldeki laptop kalktı, videosu Bilgi Merkezi'nin 2. katındaki boş bir bilgisayarda açılır. Göl gizli yer olarak durur.
+- **Karar:** Susimit ile Starbucks arasındaki merdivenin önündeki ve üstündeki lamba direği kalktı, ışığı durur.
+- **Etkisi:** `src/world/landmarks.js`, `src/nav.js`, `src/game/roam.js`, `src/world/ic/subway.js`, `src/world/lamba.js`, `src/world/kaynak-esya.js`
 ## 2026-12-27 · Garaj kamerası duvara girmez
 - **Kim:** Hata Honda City (Y7, #152) denenirken görüldü; görevin başlaması onaylandı (Çağdaş iletti), ayrıntılar Claude, onaysız
 - **Karar:** Modifiye ekranında kamera duvarda durur, araç aynı boyda kalsın diye görüş açısı genişler. Yalnız açık kapıdan dışarı çıkabilir. Garajın ölçüsü ve arabanın yeri değişmedi.
@@ -1189,3 +1221,10 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Kaykay gerçekte de adım adım itilir.
 - **Karar:** Z6 Sprint 2'ye, D12 ve N29 Sprint 3'e alındı.
 - **Etkisi:** E6 (#45), Z6 (#242), D12 (#240), N29 (#241); kod değişmedi
+
+## 2026-12-28 · Bilardo çıkarıldı
+- **Kim:** Kutlu
+- **Karar:** Fitness salonundaki bilardo masası, oyunu, sesleri, testi ve `bilardo` kayıt anahtarı birleşmeden kaldırıldı.
+- **Karar (Claude, onaysız):** Ekibin görevlerindeki yer adları yeni adlara çevrildi: Konteyner yerine Containerlar, Sabancı Odeon yerine Amfi Tiyatro.
+- **Neden:** Kutlu bilardoyu iptal etti. Görev, haritada olmayan bir ada yol çizemez.
+- **Etkisi:** `src/gorev/liste.js`, `src/oyun/`, `src/ses/sesler.js`, `docs/kulupler.md`

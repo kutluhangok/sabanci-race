@@ -35,7 +35,7 @@ export const menuEkran=()=>ekranAc(opt.mode==='net'?'oda':D.mod==='yaris'?'yaris
 export function menuGeri(){if(ek==='ana')return false;ekranAc(ek==='hazirlik'?'yaris':'ana');return true}
 
 function hayatKart(){devamKart();ui.q('#hyH').textContent=ui.q('#dvm').hidden?'Kampüse ana kapıdan girersin. Derslerin, işlerin ve arkadaşların içeride.':'Kaldığın yerden sürdür ya da ana kapıdan gir. İkisinde de paran ve derslerin yerinde durur.'}
-function miniListe(){const K=store.get('karne',{}),u=el('ul');for(const[id,,ad]of DERS){if(HARITALI.includes(id))continue;const l=el('li');l.append(el('b','',ad),el('span','',K[id]?`En iyin ${K[id].s} puan`:'Daha oynamadın'));u.append(l)}
+function miniListe(){const K=store.get('karne',{}),u=el('ul');for(const[id,,ad,,,,,gizli]of DERS){if(HARITALI.includes(id)||gizli&&!K[id])continue;const l=el('li');l.append(el('b','',ad),el('span','',K[id]?`En iyin ${K[id].s} puan`:'Daha oynamadın'));u.append(l)}
   ui.q('#mO').replaceChildren(el('p','hint','Oyunlar yakında buradan başlayacak. Şimdilik kampüste gezerken oynanıyor.'),u)}
 
 /** başlat düğmesinin yazısı; boşsa ui.js moda göre yazar */

@@ -30,7 +30,7 @@ export const LISTE=[
   ...[['kitap','Geciken kitap','FENS’te unutulan kitabı Bilgi Merkezi’ne yetiştir.','Kitap',150,'FENS','Kitabı al','Bilgi Merkezi','Görevli','Kitabı iade et','Son günüydü. Cezadan kurtardın.'],
     ['top','Top yok','Halı sahadakiler Spor Merkezi’nden top istiyor.','Top',120,'Spor Merkezi','Topu al','Halı saha','Kaptan','Topu kaptana ver','Sonunda. Kaleci bile ısındı.'],
     ['kahve','Soğutma','Coffy’den alınan kahve Çeşmeli meydan’da bekleniyor.','Kahve',200,'Coffy','Kahveyi al','Çeşmeli meydan','Asistan','Kahveyi asistana ver','Hâlâ sıcak. Çok teşekkür ederim.'],
-    ['tripod','Çekim var','Fotoğraf kulübünün tripodu Öğrenci Birliği’nde kalmış.','Tripod',190,'Öğrenci Birliği','Tripodu al','Sabancı Odeon','Fotoğrafçı','Tripodu fotoğrafçıya ver','Işık kaçmadan geldin.'],
+    ['tripod','Çekim var','Fotoğraf kulübünün tripodu Öğrenci Birliği’nde kalmış.','Tripod',190,'Öğrenci Birliği','Tripodu al','Amfi Tiyatro','Fotoğrafçı','Tripodu fotoğrafçıya ver','Işık kaçmadan geldin.'],
     ['anahtar','Kayıp anahtar','Yurtta düşen anahtar güvenliğe gidecek.','Anahtar',260,'Çeşmeli meydan','Anahtarı al','Güvenlik Merkezi','Güvenlik görevlisi','Anahtarı teslim et','Sahibi sabahtan beri arıyor.']
   ].map(([k,ad,tanit,esya,sure,al,alYaz,ver,kim,verYaz,soz])=>({id:'g_is_'+k,ad,tur:'gunluk',grup:'is',tanit,adim:[{id:'gotur',tip:'tasi',esya,sure,al:{yer:al,yaz:`${alYaz}, ${al}`},ver:{yer:ver,kim,yaz:verYaz,soz:[soz]}}]})),
   {id:'g_is_kurye',ad:'Siparişler birikti',tur:'gunluk',grup:'is',tanit:'Köpüklü’de paketler bekliyor. Bir tur kuryelik yap.',adim:[{id:'oyun',tip:'oyun',oyun:'kurye',yer:'Köpüklü',yaz:'Kuryelikte üç paketin ikisini yetiştir'}]},
@@ -38,4 +38,4 @@ export const LISTE=[
     {id:'yemek',tip:'git',nasil:'yaya',yer:'Yemekhane',yaz:'İlk afiş Yemekhane’ye'},{id:'fman',tip:'git',nasil:'yaya',yer:'FMAN',yaz:'İkinci afiş FMAN’a'},{id:'gosteri',tip:'git',nasil:'yaya',yer:'Gösteri Merkezi',yaz:'Son afiş Gösteri Merkezi’ne'}]},
   ...[['cevre','Bir tur daha','Kampüs çevresi',2,'Göbek'],['gol','Suyun kıyısı','Göl turu',2,'Göbek'],['buyuk','Uzun yol','Büyük kampüs',3,'Göbek'],['opet','Depo dolu','Opet kaçamağı',3,'Ana kapı'],['orman','Toz kalkacak','Orman rallisi',3,'Göbek']
   ].map(([k,ad,rota,sira,yer])=>({id:'g_yaris_'+k,ad,tur:'gunluk',grup:'yaris',tanit:`${rota}: ilk ${sira===2?'ikiye':'üçe'} gir.`,adim:[{id:'yaris',tip:'yaris',yer,rota,sira,yaz:`${yer==='Göbek'?'Göbekte':'Ana kapıda'} yarışa başla, ilk ${sira===2?'ikiye':'üçe'} gir`}]})),
-  {id:'g_yaris_drift',ad:'Lastik kokusu',tur:'gunluk',grup:'yaris',tanit:'Konteyner’de 60 saniyelik drift gösterisi.',adim:[{id:'oyun',tip:'oyun',oyun:'drift',yer:'Konteyner',yaz:'Drift gösterisinden geç'}]}];
+  {id:'g_yaris_drift',ad:'Lastik kokusu',tur:'gunluk',grup:'yaris',tanit:'Containerlar’da 60 saniyelik drift gösterisi.',adim:[{id:'oyun',tip:'oyun',oyun:'drift',yer:'Containerlar',yaz:'Drift gösterisinden geç'}]}];

@@ -59,10 +59,13 @@ export const S={state:'menu',cars:[],t:0},camP=new THREE.Vector3(),camD=new THRE
 export const keys={};
 /** oyuncunun bulunduğu yer: araç ya da yaya */
 export const who=()=>S.pas?S.pas.p:foot.on?{x:foot.x,z:foot.z,y:foot.y,psi:foot.a,speed:foot.speed,wvx:foot.vx,wvz:foot.vz,walk:1}:S.me.p;
-export const seen=new Set(store.get('seen',[]));
+/** adı değişen ya da kalkan yerler: eski kayıttaki keşifler yeni adıyla sayılır */
+const YENIAD={'Sabancı Odeon':'Amfi Tiyatro',Konteyner:'Containerlar','AmfiBank (AB)':null};
+const yerOku=()=>store.get('seen',[]).map(n=>n in YENIAD?YENIAD[n]:n).filter(Boolean);
+export const seen=new Set(yerOku());
 export const bulgu=new Set(store.get('bulgu',[]));
 // mod değişince keşifler yeniden okunur, eldeki yiyecek öteki moda geçmez
-store.modda(()=>{for(const[s,k]of[[seen,'seen'],[bulgu,'bulgu']]){s.clear();for(const q of store.get(k,[]))s.add(q)}foot.item=null});
+store.modda(()=>{for(const[s,L]of[[seen,yerOku()],[bulgu,store.get('bulgu',[])]]){s.clear();for(const q of L)s.add(q)}foot.item=null});
 // bu oyuncunun kurduğu odanın kalıcı kimliği: oda kodu her seferinde değişir, odadaki Kampüs hayatı kaydı bununla bulunur
 net.odaBen=store.get('odaKim','');if(!/^[0-9a-z]{12}$/.test(net.odaBen)){net.odaBen=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>(b%36).toString(36)).join('');store.set('odaKim',net.odaBen)}
 export const E=new THREE.Euler(0,0,0,'YZX');

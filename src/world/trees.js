@@ -61,6 +61,10 @@ const THICK=[[[[-38,196],[-34,176],[-16,160],[-2,146],[14,136],[34,127],[60,122]
  [[[-146,300],[-128,300],[-126,322],[-146,322]],3.1,.10],[[[-46,528],[-8,528],[-8,560],[-46,560]],2.6,.25],[[[238,-322],[262,-322],[262,-311],[250,-309]],2.6,.05]];
 /** çalıların arasında boş bırakılan yerler ve ağaç dikilmeyecek alanlar [x,y,r] */
 export const CLEAR=[[12,154,9.5],[10,162,6],[6,172,5],[4,182,5],[1,192,5],[92,231,4.4],[-24,546,5],[-30,551,5.5],[-38,556,6],[-47,563,6.5],[-57,570,7],[-66,577,8],[-128,309.5,6],[-134,310.5,6],[-139,311.2,5.5],[-144,312,3.4],[-150,312.5,3],[-157,313,4],[79,24,5],[74,27,5],[88,-7.7,6],[80,-7.7,6.5],[88,12,6],[86,-25,7],[82,0,6],[71,-7.7,6],[-272,336,9],[-265,328,8],[-273,326,8],[-262,339,7],[-259,374,5],[-275,388,7],[248,-317,4.5],[244,-314,4],[250,-311,5],[241,-317,4]];
+/** ip cambazlarının iki ağacı: aralarındaki ip kulupler.js'te kurulur */
+export const IPAGAC=[[20,-10],[32.4,-10]];
+/** ağaç dikilmeyen yeni yerler [x,y,r]: öteki ağaçların yeri kaymasın diye yalnız listeye eklenmez */
+const BOS=[[-489,352,17.5],[26.2,-10,11]];
 export class Forest{
   constructor(scene,m,ground){
     this.scene=scene;this.G=ground;this.perde=new Perde(m.perde||[]);this.items=[];this.kinds={};this.solid=[];this.down=[];
@@ -71,7 +75,7 @@ export class Forest{
     const lake=(x,z,d)=>{for(const l of G.lakes){if(x<l.b[0]-d||x>l.b[1]+d||z<l.b[2]-d||z>l.b[3]+d)continue;if(inPoly(x,z,l.P)||polyDist(x,z,l.P)<d)return true}return false};
     const noTree=[[-103,-328,14],[-90,-334,14],[-314,-345,12],[-386,-226,21],[-398,-205,20],[-352,-245,20],[-372,-212,16],[-345,-240,18],[-384,-250,14],[22,-300,14],[-292,-388,12],[3,-361,16],[-30,-352,16],[-72,-28,34],[-96,-34,17],[-46,-20,26],[-58,-44,18],[2,2,8],[2,-6,7],[13,-26,9],[22,-60,9],[-121,-104,14],[168.6,-66,17],[158,-14,15],[33,-142,9],[-243,322,9],[-353,270,6],[-367,-177,15],[-356,-190,12],[5,400,16],[25,405,16],[-18,396,16],[-292,378,18],[359,8,9],[m.roundabout[0],m.roundabout[1],m.roundabout[2]+.5],[154,100,14],[-188,-9,9],[104,-40,9],[-62.4,217.8,13.5],[-107,-34,17],...CLEAR];const hard=(x,z,d)=>noTree.some(t=>Math.hypot(t[0]-x,t[1]+z)<t[2])||G.kind(x,z)||G.kind(x+d,z)||G.kind(x-d,z)||G.kind(x,z+d)||G.kind(x,z-d);
     const pitch=m.pitch.map(p=>p.map(q=>[q[0],-q[1]]));
-    const add=(k,x,z,s)=>{const it={k,x,z,y:G.h(x,z),s,a:r()*6.28,lod:-1};if(!(Math.hypot(x+96.7,z-192)<7&&acik('merkez')))this.items.push(it);/* kütüphanenin güney kapısının önü açık; öteki ağaçların yeri değişmesin diye yalnız bu eklenmez */const h=hk(x,z);if(!hash.has(h))hash.set(h,[]);hash.get(h).push([x,z]);return it};
+    const add=(k,x,z,s)=>{const it={k,x,z,y:G.h(x,z),s,a:r()*6.28,lod:-1};if(!(Math.hypot(x+96.7,z-192)<7&&acik('merkez'))&&!BOS.some(q=>Math.hypot(q[0]-x,q[1]+z)<q[2]))this.items.push(it);/* kütüphanenin güney kapısının önü açık; öteki ağaçların yeri değişmesin diye yalnız bu eklenmez */const h=hk(x,z);if(!hash.has(h))hash.set(h,[]);hash.get(h).push([x,z]);return it};
     // yol boyu ağaçları: iç halka sık, mahalle seyrek
     const walk=(P,step,fn)=>{let acc=2;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;while(acc<=l){fn(a[0]+(b[0]-a[0])*acc/l,a[1]+(b[1]-a[1])*acc/l,(b[0]-a[0])/l,(b[1]-a[1])/l);acc+=step*(.8+.4*r())}acc-=l}};
     for(const R of m.roads){if(R.k===3||R.k===9)continue;const ring=R.c&&R.h==='unclassified';for(const side of[-1,1])walk(R.p,ring?11.5:R.c?15:24,(x,y,ux,uy)=>{const o=side*(R.w/2+(ring?3:3.6)+r()*1.4),X=x-uy*o,z=-(y+ux*o);if(hard(X,z,1.1)||G.dA(X,z)<2.2||!clear(X,z,3.2)||lake(X,z,2)||!free(X,z,5))return;const v=r(),dorm=X>110&&z<40&&R.c;const k=dorm?(v<.16?'blossom':v<.72?'light':v<.93?'broad':'selvi'):R.c?(v<.52?'light':v<.94?'broad':'cam'):(v<.6?'broad':v<.85?'light':'pine');add(k,X,z,.8+.45*r())})}
@@ -97,6 +101,7 @@ export class Forest{
     {const dr=[];for(const R of m.roads)if(R.k===9)R.p.forEach((p,i)=>{if(!i)return;const a=R.p[i-1],w=R.w/2+2.4;dr.push([a,p,w,Math.min(a[0],p[0])-w,Math.max(a[0],p[0])+w,Math.min(a[1],p[1])-w,Math.max(a[1],p[1])+w])});const ok=it=>{const x=it.x,y=-it.z;for(const q of dr)if(x>=q[3]&&x<=q[4]&&y>=q[5]&&y<=q[6]&&segDist(x,y,q[0],q[1])<q[2])return false;return true};for(const k in this.kinds)if(this.kinds[k].list)this.kinds[k].list=this.kinds[k].list.filter(ok);this.items=this.items.filter(ok)}
     // servi ve köknar yere kadar dallıdır: tacı başka ağacın içine girenler dikilmez (sık orman hariç)
     {const ig=q=>q.k==='selvi'||q.k==='fir',B=this.items.filter(q=>q.k!=='bush'),kes=new Set();for(const q of B){if(!ig(q)||G.isWood(q.x,q.z))continue;for(const o of B)if(o!==q&&!kes.has(o)&&Math.abs(o.x-q.x)<5&&Math.abs(o.z-q.z)<5&&Math.hypot(o.x-q.x,o.z-q.z)<(ig(o)?2.6:4.8)){kes.add(q);break}}this.items=this.items.filter(q=>!kes.has(q))}
+    IPAGAC.forEach(([x,y],i)=>this.items.push({k:'broad',x,z:-y,y:G.h(x,-y),s:i?1.2:1.28,a:1.3+i*2.2,lod:-1}));
     for(const it of this.items)this.solid.push([it.x,it.z,it.k==='bush'?.6:.28,it]);
     // harita sınırının ötesi: yakındakiler ayrıntılı, uzaktakiler sabit kart
     this.far=[];for(const[k,x,z,y,s,d]of G.outer.trees()){const it={k,x,z,y,s,a:r()*6.28,lod:-1};(d<70?this.items:this.far).push(it)}

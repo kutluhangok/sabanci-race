@@ -72,7 +72,8 @@ Her görevin bir alanı var. Kendi alanının dosyalarında serbestsin, başka a
 | `karakter ve arayüz` | `src/karakter/`, `src/world/hero.js`, `src/world/people.js`, `src/ui.js`, `src/css/`, `src/rehber.js`, `src/game/rehber.js`, `src/game/phone.js`, `src/ses/`, ses dosyaları |
 | `altyapı` | testler, `.github/`, `src/hata/`, `hatalar/`, `src/goruntu/`, `src/game/quality.js` |
 
-- **Harita tek elde:** `public/map.bin`, `public/campus.json` ve `public/m/` elle birleştirilemez. Bunları değiştiren tek bir görev In progress'te olabilir.
+- **Harita tek elde:** `public/map.bin`, `public/campus.json` ve `public/m/` elle birleştirilemez. Bunları değiştireceksen önce açık PR'larda değişiyor mu bak, `development`'ı çek ve işi çabuk gönder; aynı dosyada iki kişi aynı anda çalışmaz.
+- **Bina görevinde zemin serbest:** binanın oturduğu ve çevresindeki zemin, taban şekli, taş ve yaya yolları o binanın görevinde düzeltilir. Ayrı görev açılmaz, izin beklenmez.
 - **Binalar bina bina:** `blender/` içindeki her dosyada aynı anda tek kişi çalışır, `.blend` birleştirilemez. N1 bitince her bina oyuna kendi dosyasıyla gider ve üstteki kural bina görevlerini kapsamaz.
 - **Dosya klasörüne:** `src/` köküne yalnız birçok alanın kullandığı dosya konur, gerisi alanının klasörüne (`docs/gelistirme.md`).
 - **Yeni özellik yeni dosyaya:** `main.js` ve `ui.js`'e yalnızca bağlantı satırı ekle.

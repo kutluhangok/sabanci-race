@@ -14,12 +14,17 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 
 // --- ekrana haber
 const mesaj=(a,b,sn)=>ui.msg(a,b,sn);
+/** mini oyunun ya da kısa işin kendi sonucu ekrandayken gelen haber sırada bekler; gorevAdim boşta kalınca gösterir */
+const SIRA=[],bekle=(f,sn=3)=>SIRA.push({f,t:oyun.on||D.S_ex?.5:sn});let oyunSonu=false;
+/** oyun ya da kısa iş transkripte yazıldı (minigames.js) */
+export function gorevOyun(id,puan){oyunSonu=true;try{motor.oyunBitti(id,puan)}finally{oyunSonu=false}}
 const OLAY={
   basladi({g,a}){mesaj(g.ad,motor.hedef.yaz,3);snd.cal('gecis')},
   secildi({g}){mesaj(g.ad,motor.hedef.yaz,2.4);snd.cal('sec')},
-  adim({once}){if(once.tip==='yaris')return;mesaj('Tamam',motor.hedef.yaz,2.4);snd.cal('onay')},
+  adim({once}){if(once.tip==='yaris')return;const f=()=>{if(!motor.hedef)return;mesaj('Tamam',motor.hedef.yaz,2.4);snd.cal('onay')};oyunSonu?bekle(f):f()},
+  azPuan({a}){bekle(()=>mesaj('Görev sürüyor',a.puan?`En az ${a.puan} puan gerekiyor`:'Geçer not gerekiyor',3))},
   alindi({a}){mesaj(`${a.esya} sende`,a.ver.yaz,2.4);snd.cal('sec')},
-  bitti({g,para}){const f=()=>{mesaj(g.ad+' bitti',para?`${tl(para)} kazandın`:'',4);snd.cal(para?'odul':'kazan')};S.state==='race'?f():setTimeout(f,3000)},
+  bitti({g,para,hepsi}){const f=()=>{mesaj(g.ad+' bitti',(para?`${tl(para)} kazandın`:'')+(hepsi?` · Günün üç görevi tamam, ${tl(hepsi)} daha`:''),hepsi?5:4);snd.cal(para?'odul':'kazan')};oyunSonu?bekle(f):S.state==='race'?f():setTimeout(f,3000)},
   olmadi({neden}){mesaj(neden==='isin'?'Işınlanınca olmaz':'Süre doldu',motor.hedef.yaz,3);snd.cal('hata')},
   gecemedi({a}){setTimeout(()=>mesaj('Görev sürüyor',`${a.sira}. sıra ya da üstü gerekiyordu`,3),3000)},
   soz({kim,yazi}){ui.say(kim,yazi);snd.cal('tik')},
@@ -50,7 +55,7 @@ export function gorevYazi(){const a=motor.adim,g=motor.gorev,s=motor.sure;return
 export function gorevKoy(){if(mesgul()||!motor.adim&&!gps)return;kurulu=son=gorevIz();kurME=S.me;baska=false;kur();if(!motor.adim)E.hidden=true}
 function goster(){const s=motor.sure,q=gorevYazi();yaz(eA,q.ad);yaz(eB,q.yaz);eC.hidden=!s;if(s){eI.style.width=Math.max(0,Math.min(100,s.t/s.top*100))+'%';eI.className=s.t<Math.min(10,s.top*.25)?'az':''}}
 /** gezintide her kare. Kuryelik gibi süreli bir iş ya da mini oyun sürerken görev bekler */
-export function gorevAdim(dt){isAdim(dt);const a=motor.adim,bos=a&&!mesgul();if(E.hidden===!!bos){E.hidden=!bos;if(!bos){motor.sus();kisiSakla();if(!a&&gps&&S.gps===gps)S.gps=gps=null}kurulu=''}if(!bos)return;
+export function gorevAdim(dt){isAdim(dt);if(SIRA.length&&!mesgul()&&(SIRA[0].t-=dt)<=0)SIRA.shift().f();const a=motor.adim,bos=a&&!mesgul();if(E.hidden===!!bos){E.hidden=!bos;if(!bos){motor.sus();kisiSakla();if(!a&&gps&&S.gps===gps)S.gps=gps=null}kurulu=''}if(!bos)return;
   const iz=gorevIz();if(iz!==kurulu||S.me!==kurME){const ayni=iz===son;kurulu=son=iz;kurME=S.me;kur(ayni)}
   // oyuncu haritadan başka bir yer seçebilir; oraya varınca görevin yolu geri gelir
   if(S.gps&&S.gps!==gps)baska=true;else if(!S.gps&&baska&&hy)yolKoy();

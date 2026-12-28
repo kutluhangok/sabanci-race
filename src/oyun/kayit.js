@@ -6,9 +6,9 @@ const DUYURU=['Kayıt 09.00\'da açılır. Erken yenileyen sıraya girer.','SuCo
 const HATA=['Sunucu yanıt vermiyor','Oturumun yenileniyor','Çok fazla istek','Lütfen bekleyin'];
 export class Kayit{
   constructor(O){this.O=O;this.full=true}
-  start(){this.t=0;this.ph=0;this.ac=6.2+Math.random()*1.3;this.ceza=0;this.sec=new Map();this.bek=0;this.son=38;
-    const D=mix(HAVUZ).slice(0,5),yer=mix(Array.from({length:20},(_,i)=>i));this.dg=null;this.D=D.map(([k,n],i)=>{const S=[yer[i]];while(S.length<3){const c=Math.random()*20|0;if(!S.includes(c))S.push(c)}
-      return{k,n,S:mix(S).map((s,j)=>{const er=s%4===0,garanti=s===yer[i];return{s,c:er?14+(Math.random()*10|0):garanti?9+(Math.random()*8|0)+i*2:2+(Math.random()*8|0),v:er?.22:garanti?.34:.5+Math.random()*.55,id:i+'-'+j}})}});this.dg=new Dogrula(this,()=>{this.dg=null;this.ekran()})}
+  start(){const r=this.O.tohum(1);this.r=this.O.tohum(2);this.t=0;this.ph=0;this.ac=6.2+r()*1.3;this.ceza=0;this.sec=new Map();this.bek=0;this.son=38;
+    const D=mix(HAVUZ,r).slice(0,5),yer=mix(Array.from({length:20},(_,i)=>i),r);this.dg=null;this.D=D.map(([k,n],i)=>{const S=[yer[i]];while(S.length<3){const c=r()*20|0;if(!S.includes(c))S.push(c)}
+      return{k,n,S:mix(S,r).map((s,j)=>{const er=s%4===0,garanti=s===yer[i];return{s,c:er?14+(r()*10|0):garanti?9+(r()*8|0)+i*2:2+(r()*8|0),v:er?.22:garanti?.34:.5+r()*.55,id:i+'-'+j}})}});this.dg=new Dogrula(this,()=>{this.dg=null;this.ekran()})}
   /** sayfa bir tarayıcı penceresinde durur: sekme, adres, site başlığı, yan sütun */
   site(...L){const O=this.O,s=O.sheet(),b=el('div','swb'),u=el('div','swu'),n=el('div','swn'),m=el('div','swm'),y=el('div','sws'),i=el('div','swi');s.classList.add('sw');this.r=el('b','');b.append(el('i'),el('i'),el('i'),el('span','swt','SuCourse'));if(PHONE)b.append(this.r,O.quit());const yn=el('button','swy','↻');yn.title='Yenile';yn.onclick=()=>this.dg?this.dg.yeni():this.yenile();u.append(yn,el('span','','sucourse / kayit / guz-donemi'));if(!PHONE)u.append(this.r);n.append(el('b','','SuCourse'));for(const[t,on]of[['Ana sayfa'],['Derslerim'],['Takvim'],['Ders kaydı',1]])n.append(el('span',on?'on':'',t));n.append(el('em','','Öğrenci 1999'));y.append(el('b','','Duyurular'),...DUYURU.map(t=>el('p','',t)));i.append(...L);m.append(y,i);s.append(b,u,n,m)}
   ekran(){const O=this.O;if(!this.ph){const b=this.b=el('button','go','Sayfayı yenile');b.onclick=()=>this.yenile();this.m=el('p','km','Kayıt saat 09.00\'da açılıyor.');this.sa=el('div','ksa','08.59.52');this.site(el('h2','','Güz dönemi ders kaydı'),this.sa,this.m,b,el('p','dim',say('Boşluk da yeniler. Erken basarsan sıraya atılırsın. Esc: çık','Erken basarsan sıraya atılırsın.')));return}
@@ -18,7 +18,7 @@ export class Kayit{
   key(c,b){if(this.dg){this.dg.key(c,b);return}if(b&&!this.ph&&(c==='Space'||c==='Enter'||c==='KeyR'||c==='F5'))this.yenile();else if(b&&this.ph&&c==='Enter')this.bitir()}
   cak(i,s){for(const[j,q]of this.sec)if(j!==i&&q.s===s.s)return this.D[j].k;return null}
   al(i,s){if(this.bek>0)return;if(this.sec.get(i)===s){this.sec.delete(i);s.c++;this.ciz();return}const c=this.cak(i,s);if(s.c<1){this.de('Kontenjan dolu.');return}if(c){this.de(`${c} ile aynı saatte.`);return}
-    const p=Math.random();this.bek=p<.28?1.1+Math.random()*.8:.22;this.is=[i,s];if(p<.28)this.m.textContent=pick(HATA)+'…';this.tab.classList.add('bek')}
+    const p=this.r(),q=this.r();this.bek=p<.28?1.1+q*.8:.22;this.is=[i,s];if(p<.28)this.m.textContent=pick(HATA)+'…';this.tab.classList.add('bek')}
   de(t){this.m.textContent=t;this.O.snd.cal('hata')}
   ciz(){for(const[i,d]of this.D.entries())for(const s of d.S){const n=Math.max(0,Math.ceil(s.c-.001)),sec=this.sec.get(i)===s;s.b.className='ks'+(sec?' on':n<1?' dolu':n<4?' az':'')+(!sec&&n&&this.cak(i,s)?' cak':'');const t=sec?'kayıtlı':n<1?'dolu':n+' yer';if(s.b.lastChild.textContent!==t)s.b.lastChild.textContent=t}
     const U=this.gr.querySelectorAll('u');U.forEach(u=>{u.textContent='';u.className=''});for(const[i,s]of this.sec){const u=U[(s.s%4)*5+(s.s>>2)];u.textContent=this.D[i].k;u.className='d'+i}}

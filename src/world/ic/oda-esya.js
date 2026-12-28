@@ -1,0 +1,24 @@
+// Oyuncunun 004 numaralı odasına aldığı eşyalar (src/odam.js). Her biri kendi grubundadır, alınınca görünür ve çarpışması açılır.
+// Karakter ekranı da bu odada geçer: halının ortası ve kapıya bakan taraf boş kalmalı
+import {prism} from '../landmarks.js';
+import {TAU} from './ortak.js';
+const AHSAP=[.42,.27,.16,6],KOYU=[.07,.07,.08,8],KREM=[.90,.86,.76,0],METAL=[.62,.63,.65,8];
+/** S: odayı ören RB; f: kapıdan ölçülen çerçeve; va, vm, vb odanın iki duvarı ve ortası; hw dış duvar */
+export function odaEsya(E,S,d,{va,vm,vb,hw}){
+  const R=S.R,G={},yap=(k,ciz)=>{const p=S.parca(),f=p.fr(...d.e.at(d.t,0),d.e.ang),B=[],kat=(u0,v0,u1,v1,h=1.2)=>{const o={y0:R.y-.5,y1:R.y+h},q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(c=>f.at(...c));q.forEach((a,i)=>{const b=q[(i+1)%4];B.push(E.col.seg(a[0],-a[1],b[0],-b[1],{...o}))})},sil=(u,v,z0,z1,r0,r1,n,c,rot=0)=>{const q=f.at(u,v);prism(p.w,q[0],q[1],R.y+z0,R.y+z1,r0,r1,n,rot,c)};ciz(f,kat,sil,p);G[k]={g:p.bitir(),B}};
+  yap('harita',f=>{const u=3.95,v=va+.055;f.box(u,1.72,v,1.50,.92,.03,AHSAP);f.sign('',u,v+.03,1.72,0,1,1.40,.82,{bg:'#bcd3dc',lines:[[' ',1]]});
+    // kıtalar: kaba bloklar, uzaktan harita gibi okunur
+    for(const[x,z,w,h,c]of[[-.46,.16,.26,.20,0],[-.40,.02,.12,.12,0],[-.30,-.16,.15,.26,1],[-.02,.18,.16,.12,2],[.00,-.06,.20,.26,3],[.28,.17,.42,.20,4],[.30,.02,.16,.12,4],[.50,-.18,.17,.12,5]])f.box(u-x,1.72+z,v+.064,w,h,.006,[[.72,.52,.30,0],[.50,.62,.34,0],[.78,.62,.36,0],[.80,.68,.36,0],[.58,.60,.38,0],[.74,.44,.30,0]][c])});
+  yap('lamba',(f,kat,sil)=>{const u=3.35,v=vb-.30;sil(u,v,0,.03,.15,.15,16,KOYU);sil(u,v,.03,1.48,.014,.014,8,KOYU);sil(u,v,1.42,1.72,.19,.13,18,[1,.80,.52,9]);kat(u-.12,v-.12,u+.12,v+.12,1.7)});
+  yap('hali',f=>{f.box(3.35,.024,vm,2.7,.012,1.30,[.62,.55,.44,3]);for(const[w,h,c]of[[2.5,1.12,[.20,.27,.36,3]],[2.3,.94,[.72,.66,.54,3]],[1.5,.56,[.62,.27,.18,3]],[1.2,.34,[.72,.66,.54,3]]])f.box(3.35,.024+.004*(3-w)+.006,vm,w,.010,h,c);for(const s of[-1,1])for(let i=0;i<16;i++)f.box(3.35+s*1.39,.02,vm+(i-7.5)*.082,.09,.008,.014,KREM)});
+  yap('puf',(f,kat,sil)=>{const u=hw-.72,v=vm,c=[.72,.40,.16,7];sil(u,v,0,.16,.36,.45,18,c);sil(u,v,.16,.34,.45,.34,18,c);sil(u,v,.34,.42,.34,.16,18,[.78,.46,.20,7]);kat(u-.3,v-.3,u+.3,v+.3,.4)});
+  yap('neon',f=>{const v=vb-.10,z=2.32,c=[1,.10,.30,9],u0=3.35;for(let i=0;i<72;i++){const t=i/71,a=Math.sin(t*TAU*1.5)*.10;f.box(u0+(t-.5)*1.1,z+a,v,.022,.034,.020,c)}f.box(u0,z-.20,v,1.12,.022,.020,[.12,.50,1,9]);for(const s of[-1,1])f.box(u0+s*.62,z-.03,v,.022,.36,.020,[.12,.50,1,9])});
+  yap('pikap',(f,kat,sil)=>{const u=3.95,v=va+.24,w=1.30,h=.78;for(const s of[-1,1])f.box(u+s*w/2,h/2,v,.03,h,.34,AHSAP);for(const z of[.05,.41,h])f.box(u,z,v,w+.03,.03,.36,AHSAP);f.box(u,h/2,v-.16,w,h,.01,[.30,.19,.11,6]);f.box(u,h/2,v,.025,h,.32,AHSAP);
+    const K=[[.62,.12,.10,0],[.12,.26,.42,0],[.86,.80,.66,0],[.16,.36,.24,0],[.80,.55,.16,0],[.22,.20,.24,0]];for(const z of[.065,.425])for(let i=0;i<24;i++){if(i===11||i===12||z<.1&&i>17)continue;const b=.20+.018*((i*7)%5);f.box(u-w/2+.055+i*.052,z+b/2,v+.03,.040,b,.20,K[(i*5+(z>.1?2:0))%6])}
+    f.box(u+.28,.86,v,.44,.09,.32,[.50,.32,.19,6]);sil(u+.24,v,.905,.915,.135,.135,24,[.02,.02,.022,8]);sil(u+.24,v,.915,.918,.045,.045,16,[.75,.20,.14,0]);f.box(u+.43,.93,v-.02,.018,.018,.20,METAL,.35);for(const x of[-.50,-.20])f.box(u+x,.91,v,.20,.24,.22,[.13,.13,.14,8]);for(const x of[-.50,-.20])f.box(u+x,.90,v+.112,.12,.12,.004,[.30,.30,.32,8]);kat(u-w/2,v-.2,u+w/2,v+.19,.8)});
+  yap('dolap',(f,kat)=>{const u=2.55,v=vb-.34;f.box(u,.44,v,.52,.86,.52,[.93,.93,.91,8]);f.box(u,.44,v-.27,.50,.82,.03,[.88,.89,.88,8]);f.box(u-.20,.55,v-.30,.025,.26,.03,METAL);f.box(u+.10,.62,v-.288,.08,.08,.006,[.85,.25,.18,0]);f.box(u+.02,.50,v-.288,.10,.06,.006,[.20,.45,.75,0]);f.box(u-.10,.955,v+.04,.09,.17,.09,[.18,.40,.62,0]);f.box(u+.09,.92,v,.12,.10,.12,[.92,.90,.84,0]);kat(u-.28,v-.30,u+.28,v+.3,.9)});
+  yap('gitar',(f,kat,sil,p)=>{const u=4.02,v=vb-.17,b=[.70,.42,.18,6],e=[.24,.12,.06,6];/* yatık değil dik durur: gövde iki yuvarlak, sap ve burgular */
+    const disk=(z,r,t,c,dv=0)=>{for(let i=0;i<14;i++){const y=-1+(i+.5)/7,w=Math.sqrt(1-y*y)*r*2;f.box(u,z+y*r,v+dv,w,r/7+.001,t,c)}};disk(.30,.205,.10,e,.004);disk(.30,.19,.104,b);disk(.60,.155,.10,e,.004);disk(.60,.14,.104,b);disk(.50,.048,.108,[.05,.03,.02,0]);f.box(u,.25,v-.055,.16,.025,.012,e);f.box(u,.93,v-.045,.052,.62,.025,e);f.box(u,1.31,v-.04,.085,.16,.022,e);for(const s of[-1,1])for(let i=0;i<3;i++)f.box(u+s*.055,1.26+i*.045,v-.04,.03,.014,.014,METAL);for(let i=0;i<4;i++)f.box(u-.018+i*.012,.78,v-.061,.0025,1.02,.002,[.85,.85,.82,8]);kat(u-.2,v-.08,u+.2,v+.12,1.2)});
+  /** H: odada duranların kimlikleri */
+  R.esya=H=>{for(const k in G){const v=H.has(k);G[k].g.visible=v;for(const o of G[k].B){o.y0=v?R.y-.5:1e6;o.y1=v?R.y+1.2:1e7}}};R.esya(new Set());
+  const n=d.e.at(d.t+3.4,vm);R.odam=[n[0],n[1]]}

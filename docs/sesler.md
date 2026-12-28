@@ -53,6 +53,12 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 |---|---|
 | `sayim` | geri sayım 3-2-1 |
 | `basla` | yarış başladı |
+| `direkKoptu` | direk dibinden koptu |
+| `direkEgildi` | direk eğildi ama kopmadı |
+| `sacDustu` | yıkılan direk ya da levha yere vurdu |
+| `levhaKoptu` | levha, çöp kutusu ya da bariyer gövdesi yerinden söküldü |
+| `esyaVurdu` | bank ya da plastik bariyer savruldu, yere vurdu |
+| `telCit` | tel çit yattı |
 
 **Oyun sonucu**
 
@@ -78,10 +84,6 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 
 | Ses | Ne zaman |
 |---|---|
-| `bilTop` | bilardoda top topa değdi; düzeyi hızla artar |
-| `bilBant` | top banda değdi |
-| `bilUc` | ıstaka beyaza vurdu |
-| `bilCep` | top cebe düştü |
 | `kapak` | demir kapak kaydı |
 | `damla` | tünelde su damlası |
 
@@ -107,7 +109,7 @@ Her ses ailesinin bir çalgısı var: arayüz tahta çubuk, para metal, tabak ç
 
 | Ses | Yer | Neye bağlı |
 |---|---|---|
-| Motor | `src/ses/motor-ses.js`, işlemci `eng` | Devir, gaz, silindir sayısı ve aracın karakteri (`SES`) |
+| Motor | `src/ses/motor-ses.js`, işlemci `eng` | Devir, gaz, silindir sayısı ve aracın karakteri (`SES`); `acik` 0 ise hesaplanmaz. Egzoz patlaması açılışta üretilen altı kısa sesten çalınır |
 | Lastik | `src/ses/motor-ses.js`, işlemci `las` | Kayma, hız, yolun ıslaklığı |
 | Vites, çarpma, ağaç, korna, rüzgâr | `src/ses/audio.js` | Olayın şiddeti |
 | Zipline makarası | `src/world/zipline.js` | Hız |

@@ -3,7 +3,7 @@ import {FL} from '../world/people.js';
 /** renk listeleri: [ad, renk]. Yeni renk sona eklenir */
 export const TEN=[['Açık',0xf3d2b4],['Şeftali',0xf0c8a4],['Buğday',0xe5b48d],['Bal',0xd9a47c],['Bronz',0xc98f66],['Karamel',0xb67a52],['Kahve',0x8a5a3c],['Koyu',0x5e3b28]];
 export const SAC=[['Siyah',0x0f0d0c],['Koyu kahve',0x2b1b12],['Kahve',0x5a3a20],['Kumral',0x8a5f33],['Sarı',0xb08a52],['Kızıl',0x8c3317],['Gri',0x8d8f92],['Mavi',0x24539c],['Pembe',0xc25a86],['Platin',0xd9cba8],['Bakır',0xa8542a],['Mor',0x5f3a86],['Yeşil',0x2d7a55]];
-export const KUMAS=[['Lacivert',0x14306e],['Siyah',0x111214],['Beyaz',0xe9e7e1],['Gri',0x8c8f94],['Kırmızı',0xb3121a],['Bordo',0x6b1d22],['Turuncu',0xd9722b],['Sarı',0xe3c46a],['Yeşil',0x1d6b3f],['Turkuaz',0x1f7f78],['Mavi',0x7fb0d8],['Mor',0x5b3b63],['Pembe',0xd98fa6],['Bej',0xd8c9ad],['Haki',0x5a5a3c],['Kahve',0x6b4a30]];
+export const KUMAS=[['Lacivert',0x14306e],['Siyah',0x111214],['Beyaz',0xe9e7e1],['Gri',0x8c8f94],['Kırmızı',0xb3121a],['Bordo',0x6b1d22],['Turuncu',0xd9722b],['Sarı',0xe3c46a],['Yeşil',0x1d6b3f],['Turkuaz',0x1f7f78],['Mavi',0x7fb0d8],['Mor',0x5b3b63],['Pembe',0xd98fa6],['Bej',0xd8c9ad],['Haki',0x5a5a3c],['Kahve',0x6b4a30],['Krem',0xf0e1c2]];
 export const ALT=[['Koyu kot',0x2a3546],['Kot',0x3d5170],['Açık kot',0x6c86a6],['Siyah',0x15161a],['Gri',0x5d6066],['Haki',0x4a4538],['Bej',0xc9c2b3],['Yeşil',0x34392d],['Bordo',0x5c0f16],['Beyaz',0xe4e2dc],['Lacivert',0x162447],['Kahve',0x5a3f2a]];
 export const AYAK=[['Beyaz',0xdcdad4],['Siyah',0x17181b],['Kırmızı',0xa8161c],['Mavi',0x1f4f9c],['Kahve',0x6a4326],['Yeşil',0x2c6a45],['Pembe',0xd48aa2],['Sarı',0xdcb443],['Gri',0x84878c]];
 export const AKS=[['Siyah',0x17181b],['Beyaz',0xe2e0da],['Kırmızı',0xa8161c],['Lacivert',0x14306e],['Yeşil',0x2c5a40],['Bej',0xc4b089],['Kahve',0x6a4326],['Pembe',0xd48aa2],['Sarı',0xdcb443],['Gri',0x74777d]];
@@ -20,7 +20,7 @@ export const OPT=[
   ['sakal','Sakal','seg',['Yok','Kısa','Kirli','Bıyık','Keçi','Uzun'],'h',L=>L.cins],
   ['ust','Üst','seg',['Tişört','Uzun kol','Kapüşonlu','Şişme mont','Gömlek','Polo','Süveter','Kolej ceketi','Deri ceket','Blazer','Atlet','Kaban','Elbise','Bol tişört','Şişme yelek','Fermuarlı','Boğazlı kazak','Hırka','Forma','Trençkot','Kısa üst'],'u'],
   ['ustR','Üst rengi','renk',KUMAS,'u'],
-  ['desen','Desen','seg',['Düz','Çizgili','Halka','Sabancı','Baklava','Ekose','İki renk','Araba','Şimşek','34','Dalga','Kedi'],'u'],
+  ['desen','Desen','seg',['Düz','Çizgili','Halka','Sabancı','Baklava','Ekose','İki renk','Araba','Şimşek','34','Dalga','Kedi','Sarmaşık'],'u'],
   ['alt','Alt','seg',['Kot','Etek','Dar paça','Bol paça','Kargo','Eşofman','Şort','Uzun etek','Pileli etek','Yırtık kot','Tayt','Bol kumaş','Kot şort','Kargo şort'],'b',L=>L.ust!==12],
   ['altR','Alt rengi','renk',ALT,'b',L=>L.ust!==12],
   ['ayak','Ayakkabı rengi','renk',AYAK,'a'],
@@ -41,7 +41,7 @@ export const OPT=[
   ['dudak','Dudak','renk',DUDAK,'h'],
   ['cil','Çil','seg',['Yok','Var'],'h'],
   ['ayakT','Ayakkabı','seg',['Spor','Bilekli','Bot','Klasik','Terlik','Kalın taban','Uzun çizme','Sandalet'],'a'],
-  ['corap','Çorap','seg',['Kısa','Beyaz uzun','Siyah uzun'],'a',L=>L.ust===12||[1,6,8,12,13].includes(L.alt)],
+  ['corap','Çorap','seg',['Kısa','Beyaz uzun','Siyah uzun','Siyah kısa'],'a',L=>L.ust===12||[1,6,8,12,13].includes(L.alt)],
   ['desenR','Desen rengi','renk',BASKI,'u',L=>L.desen],
   ['icR','İçindeki tişört','renk',KUMAS,'u',L=>[7,8,9,11,14,15,17,19].includes(L.ust)],
   ['kupe','Küpe','seg',['Yok','Halka','Taş'],'h'],

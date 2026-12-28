@@ -4,9 +4,9 @@
 #kar h2{margin:0 0 2px;font-size:28px}#kar label{margin:11px 0 5px}
 #kar .ic{overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;min-height:0;padding:3px;margin:0 -3px}
 #kar .seg button{padding:9px 4px;font-size:15px}#kar .sws{padding:3px 2px;background:none}#kar .sws button{width:32px;height:32px}
-#kar input{width:100%;font:600 18px/1 var(--f);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:7px;padding:10px 12px;user-select:text;-webkit-user-select:text}#kar input:focus{outline:3px solid #8fc0ff;outline-offset:1px}
-#kar .sek{display:flex;gap:4px;margin:12px 0 2px;border-bottom:1px solid var(--line)}#kar .sek button{flex:1;background:none;border-radius:6px 6px 0 0;padding:10px 4px;font-size:16px;opacity:.72}#kar .sek .on{opacity:1;box-shadow:inset 0 -3px var(--blue)}
-#kar .izg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#kar .izg button{padding:10px 3px;font-size:14.5px;line-height:1.1}#kar .izg .on{background:var(--ink);color:#101316}
+#kar input{width:100%;font:600 18px/1 var(--f);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:7px;padding:10px 12px;user-select:text;-webkit-user-select:text}#kar input:focus{outline:3px solid #FFD3A0;outline-offset:1px}
+#kar .sek{display:flex;gap:4px;margin:12px 0 2px;border-bottom:1px solid var(--line)}#kar .sek button{flex:1;background:none;border-radius:6px 6px 0 0;padding:10px 4px;font-size:16px;opacity:.72}#kar .sek .on{opacity:1;box-shadow:inset 0 -3px #FFD3A0}
+#kar .izg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#kar .izg button{padding:10px 3px;font-size:14.5px;line-height:1.1}#kar .izg .on{background:var(--ink);color:#201A2C}
 #kar .sws .oto{background:linear-gradient(135deg,#f2f2f2 49%,#17181b 51%)}
 #kar .row{display:flex;gap:8px;margin-top:12px}#kar .row button{flex:1;padding:11px;font-size:16px}#kar .go{margin-top:8px;padding:13px;font-size:18px}
 #kar .don{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:10px;font-size:15px;text-shadow:0 1px 4px #000}#kar .don button{font-size:24px;padding:7px 16px 11px;background:var(--panel)}

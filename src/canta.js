@@ -1,13 +1,14 @@
 // Çantaya giren eşyalar: fiyat, tür, etki. Yalnız veri ve saf işlevler; ekranı src/game/bag.js
+import {TUR_FIYAT,YIYECEK} from './denge.js';
 import {FL} from './world/people.js';
 export const GOZ=12;
 // etki: [koşu çarpanı, saniye]
 const KAHVE=[1.32,75],ENERJI=[1.4,60],CAY=[1.15,75],YEMEK=[1.12,150],ATIS=[1.08,75],SU=[1.05,45];
-// ad: fiyat, etki (verilmezse türünden)
-const F={'Burger':[180],'Patates':[70],'Limonata':[45],'Sosisli':[90],'Powerade':[45],'Red Bull':[65,ENERJI],'Enerji içeceği':[55,ENERJI],'Su':[10],'Cips':[40,ATIS],'Sandviç':[85],'Simit':[20,ATIS],'Çay':[15],'Demleme Çay':[20],'Peynirli poğaça':[25,ATIS],'Poğaça':[25,ATIS],'Kruvasan':[60,ATIS],'Ayran':[25],'Soğuk içecek':[50],'Buzlu çay':[45,CAY],'Soda':[15],'Kola':[45],'Çikolata':[30,ATIS],'Tost':[75],'Sütlaç':[70,ATIS],'Sıcak çikolata':[85,CAY],'Türk Kahvesi':[55],'Köfte Ekmek':[130],'Market poşeti':[120,YEMEK],'Paket servis':[220,YEMEK],'Paket Servis':[220,YEMEK],'Big Mac':[210],'Double Cheeseburger':[190],'Cheeseburger':[110],'McChicken':[130],'Karışık pizza':[190],'Sucuklu pizza':[190],'Margarita pizza':[160],'New York pizza':[210],'Dağ mantarlı schnitzel':[260],'Çıtır fettuccine':[230],'Quesadilla':[210]};
+// adı özel etki verenler; verilmezse türünden. Fiyatlar denge.js'te
+const F={'Red Bull':ENERJI,'Enerji içeceği':ENERJI,'Cips':ATIS,'Simit':ATIS,'Peynirli poğaça':ATIS,'Poğaça':ATIS,'Kruvasan':ATIS,'Buzlu çay':CAY,'Çikolata':ATIS,'Sütlaç':ATIS,'Sıcak çikolata':CAY,'Market poşeti':YEMEK,'Paket servis':YEMEK,'Paket Servis':YEMEK};
 /** [simge, varsayılan fiyat, varsayılan etki, içilir mi] */
-const T=k=>k===FL.CUP?['bardak',95,KAHVE,1]:k===FL.CAN?['kutu',45,SU,1]:k===FL.SIMIT?['simit',20,ATIS,0]:k===FL.BURGER?['burger',180,YEMEK,0]:k===FL.PIZZA?['pizza',190,YEMEK,0]:k===FL.BAGP?['poset',120,YEMEK,0]:['sandvic',95,YEMEK,0];
-export function bilgi([n,k]){const t=T(k),f=F[n]||[],su=['Limonata','Kola','Soğuk içecek','Çay','Demleme Çay'].includes(n);return{n,k,simge:n==='Çikolata'?'cikolata':t[0],fiyat:f[0]??t[1],etki:f[1]||(su?(/Çay/.test(n)?CAY:SU):t[2]),icilir:t[3]}}
+const T=k=>k===FL.CUP?['bardak',TUR_FIYAT.bardak,KAHVE,1]:k===FL.CAN?['kutu',TUR_FIYAT.kutu,SU,1]:k===FL.SIMIT?['simit',TUR_FIYAT.simit,ATIS,0]:k===FL.BURGER?['burger',TUR_FIYAT.burger,YEMEK,0]:k===FL.PIZZA?['pizza',TUR_FIYAT.pizza,YEMEK,0]:k===FL.BAGP?['poset',TUR_FIYAT.poset,YEMEK,0]:['sandvic',TUR_FIYAT.sandvic,YEMEK,0];
+export function bilgi([n,k]){const t=T(k),f=F[n],su=['Limonata','Kola','Soğuk içecek','Çay','Demleme Çay'].includes(n);return{n,k,simge:n==='Çikolata'?'cikolata':t[0],fiyat:YIYECEK[n]??t[1],etki:f||(su?(/Çay/.test(n)?CAY:SU):t[2]),icilir:t[3]}}
 export const etkiYazi=e=>`Koşu %${Math.round((e[0]-1)*100)} hızlı, ${e[1]} sn`;
 /** kayıttan okunan çanta: bozuk satır boş göz olur */
 export const cantaOku=a=>Array.from({length:GOZ},(_,i)=>{const q=Array.isArray(a)?a[i]:null;return Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<40&&Number.isInteger(q[1])?q[2]>0&&q[2]<9?[q[0],q[1],q[2]|0]:[q[0],q[1]]:null});

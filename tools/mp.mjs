@@ -9,6 +9,9 @@ import {fileURLToPath} from 'node:url';
 import {networkInterfaces} from 'node:os';
 import {tunel} from './tunel.mjs';
 import {skorServisi,SKOR_DOSYA} from './skor.mjs';
+import {depo} from './depo.mjs';
+import {ligServisi} from './lig.mjs';
+const yerelLig=()=>ligServisi({depo:depo({dosya:SKOR_DOSYA.replace(/[^\\/]*$/,'lig.json'),ad:'lig',url:'',bek:0})});
 export const MAX=4,PATH='/mp';
 const LIMIT=4096,RATE=90,GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 /** bu bilgisayarın yerel ağ adresleri */
@@ -45,6 +48,8 @@ export function room({log=()=>{},code=newCode(),sakla=20000,degis=()=>{}}={}){le
     if(m.t==='fin'){all({t:'fin',i:p.i,T:num(m.T,0,1e5),b:num(m.b,0,1e5)});return}
     // itilen park araçları: [sıra, x, z, yön] satırları
     if(m.t==='park'){if(Array.isArray(m.L)&&m.L.length&&m.L.length<=40&&m.L.every(q=>Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)))all({t:'park',L:m.L},p);return}
+    // yıkılan eşyalar: [x, z, yön x, yön z, hız, kaç sn önce] satırları
+    if(m.t==='yik'){if(Array.isArray(m.L)&&m.L.length&&m.L.length<=40&&m.L.every(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)))all({t:'yik',L:m.L},p);return}
     // sohbet: 5 saniyede en çok 5 yazı; denetim ve yön karakterleri atılır, gönderen de sunucudan geri alır
     if(m.t==='yaz'){const x=[...String(m.m??'').replace(/[\p{Cc}\u2028-\u202e\u2066-\u2069]+/gu,' ').trim()].slice(0,160).join(''),z=Date.now();p.yz=(p.yz||[]).filter(t=>z-t<5000);if(!x||!p.ok||p.yz.length>=5)return;p.yz.push(z);all({t:'yaz',i:p.i,m:x});return}
     // mini oyun iletisi: yalnız hedef oyuncuya gider
@@ -78,15 +83,15 @@ export async function serveMusic(q,r,root){const no=c=>{r.statusCode=c;r.end()};
     r.setHeader('content-type',n.endsWith('json')?'application/json':'audio/mp4');r.setHeader('accept-ranges','bytes');r.setHeader('content-length',b-a+1);r.setHeader('cache-control','no-cache');if(q.method==='HEAD')return r.end();createReadStream(f,{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)}catch{no(404)}}
 const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.hdr':'application/octet-stream','.svg':'image/svg+xml','.m4a':'audio/mp4','.mp4':'video/mp4','.webm':'video/webm','.webmanifest':'application/manifest+json','.z':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
 /** dist/ klasörünü yerel ağa açar (yalnız okunur) */
-export async function serveDist(dist,R,port,host=process.env.HOST||'0.0.0.0'){const root=await realpath(dist),skor=skorServisi({dosya:SKOR_DOSYA});
-  const srv=createServer(async(q,r)=>{try{if(new URL(q.url,'http://x').pathname==='/skor'){await skor(q,r);return}if(q.method!=='GET'&&q.method!=='HEAD'){r.writeHead(405).end();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/mp-info'){r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(R.info(q));return}if(p.startsWith('/muzik/')){await serveMusic(q,r,join(root,'..'));return}if(p.endsWith('/'))p+='index.html';if(p.includes('\0')||/(^|\/)\./.test(p)){r.writeHead(404).end();return}
+export async function serveDist(dist,R,port,host=process.env.HOST||'0.0.0.0'){const root=await realpath(dist),skor=skorServisi({dosya:SKOR_DOSYA}),lig=yerelLig();
+  const srv=createServer(async(q,r)=>{try{if(new URL(q.url,'http://x').pathname==='/skor'){await skor(q,r);return}if(new URL(q.url,'http://x').pathname==='/lig'){await lig(q,r);return}if(q.method!=='GET'&&q.method!=='HEAD'){r.writeHead(405).end();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/mp-info'){r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(R.info(q));return}if(p.startsWith('/muzik/')){await serveMusic(q,r,join(root,'..'));return}if(p.endsWith('/'))p+='index.html';if(p.includes('\0')||/(^|\/)\./.test(p)){r.writeHead(404).end();return}
     const f=await realpath(join(root,p));if(!f.startsWith(root+sep)){r.writeHead(404).end();return}const s=await stat(f);if(!s.isFile()){r.writeHead(404).end();return}
     const m=/^bytes=(\d*)-(\d*)$/.exec(q.headers.range||''),H={'content-type':TYPE[extname(f)]||'application/octet-stream','accept-ranges':'bytes','cache-control':p.endsWith('.html')?'no-cache':'public, max-age=3600','x-content-type-options':'nosniff'};let a=0,b=s.size-1,part=0;if(m&&(m[1]||m[2])){part=1;if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,s.size-+m[2]);if(a>b){r.writeHead(416,{'content-range':`bytes */${s.size}`}).end();return}H['content-range']=`bytes ${a}-${b}/${s.size}`} // iPhone sesi parça parça ister
     r.writeHead(part?206:200,{...H,'content-length':b-a+1});if(q.method==='HEAD'||!s.size){r.end();return}createReadStream(f,{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)}catch{if(!r.headersSent)r.writeHead(404);r.end()}});
   R.bind(srv);await new Promise((ok,no)=>{srv.once('error',no);srv.listen(port,host,ok)});if(host==='0.0.0.0')R.port=srv.address().port;return srv}
 const newest=async d=>{let m=0;for(const e of await readdir(d,{withFileTypes:true})){const p=join(d,e.name);m=Math.max(m,e.isDirectory()?await newest(p):(await stat(p)).mtimeMs)}return m};
 /** vite geliştirme sunucusu eklentisi: menüdeki "Odayı Wi‑Fi'ya aç" düğmesi oyunu derleyip ağa açar */
-export const mpPlugin=()=>({name:'sabanci-mp',configurePreviewServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')))},configureServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')));{const f=skorServisi({dosya:SKOR_DOSYA});v.middlewares.use('/skor',(q,r)=>f(q,r))}if(!v.httpServer)return;const R=room(),root=join(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');R.bind(v.httpServer);let st='',srv=null;
+export const mpPlugin=()=>({name:'sabanci-mp',configurePreviewServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')))},configureServer(v){v.middlewares.use('/muzik',(q,r)=>serveMusic(q,r,join(dirname(fileURLToPath(import.meta.url)),'..')));{const f=skorServisi({dosya:SKOR_DOSYA});v.middlewares.use('/skor',(q,r)=>f(q,r));const g=yerelLig();v.middlewares.use('/lig',(q,r)=>g(q,r))}if(!v.httpServer)return;const R=room(),root=join(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');R.bind(v.httpServer);let st='',srv=null;
   let der=null;const derle=()=>der??=(async()=>{const src=Math.max(await newest(join(root,'src')),await newest(join(root,'public')),(await stat(join(root,'index.html'))).mtimeMs),old=await stat(join(dist,'index.html')).then(s=>s.mtimeMs,()=>0);
       if(old<src)await new Promise((ok,no)=>{const p=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'build'],{cwd:root,stdio:'ignore'});p.on('error',no);p.on('exit',c=>c?no(new Error('derleme '+c)):ok())})})().finally(()=>der=null);
   const open=async()=>{if(st==='derleniyor'||st==='acik')return;st='derleniyor';try{await derle();

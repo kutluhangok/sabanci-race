@@ -68,23 +68,96 @@ Solda eski, sağda yeni. Yukarıdan aşağı: ana giriş, arka cephe, güneybat�
 
 Ölçüler Street View karelerinden hesaplandı, yerinde ölçülmedi. Bina oyunda 10.220 üçgen (eskiden 10.572, sınır 25.000).
 
-Kalan: güney kanat, `universite-merkezi-2` (üst meydandaki kapısı yarı gömülü) ve meydandaki cam zemin. `.blend` içindeki "Zemin (dokunma)" hâlâ eski araziyi gösteriyor.
+`.blend` içindeki "Zemin (dokunma)" hâlâ eski araziyi gösteriyor.
 
-## Oyunda gezince çıkan sorunlar
+## 4. adım: zemin ve salonun içi
 
-Batu 27 Aralık'ta oyunda gezdi, on ekran görüntüsü aldı. Hiçbiri daha düzeltilmedi, liste #71'de.
+Solda önce, sağda sonra: batı meydanı, merdivenin dibi, merdivenin başı, tenteli köşe. En altta salonun yeni hâli.
 
-**Zemin** (`tools/build-map.py`, `umKot`)
-- Dış merdivenin dibi dalgalı: batı meydanı merdivene gelirken yaklaşık 45 cm çukurlaşıp yeniden yükseliyor (x 94-102, y 14-23). Merdivene kadar düz gelmeli.
-- Merdivenin tepesindeki ayrı düz taş (`"d":1` olan son parça) meydanın üstüne biniyor, kiremit şeridi kesiyor. Kalkacak, meydan basamağın ağzına kadar gelecek.
-- Doğuda üst meydandan tenteli kapıya doğru zemin yaklaşık 80 cm çöküyor (x 136-146, y 4-10). Meydanla aynı kota çıkacak; iki kapı, tente ve masalar da yükselecek. Starbucks'ın önü yerinde kalır.
+![Önce ve sonra](71-zemin-salon.webp)
 
-**Salonun içi** (`src/world/interiors.js`, #130 birleşince yeni dosyası)
-- Güney camlarından güney kanadın içi ve gökyüzü görünüyor: duvarların arkası çizilmiyor. Gerçekte orada cam değil, iç merdiven ve lobi var. O camlar kapanacak.
-- Ana girişte 12 m genişliğinde, camsız koridor var, gerçekte yok. Yan duvarları kalkacak, camlar girişe kadar sürecek.
+- **Batı meydanı** merdivenin ilk basamağına kadar tek düz yüzey (28,2). Dalga üç yerden geliyordu: yükseklik verisi, eski yamanın dar kenarı ve 2 m'lik ızgarada meydana taşan yokuş. `npm test` artık buna da bakıyor.
+- **Merdivenin başı:** 2 m'lik ızgara keskin kenar yapamadığı için bir taş hâlâ gerekiyor. Artık meydanın kendi desenini alıyor, kiremit şerit kesilmiyor (`stair` içinde `"d":2`, `duzTas`).
+- **Tenteli köşe** meydanla aynı kotta (32,35). İki kapı, üstteki pencere, tente ve masalar yükseldi. Soldaki kapının boyu 2,45 metreden 2,1'e, üstündeki pencere 1,1 metreden 0,7'ye indi: saçakla arasına ancak böyle sığıyor.
+- **Salonun batısı:** 12 m'lik koridor kalktı, salon üç batı cephesine kadar açık. Pencereler dıştakilerle aynı yerde, kolonlar serbest duruyor, cam kenarında yedi masa var.
+- **Güney camları** kapandı. Güney kanadın içi ve gökyüzü görünmüyor.
 
-**Güney kanat** (`blender/universite-merkezi.blend`)
-- Batı: büyük taş ayaklı, altından yürünen revak ve çelik destekler.
-- Güney, otopark cephesi: çizgili taş duvar, yükleme platformu, kapılar, basamak, sağda kırmızı tente.
-- Güneybatı köşesinde çatıdaki camlı kule.
-- Doğu cephesinin fotoğrafı yok, önce Street View'a bakılacak.
+Denenen: 15 yürüyüş (merdiven iki yönde ve kenarından, tenteli köşe, Starbucks, ana kapıdan camlara ve bankoya, duvarlardan geçilmediği). Gündüz ve gece bakıldı.
+
+Salondaki yeni bölümün fotoğrafı yoktu; masaların yeri tahmin.
+
+## 5. adım: ikinci bina ve cam zemin
+
+Solda önce, sağda sonra: doğudan, pergolanın altı, batı meydanı. En altta gece.
+
+![Önce ve sonra](71-ikinci-bina.webp)
+
+| Yön | Street View |
+|---|---|
+| Doğudan | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8916909,29.3803584&heading=290&pitch=3&fov=80) |
+| Pergolanın altı | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8917500,29.3799500&heading=290&pitch=-10&fov=90) |
+| Batı meydanından | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8918500,29.3793500&heading=100&pitch=3&fov=80) |
+
+- **Taş duvar:** 55,7 m uzunluğunda, 1 m kalın, üstü 41,9 kotunda (meydandan 9,6 m). Eskiden binanın düz sıvalı cephesiydi ve 35,8'de bitiyordu. İki geçidi var; doğudakinin altından yürünür, batıdakinin arkası tuğla duvar.
+- **Gömülü kapı** binanın doğu cephesinde meydan kotuna çıktı, yanına üç cam bölme geldi. Basamakların içine giren öbür kapı pergolanın altına, gerçekteki yerine taşındı.
+- **Batıdaki kemer** (x 73-86) kalktı: uyduda orada duvar yok, geçit duvarın kendi içinde.
+- **Cam zemin:** merdivenin başından mazgala kadar cam tuğla. Gece alttan hafif ışık verir; geceleri gerçekte yanıp yanmadığı bilinmiyor.
+
+Ölçüler iki Street View noktası ve uydudan çıkarıldı, birbirini 1 metre içinde tutuyor. Yerinde ölçülmedi. Bina oyunda 5.023 üçgen (eskiden 1.675, sınır 25.000).
+
+Denenen: 15 yürüyüş (doğu geçidinden iki yönde, duvarın ucundan, haritadaki yaya yolundan, cam zeminden, duvar dibinden merdivene, binanın kapısından içeri; taş duvardan, dış ayaktan ve kapalı kapılardan geçilmediği). Gündüz ve gece bakıldı.
+
+Kalan: binanın batı cephesi (gerçekte çizgili taş ayaklı revak) ve çatısı (gerçekte yaklaşık 38,4, oyunda 35,8). Doğu cephesinin önü gerçekte düz, oyunda kuzeye 2 m iniyor.
+
+## 6. adım: güney kanat
+
+En üstte otopark cephesinin yeni hâli. Ortada solda önce, sağda sonra: batı, doğu. En altta gece ve revakın içi.
+
+![Güney kanat](71-guney-kanat.webp)
+
+| Yön | Street View |
+|---|---|
+| Otopark | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.890464,29.380045&heading=0&pitch=6&fov=40) |
+| Otopark, yakından | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.890650,29.380150&heading=0&pitch=10&fov=90) |
+| Batı | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.890750,29.379650&heading=60&pitch=8&fov=90) |
+| Güneybatıdan | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.890600,29.379900&heading=0&pitch=5&fov=60) |
+| Doğu (ağaçların arkasında) | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.890959,29.380750&heading=270&pitch=5&fov=90) |
+
+- **Batı revakı:** çizgili taş ayaklar, yanlarında tuğla, üstünde kirişe doğru genişleyen çelik destek. Kuzey meydandan otoparka kadar altından yürünür.
+- **Otopark cephesi:** çizgili taş duvar, dik tuğla şeritler, panjurlu cam, yükleme platformu, iki kapı, kırmızı brandalı bölme.
+- **Camlı kule** revakın üstünde, çatıda.
+- **Güney duvarı 3,2 m içeri alındı.** Uydu ve iki Street View noktası, duvarın haritadaki çizgiden yaklaşık 6 m içeride olduğunu gösteriyor. Haritadaki taban değişmedi, aradaki yeri platform ve taş yol doldurdu.
+- **Doğu ve kuzeydoğu:** Street View'da ağaçların arkasında, yalnız çizgili taş ve tuğla sütun seçiliyor. Camların yeri tahmin.
+
+Güney cephesinin ölçüleri iki noktadan ayrı ayrı çıkarıldı, yatayda çoğu 40 cm içinde tutuyor. Yükseklik gerçekte yaklaşık 9,5 m; binanın geri kalanıyla aynı hizada dursun diye oyundaki 7 metreye sığdırıldı. Bina oyunda 8.839 üçgen (eskiden 10.220).
+
+Denenen: 23 yürüyüş (revak iki yönde ve dört gözünden, çatılı yoldan, Öğrenci Birliği'nin kapısı, köşeler; ayaklardan, duvarlardan, platformdan ve kapalı kapılardan geçilmediği). Gündüz ve gece bakıldı.
+
+## 7. adım: taş duvarın batı boşluğu ve arkasındaki geçit (#227)
+
+Solda önce, sağda sonra. Yukarıdan aşağı: meydandan boşluğa bakış, batı yüzü, otopark köşesi, geçidin içi, yukarıdan.
+
+![Önce ve sonra](71-bati-gecidi.webp)
+
+| Yön | Street View |
+|---|---|
+| Boşluktan içeri | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8915500,29.3795500&heading=350&pitch=3&fov=45) |
+| Batı yüzü ve duvarın ucu | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8918500,29.3793500&heading=40&pitch=8&fov=80) |
+| Otopark köşesi | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8922443,29.3793809&heading=150&pitch=4&fov=35) |
+
+- **Boşluk** zemine kadar açık, arkasındaki tuğla dolgu kalktı. 3,3 m batıya kaydı ve duvarın batı ucu 3,4 m uzadı: uyduda boşluk geçidin tam karşısında. Doğudaki geçit aynı.
+- **Binanın batı yüzü 7,9 m geri çekildi.** Yerinde meydandan otoparka kadar altından yürünen sütunlu geçit var: çizgili taş ayaklar, arkalarında tuğla, üstte genişleyen çelik kollar. İç duvar tuğla; altta cam, beyaz levha, üst kat camı.
+- **Şok Market, Akbank ve koridor** iç duvarla birlikte içeri girdi. Kapı fotoğraftaki gibi üçüncü gözde. Şok Market kapıya 3,5 m yaklaştı, koridorun o ucu kısaldı.
+- **Zemin:** geçidin altı taş, enine düz; kuzeyden güneye 1 m yükselir.
+- **Yaya GPS'i** geçitten ve boşluktan da geçiyor (`public/m/yaya.z`, elle).
+
+Üç Street View karesi ve uydu birlikte çözüldü, yerinde ölçülmedi. İç duvarın derinliği karelere göre 6,9-7,9 m arasında çıkıyor; köşede eskiden çizilmiş 7,9 korundu. Üst kat camlarının bölmeleri tahmin.
+
+Denenen: 23 yürüyüş (boşluktan otoparka iki yönde, üç gözden, büfenin arkasından, kapıdan koridora, Şok Market ve Akbank'a, doğu geçidinden; ayaklardan, camlardan ve duvardan geçilmediği). Dört yaya tarifi geçitten geçiyor. Gündüz ve gece bakıldı. Bina oyunda 6.365 üçgen (eskiden 5.023).
+
+Denenmeyen: içerideki alışveriş ve kuryelik, gerçek telefon, kare süresi.
+
+## Kalan
+
+- `universite-merkezi-2`: çatı yüksekliği (gerçekte yaklaşık 38,4, oyunda 35,8).
+- "YEMEKHANE" yazısı gerçek binada yok, oyunda bulunabilsin diye duruyor. Kalıp kalmayacağı Batu'ya soruldu.

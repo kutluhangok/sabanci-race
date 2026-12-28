@@ -6,15 +6,18 @@ import {clean} from '../buildings.js';
 import {inset,nearEdge,im,RB,mk,M4,Qt,V3,S3,EU} from './ortak.js';
 import {A,FL as PF} from '../people.js';
 
-export function plan(m,G,{B,door,cut,fin}){
-  const Q=clean(B(null,'show').o),f=nearEdge(Q,-302.5,157.5),S={name:'Gösteri Merkezi',H:9.2};door(S,f,f.l/2,7,3,{main:1,ramp:4});S.P=inset(Q,.32);S.e=f;const fr=f;S.fy=(x,y)=>{const u=(x-fr.a[0])*fr.u[0]+(y-fr.a[1])*fr.u[1]-fr.l/2,v=-(x-fr.a[0])*fr.u[1]+(y-fr.a[1])*fr.u[0];return Math.abs(u)<19.6&&v>15.2?v<46?S.y-3.1*clamp((v-17)/27,0,1):v<58.6?S.y-2.05:S.y:S.y};cut(S,f,5,f.l-5,8.6,-1.2);fin('sgm',S)
+export function plan(m,G,{B,door,fin}){
+  // ön cam, revaktaki dokuz taş ayağın arkasındadır (blender/sabanci-gosteri-merkezi.blend): taban önden 80 cm içeri alınır, iki kapı orta iki gözde
+  const T=clean(B(null,'show').o),o=nearEdge(T,-302.5,157.5),Q=T.map(p=>Math.abs((p[0]-o.a[0])*o.n[0]+(p[1]-o.a[1])*o.n[1])<.1?[p[0]-o.n[0]*.8,p[1]-o.n[1]*.8]:p),f=nearEdge(Q,-302.5,157.5),S={name:'Gösteri Merkezi',H:9.2,goz:f.l/8};for(const k of[3.5,4.5])door(S,f,S.goz*k,5.5,5.42,{main:k<4,ramp:4});S.P=inset(Q,.32);S.e=f;const fr=f;S.fy=(x,y)=>{const u=(x-fr.a[0])*fr.u[0]+(y-fr.a[1])*fr.u[1]-fr.l/2,v=-(x-fr.a[0])*fr.u[1]+(y-fr.a[1])*fr.u[0];return Math.abs(u)<19.6&&v>15.2?v<46?S.y-3.1*clamp((v-17)/27,0,1):v<58.6?S.y-2.05:S.y:S.y};fin('sgm',S)
 }
 
 export function insa(E,rooms,K){
   const{deck,decks,pick,jig,r,EMP,STEEL,BLK,WHT}=K,{col}=E;
   const R=rooms.sgm,S=new RB(E,R),e=R.e,f=S.fr(...e.at(e.l/2,0),e.ang),W=S.w,hw=e.l/2-.35,MB=[.84,.80,.72,2],PN=[.66,.36,.15,6],RED=[.50,.02,.03,7];R.D=62;R.rot=e.ang;const far=Math.max(...R.P.map(p=>(p[0]-e.a[0])*-e.u[1]+(p[1]-e.a[1])*e.u[0]))-.1;
-    S.shell({wall:WHT,H:9.2,temel:2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[[5,q.l/2-3.7,.15,8.3],[q.l/2+3.7,q.l-5,.15,8.3],[q.l/2-3.5,q.l/2+3.5,3.2,8.3]].sort((a,b)=>a[0]-b[0]):[],mull:1.7});
-    // kapı üstü pencere duvarla çakışmasın diye kapı açıklığı elle kapatılır
+    S.shell({wall:WHT,H:9.2,temel:2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[0,1,2,5,6,7].map(k=>[R.goz*k+.43,R.goz*(k+1)-1.07,.15,5.42]):[],mull:1.7});
+    // kapıların üst camı; içerisi çizilmediği uzaklıkta camların yerinde karanlık durur
+    for(const d of R.doors){const u=d.t-e.l/2;f.out(u,3.15,.32,d.w,.14,.16,[.85,.85,.84,8]);f.glass(u,4.3,.32,d.w,2.2,.012,[1,1,1,0]);for(const s of[-1,1])f.out(u+s*.95,4.3,.32,.06,2.2,.1,[.85,.85,.84,8])}
+    for(let k=0;k<8;k++)f.quad(S.dk,[R.goz*k-e.l/2+.7,.36],[R.goz*(k+1)-e.l/2-.7,.36],0,5.5,[1,1,1,0]);
     S.slab(R.P,0,MB,true,[[f.at(-19.6,15.2),f.at(19.6,15.2),f.at(19.6,58.6),f.at(-19.6,58.6)]]);for(const v of[3.2,11])f.box(0,.01,v,hw*2-8,.02,.7,[.10,.09,.09,2]);for(const u of[-14,0,14])f.box(u,.012,7,.7,.02,7.2,[.10,.09,.09,2]);
     S.slab([f.at(-hw,.3),f.at(hw,.3),f.at(hw,15),f.at(-hw,15)],9.15,[.95,.95,.94,0],false);
     // fuaye arka duvarı: ahşap kaplama, salon kapıları
@@ -32,19 +35,19 @@ export function insa(E,rooms,K){
     f.box(19,.55,12.6,5,1.1,.8,PN);f.box(19,1.12,12.6,5.2,.05,.95,[.05,.05,.05,2]);f.solid(16.5,12.2,21.5,13);f.sign('GİŞE',19,12.17,.65,0,-1,1.4,.4,{fg:'#f3e7cf'});f.man(19,13.6,-Math.PI/2,{an:A.SERVE,...EMP});
     for(const[u,v]of[[-6,6],[4.5,7.2],[14,5.4],[-15,6.5]])for(let i=0;i<3;i++){const a=i*2.1+u;f.man(u+Math.cos(a)*.8,v+Math.sin(a)*.8,a+Math.PI,{an:pick([A.IDLE,A.CROSS,A.DRINK])})}
     // salon: eğimli zemin, kırmızı koltuklar, sahne, balkon
-    const fl=v=>-3.1*clamp((v-17)/27,0,1);{const q=(u,v,z)=>{const p=f.at(u,v);return[p[0],R.y+z,-p[1]]};for(const[a,b]of[[15.2,17],[17,44],[44,46]])W.quad(q(-19.6,a,fl(a)),q(19.6,a,fl(a)),q(19.6,b,fl(b)),q(-19.6,b,fl(b)),[0,1,0],[[-19.6,a],[19.6,a],[19.6,b],[-19.6,b]],[.13,.13,.15,3]);
+    const TH=9.95,TS=8.9/* salon ve sahne tavanı: dıştaki dalgalı çatının alt kenarını aşmaz */,fl=v=>-3.1*clamp((v-17)/27,0,1);{const q=(u,v,z)=>{const p=f.at(u,v);return[p[0],R.y+z,-p[1]]};for(const[a,b]of[[15.2,17],[17,44],[44,46]])W.quad(q(-19.6,a,fl(a)),q(19.6,a,fl(a)),q(19.6,b,fl(b)),q(-19.6,b,fl(b)),[0,1,0],[[-19.6,a],[19.6,a],[19.6,b],[-19.6,b]],[.13,.13,.15,3]);
       W.quad(q(-19.6,46,-2.05),q(19.6,46,-2.05),q(19.6,58.6,-2.05),q(-19.6,58.6,-2.05),[0,1,0],[[-19.6,46],[19.6,46],[19.6,58],[-19.6,58]],[.66,.44,.22,1]);f.quad(W,[-19.6,46],[19.6,46],-3.1,-2.05,[.42,.23,.10,6]);
-      for(const s of[-1,1]){const u=s*19.6;for(let k=0;k<16;k++){const a=15.3+k*2.8,b=a+2.8,c=k%3===2?[.80,.76,.68,11]:PN;f.quad(W,s>0?[u,b]:[u,a],s>0?[u,a]:[u,b],-3.2,10.6,c);if(k<10&&k%3!==2)f.box(u-s*.12,2.1+fl(a),a+1.4,.10,.3,.16,[1,.85,.6,9])}f.wall([u,15.3],[u,58.6])}
-      f.quad(W,[-19.6,58.6],[19.6,58.6],-3,10.6,[.05,.05,.055,0]);f.wall([-19.6,58.6],[19.6,58.6]);
-      f.quad(W,[19.6,15.22],[-19.6,15.22],9.1,10.6,PN);
+      for(const s of[-1,1]){const u=s*19.6;for(let k=0;k<16;k++){const a=15.3+k*2.8,b=Math.min(a+2.8,58.6),c=k%3===2?[.80,.76,.68,11]:PN;f.quad(W,s>0?[u,b]:[u,a],s>0?[u,a]:[u,b],-3.2,a>47?TS:TH,c);if(k<10&&k%3!==2)f.box(u-s*.12,2.1+fl(a),a+1.4,.10,.3,.16,[1,.85,.6,9])}f.wall([u,15.3],[u,58.6])}
+      f.quad(W,[-19.6,58.6],[19.6,58.6],-3,TS,[.05,.05,.055,0]);f.wall([-19.6,58.6],[19.6,58.6]);
+      f.quad(W,[19.6,15.22],[-19.6,15.22],9.1,TH,PN);
       // sahne ağzı ve kadife perde
-      for(const s of[-1,1]){f.box(s*16,2.8,47.2,7.2,11.4,.5,PN);f.box(s*12.4,2.2,47.4,.4,8.6,.7,[.45,.24,.10,6])}f.box(0,7.9,47.2,39,5.4,.5,PN);for(let i=0;i<46;i++){const u=-12.2+i*.543,o=i%2;if(Math.abs(u)<9.4)continue;f.box(u,1.6,50+(o?.10:0),.55,7.4,.3,o?[.42,.012,.02,7]:[.26,.008,.012,7])}
+      for(const s of[-1,1]){f.box(s*16,2.5,47.2,7.2,10.8,.5,PN);f.box(s*12.4,2.2,47.4,.4,8.6,.7,[.45,.24,.10,6])}f.box(0,7.55,47.2,39,4.7,.5,PN);for(let i=0;i<46;i++){const u=-12.2+i*.543,o=i%2;if(Math.abs(u)<9.4)continue;f.box(u,1.6,50+(o?.10:0),.55,7.4,.3,o?[.42,.012,.02,7]:[.26,.008,.012,7])}
       // salondan sahneye iki yanda merdiven; ağzın iki yanındaki panolar geçirmez
       for(const s of[-1,1]){const m=s*11,rh=.21,rd=.32,top=-2.05;f.wall([s*12.3,47.2],[s*19.6,47.2]);for(let k=1;k<5;k++){const v=46-(k-.5)*rd,h=top-k*rh;f.box(m,(h-3.1)/2-.02,v,1.7,h+3.1-.04,rd,[.42,.23,.10,6]);f.box(m,h-.02,v,1.7,.04,rd+.02,[.66,.44,.22,1]);f.box(m,h+.004,v-rd/2+.02,1.6,.012,.03,[1,.85,.55,9]);for(const q of[-.85,.85])f.wall([m+q,v-rd/2],[m+q,v+rd/2],{low:1,y0:R.y-3.2,y1:R.y+h-.47})}deck(f,m-.85,46-5*rd,m+.85,46,(u,v)=>top-rh/2-(46-v)/rd*rh)}
       // arka perde: ışıklı yazı ve şeritler
       f.box(0,1.7,57.9,24,7.6,.2,[.03,.015,.05,0]);for(let i=0;i<31;i++){const h=.5+3.9*Math.abs(Math.sin(i*1.7)*Math.cos(i*.43)),c=[[1,.18,.55,9],[.55,.2,1,9],[.1,.65,1,9]][i%3];f.box(-9+i*.6,-.1+h/2,57.72,.36,h,.04,c)}for(let i=0;i<17;i++){const c=[[1,.15,.5,9],[.35,.2,1,9],[.1,.6,1,9]][i%3];f.box(-11.6+i*1.45,-1.2,57.6,.10,1.5,.08,c)}for(let i=0;i<24;i++)f.box(-12+i*1.04,-2.12,45.96,.8,.07,.05,[[1,.5,.8,9],[.6,.5,1,9]][i%2]);f.wall([-12.4,57.4],[12.4,57.4]);
       // tavan yelkenleri ve ışık köprüsü
-      S.slab([f.at(-19.6,15.2),f.at(19.6,15.2),f.at(19.6,58.6),f.at(-19.6,58.6)],10.6,[.16,.15,.15,0],false);for(let k=0;k<5;k++)for(let i=0;i<7;i++){const u=-16.8+i*5.6,v=22+k*5;f.box(u,9.4-.22*Math.abs(i-3)-.1*k,v,5.2,.12,3.4,[.93,.86,.82,0])}for(let k=0;k<4;k++){f.box(0,9.0,24.5+k*5,34,.08,.08,BLK);for(let i=0;i<12;i++){f.box(-16+i*2.9,8.8,24.5+k*5,.2,.3,.24,BLK);f.box(-16+i*2.9,8.64,24.5+k*5,.15,.02,.15,[1,.88,.66,9])}}
+      for(const[a,b,z]of[[15.2,47.4,TH],[47.4,58.6,TS]])S.slab([f.at(-19.6,a),f.at(19.6,a),f.at(19.6,b),f.at(-19.6,b)],z,[.16,.15,.15,0],false);for(let k=0;k<5;k++)for(let i=0;i<7;i++){const u=-16.8+i*5.6,v=22+k*5;f.box(u,9.4-.22*Math.abs(i-3)-.1*k,v,5.2,.12,3.4,[.93,.86,.82,0])}for(let k=0;k<4;k++){f.box(0,9.0,24.5+k*5,34,.08,.08,BLK);for(let i=0;i<12;i++){f.box(-16+i*2.9,8.8,24.5+k*5,.2,.3,.24,BLK);f.box(-16+i*2.9,8.64,24.5+k*5,.15,.02,.15,[1,.88,.66,9])}}
       // balkon
       const bz=4.6;f.box(0,bz-.35,20.2,39.2,.7,9.6,[.45,.05,.05,0]);f.quad(W,[-19.6,24.96],[19.6,24.96].map((v,i)=>i?v:v),0,0,PN);f.box(0,bz+.35,25,39.2,1.5,.25,PN);for(let k=0;k<4;k++)f.box(0,bz+.25+k*.5,22.6-k*2,39.2,.5+k*.0,2,[.13,.13,.15,3]);for(let i=0;i<9;i++)f.box(-16+i*4,bz-.72,20,.4,.03,.4,[1,.9,.75,9]);
       // koltuklar

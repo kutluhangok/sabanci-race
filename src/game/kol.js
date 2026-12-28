@@ -10,11 +10,11 @@ const gorunur=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0
 export function panel(){for(const s of PANEL){const e=document.querySelector(s);if(e&&!e.hidden&&e.getClientRects().length&&(s!=='#mg'||e.querySelector('.son,.trs')))return e}return null}
 const L=p=>[...p.querySelectorAll('button,a[href],input')].filter(gorunur);
 let son=null;
-/** odağı yöne en yakın düğmeye taşı */
+/** odağı yöne en yakın düğmeye taşı; sağa sola basınca önce aynı sıradakiler, sırada yoksa öbürleri */
 export function git(p,dx,dy){const B=L(p);if(!B.length)return null;const o=p.contains(document.activeElement)&&B.includes(document.activeElement)?document.activeElement:B.includes(son)?son:null;let y=null;
   if(!o)y=B.find(b=>b.classList.contains('go'))||B[0];else{if(o.type==='range'&&dx){o.value=+o.value+dx*(+o.step||1)*5;o.dispatchEvent(new Event('input',{bubbles:true}));return o}
     const a=o.getBoundingClientRect(),ax=(a.left+a.right)/2,ay=(a.top+a.bottom)/2;let bd=1e9;for(const b of B){if(b===o)continue;const r=b.getBoundingClientRect(),X=(r.left+r.right)/2-ax,Y=(r.top+r.bottom)/2-ay,ile=dx?X*dx:Y*dy;if(ile<=2)continue;
-      const yan=dx?Math.max(0,r.top-a.bottom,a.top-r.bottom):Math.max(0,r.left-a.right,a.left-r.right),d=ile+yan*3+(dx?Math.abs(Y):Math.abs(X))*.25;if(d<bd){bd=d;y=b}}}
+      const yan=dx?Math.max(0,r.top-a.bottom,a.top-r.bottom):Math.max(0,r.left-a.right,a.left-r.right),d=ile+yan*3+(dx?Math.abs(Y):Math.abs(X))*.25+(dx&&yan?1e5:0);if(d<bd){bd=d;y=b}}}
   if(y){son=y;y.focus({preventScroll:true,focusVisible:true});y.scrollIntoView({block:'nearest'})}return y}
 const once={};let tut=null,tt=0;
 /** her karede: key oyunun tuş işlevi, geri açık paneli kapatır */

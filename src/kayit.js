@@ -5,11 +5,11 @@ const ON='sr_',ANA=ON+'kayit',YEDEK=ON+'kayit_yedek',BOZUK=ON+'kayit_bozuk',ONCE
 /** bölüm: {koddaki ad: [kayıttaki ad, tür]}; tür n sayı, s yazı, d dizi, o nesne, b açık/kapalı. Türü tutmayan değer okunmaz, oyun varsayılanı kullanır */
 export const YERLER={
   ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],oneri:['oneri','n'],rehber:['rehber','o'],footTip:['yayaIpucu','n']},
-  oyuncu:{name:['ad','s'],plate:['plaka','s'],karakter:['karakter','s'],kim:['kimlik','s'],odaKim:['odaKimligi','s']},
-  para:{atm:['bakiye','n'],hesap:['hareketler','d'],canta:['canta','d']},
-  ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],devam:['kalinanYer','o'],gorev:['gorevler','o'],stil:['stil','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],bilardo:['bilardo','n'],basket:['basket','n'],gym:['gym','n']}};
+  oyuncu:{name:['ad','s'],plate:['plaka','s'],karakter:['karakter','s'],kim:['kimlik','s'],odaKim:['odaKimligi','s'],fakulte:['fakulte','s'],lig:['lig','o']},
+  para:{atm:['bakiye','n'],hesap:['hareketler','d'],canta:['canta','d'],arabalar:['arabalar','d'],araba:['sonAraba','s'],tekrar:['tekrar','o'],odaEsya:['odaEsya','o']},
+  ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],posta:['posta','d'],guvenlik:['guvenlik','o'],devam:['kalinanYer','o'],hava:['hava','n'],gorev:['gorevler','o'],stil:['stil','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],basket:['basket','n'],gym:['gym','n'],madalya:['madalya','o']}};
 /** sonuna araç, rota ya da yer adı gelen anahtarlar: her biri ayrı bölümdür */
-export const ONEKLER={tune_:['parca','s'],hasar_:['hasar','s'],dirt_:['kir','n'],best_:['rekor','n'],iz_:['iz','n']};
+export const ONEKLER={tune_:['parca','s'],alinan_:['alinanParca','d'],hasar_:['hasar','s'],dirt_:['kir','n'],best_:['rekor','n'],iz_:['iz','n']};
 /** her modda ayrı tutulan bölümler: kayıtta 'hayat.para', 'yaris.rekor' gibi durur. Modlar: hayat, yaris, mini, sandbox ve odalar (oda-kimlik). Ötekiler ortaktır */
 export const MODLU=['para','ilerleme',...Object.values(ONEKLER).map(o=>o[0])];
 const YER=new Map(),TUR=new Map();for(const b in YERLER)for(const k in YERLER[b]){const[ad,t]=YERLER[b][k];YER.set(k,[b,ad]);TUR.set(b+'\n'+ad,t)}
@@ -22,7 +22,7 @@ const uyar=(b,ad,v)=>{b=yalin(b);const t=TUR.get(b+'\n'+ad)??TURB.get(b);return 
 const GOC={
   // tek ilerlemeden modlara: hepsi Kampüs hayatı'na; tur rekorları ve haftanın yarışı Yarış'a, mini oyun rekorları ayrıca Mini oyunlar'a
   1:o=>{const b={};for(const k in o.b)b[modlu(k==='rekor'?'yaris':'hayat',k)]=o.b[k];const I=b['hayat.ilerleme'];if(nesne(I)){const{hafta,rehber,yayaIpucu,...h}=I,m={};b['hayat.ilerleme']=h;if(hafta)b['yaris.ilerleme']={hafta};
-      b.ayar={...rehber&&{rehber},...yayaIpucu&&{yayaIpucu},...nesne(b.ayar)?b.ayar:{}};for(const k of['balik','kafa','penalti','tavla','bilardo','basket','gym'])if(k in h)m[k]=h[k];
+      b.ayar={...rehber&&{rehber},...yayaIpucu&&{yayaIpucu},...nesne(b.ayar)?b.ayar:{}};for(const k of['balik','kafa','penalti','tavla','basket','gym'])if(k in h)m[k]=h[k];
       if(nesne(h.transkript)){m.transkript={...h.transkript};for(const k of['kaz','yetis','kurye','drift','yaris'])delete m.transkript[k]}b['mini.ilerleme']=m}
     return{...o,v:2,b}}};
 

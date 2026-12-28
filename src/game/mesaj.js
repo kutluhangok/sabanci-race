@@ -7,6 +7,7 @@ import {yarisaGit} from '../gorev/oyunda.js';
 import {PLACES} from '../world/landmarks.js';
 import {arabada} from './bakis.js';
 import {cepAc} from './phone.js';
+import {okunmamisPosta} from './posta.js';
 import {gpsTo} from './roam.js';
 import {S,D,M,foot,net,seen,snd,store,ui} from './state.js';
 
@@ -20,21 +21,27 @@ export const kisi=k=>kayit[k],okunmamis=()=>Object.values(kayit).reduce((a,q)=>a
 export const okundu=k=>{if(kayit[k].y){kayit[k].y=0;sakla();rozet()}};
 const ekle=(k,yazi,ben=0)=>{const q=kayit[k];q.L.push([ben,yazi]);if(q.L.length>30)q.L.shift();sakla()};
 let bil=null,bt=0;
-const rozet=()=>document.getElementById('tX')?.classList.toggle('yeni',okunmamis()>0);
-function gelsin(k,yazi){kayit[k].y++;ekle(k,yazi);rozet();if(S.state==='menu')return;snd.cal('mesaj');if(S.map===3)return;
-  if(!bil){bil=document.createElement('button');bil.id='bil';bil.append(document.createElement('b'),document.createElement('span'),document.createElement('small'));bil.onclick=()=>{bil.className='';cepAc('Mesajlar')};document.body.append(bil)}
-  bil.children[0].textContent=KISI[k][0];bil.children[1].textContent=yazi;bil.children[2].textContent=PHONE?'Açmak için dokun':arabada()?'Araç ekranında: Mesajlar':'X: telefon';bil.className='on';clearTimeout(bt);bt=setTimeout(()=>bil.className='',6500)}
+const rozet=()=>document.getElementById('tX')?.classList.toggle('yeni',okunmamis()+okunmamisPosta()>0);
+function gelsin(k,yazi){kayit[k].y++;ekle(k,yazi);bildir(KISI[k][0],yazi,'Mesajlar')}
+/** sağ üstteki bildirim; uyg: dokununca açılan uygulama */
+export function bildir(ad,yazi,uyg){rozet();if(S.state==='menu')return;snd.cal('mesaj');if(S.map===3)return;
+  if(!bil){bil=document.createElement('button');bil.id='bil';bil.append(document.createElement('b'),document.createElement('span'),document.createElement('small'));document.body.append(bil)}bil.onclick=()=>{bil.className='';cepAc(uyg)};
+  bil.children[0].textContent=ad;bil.children[1].textContent=yazi;bil.children[2].textContent=PHONE?'Açmak için dokun':arabada()?'Araç ekranında: '+uyg:'X: telefon';bil.className='on';clearTimeout(bt);bt=setTimeout(()=>bil.className='',6500)}
 export function bildirimKapat(){if(bil)bil.className=''}
 
-function gelen(k){const q=kayit[k],yeni=PLACES.filter(p=>!p[4]&&!seen.has(p[0])&&Math.hypot(p[1],p[2])<700),ipucu=yeni.length&&Math.random()<.4;
-  if(k==='mete'){const r=Math.floor(Math.random()*M.routes.length),n=M.routes[r].n;q.t={tip:'yaris',r};gelsin(k,sec([`${n} boş. Kapışalım mı? Birinci olana ${YARIS} ₺.`,`Arabayı yeni yıkattım, tozumu yutarsın. ${n}, ${YARIS} ₺’sine var mısın?`,`Onat’la Alper de geliyor. ${n}, birinciye ${YARIS} ₺. Gel.`]))}
+function gelen(k){const q=kayit[k],yeni=PLACES.filter(p=>!p[4]&&!seen.has(p[0])&&Math.hypot(p[1],p[2])<700),ipucu=yeni.length&&(store.serbest||Math.random()<.4);
+  if(store.serbest&&!ipucu)return; // Sandbox'ta görev ve ücretli iş yok, arkadaşlar yalnız görmediğin yerleri söyler
+  if(k==='mete'&&!store.serbest){const r=Math.floor(Math.random()*M.routes.length),n=M.routes[r].n;q.t={tip:'yaris',r};gelsin(k,sec([`${n} boş. Kapışalım mı? Birinci olana ${YARIS} ₺.`,`Arabayı yeni yıkattım, tozumu yutarsın. ${n}, ${YARIS} ₺’sine var mısın?`,`Onat’la Alper de geliyor. ${n}, birinciye ${YARIS} ₺. Gel.`]))}
   else if(ipucu){const y=sec(yeni)[0];q.t={tip:'yol',y};gelsin(k,sec([`${y} tarafına hiç uğradın mı? Bir bak derim.`,`Haritanda ${y} eksikmiş. Yolu atayım mı?`,`Az önce ${y} önünden geçtim, seni göremedim.`]))}
   else if(k==='onat'){q.t={tip:'kurye'};gelsin(k,sec(['Köpüklü’de üç paket birikti, yetişemiyorum. Sen alır mısın?','Kurye arıyorlar, parası fena değil. İlgilenir misin?','Bugün üç teslimat var, bende sınav var. Devralsana.']))}
   else{const y=sec(FYER),self=Math.random()<.4;q.t={tip:'foto',y,self};gelsin(k,self?sec([`${y} önünde bir özçekim atsana, ${FOTO} ₺ benden.`,`Kulüp sayfasına ${y} özçekimi lazım. ${FOTO} ₺ veriyoruz.`]):sec([`Dergiye ${y} fotoğrafı lazım. Çekene ${FOTO} ₺.`,`${y} için güzel bir kare arıyorum, ${FOTO} ₺. Yakındaysan çeker misin?`]))}
   sakla()}
-let sure=25,son=null;
+let sure=25,son=null,gunB=8;
 /** gezintide akar; iş, sınav ya da mini oyun sürerken susar */
-export function mesajStep(dt){if(net.play||motor.is||D.S_ex||D.MG||S.tune||S.wash)return;if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
+export function mesajStep(dt){if(net.play||motor.is||D.S_ex||D.MG||S.tune||S.wash)return;
+  // günde bir kez, ilk adımlar rehberi bitmişse
+  if((gunB-=dt)<0){gunB=5;if(store.get('rehber',null)?.son&&motor.gunHaber())bildir('Günün görevleri',motor.bugun().L.map(id=>motor.T.get(id).ad).join(', '),'Görevler')}
+  if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
 
 export const EVET={yaris:'Geliyorum',kurye:'Ben alırım',foto:'Çekerim',yol:'Yolu at'};
 /** null: olur; yazı: neden olmaz */
@@ -43,7 +50,7 @@ export function kabul(k){const q=kayit[k],t=q.t;if(!t||t.aktif||engel(t))return;
   if(t.tip==='foto'){t.aktif=1;fotoKoy(k,t);ekle(k,t.self?'Süper. Telefondan Kamera’yı aç, ön kameraya geç.':'Süper. Yakınına gidip Kamera’yla çek, gerisi bende.');gpsTo(PLACES.findIndex(p=>p[0]===t.y));return}
   q.t=null;sakla();cepAc(false);if(t.tip==='kurye')motor.isBasla('kurye');else if(t.tip==='yol')gpsTo(PLACES.findIndex(p=>p[0]===t.y));
   else{const rota=M.routes[t.r].n;motor.basla('davet',{k,rota});yarisaGit(rota)}}
-export function reddet(k){const q=kayit[k],a=q.t?.aktif;if(!q.t)return;q.t=null;if(a)motor.birak('foto');ekle(k,a?'Bu işi yapamayacağım':'Bugün olmaz',1);ekle(k,sec(k==='mete'?['Korktun tabii.','Tamam, garajda pas tutsun araban.']:['Sorun değil, başkasına sorarım.','Tamam, haber ederim yine.']))}
+export function reddet(k){const q=kayit[k],a=q.t?.aktif,yr=q.t?.tip==='yaris';if(!q.t)return;q.t=null;if(a)motor.birak('foto');ekle(k,a?'Bu işi yapamayacağım':'Bugün olmaz',1);ekle(k,sec(yr?['Korktun tabii.','Tamam, garajda pas tutsun araban.']:['Sorun değil, başkasına sorarım.','Tamam, haber ederim yine.']))}
 /** kamera her çekimde sorar; iş tamamsa ekrana yazılacak yazıyı döndürür */
 export function fotoIsi(self){const s=motor.foto({x:foot.x,y:-foot.z,yon:foot.yaw,on:self});if(!s)return null;const{k,yer,on}=s.v,ad=KISI[k][0];
   if(s.neden==='kamera')return on?`${ad} özçekim istiyordu: kamerayı çevir`:`${ad} özçekim değil, ${yer} fotoğrafı istiyordu`;if(s.neden)return`${yer} karede yok, ona dön`;

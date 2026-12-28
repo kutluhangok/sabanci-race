@@ -1,12 +1,12 @@
-# Sabancı Race
+# Sureal
 
-Tuzla'da bir kampüs. Bir araba. Gerisini sen bul.
+Tuzla'da bir kampüs. Bir araba.
 
 **Oyna:** https://kutluhangok.github.io/sabanci-race/
 
 Haritadaki her yol gerçek. Her kapı kilitli değil. Bazı şeyler yalnızca gece olur.
 
-E tuşunu unutma. Telefondaysan mavi düğmeyi.
+E tuşunu unutma. Telefondaysan vişne rengi düğmeyi.
 
 ## Telefonda
 

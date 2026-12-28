@@ -2,6 +2,7 @@
 import {prism} from '../landmarks.js';
 import {clean} from '../buildings.js';
 import {nearEdge} from './ortak.js';
+import {ardaKur} from '../arda.js';
 import {A,FL as PF} from '../people.js';
 const LIT=[1,.95,.86,9];
 
@@ -15,7 +16,7 @@ export function insa(E,rooms,K){
     gsign(S,d,'Öğrenci Birliği',2.92,1.5,.24,{bg:'#0a2f8f',fg:'#ffffff',em:.4},d.t,-.60);
     {const f=f0;iwall(S,f,[-1.8,V+.35],[9.8,V+.35],H,[.10,.11,.14,6],[[7.4,8.5]],2.15);f.box(-1.76,1.2,2.6,.04,2.0,3.6,[.10,.20,.45,7]);for(let i=0;i<9;i++)f.box(-1.72,.8+(i%3)*.6,1.4+(i/3|0)*1.1,.02,.45,.34,pick([[.95,.93,.88,0],[.95,.75,.15,0],[.85,.25,.2,0],[.3,.6,.8,0]]),0);
       sofa(f,3.4,1.0,Math.PI/2,2.2,[.10,.20,.45,7]);f.man(3.0,1.05,Math.PI/2,{an:A.SITCUP});f.man(3.9,1.05,Math.PI/2,{an:A.SIT});table(f,7.4,1.5,{w:1.2,d:.7,c:OAK,cc:[.10,.20,.45,8],n:4,sit:.6});f.man(1.0,3.3,.4,{an:A.CROSS});f.man(1.9,3.7,3.5,{an:A.DRINK});plant(f,9.2,.9,1.05);for(const u of[0,3.4,6.8])f.box(u,H-.02,2.5,1.2,.03,.4,LIT);
-      f.sign('RadyoSU DJ Stüdyosu',7.95,V+.27,2.46,0,-1,2.5,.32,{bg:'#0a2f8f',fg:'#ffffff',em:.8});f.sign('YAYINDA',9.1,V+.27,1.75,0,-1,1.0,.26,{bg:'#c0101a',fg:'#ffffff',em:1.6});f.sign('102.4',9.1,V+.27,1.4,0,-1,.7,.26,{fg:'#ffd23a'})}
+      f.sign('RadyoSU DJ Stüdyosu',7.95,V+.27,2.46,0,-1,2.5,.32,{bg:'#0a2f8f',fg:'#ffffff',em:.8});f.sign('YAYINDA',9.1,V+.27,1.75,0,-1,1.0,.26,{bg:'#c0101a',fg:'#ffffff',em:1.6});f.sign('102.4',9.1,V+.27,1.4,0,-1,.7,.26,{fg:'#ffd23a'});ardaKur(E,f,R)}
     const f=S.fr(...f0.at(0,V),f0.a);f.box(4,.006,3.95,11.5,.012,6.7,[.20,.13,.09,1]);
     for(let i=0;i<9;i++)for(let j=0;j<3;j++)f.box(-1.1+i*1.25,.75+j*.92,7.34,1.1,.80,.08+.05*((i+j)%2),(i+j)%3===0?[.10,.16,.42,7]:FM);for(const u of[-1.74,9.74])for(let j=0;j<3;j++)for(let i=0;i<4;i++)f.box(u,.75+j*.92,1.6+i*1.4,.08,.80,1.2,(i+j)%3===1?[.10,.16,.42,7]:FM);f.box(4,H-.03,3.95,11.5,.03,6.7,[.05,.05,.055,0]);
     f.box(4,3.10,7.18,11.2,.05,.05,LEDS[0]);f.box(-1.62,3.10,3.9,.05,.05,6.6,LEDS[1]);f.box(9.62,3.10,3.9,.05,.05,6.6,LEDS[1]);f.box(DU,.04,DV-.47,3.5,.05,.05,LEDS[2]);

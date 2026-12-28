@@ -4,8 +4,10 @@ import {A,yedek} from './world/durus.js';
 /** arkadaşın aracı bu kadar (ms) geriden gösterilir ki akıcı aksın */
 export const GECIKME=110;
 const RATE=1/20,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
-/** internet odalarının sunucusu: derlerken VITE_ODA ile verilir. Boşsa yalnız Wi‑Fi odası vardır (tools/oda.mjs) */
-export const UZAK=(import.meta.env?.VITE_ODA||'').replace(/\/*$/,'');
+/** derlenmiş oyun bu bilgisayardan, Wi‑Fi'dan ya da tünelden açıldı: oda, skor ve lig oyunu sunan bilgisayardadır */
+export const YEREL=h=>/^(localhost|\[.*\]|(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+|.+\.trycloudflare\.com)$/.test(h);
+/** internet sunucusu (oda, skor, lig: tools/oda.mjs): derlerken VITE_ODA ile verilir. Boşsa yalnız Wi‑Fi odası vardır */
+export const UZAK=!import.meta.env?.DEV&&YEREL(globalThis.location?.hostname||'')?'':(import.meta.env?.VITE_ODA||'').replace(/\/*$/,'');
 export const COLORS=[0xb01116,0x1450b4,0xdfa400,0x0f6b3a];
 /** durum dizisi: 0 zaman, 1-3 konum, 4 yön, 5-6 hız, 7 dönüş, 8 direksiyon, 9 devir, 10 gaz, 11 fren, 12-13 eğim, 14-15 yatma, 16 yaya mı, 17-19 yaya konumu, 20 yaya yönü, 21 duruşun eski karşılığı (0-31) + 32 x eldeki eşya, 22 yarışta mı, 23 ilerleme, 24 tur, 25 bindiği (0 yok, 1-4 o sıradaki oyuncunun arabası, 10 jetski), 26 korna, 27 hasar (altı rakam), 28 tekerlek hareketi (multi.js hareketKod), 29 bakış, 30 duruş. En çok 40 alan (mp.mjs).
  *  Alanın yeri ve anlamı değişmez, yenisi sona eklenir: aynı odada eski ve yeni sürüm buluşabilir */

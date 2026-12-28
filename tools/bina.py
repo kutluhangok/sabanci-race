@@ -51,7 +51,7 @@ def oku(yol):
             s['orgu'][ad] = orgu(me)
             i.object.to_mesh_clear()
         s['nesne'].append({'ad': o.name, 'veri': o.data.name, 'orgu': ad, 'M': [[round(x, 6) for x in r] for r in i.matrix_world],
-                           'ust': o.parent.name if o.parent else None, 'osm': o.get('osm_id'), 'kat': o.get('kat'), 'tabela': o.get('tabela')})
+                           'ust': o.parent.name if o.parent else None, 'osm': o.get('osm_id'), 'kat': o.get('kat'), 'tabela': o.get('tabela'), 'zemin': o.get('zemin')})
     s['gizli'] = sorted(o.name for o in bina if not o.name.startswith('Carpisma') and o.type in {'MESH', 'CURVE', 'FONT', 'SURFACE'} and (o.hide_render or o not in gorulen))
     s['disari'] = disari
     # "Carpisma": oyunun duvar çizgisi. Her dik yüz bir duvar parçası, dışarıdan bakınca sağdan sola

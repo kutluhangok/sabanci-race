@@ -1,4 +1,4 @@
-# Sabancı Race · Oyun tasarım belgesi
+# Sureal · Oyun tasarım belgesi
 
 Oyunun ne olduğunu ve nereye gittiğini anlatır. İşlerin sırası [roadmap.md](roadmap.md), kararların nedeni [decisions.md](decisions.md), kodun yapısı [gelistirme.md](gelistirme.md) içinde.
 
@@ -58,11 +58,11 @@ Menüde bu dört mod var (**var**). Birlikte oynamak şimdilik ayrı bir ekranda
 | Yarış | Yarış kataloğu, sonra araba ve plaka |
 | Mini oyunlar | Mini oyun kataloğu, sonra seçilen oyunun başlangıç ekranı |
 | Kampüs hayatı | Seçim yok. Ekibin belirleyeceği açılış sahnesiyle başlar |
-| Sandbox | Araba, plaka ve doğulacak yer |
+| Sandbox | Araba, plaka, doğulacak yer, saat ve hava |
 
 Birlikte oynanıyorsa odadakiler bu ekranların hepsinde görünür: kim aktif, kim hazır.
 
-**Var:** dört mod, karakter düzenleme ve her modun ilk ekranı (#117). Köşede "Arkadaşlarınla oyna" ve "Ayarlar" durur; "Devam et" Kampüs hayatı'nda, sıralama Yarış'tadır. Kataloglar, açılış sahnesi ve odadakilerin hazır olduğu daha yok. Oyunun ne zaman başladığı **açık** (AS29), açılış sahnesinin içeriği **açık** (AS30).
+**Var:** dört mod, karakter düzenleme ve her modun ilk ekranı (#117). Köşede "Fikrin var mı?", "Arkadaşlarınla oyna" ve "Ayarlar" durur; "Devam et" Kampüs hayatı'nda, sıralama Yarış'tadır. Yarış kataloğu var (#119). Kampüs hayatı yayında kilitli, kartında "Yakında" yazar (#178). Mini oyun kataloğu, açılış sahnesi ve odadakilerin hazır olduğu daha yok. Oyunun ne zaman başladığı **açık** (AS29), açılış sahnesinin içeriği **açık** (AS30).
 
 ### Kampüs hayatı ile Sandbox'ın farkı
 
@@ -96,14 +96,11 @@ Bugün ışınlanma ve bütün arabalar herkese açık. **Karar:** Kampüs hayat
 |---|---|---|
 | Ana döngü | Oyuncu her modda dakika dakika ne yapar, neden bir tur daha oynar? | AS5 |
 | Uzun vadeli hedef | Her modda oyuncuyu haftalarca tutan ne? | AS5 |
-| Kazanma | Ne, ne kadar kazandırır? | AS6 |
 | Harcama | Araba, parça, kıyafet, oda ve yiyeceğin payı ne? | AS6 |
-| Hız | İlk araba ve bütün arabalar kaç saatte alınır? | AS7 |
-| Denge | Aynı kolay işi art arda yapmak nasıl sınırlanır? | AS7 |
 
 ### Önceden verilmiş, geçerli kararlar
 
-- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız.
+- **Para:** Kampüs hayatı ve Yarış'ta var, cüzdanları ayrı. Mini oyunlar'da yalnız puan ve rekor var. Sandbox'ta para sınırsız; görev ve ücretli iş mesajı gelmez, arkadaşlar yalnız gidilmemiş yerleri önerir.
 - Arabalar kilitli başlar. Kampüs hayatında ilk araba 2. sınıfta gelir ve kötü bir arabadır; **Chevrolet Kalos, Hyundai i20 ve Suzuki Vitara** bunun için ayrıldı. Şahmeran, Poyraz ve Karaca uzun vadeli hedeftir.
 - Parça, boya ve kıyafet paralı olur. Alınan parça bir daha para istemez, önizleme ücretsizdir.
 - Oyuncunun önceden taktığı parça elinden alınmaz.
@@ -113,17 +110,28 @@ Kilit Kampüs hayatında var, Sandbox'ta yok. Yarış modunda Kalos, i20 ve Vita
 
 ### Bugünkü durum (var)
 
+Bütün sayılar `src/denge.js`'te durur, kaç dakikada ne alındığı [raporda](raporlar/13-ekonomi.md).
+
 | | |
 |---|---|
-| Başlangıç parası | 1.860 ₺ |
-| Haftanın yarışı | İlk üçe 300, 150, 75 ₺; haftada bir kez |
-| Mete'nin yarış daveti | Birinciye 200 ₺ |
-| Kuryelik | Paket başına 30-100 ₺, üç paket |
-| Fotoğraf işi | 80 ₺ |
+| Başlangıç parası | 1.860 ₺, her cüzdanda |
+| Yarış | Birinciye kilometre başına 100 ₺; ikinci %60, üçüncü %40, dördüncü %20. Kolayda %70, zorda %135 |
+| Haftanın yarışı | İlk üçe 1.500, 900, 500 ₺; haftada bir kez. Araba ödünç, kilitli olması engel değil |
+| Rota madalyası | Bronz 150, gümüş 300, altın 600 ₺; altı rotada birer kez |
+| Mete'nin yarış daveti | Birinciye 200 ₺, yarış ödülüne ek |
+| Kuryelik | Paket başına 50-150 ₺, üç paket |
+| Fotoğraf işi | 150 ₺ |
+| Ders ve mini oyun | Yalnız Kampüs hayatında: geçer notta puan başına 0,8 ₺, dersi ilk geçişte 250 ₺ burs |
 | Yurttaki kutu | Bir kez 500 ₺ |
-| Sıradan yarış, mini oyun, stil puanı | Para vermez |
-| Harcama | Yalnız yiyecek ve içecek, 10-260 ₺ |
-| Bütün arabalar, parçalar, boyalar | Açık ve ücretsiz |
+| Aynı işi art arda yapmak | %100, 85, 70, 55, sonra hep 40. Başka iş yapınca başa döner |
+| Stil puanı | Para vermez |
+| Arabalar | 2.500-24.000 ₺. Yarış'ta Kalos, i20 ve Vitara baştan açık |
+| Kampüs hayatının ilk arabası | Kalos, sınıf sistemi gelene kadar baştan; i20 1.500, Vitara 2.000 ₺ |
+| Odalar | Bütün arabalar herkese açık |
+| Eski oyuncu | O modda parçasını, kirini, hasarını ya da rekorunu bıraktığı arabalar onda kalır |
+| Yiyecek | 10-260 ₺ |
+| Parça ve boya | Kampüs hayatı'nın garajında 250-7.500 ₺; araba başına bir kez ödenir, denemek ve fabrika çıkışına dönmek ücretsiz. Sandbox ve odalarda ücretsiz |
+| Plaka | Garajda 300 ₺, her değiştirmede. Menüden (Yarış, Sandbox) hâlâ ücretsiz |
 
 Para değiştiren her yer `islem()` kullanır, hareketler telefondaki Banka'da görünür.
 
@@ -142,13 +150,18 @@ Para değiştiren her yer `islem()` kullanır, hareketler telefondaki Banka'da g
 | Çok AÇIM! | Tek tur | McDonald's'a gidiş ve dönüş |
 | Ziyafet | Tek tur | Akademi Gurme'ye gidiş ve dönüş |
 
+### Katalog ve hazırlık (var)
+
+Yarış'a girince katalog açılır: en üstte haftanın yarışı, altında rota başına bir kart. Kartta rotanın haritası, uzunluğu ve oyuncunun en iyi turu yazar. Karta basınca hazırlık ekranı gelir: rakiplerle ya da süreli tur, kural, tur sayısı, rakip seviyesi, saat, araba ve plaka. Yarıştan çıkınca kataloğa dönülür (#119).
+
 ### Yarış türleri (var)
 
 - **Yarış:** üç rakibe karşı, dördüncü sıradan başlanır. 1, 3, 5 ya da 10 tur; rakipler Kolay, Orta ya da Zor.
 - **Süreli tur:** kendi rekorunun ya da sıralamadan birinin hayaletine karşı.
 - **Eleme:** Yarış'ın "Kural" ayarı. Yol, araç sayısının bir eksiği kadar kapıya bölünür; her kapıda sona kalan elenir. Dört araçta üç kapı vardır, son kalan kazanır. Odada üç ya da dört kişiyle oynanır.
 - **Haftanın yarışı:** rota, araba, saat, hava, tur ve zorluk tarihten seçilir, herkeste aynıdır. Araba fabrika ayarındadır.
-- **Kampüs sıralaması:** rota başına en iyi turlar. Paylaşım kapalı başlar; ortak tablo sunucu ister, bugün yayında yok.
+- **Kampüs sıralaması:** rota başına en iyi turlar. Paylaşım kapalı başlar; ortak tablo sunucu ister, bugün yayında yok ([sunucu.md](sunucu.md)).
+- **Fakülteler ligi:** her yarış FENS, FASS ya da FMAN'a puan verir, hafta sonunda kişi başına ortalaması en yüksek fakülte kazanır. Kurallar [raporda](raporlar/55-sunucu-lig.md). Sunucu açılınca ortak olur.
 
 ### Rakipler (var)
 
@@ -186,7 +199,7 @@ Para değiştiren her yer `islem()` kullanır, hareketler telefondaki Banka'da g
 | Hyundai i20 | 100 | 1.165 kg | Hatchback. İlk arabalardan (**karar**) |
 | Chevrolet Kalos | 94 | 1.080 kg | Sedan. İlk arabalardan (**karar**) |
 
-Yeni oyuncuda bugün Şahmeran seçili gelir, kilitler gelince bu değişmeli. Gerçek marka adlarının kalıp kalmayacağı **açık** (AS9).
+Gerçek marka adlarının kalıp kalmayacağı **açık** (AS9).
 
 ### Garaj (var)
 
@@ -218,7 +231,7 @@ Bugün her oyun transkriptte bir derstir: 60 ve üstü puan geçer, harf notuna 
 | GYM 101 | Gym (seçmeli) | Spor Merkezi | 2 |
 
 - 15 zorunlu dersin hepsi geçilince (44 kredi) mezun olunur ve Amfi Tiyatro'daki tören açılır. Seçmeliler ortalamaya girer, mezuniyet için gerekmez.
-- Bugün arkadaşa karşı oynananlar: kafa topu, penaltılar, tavla.
+- Bugün arkadaşa karşı oynananlar: kafa topu, penaltılar, tavla, basketbol, Yer kapma. Sekiz oyunda da skor yarışı var ([rapor](raporlar/125-arkadasa-karsi.md)).
 
 ### Mini oyunlar modu (karar)
 
@@ -231,8 +244,8 @@ Yalnız mini oyun oynamak isteyenler içindir, haritada gezilmez. Akış: **kata
 | Oyunlar | Bu modda nasıl oynanır | Bugün |
 |---|---|---|
 | Tavla, Kafa topu, Penaltılar | Yapay zekâya ya da arkadaşa karşı | İkisi de var |
-| Basketbol, Yer kapma | Yapay zekâya ya da arkadaşa karşı | Yalnız yapay zekâya karşı |
-| Final sınavı, Ders kaydı, Barista, Tepsi, Dans, Balık tutma, Grup projesi, Gym | Herkes aynı anda oynar, sonunda skorlar yan yana gelir. Yapay zekâ da skor çıkarır | Tek kişilik, puanlı |
+| Basketbol, Yer kapma | Yapay zekâya ya da arkadaşa karşı. Yer kapma'da dört kişiye kadar | İkisi de var, kampüsteki yerinden |
+| Final sınavı, Ders kaydı, Barista, Tepsi, Dans, Balık tutma, Grup projesi, Gym | Herkes aynı anda oynar, sonunda skorlar yan yana gelir. Yapay zekâ da skor çıkarır | Tek başına ya da 2-4 arkadaşla, kampüsteki yerinden. Yapay zekânın skoru yok |
 | Kaz kaçışı, Derse yetişme, Kuryelik, Drift, Kampüs yarışı | Katalogda yok: haritaya bağlılar. Kampüs yarışı Yarış modunda, ötekiler Kampüs hayatında | Haritada |
 
 **Açık:** üç ya da dört kişi iki kişilik oyunu nasıl oynar (AS31).
@@ -249,7 +262,7 @@ Yalnız mini oyun oynamak isteyenler içindir, haritada gezilmez. Akış: **kata
 | Dersler | Alınır, geçilen ders beceri verir. Ders sayısı artacak | 18 ders var, beceri vermiyor |
 | Ders programı | Alınır, esnek: kaçan ders ceza değil, kaçan fırsattır | Akan saat var, program yok |
 | Öğrenci grupları | Alınır: öğrenci kulüpleri. Çok sayıda kulüp eklenecek, her biri görev verir | Yok |
-| Peşe düşen görevliler | Alınır: güvenlik daha çok şeye karışacak | Yalnız ana kapıyı kırınca |
+| Peşe düşen görevliler | Alınır: güvenlik daha çok şeye karışacak | Kapıyı kırınca, güvenliğin önünde hız, drift ve kornada, aracına çarpınca (#187) |
 | Şakalar | Alınır, çeşidi artacak | Yok |
 | Gece yasağı | Alınmaz | Yok |
 | Kavga | Alınmaz | Yok |
@@ -350,7 +363,7 @@ Bunlar boyanın tonlarıdır; ekrandaki renk güneşe, gölgeye ve saate göre d
 - **Çanta:** 12 göz. Yiyecek ve içecek koşuyu bir süre hızlandırır. Gidilen bazı yerler hatıra bırakır.
 - **Telefon:** mesajlar, sohbet, kamera, galeri, harita, müzik, banka, görevler, SuCourse, Telefonum. Arabada araç ekranına dönüşür. Duvar kağıdı (hazır resim ya da oyuncunun fotoğrafı), bildirim ve zil sesi seçilir (C4).
 
-**Planlı:** kıyafet ve yurt odası dükkânı (E5). Bisiklet ve kaykay kampüste bulunur (**karar**, Z4).
+**Planlı:** kıyafet ve yurt odası dükkânı (E5). Bisiklet ve kaykay kampüste on durakta bulunur, para istemez (Z4, yapıldı).
 
 ## 9. Birlikte oyun
 
@@ -358,7 +371,7 @@ Bunlar boyanın tonlarıdır; ekrandaki renk güneşe, gölgeye ve saate göre d
 |---|---|---|
 | Oda | En çok 4 kişi. Aynı Wi‑Fi'da, ya da bir kişinin bilgisayarından internete açılarak | Kimsenin bilgisayarı açık kalmadan oynamak (B4, "Sonra" sprintinde) |
 | Yarış | Kurucu başlatır, bütün rotalar | Haftanın yarışı, süreli tur |
-| Mini oyunlar | Kafa topu, penaltı, tavla | Basketbol ve Yer kapma'da arkadaşa karşı oyun, sekiz oyunda skor yarışı, üç ve dört kişi (AS31) |
+| Mini oyunlar | Kafa topu, penaltı, tavla, basketbol, Yer kapma, sekiz oyunda skor yarışı | İki kişilik oyunlarda üç ve dört kişi (AS31) |
 | Kampüs hayatı | Yok | Görev ve hikâyenin odada kimin kaydında, nasıl ilerlediği (AS17) |
 | Sandbox | Gezinti, arkadaşın arabasına binme, sohbet, jetski | Trafik; kaldığın yerin kaydı |
 
@@ -406,9 +419,7 @@ Cevaplanan soru buradan silinir, cevabı ilgili bölüme ve karar defterine yaz�
 | No | Soru | Beklettiği iş |
 |---|---|---|
 | AS5 | Her modun ana döngüsü ve uzun vadeli hedefi ne? | Ekonomi, G5 |
-| AS6 | Kampüs hayatında ve Yarış'ta para neyle kazanılır, neye harcanır? | E1, E3, E4, E5 |
-| AS7 | Ekonominin hızı ne, tekrar nasıl sınırlanır? | E1, E4 |
-| AS8 | Odada herkes kendi arabalarıyla mı? | E2 |
+| AS6 | Arabadan başka para neye harcanır: parça, kıyafet, oda? | E3, E5 |
 | AS9 | Gerçek marka adları kalacak mı? | Y2 |
 | AS10 | Garaja hangi parçalar eklenecek? | E6 |
 | AS14 | Bölümler ne kadar sürer, bölüm nasıl biter, yan karakterler kim? | G4, G5 |

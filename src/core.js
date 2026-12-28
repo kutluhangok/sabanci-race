@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import {PHONE,asset} from './device.js';
 
-export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+import {clamp,lerp,rng} from './saf.js';
+export {clamp,lerp,rng};
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-export function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 export const wrapDiff=(a,b,L)=>{let d=(a-b)%L;if(d>L/2)d-=L;if(d<-L/2)d+=L;return d};
 
 function noiseTex(){
@@ -28,6 +28,8 @@ export const U={
 U.tBulut.value=U.tNoise.value;
 /** bu karede göl çizildi mi: yansıma geçişi yalnız gerekince çalışır */
 export const SUDA={v:false};
+/** düzlemsel yansıma (goruntu/ayna.js): doku, derinliği, dünyadan dokuya ve geri dönüşüm, aynalanan suyun yüksekliği */
+export const AYNA={t:{value:null},d:{value:null},m:{value:new THREE.Matrix4()},i:{value:new THREE.Matrix4()},y:{value:-1e9}};
 /** Su yüzeyi, eğim olarak (dx,dz). Göl malzemesi ve isik.js aynı dalgayı görsün diye ortak. L: kameraya uzaklık; kısa dalgalar uzakta söner, yoksa titrer */
 export const DALGA=`
  vec2 dal(vec2 w,float t,float L,vec2 d,float b,float a){float k=6.2832/b;return d*(a*k*cos(dot(d,w)*k-sqrt(9.81*k)*t)*exp(-L/(b*26.)));}
@@ -88,7 +90,7 @@ C.fog_fragment=`#ifdef USE_FOG
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in U)s.uniforms[k]=U[k]};
 
 // Sokak lambalarının ışığı: yüklenirken bir kez hesaplanan harita (props.js). Gündüz okunmaz, gece piksel başına tek doku okumasıdır
-const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|teker|bark|leaf|grass|parcaB?|person|gobek[ZYC]?)$/,lambaV=[['#include <common>','#include <common>\nvarying vec3 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
+const LAMBA=/^(road2d?|terrain(dis)?|walk|pave|curb|mark|hedge|prop|paint|partH?|teker|bark|leaf|grass|parcaB?|person|gobek[ZYC]?|camzemin)$/,lambaV=[['#include <common>','#include <common>\nvarying vec3 vLw;'],['#include <fog_vertex>',`#include <fog_vertex>
  { vec4 lw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  lw=instanceMatrix*lw;

@@ -1,7 +1,8 @@
-// Skor tablosu istemcisi. Sunucu adresi derlerken VITE_SKOR ile verilir; verilmezse oyunu açan sunucunun /skor adresi denenir.
+// Skor tablosu istemcisi. Sunucu adresi derlerken VITE_ODA (oda, skor ve lig aynı sunucu) ya da yalnız skor için VITE_SKOR ile verilir; verilmezse oyunu açan sunucunun /skor adresi denenir.
 // Sunucu yoksa oyun bu tarayıcıdaki rekorları gösterir
+import {UZAK} from './net.js';
 export const kisa=n=>String(n).toLowerCase().replace(/[^a-zçğıöşü]+/g,'');
-const taban=()=>import.meta.env?.VITE_SKOR||new URL('skor',new URL('.',location.href)).href;
+const taban=()=>import.meta.env?.VITE_SKOR||(UZAK?UZAK+'/skor':'')||new URL('skor',new URL('.',location.href)).href;
 const HZ=20,ADIM=4,OLCEK=[10,10,10,500,200,200]; // hayalet saniyede 20 örnek; ağa 5 örnek ve tam sayı gider
 const kisaAci=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /** hayalet kaydını (örnek başına 7 sayı) kısa metne çevir */

@@ -5,7 +5,7 @@ const G=9.81;
 /** hava: yolun tutuşu (1 kuru). Yağmur src/world/hava.js içinden değiştirir */
 export const HAVA={mu:1};
 export const SPECS={
-  sahmeran:{name:'Şahmeran',desc:'Dengeli. İlk yarış için en doğru seçim.',color:0xa50d12,m:1390,hp:395,tq:470,mu:1.17,front:.52,drag:.40,red:7400,gears:[3.35,2.25,1.66,1.29,1.03,.84],fd:3.55,bal:0},
+  sahmeran:{name:'Şahmeran',desc:'Dengeli ve güçlü. Galerinin en üst rafı.',color:0xa50d12,m:1390,hp:395,tq:470,mu:1.17,front:.52,drag:.40,red:7400,gears:[3.35,2.25,1.66,1.29,1.03,.84],fd:3.55,bal:0},
   poyraz:{name:'Poyraz',desc:'Düzlükte çok hızlı, virajda ağır.',color:0x0b3f9c,m:1510,hp:470,tq:590,mu:1.15,front:.54,drag:.37,red:6900,gears:[3.1,2.1,1.56,1.21,.97,.79],fd:3.45,bal:-.02},
   karaca:{name:'Karaca',desc:'Hafif ve çevik. Virajda kazanır.',color:0xd98a00,m:1230,hp:335,tq:390,mu:1.215,front:.50,drag:.42,red:8200,gears:[3.5,2.4,1.8,1.42,1.15,.95],fd:3.75,bal:.015},
   // kampüste görülen günlük araçlar: ölçüler ve güçler fabrika verilerine yakın tutuldu. on: önden çekişli
@@ -23,12 +23,16 @@ export const SPECS={
 };
 /** oyuncunun arabası kendi çekişiyle sürer. Rakipler ve trafik hep arkadan iter: yapay zekânın dengesi buna göre kuruldu */
 export const oyuncuCekisi=c=>{c.onden=!!c.sp.on};
+/** oyuncuda yüksek hız dengesi (docs/raporlar/158-donus-dalgalanmasi.md). pay: yolun tutabildiği dönüşün kaç katına izin var; guc: fazlasını sönümleme gücü; v: devreye girdiği hız aralığı (m/s); kay: viraja kırarken kayma yardımının açıldığı açı aralığı (radyan) */
+const DENGE={pay:1.1,guc:8,v:[18,30],kay:[.12,.26]};
 const DACI=.60; // yardımın tuttuğu kayma açısı (radyan), tam direksiyonda
 const WB=2.69,TR=1.60,HCG=.47,RW=.345;
 export class Car{
   constructor(spec,ground){this.sp=spec;this.g=ground;this.x=this.z=this.y=0;this.psi=0;this.speed=0;this.beta=0;this.vx=this.vy=this.r=0;this.vv=0;this.steer=0;this.thr=0;this.brk=0;this.hb=0;this.in={thr:0,brk:0,steer:0,hb:0};
-    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.kay=0;/* drift gösterisinde arka tutuş gevşer */this.onden=false;/* çekiş önde: oyuncuCekisi */this.destek=false;this.kd=0;/* el freniyle başlayan kaymada aynı kolaylık: driftDestek */this.hit=0;this.air=false;
+    this.gear=1;this.rpm=1000;this.shift=0;this.ax=this.ay=0;this.pitch=this.roll=0;this.pv=this.rv=0;this.gp=this.gr=0;this.hint=-1;this.load=1;this.sv=0;this.slip=[0,0,0,0];this.surf=[0,0,0,0];this.spin=0;this.fspin=0;this.assist=true;this.easy=false;this.kay=0;/* drift gösterisinde arka tutuş gevşer */this.onden=false;/* çekiş önde: oyuncuCekisi */this.denge=false;/* yüksek hızda savrulmayı sönümler, yalnız oyuncuda */this.destek=false;this.kd=0;/* el freniyle başlayan kaymada aynı kolaylık: driftDestek */this.hit=0;this.air=false;
     this.itil=0;/* başka araç iterken saniye: durma kilidi açılır */this.has=null;this.hasN=0;/* görsel hasar, src/car/hasar.js */this.a=WB*(1-spec.front);this.b=WB*spec.front;this.Iz=spec.m*1.62;this.q=[{},{},{},{}];this.c={};this.t={s:0,d:0,i:-1};this.T=null;this.tcAct=0}
+  /** aynı yerde başka araba: garajda değiştirince */
+  donat(spec){this.sp=spec;this.a=WB*(1-spec.front);this.b=WB*spec.front;this.Iz=spec.m*1.62;this.gear=1}
   track(){if(!this.T)return;const t=this.T.find(this.x,this.z,this.hint,this.t);this.hint=t?t.i:-1;if(!t)this.t.i=-1}
   place(x,z,psi){this.x=x;this.z=z;this.psi=psi;this.vx=this.vy=this.r=this.vv=this.sv=this.steer=0;this.lm=undefined;this.load=1;this.air=false;this.gear=1;this.kd=0;const o=this.g.surface(x,z,-1,this.c);this.track();this.y=o.y;this.gp=this.gr=0;this.pitch=this.roll=this.pv=this.rv=0;for(let i=0;i<4;i++)this.wheelY(i)}
   wheelY(i){const c=Math.cos(this.psi),s=Math.sin(this.psi),lx=i<2?this.a:-this.b,lz=i%2?TR/2:-TR/2,x=this.x+c*lx-s*lz,z=this.z+s*lx+c*lz;const q=this.g.surface(x,z,this.hint,this.q[i]);q.x=x;q.z=z;return q}
@@ -40,7 +44,9 @@ export class Car{
     this.thr+=clamp(I.thr-this.thr,-dt*9,dt*5);this.brk+=clamp(I.brk-this.brk,-dt*12,dt*7);this.hb=I.hb;
     const beta=sp>4?Math.atan2(this.vy,Math.abs(this.vx)+.5):0;
     // hıza duyarlı direksiyon + hafif karşı direksiyon desteği
-    const dm=Math.min(.60,Math.atan(WB*S.mu*HAVA.mu*G*1.12/Math.max(sp*sp,16))+.095);let st=I.steer*dm;if(this.assist&&sp>7&&this.vx>0)st+=clamp(beta*.62,-.32,.32)*smooth(.04,.16,Math.abs(beta));
+    const dm=Math.min(.60,Math.atan(WB*S.mu*HAVA.mu*G*1.12/Math.max(sp*sp,16))+.095);let st=I.steer*dm;if(this.assist&&sp>7&&this.vx>0){
+      // oyuncu viraja kırarken yardım ancak araba koparken açılır, yoksa tekerleği virajın dışına çevirir
+      const ic=this.denge&&!this.hb&&!this.kay&&!this.kd?Math.max(0,-I.steer*Math.sign(beta)):0;st+=clamp(beta*.62,-.32,.32)*smooth(lerp(.04,DENGE.kay[0],ic),lerp(.16,DENGE.kay[1],ic),Math.abs(beta))}
     st=clamp(st,-.62,.62);const rate=dt*(Math.abs(st)<Math.abs(this.steer)?5.2:lerp(3.6,1.9,smooth(10,45,sp)));this.steer+=clamp(st-this.steer,-rate,rate);
     if(this.destek)this.driftDestek(beta,sp);const kay=this.kay||this.kd;
     // zemin
@@ -86,6 +92,8 @@ export class Car{
     // drift gösterisi: direksiyon kayma açısını ister, gaz açıyı ve hızı ayakta tutar
     if(kay&&sp>5&&this.vx>0&&!this.air){const k=smooth(5,10,sp)*(.35+.65*this.thr),bt=(this.kay?-I.steer*.66:this.kd*Math.max(0,-I.steer*this.kd)*DACI)*k,rd=this.ay/Math.max(sp,6)+(beta-bt)*3.4;Mz-=(this.r-rd)*S.m*3.2*k;const g=S.m*G*S.mu*lerp(.80,.10,smooth(9,21,sp))*Math.abs(Math.sin(beta))*this.thr;Fx+=g*Math.cos(beta);Fy+=g*Math.sin(beta)}
     else if(this.assist&&sp>8&&!this.hb&&Math.abs(beta)>.13){const rt=clamp(this.vx*Math.tan(this.steer)/WB,-S.mu*G/sp,S.mu*G/sp);Mz-=(this.r-rt)*S.m*1.5*smooth(.13,.32,Math.abs(beta))}
+    // araba yolun tutabildiğinden hızlı dönüyorsa fazlası sönümlenir: arka savrulup geri gelmez, dönüş dalgalanmaz
+    if(this.denge&&!kay&&!this.hb&&this.vx>0){const enc=S.mu*HAVA.mu*G/Math.max(sp,8)*DENGE.pay;Mz-=(this.r-clamp(this.r,-enc,enc))*S.m*DENGE.guc*smooth(...DENGE.v,sp)}
     if(this.air){Fx=Fy=0;Mz*=.05}
     const ax=Fx/S.m,ay=Fy/S.m;this.ax+=(ax-this.ax)*Math.min(1,dt*22);this.ay+=(ay-this.ay)*Math.min(1,dt*22);
     this.vx+=(ax+this.vy*this.r)*dt;this.vy+=(ay-this.vx*this.r)*dt;this.r+=Mz/this.Iz*dt;this.r*=1-dt*.25;
@@ -105,32 +113,37 @@ export class Car{
   /** (px,pz) temas noktasında n yönünde darbe */
   impulse(px,pz,nx,nz,jn,jt=0){const m=this.sp.m;let wx=this.wvx+(nx*jn-nz*jt)/m,wz=this.wvz+(nz*jn+nx*jt)/m;const rx=px-this.x,rz=pz-this.z,fx=nx*jn-nz*jt,fz=nz*jn+nx*jt;this.r=clamp(this.r+(rx*fz-rz*fx)/(this.Iz*1.4),-4,4);this.setW(wx,wz)}
 }
-/** Sabit engeller: doğru parçaları ve daireler. y0-y1: yalnız bu kotlar arasında; yk: kamerayı bu kota kadar keser; low: kamerayı kesmez */
+/** Sabit engeller: doğru parçaları ve daireler. y0-y1: yalnız bu kotlar arasında; yk: kamerayı bu kota kadar keser; low: kamerayı kesmez; yumusak: çarpınca kıvılcım çıkmaz (görünmez sınır, göl kıyısı, çit bitkisi) */
 export class Colliders{
   constructor(){this.h=new Map();this.C=10}
   put(x,z,o){const k=Math.floor(x/this.C)*7919+Math.floor(z/this.C);let l=this.h.get(k);if(!l)this.h.set(k,l=[]);if(!l.includes(o))l.push(o)}
-  seg(a,b,c,d,x){const o={s:1,a,b,c,d,...x},n=Math.ceil(Math.hypot(c-a,d-b)/4)+1;for(let i=0;i<=n;i++)this.put(a+(c-a)*i/n,b+(d-b)*i/n,o)}
+  seg(a,b,c,d,x){const o={s:1,a,b,c,d,...x},n=Math.ceil(Math.hypot(c-a,d-b)/4)+1;for(let i=0;i<=n;i++)this.put(a+(c-a)*i/n,b+(d-b)*i/n,o);return o}
   circle(x,z,r,tree,q){const o={x,z,r,tree,...q};this.put(x,z,o);return o}
-  sil(o){const k=Math.floor(o.x/this.C)*7919+Math.floor(o.z/this.C),l=this.h.get(k),i=l?l.indexOf(o):-1;if(i>=0)l.splice(i,1)}
+  sil(o){const c=l=>{const i=l?l.indexOf(o):-1;if(i>=0)l.splice(i,1)};if(o.s)this.h.forEach(c);else c(this.h.get(Math.floor(o.x/this.C)*7919+Math.floor(o.z/this.C)))}
+  /** silinen engeli yerine koy */
+  geri(o){if(!o.s){this.put(o.x,o.z,o);return}const n=Math.ceil(Math.hypot(o.c-o.a,o.d-o.b)/4)+1;for(let i=0;i<=n;i++)this.put(o.a+(o.c-o.a)*i/n,o.b+(o.d-o.b)*i/n,o)}
   /** yürüyen kişi: yarıçapı R olan daire */
   walk(p,R=.3){for(let k=0;k<2;k++){const X=Math.floor(p.x/this.C),Z=Math.floor(p.z/this.C);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of this.h.get((X+i)*7919+Z+j)||[]){if(this.alt&&o.y1===undefined/* yeraltında: yukarıdaki engeller yok */||o.car||o.cars||o.tree&&(o.tree.f||o.tree.k==='bush')||o.y1!==undefined&&(p.y>o.y1||p.y+1.5<o.y0))continue;let px,pz,r=0;
       if(o.s){const dx=o.c-o.a,dz=o.d-o.b,t=clamp(((p.x-o.a)*dx+(p.z-o.b)*dz)/(dx*dx+dz*dz||1),0,1);px=o.a+dx*t;pz=o.b+dz*t}else{px=o.x;pz=o.z;r=o.r*(o.tree?.6:1)}
       const nx=p.x-px,nz=p.z-pz,d=Math.hypot(nx,nz),pen=R+r-d;if(pen>0&&d>1e-4){p.x+=nx/d*pen;p.z+=nz/d*pen}}}}
   /** a'dan b'ye giden doğrunun duvara çarptığı oran (0..1) */
   ray(ax,az,bx,bz,y){let t=1;const seen=new Set(),n=Math.ceil(Math.hypot(bx-ax,bz-az)/5)+1;for(let k=0;k<=n;k++){const X=Math.floor((ax+(bx-ax)*k/n)/this.C),Z=Math.floor((az+(bz-az)*k/n)/this.C);for(const o of this.h.get(X*7919+Z)||[]){if(!o.s||o.car||o.low||seen.has(o)||this.alt&&o.y1===undefined||o.y1!==undefined&&(y>(o.yk??o.y1)||y<o.y0))continue;seen.add(o);const rx=bx-ax,rz=bz-az,sx=o.c-o.a,sz=o.d-o.b,q=rx*sz-rz*sx;if(Math.abs(q)<1e-9)continue;const u=((o.a-ax)*sz-(o.b-az)*sx)/q,v=((o.a-ax)*rz-(o.b-az)*rx)/q;if(u>0&&u<t&&v>=0&&v<=1)t=u}}return t}
-  resolve(car){let hit=0;const c=Math.cos(car.psi),s=Math.sin(car.psi);
+  /** temas(car,x,z,vn,vt): ağaç dışındaki her çarpmanın yeri, yüzeye dik ve yüzey boyunca hızı. Sürüşü değiştirmez */
+  resolve(car,temas){let hit=0;const c=Math.cos(car.psi),s=Math.sin(car.psi);
     for(const lx of[1.42,.1,-1.32]){const R=.93,x=car.x+c*lx,z=car.z+s*lx,seen=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of this.h.get(Math.floor(x/this.C+i)*7919+Math.floor(z/this.C+j))||[]){if(seen.has(o))continue;seen.add(o);let px,pz,r=0;
       if(o.s){const dx=o.c-o.a,dz=o.d-o.b,t=clamp(((x-o.a)*dx+(z-o.b)*dz)/(dx*dx+dz*dz||1),0,1);px=o.a+dx*t;pz=o.b+dz*t}else{px=o.x;pz=o.z;r=o.r}
       if(o.tree&&o.tree.f||o.ped||o.y1!==undefined&&(car.y>o.y1||car.y+1.2<o.y0))continue;let nx=x-px,nz=z-pz;const d=Math.hypot(nx,nz),pen=R+r-d;if(pen<=0||d<1e-4)continue;
       // park etmiş araç: ilk temasta sabit engel olmaktan çıkar, sonrası carVsCar'ın işi
       if(o.park&&this.onPark?.(o.park,car))continue;
+      // direk, levha, bariyer: yeterince sert vurulunca yıkılır (yikim.js)
+      if(o.yik&&this.onYik?.(o.yik,car,nx/d,nz/d,x,z))continue;
       // ağaç: kırılıp devrilir, araç yalnızca hafif yavaşlar
       if(o.tree&&car.speed>1.6){const b=o.tree.k==='bush',k=b?.985:.90,side=(-s*nx+c*nz)>0?-1:1;const wx=car.wvx,wz=car.wvz;this.onTree?.(o.tree,car,wx,wz,side,b);car.setW(wx*k,wz*k);car.r+=side*(b?.02:.10);if(!b){car.hit=Math.max(car.hit,.35);darbe(car,o.x,o.z,car.speed*.32)}continue}nx/=d;nz/=d;car.x+=nx*pen;car.z+=nz*pen;
-      const qx=x-nx*R,qz=z-nz*R,vx=car.wvx-car.r*(qz-car.z),vz=car.wvz+car.r*(qx-car.x),vn=vx*nx+vz*nz;if(vn<0){const vt=-vx*nz+vz*nx,m=car.sp.m*.72,jn=-vn*1.22*m,jt=clamp(-vt*m*.5,-jn*.32,jn*.32);car.impulse(qx,qz,nx,nz,jn,jt);hit=Math.max(hit,-vn);if(vn<-1.8)darbe(car,qx,qz,-vn)}}}
+      const qx=x-nx*R,qz=z-nz*R,vx=car.wvx-car.r*(qz-car.z),vz=car.wvz+car.r*(qx-car.x),vn=vx*nx+vz*nz;if(vn<0){const vt=-vx*nz+vz*nx,m=car.sp.m*.72,jn=-vn*1.22*m,jt=clamp(-vt*m*.5,-jn*.32,jn*.32);car.impulse(qx,qz,nx,nz,jn,jt);hit=Math.max(hit,-vn);if(!o.yumusak)temas?.(car,qx,qz,-vn,Math.abs(vt));if(vn<-1.8)darbe(car,qx,qz,-vn)}}}
     if(hit>1)car.hit=Math.max(car.hit,Math.min(1,hit/12));return hit}
 }
-export function carVsCar(A,B){
+export function carVsCar(A,B,temas){
   if((A.x-B.x)**2+(A.z-B.z)**2>30||Math.abs(A.y-B.y)>2.4)return 0;let hit=0;for(const la of[1.35,0,-1.3])for(const lb of[1.35,0,-1.3]){const ax=A.x+Math.cos(A.psi)*la,az=A.z+Math.sin(A.psi)*la,bx=B.x+Math.cos(B.psi)*lb,bz=B.z+Math.sin(B.psi)*lb;let nx=ax-bx,nz=az-bz;const d=Math.hypot(nx,nz),pen=1.88-d;if(pen<=0||d<1e-4)continue;nx/=d;nz/=d;A.x+=nx*pen*.5;A.z+=nz*pen*.5;B.x-=nx*pen*.5;B.z-=nz*pen*.5;
     // itme sayılması için gaz ya da gerçek hareket gerekir; zincirde zayıflayarak yayılır. Yoksa yokuşta birbirine dayanıp duranlar hiç kilitlenmez, yavaşça kayar
-    const it=A.zor||B.zor?.12:Math.max(A.itil,B.itil)-.01;if(it>0){A.itil=Math.max(A.itil,it);B.itil=Math.max(B.itil,it)}const px=(ax+bx)/2,pz=(az+bz)/2,rv=((A.wvx-A.r*(pz-A.z))-(B.wvx-B.r*(pz-B.z)))*nx+((A.wvz+A.r*(px-A.x))-(B.wvz+B.r*(px-B.x)))*nz;if(rv<0){const j=-rv*1.2/(1/A.sp.m+1/B.sp.m)*.62;A.impulse(px,pz,nx,nz,j,0,B);B.impulse(px,pz,-nx,-nz,j,0,A);hit=Math.max(hit,-rv);if(rv<-1.8){darbe(A,px,pz,-rv);darbe(B,px,pz,-rv)}}}
+    const it=A.zor||B.zor?.12:Math.max(A.itil,B.itil)-.01;if(it>0){A.itil=Math.max(A.itil,it);B.itil=Math.max(B.itil,it)}const px=(ax+bx)/2,pz=(az+bz)/2,ux=(A.wvx-A.r*(pz-A.z))-(B.wvx-B.r*(pz-B.z)),uz=(A.wvz+A.r*(px-A.x))-(B.wvz+B.r*(px-B.x)),rv=ux*nx+uz*nz;if(rv<0){temas?.(A,px,pz,-rv,Math.abs(uz*nx-ux*nz));const j=-rv*1.2/(1/A.sp.m+1/B.sp.m)*.62;A.impulse(px,pz,nx,nz,j,0,B);B.impulse(px,pz,-nx,-nz,j,0,A);hit=Math.max(hit,-rv);if(rv<-1.8){darbe(A,px,pz,-rv);darbe(B,px,pz,-rv)}}}
   if(hit>1){A.hit=Math.max(A.hit,Math.min(1,hit/10));B.hit=Math.max(B.hit,Math.min(1,hit/10))}return hit}

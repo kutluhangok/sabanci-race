@@ -1,0 +1,16 @@
+/* Güvenlik şeridi: üst ortada, yolu kapatmaz */
+#gvn{position:absolute;left:50%;top:20px;transform:translateX(-50%);width:330px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 12px;padding:9px 16px 12px 12px;background:rgba(32,26,44,.82);border-radius:12px;overflow:hidden;text-shadow:none;text-align:left}#gvn[hidden]{display:none}
+#gvn b{display:block;font:700 21px/1.1 var(--f)}#gvn span{display:block;font-size:15.5px;font-weight:500;color:#d5dadd;white-space:nowrap}#gvn em{font:700 24px/1 var(--f);font-style:normal;font-variant-numeric:tabular-nums}
+#gvn u{position:absolute;left:0;bottom:0;width:100%;height:4px;background:rgba(255,255,255,.14)}#gvn s{display:block;height:100%;background:#ffb547;transform-origin:left}#gvn:is(.iyi,.kotu) u{display:none}
+/* tepe lambası */
+#gvn .tp{width:12px;height:36px;border-radius:4px;background:#ffb547}#gvn.iyi .tp{background:#5fe08a}#gvn.kotu .tp{background:#ff6a5e}#gvn.kov s{background:#ff6a5e}
+#gvn.kov .tp{background:linear-gradient(#ff3b3b 50%,#1c2c4d 50%);animation:gvnTp .9s steps(1) infinite}@keyframes gvnTp{50%{background:linear-gradient(#4d1c1c 50%,#3d8bff 50%)}}
+#gvn.yak{background:rgba(110,20,18,.9)}
+/* yer adı aynı yere düşüyor, sol üstte zaten yazıyor */
+#hud:has(#gvn:not([hidden])) #plc{opacity:0}
+.tel #gvn{top:calc(var(--t) + 54px);width:236px;padding:6px 11px 9px 9px;gap:0 9px}.tel #gvn b{font-size:15.5px}.tel #gvn span{font-size:13px}.tel #gvn em{font-size:18px}.tel #gvn .tp{width:9px;height:28px}
+@media(prefers-reduced-motion:reduce){#gvn.kov .tp{animation:none;background:linear-gradient(#ff3b3b 50%,#3d8bff 50%)}}
+/* telefondaki tutanak kâğıdı */
+.ttn{position:relative;background:#f4efe2;color:#23262b;border-radius:4px;padding:15px 15px 18px;font-size:14.5px;line-height:1.35;overflow:hidden}.ttn .tb{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #23262b;padding-bottom:7px;margin-bottom:9px}.ttn .tb b{font:800 23px/1 var(--f)}
+.ttn .ts{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.ttn .ts b{text-align:right;font-variant-numeric:tabular-nums}.ttn .ts:not(.tt) span{color:#565b63}.ttn hr{border:0;border-top:1px dashed #a9a28f;margin:8px 0}.ttn .tt{border-top:1px solid #23262b;margin-top:7px;padding-top:7px;font-size:17px;font-weight:700}
+.ttn p{margin:12px 0 0;padding-right:92px;min-height:44px}.ttn .dmg{position:absolute;right:12px;bottom:17px;transform:rotate(-11deg);border:3px solid #b3261e;color:#b3261e;border-radius:5px;padding:4px 8px;font:800 16px/1 var(--f);opacity:.82}

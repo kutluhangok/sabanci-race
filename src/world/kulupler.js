@@ -11,11 +11,10 @@ import {Signs} from './landmarks.js';
 import {im} from './ic/ortak.js';
 import {FMANF} from './ic/fman.js';
 import {cospace} from './cospace.js';
-import {bilardoMasa} from './bilardo-masa.js';
 import {cer,levha,yazi,ayri} from './yapi.js';
 const FL=4,TAU=Math.PI*2,NO=PF.BAG|PF.PACK|PF.SKIRT|PF.PUFF,SIYAH=[.05,.05,.055,FL],GRI=[.55,.56,.58,FL],KIR=[.72,.07,.05,FL];
 export const SUMODA={x:36,y:2};
-export function kulupler(E){const{C,col,acts}=E,W=new Geo;circus(E,W);yamac(E);sumoda(E,W);const m=new THREE.Mesh(W.build(),E.mats.w);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;E.scene.add(m);sugastro(E);cospace(E);bilardoMasa(E)}
+export function kulupler(E){const{C,col,acts}=E,W=new Geo;circus(E,W);yamac(E);sumoda(E,W);const m=new THREE.Mesh(W.build(),E.mats.w);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;E.scene.add(m);sugastro(E);cospace(E)}
 
 // ------------------------------------------------------------------ CIRCUS
 /** ip: uzunluk, yön ve yardımcılar; oyuncu (src/oyun/ip.js) ipteyken cambaz iner. u: birinci ağaçtan ikinciye metre */

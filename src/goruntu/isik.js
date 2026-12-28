@@ -1,7 +1,7 @@
 // Işık efektleri (masaüstü): köşe gölgesi, güneş hüzmeleri, anamorfik lens çizgisi ve ekran uzayı yansıma. post.js sahneyi çizdikten sonra çağırır.
 // Yansıyan yüzey kendini alfa kanalında söyler: 1 + yansıma (0-1) ıslak yol, 3 göl (ground.js). 1 ve altı yansıtmaz.
 import * as THREE from 'three';
-import {U,DALGA,SUDA} from '../core.js';
+import {U,DALGA,SUDA,AYNA} from '../core.js';
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export const DUZ='float duz(float z){return 2.*.14*9000./(9000.14-z*8999.86);}'; // derinlikten metreye; kameranın yakın ve uzak sınırı: state.js
 const IGN='float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';
@@ -36,11 +36,11 @@ export class Isik{
         for(int i=0;i<ADIM;i++){float t=(float(i)+.25+j*.75)/float(ADIM),f=j*6.2832+float(i)*2.39996;vec3 V=yer(o+vec2(cos(f)*pr.y/pr.x,sin(f))*r*sqrt(t))-P;float l=dot(V,V);
           s+=max(1.-l/(R*R),0.)*max(dot(V,N)/sqrt(l+1e-4)-e,0.);}
         gl_FragColor.r=mix(clamp(1.-s*3.8/float(ADIM),0.,1.),1.,smoothstep(90.,170.,L));}`,{ADIM:n})}
-  yansima(n){return this.yan[n]??=mat({t:v(null),td:v(null),inv:M4(),vp:M4(),cam:v(new THREE.Vector3()),px:V2(),uTime:U.uTime,tNoise:U.tNoise,uYag:U.uYag},`varying vec2 vUv;uniform sampler2D t,td,tNoise;uniform mat4 inv,vp;uniform vec3 cam;uniform vec2 px;uniform float uTime,uYag;${IGN}${DALGA}
+  yansima(n){return this.yan[n]??=mat({t:v(null),td:v(null),inv:M4(),vp:M4(),cam:v(new THREE.Vector3()),px:V2(),uTime:U.uTime,tNoise:U.tNoise,uYag:U.uYag,ya:AYNA.y},`varying vec2 vUv;uniform sampler2D t,td,tNoise;uniform mat4 inv,vp;uniform vec3 cam;uniform vec2 px;uniform float uTime,uYag,ya;${IGN}${DALGA}
       vec3 yer(vec2 u,float d){vec4 w=inv*vec4(vec3(u,d)*2.-1.,1.);return w.xyz/w.w;}
       ${DUZ}
       void main(){gl_FragColor=vec4(0.);float r=texture2D(t,vUv).a-1.;if(r<.02)return;bool su=r>1.2;r=min(r,1.);
-        float d=texture2D(td,vUv).r;vec3 P=yer(vUv,d),V=P-cam;float L=length(V);V/=L;vec3 N=vec3(0.,1.,0.);
+        float d=texture2D(td,vUv).r;vec3 P=yer(vUv,d),V=P-cam;if(su&&abs(P.y-ya)<.4)return;/* aynalanan su: ayna.js */float L=length(V);V/=L;vec3 N=vec3(0.,1.,0.);
         if(su){vec2 g=dalga(P.xz,uTime,L)*.45;if(uYag>.01)g+=halka(P.xz,uTime,L)*uYag;N=normalize(vec3(-g.x,1.,-g.y));}
         else{vec2 a=vec2(px.x,0.),b=vec2(0.,px.y);vec3 x1=yer(vUv+a,texture2D(td,vUv+a).r)-P,x2=P-yer(vUv-a,texture2D(td,vUv-a).r),y1=yer(vUv+b,texture2D(td,vUv+b).r)-P,y2=P-yer(vUv-b,texture2D(td,vUv-b).r);
           vec3 n=normalize(cross(dot(x1,x1)<dot(x2,x2)?x1:x2,dot(y1,y1)<dot(y2,y2)?y1:y2));if(n.y>.8)N=normalize(mix(n,N,smoothstep(12.,45.,L)));if(uYag>.01){vec2 g=halka(P.xz,uTime,L)*uYag;N=normalize(N-vec3(g.x,0.,g.y));}}

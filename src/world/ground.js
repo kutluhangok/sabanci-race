@@ -1,6 +1,6 @@
 // Zemin: yükseklik alanı, yüzey türleri, asfalt / kaldırım / taş / çizgi örgüleri, arazi, su
 import * as THREE from 'three';
-import {U,DALGA,SUDA,patch,tex,smooth,lerp,clamp,Geo,segDist,polyDist,inPoly,carve} from '../core.js';
+import {U,DALGA,SUDA,AYNA,patch,tex,smooth,lerp,clamp,Geo,segDist,polyDist,inPoly,carve} from '../core.js';
 import {Outer} from './outer.js';
 import {PHONE} from '../device.js';
 /** haritanın güney kenarı ile oradan çıkan yolların birleştiği dar geçiş */
@@ -10,6 +10,14 @@ export const CURB=.13;
 const YANSI=['#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.+gYan;'];
 /** Açık amfi: sahne düzlüğü, iki oturma kademesi, aradaki gezinti yolu ve en üstteki revaklı yürüyüş yolu */
 export const AMP={x:54.38,y:188.41,a:-.62,hw:1.72,y0:14.7,rise:.48,rows:10,s:1.2,r0:12,r1:24,r2:27.5,r3:39.5,R:47.5,top:24.3};
+/** Haritada bina altında kaldığı için çim görünen, ama üstü açık duran yerler: çevresindeki kampüs taşı buraya da serilir. Dörtgenler, [doğu, kuzey].
+ *  Diller Okulu: güney revağı, batı geçidi, avluda cam girişin iki yanı (duvarları blender/sl.blend çizer). Rektörlük: güney revağı ve ortasındaki girinti (blender/rektorluk.blend).
+ *  Üniversite Merkezi: güney kanadın batı revağı ve haritadakinden içeride duran güney duvarının önü (blender/universite-merkezi.blend).
+ *  FENS: kuzey ve batı revağı, iki köşe girişi (blender/fens.blend). FASS: aynı iki revak, üç köşe girişi (blender/fass.blend) */
+export const TAS=[[[-103.4,0.5],[-38.6,18.8],[-39.8,23.4],[-104.7,5.0]],[[-104.6,4.8],[-100.7,5.9],[-110.8,41.5],[-114.7,40.4]],[[-89.6,23.0],[-62.7,30.6],[-63.3,32.8],[-90.2,25.2]],[[-195.8,1.9],[-139.8,18.2],[-140.9,21.9],[-196.8,5.7]],[[-175.2,11.7],[-162.1,15.5],[-163.0,18.4],[-176.0,14.6]],[[107.5,-52.6],[119.7,-87.2],[128.2,-85.1],[115.8,-49.6]],[[106.2,-46.6],[107.5,-52.6],[115.8,-49.6],[113.8,-44.1]],[[128.2,-85.1],[150.7,-79.7],[150.3,-74.9],[126.8,-81.2]],[[150.7,-79.7],[160.6,-76.4],[159.5,-72.4],[150.3,-74.9]],[[88.6,-54.2],[81.1,-56.4],[83.1,-63.4],[90.6,-61.2]],[[81.1,-56.4],[25.1,-72.6],[26.0,-75.6],[82.0,-59.4]],[[25.1,-72.6],[17.7,-74.7],[20.0,-82.1],[27.2,-80.0]],[[20.0,-82.1],[38.0,-140.2],[41.1,-139.3],[23.0,-81.1]],[[38.0,-140.2],[40.3,-147.6],[47.7,-145.5],[45.6,-138.1]],[[-4.9,-78.7],[-12.3,-80.9],[-10.0,-88.3],[-2.7,-86.1]],[[-12.3,-80.9],[-69.8,-98.3],[-68.9,-101.3],[-11.3,-84.0]],[[-69.8,-98.3],[-77.2,-100.5],[-75.0,-107.9],[-67.6,-105.6]],[[-75.0,-107.9],[-56.7,-167.9],[-53.7,-167.0],[-71.9,-106.9]],[[-56.7,-167.9],[-54.5,-175.3],[-47.1,-173.1],[-49.4,-165.7]],
+  /* çatılı yollar (#82) */[[-139.2,16.5],[-113.2,23.2],[-114.8,28.6],[-141.1,21.8]],[[-35.4,17.7],[-12.9,26.3],[-14.6,31.6],[-37.6,22.9]],[[63.7,27.0],[82.2,35.1],[80.6,40.4],[62.3,32.4]],[[-2.9,-85.6],[19.8,-81.5],[18.1,-76.1],[-4.3,-80.2]],[[90.5,-60.8],[108.5,-54.1],[107.3,-48.7],[89.0,-55.4]],
+  /* SUNUM'un merdiveni */[[42.9,-229.0],[49.2,-230.3],[51.4,-219.5],[45.1,-218.2]],
+  /* SUNUM'un güney kaldırımındaki çukur */[[86.4,-265.7],[90,-265.7],[90,-264.4],[86.4,-264.4]],[[-374.1,253.4],[-370.8,254.5],[-372.1,258.8],[-375.5,257.7]]];
 /** Helikopter pisti: arazi burada düzlenir */
 export const PAD={x:-62.4,y:217.8,R:10.4,h:0};
 /** r yarıçapında basamak kotu; düz: eğim çizgisi */
@@ -24,14 +32,26 @@ function refine(v,I,mx){let V=[...v],T=[...I];for(let p=0;p<9;p++){const N=[],mi
 function gather(g,S){const M=new Map();for(const me of g.children){const c=me.geometry.boundingSphere.center,k=Math.floor(c.x/S)+','+Math.floor(c.z/S);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(me)}
   for(const l of M.values()){if(l.length<2)continue;let n=0,m=0;for(const q of l){n+=q.geometry.attributes.position.count;m+=q.geometry.index.count}const P=new Float32Array(n*3),N=new Float32Array(n*3),I=new Uint32Array(m),W=l[0].geometry.attributes.aW&&new Float32Array(n*2);let a=0,b=0;for(const q of l){const e=q.geometry,J=e.index.array;P.set(e.attributes.position.array,a*3);N.set(e.attributes.normal.array,a*3);W?.set(e.attributes.aW.array,a*2);for(let i=0;i<J.length;i++)I[b+i]=J[i]+a;a+=e.attributes.position.count;b+=J.length;if(q!==l[0])g.remove(q)}
     const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(N,3));if(W)e.setAttribute('aW',new THREE.BufferAttribute(W,2));e.setIndex(new THREE.BufferAttribute(I,1));e.computeBoundingSphere();l[0].geometry=e}}
+// Düzlemsel yansımayı okur (goruntu/ayna.js). Yansıyan şeyin sudan uzaklığı derinlikten bulunur: yakındaki korkuluk az, karşı kıyı çok dalgalanır
+const AYNAF=`uniform sampler2D tAyna,tAynaD; uniform mat4 uAynaM,uAynaI; uniform float uAyna;
+ vec3 aynada(vec3 P,vec2 e){vec3 V=normalize(P-cameraPosition),R=reflect(V,normalize(vec3(-e.x,1.,-e.y)));R.y=max(R.y,.012);R=normalize(R);
+  vec4 q=uAynaM*vec4(P,1.);vec2 u=q.xy/q.w;for(int i=0;i<2;i++){vec4 w=uAynaI*vec4(u,textureLod(tAynaD,u,0.).r,1.);float d=w.w<=0.?400.:clamp(distance(w.xyz/w.w,P),.2,400.);q=uAynaM*vec4(P+R*d,1.);u=clamp(q.xy/q.w,.002,.998);}
+  // yarım boydaki yapraklar keskin okunursa kamera yürürken kıpırdar: yumuşak ve dikeyde üç noktadan okunur, suda yansıma zaten dikey uzar
+  vec3 c=vec3(0.);for(int i=-1;i<2;i++)c+=min(textureLod(tAyna,vec2(u.x,clamp(u.y+float(i)*.008,.002,.998)),1.5).rgb,vec3(6.));return c/3.;}`;
 export class Ground{
   constructor(m,bin,splat,far,south){
     this.south=south;this.m=m;this.far=far;[X0,,GX,GZ]=m.box;Z0=-(m.box[1]+GZ);CELL=m.cell;NX=GX/CELL+1;NZ=GZ/CELL+1;this.splatImg=splat;
     const V=(C,[o,n])=>new C(bin,o,n);this.bin=bin;const q=V(Int16Array,m.H);const H=this.H=new Float32Array(q.length);for(let i=0;i<q.length;i++)H[i]=q[i]/500+26;
     {const q=AMP,C=(x,y)=>Math.round((-y-Z0)/CELL)*NX+Math.round((x-X0)/CELL),D=H.slice(),i0=Math.floor((q.x-60-X0)/CELL),i1=Math.ceil((q.x+60-X0)/CELL),j0=Math.floor((-q.y-60-Z0)/CELL),j1=Math.ceil((-q.y+60-Z0)/CELL);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=X0+i*CELL-q.x,y=-(Z0+j*CELL)-q.y,r=Math.hypot(x,y);if(r>57)continue;const k=j*NX+i,h0=D[k],a=Math.atan2(y,x),da=Math.abs(Math.atan2(Math.sin(a-q.a),Math.cos(a-q.a))),R=Math.max(r,41),far=D[C(q.x+Math.cos(a)*R,q.y+Math.sin(a)*R)],st=r<13?q.y0:lerp(q.y0,far,smooth(13,41,r)),sd=smooth(0,1,(da-q.hw)*Math.max(r,1)/8),h=lerp(ampY(r,1)-(r>q.r0-1?.55:.35),st-(r<13.6?.35:0),sd);H[k]=lerp(h,h0,smooth(46.5,56,r))}}
-    {const q=PAD,R0=q.R+1.4+CELL*1.5,R1=R0+11,i0=Math.floor((q.x-R1-X0)/CELL),i1=Math.ceil((q.x+R1-X0)/CELL),j0=Math.floor((-q.y-R1-Z0)/CELL),j1=Math.ceil((-q.y+R1-Z0)/CELL);let s=0,n=0;const each=f=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)f(j*NX+i,Math.hypot(X0+i*CELL-q.x,-(Z0+j*CELL)-q.y))};each((k,r)=>{if(r<q.R){s+=H[k];n++}});q.h=s/n;each((k,r)=>{if(r<R1)H[k]=lerp(q.h,H[k],smooth(R0,R1,r))})}
+    {const q=PAD,R0=q.R+1.4+CELL*1.5,R1=R0+11,i0=Math.floor((q.x-R1-X0)/CELL),i1=Math.ceil((q.x+R1-X0)/CELL),j0=Math.floor((-q.y-R1-Z0)/CELL),j1=Math.ceil((-q.y+R1-Z0)/CELL);let s=0,n=0;const each=f=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=X0+i*CELL-q.x,r=Math.hypot(x,-(Z0+j*CELL)-q.y);f(j*NX+i,r,smooth(0,.7,-x/r))}};each((k,r)=>{if(r<q.R){s+=H[k];n++}});q.h=s/n;each((k,r,b)=>{if(r<R1)H[k]=lerp(q.h,H[k],smooth(R0-3.3*b,R1-6.3*b,r))})/* batıdaki etek kısa: göl koşu yolu yana yatmasın. Doğusundan araba yolu geçer, orası değişmez */}
     this.sA=V(Int8Array,m.sA);this.sU=V(Int8Array,m.sU);this.cls=V(Uint8Array,m.cls);this.lakes=m.water.map(l=>{const P=l.p.map(q=>[q[0],-q[1]]),x=P.map(q=>q[0]),z=P.map(q=>q[1]);return{P,y:l.y,big:l.big,b:[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)]}});this.sahaDuz();this.kotKur();
   }
+  /** TAS dörtgenlerini taş yola çevirir: ayak sesi, çim ve arazi kotu haritadaki taş yolla aynı kuraldan gelir. Dönen: drape'in sereceği örgüler */
+  tasKur(){return this.tas=TAS.map(q=>{const P=q.map(p=>[p[0],-p[1]]),x=P.map(p=>p[0]),z=P.map(p=>p[1]);
+    for(let j=Math.floor(Math.min(...z)-Z0);j<=Math.max(...z)-Z0;j++)for(let i=Math.floor(Math.min(...x)-X0);i<=Math.max(...x)-X0;i++){const X=X0+i+.5,Z=Z0+j+.5,k=j*GX+i;if(this.cls[k]&3||!inPoly(X,Z,P))continue;this.cls[k]=2;this.sU[k]=-20*clamp(polyDist(X,Z,P),.5,6)}this.bare(q);
+    const[A,B,C,D]=q,n=Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/1.5),m=Math.ceil(Math.hypot(D[0]-A[0],D[1]-A[1])/1.5),v=[],I=[];
+    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)for(const k of[0,1])v.push(lerp(lerp(A[k],B[k],i/n),lerp(D[k],C[k],i/n),j/m));
+    for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;I.push(a,a+1,b+1,a,b+1,b)}return[new Float32Array(v),new Uint32Array(I)]})}
   /** Spor sahaları terazide durur: saha tek kota iner, çevresi çim şevle araziye bağlanır. Asfalta yaklaşınca etki azalıp biter, yol yerinde kalır */
   sahaDuz(){for(const q of this.m.pitch){if(q[0][1]>1000)continue;/* güney parçası kendi arazisini kullanır */const P=q.map(p=>[p[0],-p[1]]),x=P.map(p=>p[0]),z=P.map(p=>p[1]),H=this.H,L=[],buyuk=Math.max(...z)-Math.min(...z)>80,pay=buyuk?4.2:.8;let s=0,n=0;/* halı sahanın yanından yaya yolu geçer, payı dardır */
     for(let j=Math.floor((Math.min(...z)-14-Z0)/CELL);j<=(Math.max(...z)+14-Z0)/CELL;j++)for(let i=Math.floor((Math.min(...x)-14-X0)/CELL);i<=(Math.max(...x)+14-X0)/CELL;i++){const X=X0+i*CELL,Z=Z0+j*CELL,ic=inPoly(X,Z,P),d=polyDist(X,Z,P)*(ic?-1:1);if(d>14)continue;const k=j*NX+i;if(ic){s+=H[k];n++}L.push([k,d,this.dA(X,Z)])}
@@ -66,8 +86,11 @@ export class Ground{
   /** ağaç, lamba vb. için boş mu */
   kind(x,z){return this.c(x,z)&(1|2|8|16|32|64|128)?1:0}
   isWood(x,z){return this.c(x,z)&4?1:0}
-  verts([o,n,oi,ni]){return[new Float32Array(this.bin,o,n),new Uint32Array(this.bin,oi,ni)]}
+  verts(e){if(e.length===2)return e;const[o,n,oi,ni]=e;return[new Float32Array(this.bin,o,n),new Uint32Array(this.bin,oi,ni)]}
 
+  /** merdivenin ağzındaki düz taş (campus.json "stair", d 2): arazi 2 m'lik ızgarada keskin kenar yapamaz, meydan basamağın dibine kadar kendi deseniyle uzar */
+  duzTas(mat,tur,scene){for(const{w,p:[a,b],d}of this.m.stair||[]){if(d!==2)continue;const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*w/2,ny=(b[0]-a[0])/l*w/2,V=[[a[0]-nx,a[1]-ny],[b[0]-nx,b[1]-ny],[b[0]+nx,b[1]+ny],[a[0]+nx,a[1]+ny]],y=a[2]+.045,g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(V.flatMap(q=>[q[0],y,-q[1]]),3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));if(tur)g.setAttribute('aW',new THREE.Float32BufferAttribute(V.flatMap(q=>tur(...q)),2));g.setIndex([0,1,2,0,2,3]);const me=new THREE.Mesh(g,mat);me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}}
   /** önceden üçgenlenmiş düz örgüyü araziye oturtur */
   drape(list,mat,lift,scene,shadow=true,fine=0,tur=null,tas=false){
     const g=new THREE.Group();for(const e of list){let[v,I]=this.verts(e);if(fine)[v,I]=refine(v,I,fine);const n=v.length/2,P=new Float32Array(n*3),N=new Float32Array(n*3);
@@ -85,7 +108,7 @@ export class Ground{
     for(const r of R)ad(r.p,r.w,{r});if(kos)ad(kos.p,kos.w,{kos:1});
     const A=(x,y)=>this.c(x,-y)&1,bul=(x,y,k)=>{let b=null,d=9;for(const e of g.get(Math.floor(x/S)+'_'+Math.floor(y/S))||[]){if(!!e.kos!==k)continue;const ux=e.b[0]-e.a[0],uy=e.b[1]-e.a[1],t=clamp(((x-e.a[0])*ux+(y-e.a[1])*uy)/(e.l*e.l||1),0,1),q=Math.hypot(e.a[0]+ux*t-x,e.a[1]+uy*t-y)-e.w/2;if(q<d){d=q;b={e,d,s:e.s+t*e.l,n:[-uy/(e.l||1),ux/(e.l||1)]}}}return b};
     const kampus=(x,y)=>inPoly(x,y,m.campus)||inPoly(x,y,halka.p);
-    return{walk:(x,y)=>{const b=bul(x,y,false);if(!b)return[0,kampus(x,y)?1:0];const r=b.e.r;let t=1;if(r===halka)t=inPoly(x,y,halka.p)?1:2;else if(r===gol)t=2;
+    return{walk:(x,y)=>{const b=bul(x,y,false);if(!b)return[0,kampus(x,y)?1:0];const r=b.e.r;let t=1;if(r===halka)t=inPoly(x,y,halka.p)?1:2;else if(r===gol){const k=bul(x,y,true);t=k&&k.s<14&&k.d<.5?1:2}/* koşu yolunun ağzı taş, yola çimden çıkılmaz */
         // ana kapının içindeki orta refüj çimdir: iki yanında da asfalt var
         if(x>-402&&x<-292&&y>-262&&y<-146){let k=0;for(const s of[-1,1])for(let o=1;o<8;o+=1.5)if(A(x+b.n[0]*o*s,y+b.n[1]*o*s)){k++;break}if(k===2)t=2}
         return[b.s,t]},
@@ -106,7 +129,7 @@ export class Ground{
     const t=new THREE.DataTexture(kes,GX,GZ,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
   buildTerrain(scene){
-    const kn=this.kesDoku();
+    this.tasKur();const kn=this.kesDoku();
     const st=new THREE.Texture(this.splatImg);st.flipY=false;st.colorSpace=THREE.NoColorSpace;st.anisotropy=8;st.generateMipmaps=true;st.minFilter=THREE.LinearMipmapLinearFilter;st.needsUpdate=true;this.splatTex=st;if(PHONE){this.splatImg=null;st.onUpdate=()=>{st.source.data=null;st.onUpdate=null}}
     const mk=out=>patch(new THREE.MeshStandardMaterial({roughness:.95}),{key:'terrain'+out,
       uniforms:{tS:{value:st},tG:{value:this.grassTex=tex('textures/grass_diff.webp')},tGn:{value:tex('textures/grass_nor.webp',{srgb:false})},tA:{value:tex('textures/asphalt_diff.webp')},tP:{value:tex('textures/paving_diff.webp')},tK:{value:kn},uB:{value:new THREE.Vector4(X0,Z0,GX,GZ)}},
@@ -187,7 +210,7 @@ export class Ground{
           vec3 ot=mix(mix(vec3(.53,.94,.26)*gl*1.40,vec3(.88,.95,.40)*gl*1.36,smoothstep(.50,.92,m1*.6+m2*.5)),g0,.14)*(.72+.5*m2); float ct=smoothstep(1.45,1.55,t); p=mix(p,ot,ct); gNk*=1.-ct;}`}
         diffuseColor.rgb=p*(1.-.34*uWet); gYan=uWet*.32${red?'':'*(1.-step(1.5,vA.y))'};`],
        ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.85,.40,uWet);'],nf,YANSI]});
-    const tur=this.tur=this.yayaTuru();this.drape(m.mesh.asphalt,this.roadMat,0,scene);this.drape(m.mesh.walk,pav('walk','1.9',false),CURB,scene,true,0,tur.walk);this.drape(m.mesh.pave,pav('pave','2.4',true),.04,scene,true,0,tur.pave,true);
+    const tur=this.tur=this.yayaTuru();this.drape(m.mesh.asphalt,this.roadMat,0,scene);this.drape(m.mesh.walk,pav('walk','1.9',false),CURB,scene,true,0,tur.walk);{const tasM=pav('pave','2.4',true);this.drape([...m.mesh.pave,...this.tas],tasM,.04,scene,true,0,tur.pave,true);this.duzTas(tasM,tur.pave,scene)}
     this.pitchMat=patch(new THREE.MeshStandardMaterial({roughness:.95}),{key:'pitch',v:vs,f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform sampler2D tNoise;'],['#include <map_fragment>',`vec2 w=mat2(.978,.208,-.208,.978)*vW.xz; float s=smoothstep(-.05,.05,sin(w.y*3.14159/5.)); float n=texture2D(tNoise,vW.xz*1.7).b,n2=texture2D(tNoise,vW.xz/19.).r;
         diffuseColor.rgb=mix(vec3(.045,.16,.05),vec3(.07,.22,.065),s)*(.75+.5*n)*(.8+.4*n2);`]]});
     this.drape(m.mesh.pitch,this.pitchMat,.07,scene,true,3);
@@ -211,16 +234,17 @@ export class Ground{
     // kıyıya uzaklık (0-1, 9 m'de 1): sığ yerin rengi ve kıyı köpüğü için, göl başına küçük bir doku
     const kiyi=l=>{const n=PHONE?48:96,[a,b,c,d]=l.b,u=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)u[j*n+i]=Math.min(1,polyDist(a+(b-a)*(i+.5)/n,c+(d-c)*(j+.5)/n,l.P)/9)*255;const t=new THREE.DataTexture(u,n,n,THREE.RedFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t};
     // Yüzey düz kalır (jetski, kazlar ve kıyı aynı yükseklikte); dalga yalnız ışıkta. Yansıtır, o yüzden saydam değil (isik.js)
-    const su=l=>patch(new THREE.MeshStandardMaterial({color:l.big?0x0c1f22:0x3f8fa8,roughness:.06}),{key:'water',uniforms:{tKiyi:{value:kiyi(l)},uKb:{value:new THREE.Vector4(l.b[0],l.b[2],l.b[1]-l.b[0],l.b[3]-l.b[2])},uBuyuk:{value:l.big?1:0}},
+    const su=l=>patch(new THREE.MeshStandardMaterial({color:l.big?0x0c1f22:0x3f8fa8,roughness:.06}),{key:'water',uniforms:{tKiyi:{value:kiyi(l)},uKb:{value:new THREE.Vector4(l.b[0],l.b[2],l.b[1]-l.b[0],l.b[3]-l.b[2])},uBuyuk:{value:l.big?1:0},...(PHONE?{}:{tAyna:AYNA.t,tAynaD:AYNA.d,uAynaM:AYNA.m,uAynaI:AYNA.i,uAyna:l.ayna={value:0}})},
       v:[['#include <common>','#include <common>\nvarying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvW=position;']],
-      f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform float uTime,uBuyuk; uniform sampler2D tNoise,tKiyi; uniform vec4 uKb; float gKop;'+DALGA],
+      f:[['#include <common>','#include <common>\nvarying vec3 vW; uniform float uTime,uBuyuk; uniform sampler2D tNoise,tKiyi; uniform vec4 uKb; float gKop; vec2 gE;'+DALGA+(PHONE?'':AYNAF)],
        ['#include <map_fragment>',`{vec2 w=vW.xz; float s=texture2D(tKiyi,(w-uKb.xy)/uKb.zw).r*9.,n=texture2D(tNoise,w/2.1+uTime*.012).r,m=texture2D(tNoise,w/6.7-uTime*.008).r;
          diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.085,.105,.060),diffuseColor.rgb,.25),uBuyuk*exp(-s*.55));
          float v=sin(s*3.4+uTime*.9+m*7.)*.5+.5; gKop=uBuyuk*(smoothstep(.55,.0,s)*smoothstep(.30,.62,n)*.75+smoothstep(2.6,.5,s)*smoothstep(.80,1.,v)*smoothstep(.46,.68,n)*.5)*exp(-length(vViewPosition)/120.);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.64),gKop);}`],
        ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.05+.10*smoothstep(15.,160.,length(vViewPosition)),.8,gKop);'],
-       ['#include <normal_fragment_maps>',`{float L=length(vViewPosition); vec2 g=dalga(vW.xz,uTime,L)*mix(.6,1.,uBuyuk); if(uYag>.01)g+=halka(vW.xz,uTime,L)*uYag; normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);}`],
+       ['#include <normal_fragment_maps>',`{float L=length(vViewPosition); vec2 g=dalga(vW.xz,uTime,L)*mix(.6,1.,uBuyuk); gE=g*.22; if(uYag>.01){vec2 h=halka(vW.xz,uTime,L)*uYag;g+=h;gE+=h*.7;} normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);}`],
+       ...(PHONE?[]:[['#include <lights_fragment_maps>','#include <lights_fragment_maps>\nif(uAyna>.5)radiance=aynada(vW,gE);']]),
        ['#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=3.-min(1.9,gKop*2.);']]});
-    for(const l of this.lakes){const g=new THREE.ShapeGeometry(new THREE.Shape(l.P.map(q=>new THREE.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);g.translate(0,l.y,0);const me=new THREE.Mesh(g,su(l));me.receiveShadow=true;me.onBeforeRender=()=>{SUDA.v=true};scene.add(me)}
+    for(const l of this.lakes){const g=new THREE.ShapeGeometry(new THREE.Shape(l.P.map(q=>new THREE.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);g.translate(0,l.y,0);const me=new THREE.Mesh(g,su(l));me.receiveShadow=true;me.onBeforeRender=()=>{if(!l.ayna?.value)SUDA.v=true};me.renderOrder=1;/* opakların sonuncusu: önü kapalıysa boyanmaz, ayna.js de bunu görür */l.su=me;scene.add(me)}
   }
 }

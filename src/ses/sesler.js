@@ -45,6 +45,12 @@ export const LISTE={
   // yarış
   sayim:{c:'nefes',v:.31,n:[[0,440,.18,1]],ne:'geri sayım 3-2-1'},
   basla:{c:'nefes',v:.37,n:[[0,880,.55,1]],ne:'yarış başladı'},
+  direkKoptu:{c:'metal',v:.50,ara:.08,n:[[0,98,.90,1],[.012,233,.55,.8],[.05,415,.30,.45],[.11,163,.60,.5]],ne:'direk dibinden koptu'},
+  direkEgildi:{c:'metal',v:.32,ara:.3,n:[[0,131,.50,1],[.03,116,.55,.8]],ne:'direk eğildi ama kopmadı'},
+  sacDustu:{c:'metal',v:.30,ara:.07,n:[[0,277,.30,1],[.035,466,.16,.6],[.09,349,.18,.45]],ne:'yıkılan direk ya da levha yere vurdu'},
+  levhaKoptu:{c:'metal',v:.34,ara:.06,n:[[0,523,.22,1],[.01,784,.14,.6],[.06,392,.26,.5]],ne:'levha, çöp kutusu ya da bariyer gövdesi yerinden söküldü'},
+  esyaVurdu:{c:'tak',v:.85,ara:.07,n:[[0,240,.10,1,110],[.004,900,.05,.45],[.05,170,.12,.6,90]],ne:'bank ya da plastik bariyer savruldu, yere vurdu'},
+  telCit:{c:'tak',v:.42,ara:.1,n:[[0,2300,.22,1,900],[.05,3900,.26,.6,1700],[.13,3100,.30,.45,1200]],ne:'tel çit yattı'},
   // oyun sonucu
   dogru:{c:'cam',v:.24,ara:.04,n:[[0,1047,.12,1],[.06,1568,.22,.8]],ne:'doğru yanıt, tam isabet'},
   olur:{c:'cam',v:.20,ara:.04,n:[[0,831,.14,1]],ne:'fena değil'},
@@ -62,10 +68,6 @@ export const LISTE={
   kaybet:{c:'bogaz',v:.28,n:[[0,330,.20,1],[.20,262,.20,.9],[.40,196,.44,.9]],ne:'oyun kötü bitti'},
   mezun:{c:'nefes',v:.34,n:[[0,523,.16,.8],[.15,659,.16,.8],[.30,784,.16,.9],[.45,1047,.22,.9],[.64,1319,.18,.9],[.80,1568,.90,1]],ne:'mezuniyet'},
   // kampüs
-  bilTop:{c:'cam',v:.20,ara:.012,n:[[0,2300,.03,1]],ne:'bilardoda top topa değdi; düzeyi hızla artar'},
-  bilBant:{c:'bogaz',v:.26,ara:.02,n:[[0,170,.06,1,120]],ne:'bilardoda top banda değdi'},
-  bilUc:{c:'cam',v:.18,n:[[0,900,.03,1]],ne:'ıstaka beyaza vurdu'},
-  bilCep:{c:'bogaz',v:.34,ara:.03,n:[[0,130,.09,1],[.10,98,.16,.8]],ne:'top cebe düştü'},
   kapak:{c:'tak',v:.42,ara:.4,n:[[0,620,.34,1,420],[.30,480,.40,.8,700],[.72,240,.12,1]],ne:'demir kapak kaydı'},
   damla:{c:'cam',v:.16,n:[[0,1200,.07,1],[.19,1190,.06,.45],[.38,1180,.05,.2]],ne:'tünelde su damlası'},
   // yemekhane

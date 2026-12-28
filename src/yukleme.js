@@ -1,6 +1,7 @@
 // Yükleme ekranı: arkada gece ışıklarıyla kampüsü gezen kısa film, önde ilerleme ve ipuçları.
 // Kampüs kurulurken sayfa saniyelerce donar. Bu yüzden film, çubuk ve ipuçları JavaScript'siz akar: video, transform geçişi, opacity animasyonu.
 import './css/yukleme.css';
+import {logo} from './marka.js';
 import {PHONE,say} from './device.js';
 import webm from './css/acilis/gece.webm?url';
 import mp4 from './css/acilis/gece.mp4?url';
@@ -17,7 +18,7 @@ const IPUCU=[
 const ASAMA={'Arazi oluşturuluyor':[.05,.10,.8],'Harita okunuyor':[.02,.06,1.2],'Yollar döşeniyor':[.10,.12,.4],'Binalar inşa ediliyor':[.12,.18,1],'Çizgiler, lambalar, çitler':[.18,.36,2.6],'Gökyüzü yükleniyor':[.36,.40,.8],'Işık hesaplanıyor':[.40,.69,4],'Son hazırlık':[.69,.99,4.4],'Son rötuşlar':[.69,.99,4.4]};
 
 export const yuklemeHtml=()=>`<section id="load"><video muted loop playsinline autoplay disablepictureinpicture tabindex="-1" aria-hidden="true" poster="${kapak}">${PHONE?'':`<source src="${webm}" type="video/webm;codecs=av01.0.08M.08">`}<source src="${mp4}" type="video/mp4"></video>
-<h1>SABANCI RACE</h1><div class="alt"><p role="status">Yükleniyor</p><ul aria-hidden="true" style="--n:${IPUCU.length}">${IPUCU.map((t,i)=>`<li style="--i:${i}">${t}</li>`).join('')}</ul></div><p class="wait">Kampüs ${say('bilgisayarında','telefonunda')} kuruluyor, ilk açılış biraz sürebilir</p><div class="bar"><i></i></div></section>`;
+<h1 class="logo">${logo('mk-yukle')}</h1><div class="alt"><p role="status">Yükleniyor</p><ul aria-hidden="true" style="--n:${IPUCU.length}">${IPUCU.map((t,i)=>`<li style="--i:${i}">${t}</li>`).join('')}</ul></div><p class="wait">Kampüs ${say('bilgisayarında','telefonunda')} kuruluyor, ilk açılış biraz sürebilir</p><div class="bar"><i></i></div></section>`;
 
 /** ilerleme: f 0-1, t aşamanın adı. Çubuk aşamanın sonuna doğru yavaşlayarak kayar */
 export function yukle(l,f,t){

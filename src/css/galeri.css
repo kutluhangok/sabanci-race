@@ -1,0 +1,13 @@
+/* araba galerisi: menüdeki kilit, garajdaki araba seçimi ve parça fiyatları, katalogdaki para satırı */
+#gal,#tun .gal{margin:10px 0 4px}
+.gb{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 0}.gb b{font-variant-numeric:tabular-nums}
+.gb.kl b{font-size:22px}
+#glA{width:100%;margin-top:6px}
+#go:disabled{background:#343a41;color:#aeb6bf;cursor:default}
+#ktG{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin:0;padding:0 2px;flex:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}#ktG b{font-size:22px;font-variant-numeric:tabular-nums}
+.tel #ktG{gap:2px 14px;font-size:13px}.tel #ktG b{font-size:17px}
+#tun .fy{float:right;font-variant-numeric:tabular-nums}#tun .fy.snn,.seg button:not(.on) small.snn{color:#5fe08a}
+#tun .seg small{display:block;margin-top:2px;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.sws button.snn{position:relative}.sws button.snn::after{content:'';position:absolute;right:-3px;bottom:-3px;width:9px;height:9px;border-radius:50%;background:#5fe08a;box-shadow:0 0 0 2px #14181c}
+#tuP{width:100%;padding:10px;font-size:15px}
+#tun .go:disabled{background:#343a41;color:#aeb6bf;cursor:default}

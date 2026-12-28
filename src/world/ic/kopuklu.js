@@ -5,7 +5,7 @@ import {nearEdge} from './ortak.js';
 import {A} from '../people.js';
 
 export function plan(m,G,{door,cut,fin}){
-  const b=m.buildings.find(b=>b.s==='dorm'&&Math.hypot(b.o[0][0]-259.1,b.o[0][1]-25.3)<2),q=clean(b.o),f=nearEdge(q,258.6,23.2),g=nearEdge(q,257.5,19.6),S={name:'Köpüklü',H:3.0,shop:1};door(S,f,f.l/2+.3,2,2.5,{main:1,ramp:1.6});S.front=[[f,.4,f.l],[g,0,g.l]];for(const[x,a,c]of S.front)cut(S,x,a,c,2.85);S.P=[[260.1,26.5],f.at(.2,.3),f.at(f.l,.3),g.at(g.l,.3),[262.6,11.4],[269.4,15.4],[275.3,15.4],[274.1,27.4]];fin('kopuklu',S)
+  const b=m.buildings.find(b=>b.s==='dorm'&&b.o.some(p=>Math.hypot(p[0]-259.1,p[1]-25.3)<1)),q=clean(b.o),f=nearEdge(q,258.6,23.2),g=nearEdge(q,257.5,19.6),S={name:'Köpüklü',H:3.0,shop:1};door(S,f,f.l/2+.3,2,2.5,{main:1,ramp:1.6});S.front=[[f,.4,f.l],[g,0,g.l]];for(const[x,a,c]of S.front)cut(S,x,a,c,2.85);S.P=[[260.1,26.5],f.at(.2,.3),f.at(f.l,.3),g.at(g.l,.3),[262.6,11.4],[269.4,15.4],[275.3,15.4],[274.1,27.4]];fin('kopuklu',S)
 }
 
 export function insa(E,rooms,K){

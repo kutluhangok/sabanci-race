@@ -1,4 +1,5 @@
 // Yarış kuralları: tur, sıralama, bitiş, hayalet araç
+import {turMadalya,yarisPara} from './galeri.js';
 import {haftaBitti,haftaSonuc} from './hafta.js';
 import {gorevYaris} from '../gorev/oyunda.js';
 import {Driver,HUY} from '../car/ai.js';
@@ -36,11 +37,11 @@ function lapDone(t){const key='best_'+rk(),b=store.get(key,null),rec=!b||t<b;if(
   if(!net.play&&!DEV&&!Q.has('auto')&&(rec||S.gonder!==key)){S.gonder=key;const r=M.routes[opt.route].n;skor.yolla({rota:r,car:opt.car,tune:D.hafta?'':store.get('tune_'+opt.car,''),t,p:opt.mode==='time'&&D.ghostRec.length>40?D.ghostRec.flat():null}).then(s=>{if(s)ui.msg('Kampüs sıralaması',`${r}: ${s}. sıradasın`,3)})}
   // hayalet rekordan ayrı tutulur: rekor yarışta kırılmış olabilir
   if(opt.mode==='time'&&D.ghostRec.length>40&&t<(store.get('ghost_'+rk(),null)?.t??1e9)){const d={t,p:D.ghostRec.flat().map(v=>+v.toFixed(2))};store.set('ghost_'+rk(),d);if(D.rakip){if(t<D.rakip.t)ui.msg(D.rakip.n+' geçildi!',fmt(t),3)}else if(S.ghost)S.ghost.d=d;else mkGhost(d)}
-  ui.msg(rec?'Yeni rekor tur!':'Tur tamamlandı',fmt(t)+(rec?'':'  (+'+(t-b).toFixed(2)+')'),2.4)}
+  const md=turMadalya(t);ui.msg(...md||[rec?'Yeni rekor tur!':'Tur tamamlandı',fmt(t)+(rec?'':'  (+'+(t-b).toFixed(2)+')')],md?3.2:2.4)}
 export function order(){return S.cars.filter(e=>!e.net||e.done||e.prog>-1e3).sort((a,b)=>(a.elendi||0)-(b.elendi||0)||(a.done&&b.done?a.total-b.total:a.done?-1:b.done?1:b.prog-a.prog))}
 function finish(){S.state='finish';S.fin=0;if(net.play)net.send({t:'fin',T:S.me.total,b:S.me.times.length?Math.min(...S.me.times):0});if(S.ele&&net.play&&!S.me.elendi&&yaris().length>1){S.sonB=true;ui.msg('BİTİŞ','',1.5)}else sonuc()}
 /** bitiş yazısı ve ödüller. Odada elemenin finalinde hakemin kararı beklenir ki yazı ile tablo ayrı şey söylemesin; bit: çizgiyi geçti */
-function sonuc(bit=false){S.sonB=false;const o=order(),pos=o.indexOf(S.me)+1;if(opt.mode==='race'&&!Q.has('auto')&&store.modu!=='yaris')oyun.note('yaris',([100,84,70,48][pos-1]||40)-(net.play?0:[8,0,-6][opt.diff]||0));gorevYaris(pos);haftaBitti(pos,S.me.total);{const e=S.me.elendi&&!bit;ui.msg(pos===1?'KAZANDIN!':e?'ELENDİN':pos+'. OLDUN',e?`${pos}. oldun`:'',3)}}
+function sonuc(bit=false){S.sonB=false;const o=order(),pos=o.indexOf(S.me)+1;if(opt.mode==='race'&&!Q.has('auto')&&store.modu!=='yaris')oyun.note('yaris',([100,84,70,48][pos-1]||40)-(net.play?0:[8,0,-6][opt.diff]||0));gorevYaris(pos);haftaBitti(pos,S.me.total);yarisPara(pos);{const e=S.me.elendi&&!bit;ui.msg(pos===1?'KAZANDIN!':e?'ELENDİN':pos+'. OLDUN',e?`${pos}. oldun`:'',3)}}
 export function ghost(){const g=S.ghost;if(!g)return;const t=S.raceT-S.me.lapT,d=g.d.p,i=Math.floor(t*20),n=d.length/7;if(S.me.laps<1||i+1>=n){g.v.group.visible=false;return}g.v.group.visible=true;const f=t*20-i,a=i*7,b=a+7,q=k=>lerp(d[a+k],d[b+k],f);let da=d[b+3]-d[a+3];g.v.group.position.set(q(0),q(1),q(2));E.set(-q(5),-(d[a+3]+da*f),Math.atan(q(4)),'YZX');g.v.group.quaternion.setFromEuler(E)}
 export function record(){if(opt.mode!=='time'||S.me.laps<1)return;const t=S.raceT-S.me.lapT,p=S.me.p;while(D.ghostRec.length<t*20)D.ghostRec.push([p.x,p.y,p.z,p.psi,p.gp,p.gr,0])}
 

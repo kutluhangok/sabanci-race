@@ -94,6 +94,7 @@ Kazan, harca, ilerle, kaldığın yerden sür. Kampüsün en çok görülen bina
 | N28 [#227](https://github.com/kutluhangok/sabanci-race/issues/227) | Bina · Üniversite Merkezi'nin taş duvarı | belirli | yok | - |
 | D9 [#228](https://github.com/kutluhangok/sabanci-race/issues/228) | Göbek düz olsun | belirli | yok | - |
 | D10 [#229](https://github.com/kutluhangok/sabanci-race/issues/229) | Coffy ve Starbucks önündeki zemin | belirli | yok | - |
+| Z6 [#242](https://github.com/kutluhangok/sabanci-race/issues/242) | Bisiklet ve kaykayda daha çok hız ve zıplama | belirli | yok | - |
 
 ## Sprint 3 · Hikâye ve kampüs
 
@@ -117,6 +118,8 @@ Kazan, harca, ilerle, kaldığın yerden sür. Kampüsün en çok görülen bina
 | N10 [#77](https://github.com/kutluhangok/sabanci-race/issues/77) | Bina · SL (Diller Okulu) | belirli | N2 | - |
 | N11 [#78](https://github.com/kutluhangok/sabanci-race/issues/78) | Bina · Rektörlük | belirli | N2 | - |
 | N15 [#82](https://github.com/kutluhangok/sabanci-race/issues/82) | Bina · Çatılı yollar | belirli | N2 | - |
+| D12 [#240](https://github.com/kutluhangok/sabanci-race/issues/240) | Medline ile Yurtlar arasındaki zemin | belirli | yok | - |
+| N29 [#241](https://github.com/kutluhangok/sabanci-race/issues/241) | Bina · D2 ve yanındaki yurtlar: duvarın içi, merdivenler | belirli | yok | - |
 
 ## Sprint 4 · Genişleme
 
@@ -179,9 +182,9 @@ Birbirini beklemezler ama aynı dosyaya yazarlar. Sırayla yapılır ya da tek k
 | Y2, E6 | `src/car/model.js` |
 | C3, C4, G3 | telefon ve arayüz |
 | B2, B5, B6 | `tools/mp.mjs`, `tools/oda.mjs` |
-| D1, D3, D9, D10 | harita dosyaları (`campus.json`, `map.bin`) |
+| D1, D3, D9, D10, D12 | harita dosyaları (`campus.json`, `map.bin`) |
 | Bir binanın içi ile dışı (M2-N3, M4-N4, M3-N5 ve N6, M5-N9) | kapı ve pencere yerleri; haberleşerek birlikte yapılabilir |
 
 ## Batu'dan cevap bekleyenler
 
-Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, O3, O4, G7, B6, C11, N27.
+Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, O3, O4, G7, B6, C11, N27, Z6.

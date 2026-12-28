@@ -5,6 +5,7 @@ import {clean} from '../buildings.js';
 import {nearEdge} from './ortak.js';
 import {A} from '../people.js';
 import {yeniBilgi} from '../yeni.js';
+import {odaEsya} from './oda-esya.js';
 
 export function plan(m,G,{door,cut,fin}){
   const bi=m.buildings.findIndex(b=>b.s==='dorm'&&b.o.some(p=>Math.hypot(p[0]-130.4,p[1]-124.2)<3)),P=clean(m.buildings[bi].o),e=nearEdge(P,135,129.4),R={name:'B2 Yurdu',H:2.75,shop:1};const hs=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...hs),mx=Math.max(...hs);door(R,e,e.l/2,2.2,2.4,{main:1,ramp:5});R.y=yeniBilgi(bi)?28.36/* zemin kat döşemesi, blender/yurt-b2.blend */:Math.min(R.y+.75,mn+(mx-mn)*.6-.2-3.05+.06);R.front=[[e,e.l/2-1.5,e.l/2+1.5]];R.P=[e.at(.3,.3),e.at(e.l-.3,.3),e.at(e.l-.3,26.6),e.at(.3,26.6)];cut(R,e,e.l/2-1.5,e.l/2+1.5,2.65,-1.2);R.e=e;fin('b2',R)
@@ -12,7 +13,7 @@ export function plan(m,G,{door,cut,fin}){
 
 export function insa(E,rooms,K){
   const{shop,gsign,iwall,chair,table,sofa,plant,buy,pick,jig,r,EMP,OAK,STEEL,BLK,WHT,CREAM,CUP,SAND}=K,{ground}=E;
-  const B2=rooms.b2,bd=B2.doors[0],hw=bd.e.l/2-.3,V0=5.2,RW=3.566,NR=6;shop('b2',{floor:[.80,.75,.66,2],wall:CREAM,ceil:[.95,.95,.94,10],front:{cl:[.55,.56,.57,4],bc:[.55,.56,.57,4],step:1.4},n:14,win:(i,e)=>{if(e.l<20)return[];const o=[],m=e.at(e.l/2),s=(m[0]-bd.c[0])*bd.u[0]+(m[1]-bd.c[1])*bd.u[1]>0?1:-1;for(let k=0;k<NR;k++){const v=V0+RW*(k+.5),p=bd.e.at(bd.t+s*hw,v),t=(p[0]-e.a[0])*e.u[0]+(p[1]-e.a[1])*e.u[1],g=ground.h(p[0]-e.n[0]*-.6,-(p[1]+e.n[1]*.6))-B2.y,z=Math.max(.95,g+.12);if(z<1.95)o.push([t-.85,t+.85,z,2.38])}return o.sort((a,b)=>a[0]-b[0])},fill(S,f,R,d){const H=2.75,BE=[.80,.47,.22,6],GM=[.55,.56,.58,8],WR=[.80,.80,.79,0],RD=[.70,.07,.06,7],DS=[.12,.10,.10,0];
+  const B2=rooms.b2,bd=B2.doors[0],hw=bd.e.l/2-.3,V0=5.2,RW=3.566,NR=6,S0=shop('b2',{floor:[.80,.75,.66,2],wall:CREAM,ceil:[.95,.95,.94,10],front:{cl:[.55,.56,.57,4],bc:[.55,.56,.57,4],step:1.4},n:14,win:(i,e)=>{if(e.l<20)return[];const o=[],m=e.at(e.l/2),s=(m[0]-bd.c[0])*bd.u[0]+(m[1]-bd.c[1])*bd.u[1]>0?1:-1;for(let k=0;k<NR;k++){const v=V0+RW*(k+.5),p=bd.e.at(bd.t+s*hw,v),t=(p[0]-e.a[0])*e.u[0]+(p[1]-e.a[1])*e.u[1],g=ground.h(p[0]-e.n[0]*-.6,-(p[1]+e.n[1]*.6))-B2.y,z=Math.max(.95,g+.12);if(z<1.95)o.push([t-.85,t+.85,z,2.38])}return o.sort((a,b)=>a[0]-b[0])},fill(S,f,R,d){const H=2.75,BE=[.80,.47,.22,6],GM=[.55,.56,.58,8],WR=[.80,.80,.79,0],RD=[.70,.07,.06,7],DS=[.12,.10,.10,0];
     // girişteki ortak alan
     iwall(S,f,[-hw,V0],[-.95,V0],H,CREAM);iwall(S,f,[.95,V0],[hw,V0],H,CREAM);sofa(f,-5.2,2.7,0,2.0,[.16,.24,.42,7]);f.man(-5.1,2.4,0,{an:A.SITCUP});table(f,-3.2,2.7,{w:.9,d:.7,c:BE,cc:RD,sit:.5});f.box(5.6,.55,2.7,.7,1.1,2.4,BE);f.box(5.6,1.12,2.7,.8,.05,2.5,WHT);f.solid(5.2,1.5,6,3.9);f.man(6.25,2.7,Math.PI,{an:A.SERVE,...EMP,top:0x23262e});f.box(3.4,1.5,5.1,1.8,1.1,.05,[.62,.42,.25,6]);for(let i=0;i<8;i++)f.box(2.75+(i%4)*.44,1.28+(i/4|0)*.45,5.06,.3,.36,.01,pick([[.9,.9,.88,0],[.85,.3,.2,0],[.2,.45,.7,0],[.95,.8,.3,0]]),jig(.04));f.sign('B2',-2.6,5.1,1.9,0,-1,.9,.55,{bg:'#14306e',em:.4});plant(f,-1.8,.9,1.1);for(const u of[-4,0,4])f.box(u,H-.02,2.7,.58,.03,.58,[1,.98,.94,9]);
     // koridor
@@ -45,4 +46,5 @@ export function insa(E,rooms,K){
         f.box(X(hw-.30),.25,vm,.42,.5,1.15,BE);f.box(X(hw-.34),.92,vm,.05,.62,1.06,BLK);f.box(X(hw-.37),.92,vm,.012,.54,.98,[.16,.50,.24,9]);f.box(X(hw-.38),.70,vm,.012,.10,.98,[.55,.75,1,9]);f.box(X(hw-.385),.90,vm-.16,.012,.13,.10,[.95,.95,.9,9]);f.box(X(hw-.385),.90,vm+.22,.012,.13,.10,[.95,.75,.2,9]);f.box(X(hw-.33),.54,vm+.38,.20,.06,.26,WHT);f.solid(X(hw-.55),vm-.6,X(hw-.05),vm+.6);for(const[z,c]of[[-.36,[.12,.20,.50,7]],[.36,[.55,.10,.10,7]]]){f.box(X(3.35),.16,vm+z,.56,.32,.56,c);f.box(X(3.02),.36,vm+z,.20,.40,.52,c)}f.man(X(3.40),vm+.36,s>0?0:Math.PI,{an:A.SIT});R.ps=f.at(X(3.4),vm-.36)}
       else if((k+(s>0?1:0))%2===0){const a=jig(.4);f.man(X(2.75),vm-.15,a,{an:A.IDLE});f.man(X(2.75)+1.05,vm+.12,a+Math.PI,{an:pick([A.DRINK,A.IDLE])})}else if(k===3)f.man(X(3.4),vm,s>0?Math.PI:0,{an:A.PHONE})}
     gsign(S,d,'B2',2.95,1.1,.62,{bg:'#14306e',fg:'#ffffff'})}});
+  odaEsya(E,S0,bd,{va:V0+RW*2,vm:V0+RW*2.5,vb:V0+RW*3,hw});
 }

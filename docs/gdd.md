@@ -1,4 +1,4 @@
-# Sabancı Race · Oyun tasarım belgesi
+# Sureal · Oyun tasarım belgesi
 
 Oyunun ne olduğunu ve nereye gittiğini anlatır. İşlerin sırası [roadmap.md](roadmap.md), kararların nedeni [decisions.md](decisions.md), kodun yapısı [gelistirme.md](gelistirme.md) içinde.
 
@@ -363,7 +363,7 @@ Bunlar boyanın tonlarıdır; ekrandaki renk güneşe, gölgeye ve saate göre d
 - **Çanta:** 12 göz. Yiyecek ve içecek koşuyu bir süre hızlandırır. Gidilen bazı yerler hatıra bırakır.
 - **Telefon:** mesajlar, sohbet, kamera, galeri, harita, müzik, banka, görevler, SuCourse, Telefonum. Arabada araç ekranına dönüşür. Duvar kağıdı (hazır resim ya da oyuncunun fotoğrafı), bildirim ve zil sesi seçilir (C4).
 
-**Planlı:** kıyafet ve yurt odası dükkânı (E5). Bisiklet ve kaykay kampüste bulunur (**karar**, Z4).
+**Planlı:** kıyafet ve yurt odası dükkânı (E5). Bisiklet ve kaykay kampüste on durakta bulunur, para istemez (Z4, yapıldı).
 
 ## 9. Birlikte oyun
 

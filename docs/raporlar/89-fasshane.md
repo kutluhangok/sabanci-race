@@ -31,7 +31,7 @@ Fotoğraflar depoya konmadı, bağlantılar noktayı ve yönü açar.
 
 ## Denenen
 
-31 yürüyüş: yoldan tezgâha ve tavla masasına, geri dönüş, masaların arası; duvarlardan, camlardan, çitten ve saksılardan geçilmediği. Alışveriş ve tavla noktalarının yeni yerde olduğu denetlendi, tavla oynanmadı. Gündüz, gece ve yukarıdan bakıldı.
+31 yürüyüş: yoldan tezgâha ve tavla masasına, geri dönüş, masaların arası; duvarlardan, camlardan, çitten ve saksılardan geçilmediği. Tezgâhtan içecek alındı, tavla açıldı (oyun sonuna kadar oynanmadı). Beş yaya tarifi yüründü. Gündüz, gece ve yukarıdan bakıldı.
 
 Teras 1.274 üçgen (Blender dosyasında; sınır 6.000). Eskiden dosyada 1.292 idi.
 

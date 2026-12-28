@@ -14,11 +14,12 @@ import {mkGhost} from './race.js';
 import {useRoute,rk,route} from './route.js';
 import {trafikKur} from './trafik.js';
 import {guvenlikSifir} from './guvenlik.js';
+import {binekSifir} from './binek.js';
 import {D,S,park,yikim,ui,lec,foot,ski,raid,net,scene,skids,smoke,w,opt,store,isFree,NAMES,LIV,Q,camD,camP,post} from './state.js';
 
 /** giriş ekranı: araç hep göl kıyısında, kamera hep açık tarafta durur */
 export const HERO=[-253,-319,-2.95],HCAM=2.38;
-export function setup(menu){if(D.S_ex)examEnd();oyun.close(true);motor.isBirak();if(S.tune){S.tune=null;ui.tune(null)}S.pas=null;lec.stop();study(null);useRoute();if(foot.on)foot.leave();ski.reset();raid.reset();guvenlikSifir();foot.look2(net.play?net.slot:0,karakter());foot.p.hide=true;
+export function setup(menu){if(D.S_ex)examEnd();oyun.close(true);motor.isBirak();if(S.tune){S.tune=null;ui.tune(null)}S.pas=null;lec.stop();study(null);useRoute();if(foot.on)foot.leave();binekSifir();ski.reset();raid.reset();guvenlikSifir();foot.look2(net.play?net.slot:0,karakter());foot.p.hide=true;
   S.cars.forEach(drop);if(S.ghost)scene.remove(S.ghost.v.group);skids.clear();smoke.sil();w.rooms.reset();S.cars=[];S.ghost=null;w.forest.reset();park.hasar=!!opt.hasar;park.sifirla();yikim.sifirla();
   const me=entry(opt.car,net.play?COLORS[net.slot]:SPECS[opt.car].color,store.get('plate','34 SU 1999'),net.play?net.name:'Sen',true,D.hafta?null:tuneOf(opt.car));S.me=me;const race=opt.mode==='race',free=isFree();me.p.easy=free;me.dirt=store.get('dirt_'+opt.car,0);if(opt.hasar&&(free||menu&&opt.mode==='free'))hasarKur(me.p,store.get('hasar_'+opt.car,'')); // yarışa herkes sağlam başlar
   S.gps=null;S.wash=null;S.near=null;

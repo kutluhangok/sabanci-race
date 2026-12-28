@@ -59,6 +59,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/yukleme.js`, `src/css/yukleme.css`, `src/css/acilis/`, `tools/yukleme-filmi.mjs` | Yükleme ekranı, arkasındaki film ve filmi oyundan çeken araç. Açılış aşamalarının adı ya da süresi değişince `ASAMA` tablosu da değişir, yoksa çubuk takılır |
 | `src/game/katalog.js` | Yarış kataloğu: haftanın yarışı ve rota kartları. Rota haritasını `ui.js` içindeki `rotaCiz` çizer |
 | `src/kilit.js` | Yayında kapalı duran modlar: Kampüs hayatı derlenmiş sürümde kilitli, `npm start` ile açık. Kilit buradan kalkar |
+| `src/destek.js`, `src/world/destek-pano.js` | Bağış bağlantısı ve kampüsteki üç pano. Bağlantı (`PAYPAL`) bir PayPal havuzu, 1 Mart 2027'de kapanır; o tarihten önce yenilenir. Boşken menüdeki düğme de panolar da görünmez. Başka bağlantı denemek için `npm start` ile `?dev&destek=https://example.com` |
 | `src/game/modkayit.js` | Hangi modun kaydı açık: menü ekranına, oynanan moda ve odaya göre seçer. Sandbox'ın kendi havasını da o takar, çıkınca geri alır |
 | `src/karakter/karakter.js` | Karakter seçenekleri ve kayıt biçimi |
 | `src/game/foto.js`, `src/game/mesaj.js` | Telefonun kamerası ve galerisi; Mete, Onat ve Alper'in mesajları ve teklifleri |
@@ -66,7 +67,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/karakter/anim.js`, `src/game/teker.js` | Oyuncu animasyonları ve hareket tekerleği |
 | `src/karakter/mocap.js`, `tools/mocap.py` | Yürüme, koşma ve dansların gerçek hareket kayıtları. Üretilen dosya, elle değiştirme. Veri mocap.cs.cmu.edu'dan (NSF EIA-0196217) |
 | `src/world/yeni.js`, `public/m/bina.z` | Blender haritasından gelen binalar ve hangi parçaların açık olduğu (`PARCA`). `?harita=eski` hepsini kapatır |
-| `public/m/bina/`, `tools/bina.mjs`, `tools/bina.py`, `tools/binalar.mjs` | Bina başına dosya, `bina.z` içindeki eski hâlin yerine geçer. `npm run bina <ad>` üretir, elle değiştirme ([blender/README.md](../blender/README.md)). Oyunda bilerek farklı duran dört yapının farkı `blender/oyun/` içinde. Klasörün listesini derleme çıkarır (`virtual:binalar`) |
+| `public/m/bina/`, `tools/bina.mjs`, `tools/bina.py`, `tools/binalar.mjs` | Bina başına dosya, `bina.z` içindeki eski hâlin yerine geçer. `npm run bina <ad>` üretir, elle değiştirme ([blender/README.md](../blender/README.md)). Oyunda bilerek farklı duran yapının (FMAN) farkı `blender/oyun/` içinde. Klasörün listesini derleme çıkarır (`virtual:binalar`) |
 | `src/world/agac.json`, `blender/agaclar.blend`, `tools/agac.py` | Ağaç modelleri. Blender'da elle düzelttiysen `blender -b --python tools/agac.py -- aktar`; `aktar` yazmazsan modeller baştan kurulur ve elle yapılan iş silinir |
 | `src/world/perde.js` | Binaların arkasında kalan ağaçları bulur, onlar çizilmez. Yeni bina kendiliğinden girer, revakın altı açık sayılır |
 | `src/world/bina-oku.js` | Bina dosyasının biçimi ve malzeme tablosu: oyun, aktarma ve test aynı kodu kullanır |
@@ -97,11 +98,14 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/game/korna.js` | Korna: kim çalıyor, trafiğin karşılığı (sesi `src/ses/audio.js` içinde) |
 | `public/radyosu/`, `tools/radyosu.mjs` | RadyoSU 102.4'ün anons ve program kayıtları; kayıt ekleme aracı |
 | `src/denge.js`, `src/galeri.js`, `src/parca.js`, `src/game/galeri.js`, `tools/denge.mjs` | Bütün fiyat ve ödüller; araba kilidi ve satın alma; garajdaki parçaların fiyatı ve kimde olduğu (yeni seçenek `src/car/tune.js` ile `PARCA` tablosuna birlikte eklenir); menü ve garajdaki ekranı; kaç dakikada ne alınır (`raporlar/13-ekonomi.md`). Para kazandıran yeni bir şey `kazan()` ile öder, tekrar payı orada düşer |
+| `src/neler.js`, `src/game/neler.js` | Telefondaki Neler var: yapılabilecekler dört grupta (mini oyun, iş, yarış ve sürüş, gezi). Yeni mini oyun `DERS`'ten kendiliğinden gelir, iş ya da yarışsa `SINIF`'a da yazılır |
+| `src/karakter/binek.js`, `src/karakter/binek-durus.js`, `src/world/binek-model.js`, `src/game/binek.js` | Bisiklet ve kaykay: sürüş hesabı ve hız tablosu `TUR`; duruşlar ve ortak ölçüler `BIS`; örgü; duraklar `DURAK`, binip inme ve çizim. Sürerken oyuncu yaya sayılır (`foot.on`), `foot.bk` bindiği araçtır. Arkadaşın aracı ağdan gelen duruştan (33-35) çizilir, ayrı ileti yoktur |
+| `src/odam.js`, `src/game/odam.js`, `src/world/ic/oda-esya.js` | Yurt odasına (B2, 004) alınan eşyalar: liste ve kayıt; telefondaki Odam uygulaması; çizimi. Yeni eşya üç yere yazılır: `src/denge.js` `ODA`, `src/odam.js` `ESYA`, `oda-esya.js` içinde `yap('kimlik',…)`; eksiği `npm test` söyler. Odanın açılıp kapanan parçası `RB.parca()` ile örülür |
 | `src/oyun/skor-yaris.js`, `src/oyun/yer-mac.js` | Odadakilerle aynı mini oyun: lobi, ortak tohum, yan yana skorlar; Yer kapma'nın ekransız kuralları (`raporlar/125-arkadasa-karsi.md`) |
 | `src/lig.js`, `src/game/lig.js`, `tools/lig.mjs`, `tools/depo.mjs`, `tools/istek.mjs` | Fakülteler ligi: kurallar, katalogdaki kart, sunucu; sunucunun kalıcı kaydı ve istek denetimi (`raporlar/55-sunucu-lig.md`) |
 | `src/canta.js`, `src/game/bag.js` | Eşyalar, fiyatlar, etkiler; çanta ve dükkân ekranı |
 | `src/net.js`, `src/game/multi.js`, `tools/mp.mjs`, `tools/tunel.mjs`, `tools/oda.mjs` | Birlikte oyun: bağlantı, öbür oyuncular, tek odanın mantığı, odayı internete açan tünel, çok odalı sunucu. Oyuncunun durumu `net.js`'teki sıralı dizidir: alanın yeri ve anlamı değişmez, yenisi sona eklenir, yoksa eski sürümle aynı odada oynanamaz. Çarptığın arkadaşın arabası, kendi ekranındaki yanıt sana dönene kadar senin ekranında itilmiş gibi yürür (`itilir`, `itilmis`) |
-| `src/gorev/` | Görev motoru, görevler, süreli kısa işler (kuryelik, derse yetişme, drift, kaz) ve oyuna bağlantısı ([gorevler.md](gorevler.md)) |
+| `src/gorev/` | Görev motoru, görevler, günün görevleri (`gunluk.js`), süreli kısa işler (kuryelik, derse yetişme, drift, kaz) ve oyuna bağlantısı ([gorevler.md](gorevler.md)) |
 | `src/oyun/` | Mini oyunlar, sınav, dinlenen dersler ve transkript |
 | `src/world/spor.js` | Spor Merkezi'ndeki potalar ve ağırlıklar, Fasshane'deki tavla masası ([salon-oyunlari.md](salon-oyunlari.md)) |
 | `src/ui.js`, `src/touch.js` | Menü ve göstergeler, dokunmatik kontroller |

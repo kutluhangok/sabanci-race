@@ -17,6 +17,7 @@ Görevler `src/gorev/liste.js` içinde veridir, kod yazılmaz. Sırayı, süreyi
 | `adim` | Sırayla yapılacaklar |
 | `kosul` | Başlamak için gerekenler: `bitti` (görevler), `yer` (keşfedilmiş yerler), `para`, `kredi` |
 | `odul` | `{para}`. Hesaba `islem()` ile geçer |
+| `grup` | Yalnız günlük görevde: `oyun`, `is` ya da `yaris` ([günün görevleri](#günün-görevleri)) |
 | `tekrar` | 1 ise bitince yeniden alınabilir |
 | `dene` | 1 ise yalnız `?dev` ile başlatılır |
 | `arka` | 1 ise [arka plan görevi](#arka-plan-görevleri) |
@@ -30,7 +31,7 @@ Görevler `src/gorev/liste.js` içinde veridir, kod yazılmaz. Sırayı, süreyi
 | `konus` | `kim` ile E'ye basıp `soz` satırları bitince. Kişiyi motor koyar |
 | `tasi` | `esya`, `al` yerinden alınıp `ver` yerine bırakılınca |
 | `yaris` | `rota` en kötü `sira`. bitirilince. Yer verilirse yarış orada E ile başlar, verilmezse oyuncu menüden girer |
-
+| `oyun` | `oyun` kimlikli mini oyun, sınav ya da kısa iş en az `puan` ile bitince. Yazılmazsa geçer not, 60. Kimlikler `DERS` tablosunda (`src/oyun/oyun.js`). `yer` yalnız yolu gösterir |
 | `foto` | İstenen yerin fotoğrafı çekilince (`on`: 1 ise özçekim). Yalnız arka plan görevinde |
 
 - **Yer:** `yer` haritadaki addır (`PLACES`) ya da `x`, `y`, `r` yazılır. Yol ortasına düşebilen kişilere `x`, `y` ver.
@@ -38,6 +39,17 @@ Görevler `src/gorev/liste.js` içinde veridir, kod yazılmaz. Sırayı, süreyi
 - **`kim`:** `al` ve `ver` içinde de kullanılır. O zaman varmak yetmez, kişiyle konuşulur.
 - **`sure`:** saniye. `git`, `konus` ve `tasi` süreli olur; taşımada süre yük alınınca başlar. Dolarsa ya da oyuncu ışınlanırsa `olmazsa` adımına, yazılmadıysa aynı adımın başına dönülür.
 - **`nasil`:** `yaya` ya da `araba`; yerin kendisine varılan adımlarda.
+
+## Günün görevleri
+
+Her gün üç görev gelir: bir mini oyun, bir iş, bir yarış. Gün numarasından türer, o gün herkeste aynıdır, gece yarısı (Türkiye saati) değişir. Hesabı `src/gorev/gunluk.js` içindedir.
+
+- **Yenisini eklemek:** `liste.js`'e `tur:'gunluk'` ve `grup` ile yaz, grubun sonuna koy. Araya koyarsan o günün görevi de değişir.
+- **Ödül** görevde yazmaz: her biri ve üçü birden için `src/denge.js` içindeki `GUNLUK`. Günde bir kez verilir.
+- Tek adımlı oyun görevi alınmamış olsa da sayılır: oyuncu o gün o oyunu geçerse para hesabına gelir.
+- Alınmış ama bitmemiş görev ertesi gün oyunu açınca düşer. Oynarken gece yarısı geçerse sürer.
+- Yalnız Kampüs hayatı'nda ve o kaydı seçen odada vardır.
+- Başka bir günü denemek için konsolda `G.motor.saat=()=>Date.now()+864e5`.
 
 ## Arka plan görevleri
 

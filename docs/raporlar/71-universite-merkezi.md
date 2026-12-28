@@ -133,7 +133,31 @@ Güney cephesinin ölçüleri iki noktadan ayrı ayrı çıkarıldı, yatayda ç
 
 Denenen: 23 yürüyüş (revak iki yönde ve dört gözünden, çatılı yoldan, Öğrenci Birliği'nin kapısı, köşeler; ayaklardan, duvarlardan, platformdan ve kapalı kapılardan geçilmediği). Gündüz ve gece bakıldı.
 
+## 7. adım: taş duvarın batı boşluğu ve arkasındaki geçit (#227)
+
+Solda önce, sağda sonra. Yukarıdan aşağı: meydandan boşluğa bakış, batı yüzü, otopark köşesi, geçidin içi, yukarıdan.
+
+![Önce ve sonra](71-bati-gecidi.webp)
+
+| Yön | Street View |
+|---|---|
+| Boşluktan içeri | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8915500,29.3795500&heading=350&pitch=3&fov=45) |
+| Batı yüzü ve duvarın ucu | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8918500,29.3793500&heading=40&pitch=8&fov=80) |
+| Otopark köşesi | [aç](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=40.8922443,29.3793809&heading=150&pitch=4&fov=35) |
+
+- **Boşluk** zemine kadar açık, arkasındaki tuğla dolgu kalktı. 3,3 m batıya kaydı ve duvarın batı ucu 3,4 m uzadı: uyduda boşluk geçidin tam karşısında. Doğudaki geçit aynı.
+- **Binanın batı yüzü 7,9 m geri çekildi.** Yerinde meydandan otoparka kadar altından yürünen sütunlu geçit var: çizgili taş ayaklar, arkalarında tuğla, üstte genişleyen çelik kollar. İç duvar tuğla; altta cam, beyaz levha, üst kat camı.
+- **Şok Market, Akbank ve koridor** iç duvarla birlikte içeri girdi. Kapı fotoğraftaki gibi üçüncü gözde. Şok Market kapıya 3,5 m yaklaştı, koridorun o ucu kısaldı.
+- **Zemin:** geçidin altı taş, enine düz; kuzeyden güneye 1 m yükselir.
+- **Yaya GPS'i** geçitten ve boşluktan da geçiyor (`public/m/yaya.z`, elle).
+
+Üç Street View karesi ve uydu birlikte çözüldü, yerinde ölçülmedi. İç duvarın derinliği karelere göre 6,9-7,9 m arasında çıkıyor; köşede eskiden çizilmiş 7,9 korundu. Üst kat camlarının bölmeleri tahmin.
+
+Denenen: 23 yürüyüş (boşluktan otoparka iki yönde, üç gözden, büfenin arkasından, kapıdan koridora, Şok Market ve Akbank'a, doğu geçidinden; ayaklardan, camlardan ve duvardan geçilmediği). Dört yaya tarifi geçitten geçiyor. Gündüz ve gece bakıldı. Bina oyunda 6.365 üçgen (eskiden 5.023).
+
+Denenmeyen: içerideki alışveriş ve kuryelik, gerçek telefon, kare süresi.
+
 ## Kalan
 
-- `universite-merkezi-2`: batı cephesindeki revak ve çatı yüksekliği (5. adımda yazıyor).
+- `universite-merkezi-2`: çatı yüksekliği (gerçekte yaklaşık 38,4, oyunda 35,8).
 - "YEMEKHANE" yazısı gerçek binada yok, oyunda bulunabilsin diye duruyor. Kalıp kalmayacağı Batu'ya soruldu.

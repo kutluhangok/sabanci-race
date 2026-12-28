@@ -4,6 +4,7 @@ import {pick,frameTime,weak,card} from './goruntu/advice.js';
 import {SPECS} from './car/physics.js';
 import {U,clamp,VIEW} from './core.js';
 import {PHONE} from './device.js';
+import {binekKare} from './game/binek.js';
 import {hideNear,camera} from './game/camera.js';
 import {karakterAc,karakterKapat} from './game/character.js';
 import {hasarAyar,sync,tuneOf} from './game/cars.js';
@@ -45,7 +46,7 @@ function frame(now){
   if(S.state==='count'){const n=3-Math.floor(S.t-1);if(S.t>1&&n!==S.cn){S.cn=n;if(n>0){ui.count(n);snd.cal('sayim')}else{ui.count(0);snd.cal('basla');S.state='race';S.raceT=0}}}
   if(S.state==='finish'){S.fin+=dt;if(S.fin>3.2&&!S.results)showResults()}
   D.acc+=dt;const H=1/240;let it=0;while(D.acc>=H&&it++<16){step(H);D.acc-=H}if(it>16)D.acc=0;
-  if(foot.on&&!S.pas)foot.step(dt,footInput(),S.pcars,snd);if(S.state!=='menu')ski.step(dt,ski.on?footInput():{f:0,s:0},snd,smoke);if(ski.on){ski.carry(foot);if((ski.nt=(ski.nt||0)+1)%12===0)ski.near=!!ski.land()}ride();planes.update(dt,cam,S.state==='menu'?null:snd,!!w.crowd.here);
+  if(foot.on&&!S.pas)foot.step(dt,footInput(),S.pcars,snd);if(S.state!=='menu')ski.step(dt,ski.on?footInput():{f:0,s:0},snd,smoke);if(ski.on){ski.carry(foot);if((ski.nt=(ski.nt||0)+1)%12===0)ski.near=!!ski.land()}ride();binekKare(dt);planes.update(dt,cam,S.state==='menu'?null:snd,!!w.crowd.here);
   park.kare(dt);yikKare(dt);hideNear();S.cars.forEach(e=>{if(e.ai&&!e.hero&&opt.mode!=='free'){const g=S.me.prog-e.prog;e.ai.rubber=clamp(1+g*.00055,.93,1.055)}sync(e,e.net?0:D.acc)});record();ghost();{const x=cam.position.x,z=cam.position.z;camera(dt,D.acc);cam.updateMatrixWorld();const ic=!!w.crowd.here,h=S.state!=='menu'&&Math.hypot(cam.position.x-x,cam.position.z-z)<5?1/dt:0;zamanAdim(dt);w.hava.adim(dt,{cam,vx:(cam.position.x-x)*h,vz:(cam.position.z-z)*h,ic,fizik:!net.play,gez:opt.mode==='free'&&S.state!=='menu'});snd.yagmur(S.state==='menu'?0:w.hava.r,ic||!foot.on&&opt.cam===1)}effects(dt);stilAdim(dt);yolTitre(dt);kornaAdim(dt);if(net.on&&net.play)net.tick(dt,netState);parkAg(dt);
   VIEW.set(cam);U.uCam.value.copy(cam.position);G.lod(cam.position);scene.userData.parked.update(cam.position);w.lite?.update(cam);golgeYenile();w.forest.fell(dt);w.forest.update(cam,false,QUAL[opt.quality].q);U.uBeat.value=D.music?.beat()??D.time*BPM/60;{const h=w.rooms.update(dt,cam.position,S.pcars);if(h)snd.hit(.12+.05*h)}w.ayna(foot);w.crowd.hedef=foot.on&&!S.pas&&S.state!=='menu'?foot:null;w.spots.update(dt,cam,S.pcars);{const h=w.rooms.at(cam.position.x,-cam.position.z,cam.position.y-.9);if(w.crowd.here!==h){w.crowd.here=h;w.crowd.last=null}if(D.music)D.music.here=h}D.music?.radio(D.station<0||S.state==='menu'?null:STATIONS[D.station][0]);D.music?.update(cam,S.me&&S.state!=='menu'?{in:!foot.on||!!S.pas||!!D.kulak,d:Math.hypot(S.me.p.x-cam.position.x,S.me.p.z-cam.position.z)}:null);
   if(w.sky.K.far>0){const g=(S.pas||S.me).v.group,q=S.me.p,dc=Math.hypot(q.x-BAY.x,q.z-BAY.z),K=w.sky.K,

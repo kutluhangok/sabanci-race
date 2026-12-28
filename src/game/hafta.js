@@ -23,4 +23,4 @@ export async function haftaKapat(){const v=D.hafta;if(!v)return;D.hafta=null;Obj
 /** bitiş çizgisi: kayıt ve ödül */
 export function haftaBitti(p,t){const v=D.hafta;if(!v)return;const[k,o]=isle(store.get('hafta',null),v.h.no,p,t);store.set('hafta',k);v.son={p,t,k,o};const lp=ligPuan(p,true);if(o>0){islem(store,'Haftanın yarışı',o);setTimeout(()=>{if(S.state==='finish')ui.msg(`+${tl(o)}`,['Haftanın yarışı ödülü',lp].filter(Boolean).join(' · '),2.8);snd.cal('para')},3100)}}
 /** sonuç ekranı için başlık ve paylaşılacak yazı */
-export function haftaSonuc(){const v=D.hafta,q=v?.son;if(!q)return null;return{ad:`Haftanın yarışı · ${tarih(v.h)}`,metin:`Sabancı Race, haftanın yarışı (${tarih(v.h)})\n${M.routes[v.s.route].n} · ${SPECS[v.s.car].name} · ${kosul(v.s)}\n${q.p}. oldum, sürem ${fmt(q.t)}. Geçebilir misin?\n${SITE}`}}
+export function haftaSonuc(){const v=D.hafta,q=v?.son;if(!q)return null;return{ad:`Haftanın yarışı · ${tarih(v.h)}`,metin:`Sureal, haftanın yarışı (${tarih(v.h)})\n${M.routes[v.s.route].n} · ${SPECS[v.s.car].name} · ${kosul(v.s)}\n${q.p}. oldum, sürem ${fmt(q.t)}. Geçebilir misin?\n${SITE}`}}

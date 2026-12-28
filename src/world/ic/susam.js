@@ -1,17 +1,21 @@
-// SUSAM: sergi evi. Batı cephesinden girilir; meşe basamaklı amfi, iki yanda taş merdiven, üst katta galeri
+// SUSAM: sergi evi. Batıdaki çelik sundurmanın altından girilir (dışı blender/susam.blend); meşe basamaklı amfi, iki yanda taş merdiven, üst katta galeri
 import {rng,lerp,clamp} from '../../core.js';
 import {clean} from '../buildings.js';
 import {inset,nearEdge} from './ortak.js';
 import {A} from '../people.js';
 
+/** batı cephesindeki üç büyük cam (kuzeybatı köşesinden metre), camın üstü ve kapının ortası; blender/susam.blend'deki boşluklarla aynı */
+const CAM=[[1.08,7.22],[8.08,19],[19.78,26.1]],UST=9.15,KAPI=13.54;
+
 export function plan(m,G,{B,door,cut,fin}){
-  const P=clean(B('SUSAM').o),e=nearEdge(P,-40.6,-183.6),R={name:'SUSAM',H:8};door(R,e,8.6,4.4,3,{main:1,ramp:3});R.e=e;R.P=inset(P,.32);const c=R.doors[0].c;R.fy=(x,y)=>{const v=-((x-c[0])*e.n[0]+(y-c[1])*e.n[1]);return R.y+3.6*clamp((v-14)/13,0,1)};cut(R,e,1.2,e.l-.6,6.6,-1);R.front=[[e,1.2,e.l-.6]];fin('susam',R)
+  const P=clean(B('SUSAM').o),e=nearEdge(P,-39.5,-190.6),R={name:'SUSAM',H:9.25};door(R,e,KAPI,2.9,2.4,{main:1,ramp:1.6});R.e=e;R.P=inset(P,.32);const c=R.doors[0].c;R.fy=(x,y)=>{const v=-((x-c[0])*e.n[0]+(y-c[1])*e.n[1]);return R.y+3.6*clamp((v-14)/13,0,1)};for(const[a,b]of CAM)cut(R,e,a,b,UST);R.front=CAM.map(([a,b])=>[e,a,b]);fin('susam',R)
 }
 
 export function insa(E,rooms,K){
   const{deck,shop,gsign,art,pick,jig,r,BLK,WHT}=K;
-  const fr=rooms.susam.doors[0];shop('susam',{floor:[.60,.60,.59,2],wall:[.93,.92,.90,0],ceil:[.13,.13,.14,10],front:{cl:[.09,.09,.10,4],bc:[.09,.09,.10,4],h:6.6,step:2.1},n:18,win:(i,e)=>e.l>30&&e.n[1]<-.5?Array.from({length:Math.floor((e.l-6)/6.4)},(_,k)=>[3+k*6.4,8.4+k*6.4,4.7,7.3]):[],fill(S,f,R,d){const UP=3.6,OK=[.74,.56,.36,6],ST=[.55,.55,.54,2],P=R.P,V=P.map(p=>[(p[0]-f.x)*Math.cos(f.a)+(p[1]-f.y)*Math.sin(f.a),-(p[0]-f.x)*Math.sin(f.a)+(p[1]-f.y)*Math.cos(f.a)]),cl=(v0)=>{const o=[];for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length],s=a[1]-v0,t=b[1]-v0;if(s>=0)o.push(a);if(s*t<0){const k=s/(s-t);o.push([lerp(a[0],b[0],k),v0])}}return o.map(q=>f.at(...q))};
-    f.quad(S.w,[12.5,.3],[-8.4,.3],6.45,8,[.93,.92,.90,0]);
+  const fr=rooms.susam.doors[0];shop('susam',{floor:[.60,.60,.59,2],wall:[.93,.92,.90,0],ceil:[.13,.13,.14,10],front:{cl:[.09,.09,.10,4],bc:[.09,.09,.10,4],base:.14,h:UST+.12,step:1.22},n:18,win:(i,e)=>{if(e.l<30)return[];const g=e.n[1]<0,o=[];for(let k=0;k<6;k++){const a=.6+6.05*k,t=g?a:e.l-a-5.08;o.push([t,t+5.08,7.15,8.95]);if(g&&k<2)o.push([t,t+5.08,.76,3.14])}return o},fill(S,_,R,d){const f=S.fr(...R.e.at(8.6,0),R.e.ang)/* içerisi kapıya değil cepheye göre yerleşir */,cb=S.fr(...R.e.at(0,.05),R.e.ang);
+    for(const[a,b]of CAM){for(let z=2.47;z<UST-.4;z+=.96)cb.out((a+b)/2,z,0,b-a,.06,.10,[.09,.09,.10,4]);for(const t of[a+.12,b-.12])cb.out(t,UST/2,0,.24,UST,.14,[.09,.09,.10,4]);cb.out((a+b)/2,UST-.12,0,b-a,.24,.14,[.09,.09,.10,4])}for(const t of[10.9,16.1])cb.out(t,UST/2,0,.22,UST,.15,[.09,.09,.10,4]);
+    const UP=3.6,OK=[.74,.56,.36,6],ST=[.55,.55,.54,2],P=R.P,V=P.map(p=>[(p[0]-f.x)*Math.cos(f.a)+(p[1]-f.y)*Math.sin(f.a),-(p[0]-f.x)*Math.sin(f.a)+(p[1]-f.y)*Math.cos(f.a)]),cl=(v0)=>{const o=[];for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length],s=a[1]-v0,t=b[1]-v0;if(s>=0)o.push(a);if(s*t<0){const k=s/(s-t);o.push([lerp(a[0],b[0],k),v0])}}return o.map(q=>f.at(...q))};
     const uS=v=>{let m=20;for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length];if((a[1]-v)*(b[1]-v)<0){const u=lerp(a[0],b[0],(v-a[1])/(b[1]-a[1]));if(u>5)m=Math.min(m,u)}}return m};
     S.slab(cl(27),UP,[.70,.69,.66,2],true);
     // taş merdivenler ve meşe oturma basamakları
@@ -24,9 +28,9 @@ export function insa(E,rooms,K){
     let k=0;for(const v of[8.2,11.2])art(S,f,-8.22,v,1.95,1,0,1.9,1.5,k++);
     const panel=(u,v,z,w=3.6)=>{f.box(u,z+1.35,v,w,2.7,.16,WHT);f.solid(u-w/2,v-.1,u+w/2,v+.1,{y0:R.y+z-.6,y1:R.y+z+2.5});f.shade(u,v,w+.6,1,z);art(S,f,u-w*.24,v-.09,z+1.55,0,-1,1.35,1.55,k++);art(S,f,u+w*.24,v-.09,z+1.55,0,-1,1.35,1.55,k++);art(S,f,u,v+.09,z+1.55,0,1,2.4,1.6,k++)};panel(1.6,9.6,0);panel(13,10.5,0,3.2);
     // üst kat galerisi
-    for(const v of[29.4,32.2,35,37.8,40.6])art(S,f,-8.22,v,UP+1.75,1,0,1.7,2.0,k++);for(const[u,v]of[[-2.5,32],[4,32],[10.5,32],[.8,38.2],[7.5,38.2]])panel(u,v,UP);sticks(13.4,37,UP,.9);for(const[u,v]of[[-4.6,35],[4,35.2],[10.6,35.2]]){f.box(u,UP+.42,v,1.8,.10,.5,OK);f.box(u,UP+.2,v,1.5,.4,.4,BLK);f.shade(u,v,2.4,1,UP)}
-    for(const[u,v,a,z]of[[-6.4,9.4,Math.PI,0],[-6.2,10.4,Math.PI,0],[1.2,8.1,Math.PI/2,0],[6,8.6,-.8,0],[3,3.6,1.2,0],[4,4,-2.2,0],[-6.6,32.4,Math.PI,UP],[-2.8,30.5,Math.PI/2,UP],[4.4,30.4,Math.PI/2,UP],[10.6,33.6,-Math.PI/2,UP],[1,39.8,-Math.PI/2,UP],[7,36.7,Math.PI/2,UP]])f.man(u,v,a+jig(.2),{an:pick([A.CROSS,A.IDLE,A.PHONE]),up:z});
+    for(const v of[29.4,32.2,35,37.8])art(S,f,-8.22,v,UP+1.75,1,0,1.7,2.0,k++);for(const[u,v]of[[-2.5,32],[4,32],[10.5,32]])panel(u,v,UP);sticks(13.4,37,UP,.9);for(const[u,v]of[[-4.6,35],[4,35.2],[10.6,35.2]]){f.box(u,UP+.42,v,1.8,.10,.5,OK);f.box(u,UP+.2,v,1.5,.4,.4,BLK);f.shade(u,v,2.4,1,UP)}
+    for(const[u,v,a,z]of[[-6.4,9.4,Math.PI,0],[-6.2,10.4,Math.PI,0],[1.2,8.1,Math.PI/2,0],[6,8.6,-.8,0],[1.6,3.6,1.2,0],[2.6,4,-2.2,0],[-6.6,32.4,Math.PI,UP],[-2.8,30.5,Math.PI/2,UP],[4.4,30.4,Math.PI/2,UP],[10.6,33.6,-Math.PI/2,UP],[-5.6,36.4,Math.PI,UP],[7,33.6,Math.PI/2,UP]])f.man(u,v,a+jig(.2),{an:pick([A.CROSS,A.IDLE,A.PHONE]),up:z});
     // açık tavan: borular ve ray ışıkları
-    for(const u of[-6,2.5,11]){f.box(u,7.45,20,.55,.5,38,[.42,.43,.45,8]);f.box(u+1.6,7.65,20,.12,.12,38,[.6,.18,.12,8])}for(let i=0;i<9;i++)for(const u of[-7,-2,3.5,8.5]){f.box(u,7.25,3+i*4.5,.10,.24,.10,BLK);f.box(u,7.12,3+i*4.5,.13,.03,.13,[1,.94,.82,9])}
-    gsign(S,d,'SUSAM',5.4,4.2,1.0,{fg:'#1b1b1d',em:.35});f.sign('SERGİ: KAMPÜSTEN İZLER',-8.2,5.2,3.2,1,0,3.6,.4,{fg:'#1b1b1d'})}});
+    for(const u of[-6,2.5,11]){f.box(u,8.65,18.4,.55,.5,35,[.42,.43,.45,8]);f.box(u+1.6,8.85,18.4,.12,.12,35,[.6,.18,.12,8])}for(let i=0;i<8;i++)for(const u of[-7,-2,3.5,8.5]){f.box(u,8.45,3+i*4.5,.10,.24,.10,BLK);f.box(u,8.32,3+i*4.5,.13,.03,.13,[1,.94,.82,9])}
+    gsign(S,d,'SUSAM',1.9,5.2,.95,{fg:'#f4f4f2',em:.35},4.15,-.06);f.sign('SERGİ: KAMPÜSTEN İZLER',-8.2,5.2,3.2,1,0,3.6,.4,{fg:'#1b1b1d'})}});
 }

@@ -1,4 +1,5 @@
 // Boş yer bulma ve yola alma
+import {in_} from './binek.js';
 import {G,w,col,S,nav,ski,foot,post,opt,camD,skids,smoke,D} from './state.js';
 
 // --- serbest gezinti
@@ -18,4 +19,4 @@ function durulur(x,z,h){const c=G.c(x,z),R=w.rooms.at(x,-z,h);if(c&32)return nul
 /** h yüksekliğinde (katı da seçer) yaya hâlâ durabiliyor mu; zemin yüksekliği ya da null */
 export function yerinde(x,z,h){const y=durulur(x,z,h);return y!==null&&Math.abs(y-h)<.7?y:null}
 export function footSpot(x,y){for(let r=0;r<400;r+=r<12?.6:2.5){const n=Math.max(1,Math.ceil(r*2*Math.PI/(r<12?.8:3)));for(let i=0;i<n;i++){const a=i/n*2*Math.PI,X=x+Math.cos(a)*r,Z=-y+Math.sin(a)*r,h=durulur(X,Z);if(h!==null)return[X,Z,h,r]}}return null}
-export function respawn(e=S.me){if(S.wash||S.tune||S.pas)return;if(ski.on){ski.reset();ski.mount(foot);post.first=true;return}if(foot.on&&e===S.me){if(!foot.exit(e.p)){onRoad(e,e.p.x,-e.p.z,e.p.psi);foot.exit(e.p)}post.first=true;return}if(opt.mode==='free'){onRoad(e,e.p.x,-e.p.z,e.p.psi);post.first=true;S.cy=undefined;S.stk=0;camD.set(Math.cos(e.p.psi),0,Math.sin(e.p.psi));skids.last.clear();smoke.sil();return}const s=e.s,p=D.T.pos(s,D.line.o[((Math.floor(s/D.T.step)%D.T.n)+D.T.n)%D.T.n]);e.p.place(p.x,p.z,Math.atan2(p.tz,p.tx));post.first=true;if(e.hero){camD.set(p.tx,0,p.tz);skids.last.clear();smoke.sil()}}
+export function respawn(e=S.me){if(S.wash||S.tune||S.pas)return;if(e===S.me)in_(true);if(ski.on){ski.reset();ski.mount(foot);post.first=true;return}if(foot.on&&e===S.me){if(!foot.exit(e.p)){onRoad(e,e.p.x,-e.p.z,e.p.psi);foot.exit(e.p)}post.first=true;return}if(opt.mode==='free'){onRoad(e,e.p.x,-e.p.z,e.p.psi);post.first=true;S.cy=undefined;S.stk=0;camD.set(Math.cos(e.p.psi),0,Math.sin(e.p.psi));skids.last.clear();smoke.sil();return}const s=e.s,p=D.T.pos(s,D.line.o[((Math.floor(s/D.T.step)%D.T.n)+D.T.n)%D.T.n]);e.p.place(p.x,p.z,Math.atan2(p.tz,p.tx));post.first=true;if(e.hero){camD.set(p.tx,0,p.tz);skids.last.clear();smoke.sil()}}

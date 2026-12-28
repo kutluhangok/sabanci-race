@@ -14,6 +14,8 @@ export const fiyat=(k,mod)=>mod==='hayat'&&HAYAT[k]||ARABA[k]||0;
 export const PARCA={c:400,s:250,r:900,w:[0,500,1500],h:[0,700,1200],n:1200,e:[0,3000,7500],t:[0,1200,2600]};
 /** garajda yeni plaka, her değiştirmede */
 export const PLAKA=300;
+/** yurt odasına alınan eşyalar, bir kez ödenir (src/odam.js) */
+export const ODA={harita:200,lamba:300,hali:350,puf:450,neon:600,pikap:800,dolap:900,gitar:1200};
 export const parcaFiyat=(k,i)=>i?(Array.isArray(PARCA[k])?PARCA[k][i]:PARCA[k])??0:0;
 
 /** yarış: birinciye kilometre başına, orta zorlukta. sira: ilk dördün payı; zor: rakip seviyesi (kolay, orta, zor) */
@@ -26,6 +28,8 @@ export const MADALYA=[150,300,600],MADALYA_AD=['Bronz','Gümüş','Altın'];
 export const SURE={'kampüsçevresi':[95,77,69.5],'gölturu':[76,63,56.5],'büyükkampüs':[156,132,119.5],'opetkaçamağı':[142,118,108.5],'tekelseferi':[183,155,138.5],'ormanrallisi':[243,206,191.5]};
 /** Kampüs hayatı işleri: kuryelik paket başına [en az, en çok] */
 export const IS={davet:200,foto:150,kurye:[50,150],kutu:500};
+/** günün görevleri: her biri ve üçü birden bitince fazladan verilen */
+export const GUNLUK={para:150,hepsi:250};
 /** güvenliğin cezaları; hız cezası sınırı aşan her km/s ile büyür, bir tutanak en'i geçmez (src/tutanak.js) */
 export const CEZA={hiz:80,hizKm:2,hizEn:180,carpma:200,kapi:200,drift:80,korna:50,kacmak:50,en:300};
 /** Kampüs hayatı'nda ders ve mini oyun: geçer notta puan başına, ve dersi ilk geçişte burs */

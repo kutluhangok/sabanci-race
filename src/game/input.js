@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const c=kod(
 addEventListener('keyup',e=>{const c=kod(e.code);kc[c]=0;if(c==='KeyG')kapa(true);if(map[c])keys[map[c]]=0});addEventListener('blur',()=>{kapa(false);for(const k in keys)keys[k]=0;for(const k in kc)kc[k]=0;if(S.state==='race'&&!DEV&&!S.map&&!net.play)pause(true)});
 /** telefon: dokunmatik katman hangi durumda hangi düğmeleri göstersin */
 export const tc=ui.tc=PHONE?new Touch(ui,{key,yaz:yazAc,look:(x,y)=>foot.on&&!S.pas||ski.on?foot.turn(x*.0062,y*.0048):bakCevir(x*.0075,y*.006),tut:bakTut,isir:()=>foot.isir(),teker:tekerDugme}):null;
-export const tcMode=()=>tc.mode(S.state==='menu'||S.map||S.pz||D.paused||S.tune||S.wash||S.results||D.S_ex||D.MG?'':S.pas?'pas':ski.on?'ski':foot.on?'foot':'car',opt.mode==='free');
+export const tcMode=()=>{tc.r.classList.toggle('bin',!!foot.bk);tc.mode(S.state==='menu'||S.map||S.pz||D.paused||S.tune||S.wash||S.results||D.S_ex||D.MG?'':S.pas?'pas':ski.on?'ski':foot.on?'foot':'car',opt.mode==='free')};
 if(!PHONE)canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.HATA?.goster('cizim')});
 if(PHONE){// ses ilk dokunuşta açılır; telefon kilitlenince ya da başka uygulamaya geçince susar
   const wake=()=>{snd.unlock(NAMES.length);lec.bless();blessAudio()};for(const n of['pointerup','touchend','click'])addEventListener(n,wake,{capture:true,passive:true});

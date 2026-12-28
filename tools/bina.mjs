@@ -89,7 +89,7 @@ function taban(id){const{N,W,R}=harita(),r=R.get(id),w=W.get(r?r.members.find(m=
 /** oyunun başka yerde çizdiği, bina dosyasıyla değişmeyen yapılar */
 const AYRI={339364925:'araba yıkama çatısı oyunda ayrı çiziliyor (src/world/landmarks.js)'};
 /** özel kodla çizilen yapılar: kendi dosyası gelince o kod çalışmaz, tabelası ve eşyası elle taşınmalı */
-const OZEL=['sport','show','pizza','rotunda','fasshane','greenhouse'],OZELAD=['SuCool','Sabanci Simit'];
+const OZEL=['sport','show','pizza','rotunda','fasshane','greenhouse'],OZELAD=['Sabanci Simit'];
 function esles(s,ana){
   const{B,eski}=harita();
   if(ana.kat==='Merdiven')throw new Error('merdivenler oyuna bina dosyasından değil harita dosyasından gelir (public/campus.json, "stair")');

@@ -59,8 +59,8 @@ Kare süresi, "Hızlı" ayar, MacBook Air M2, 1088x538, iki tur:
 
 ## Gerçeğinden farklı kalanlar
 
-- Güneyde ve batıda alt pencereler basık: oyunun zemini orada gerçeğinden yüksek.
-- Doğudaki çiçeklik teras yok, aynı nedenle.
+- Doğudaki çiçeklik teras yok.
+- Alt pencerelerin basıklığı #229'da düzeldi ([229-coffy-onu.md](229-coffy-onu.md)).
 
 ## Denenmeyen
 

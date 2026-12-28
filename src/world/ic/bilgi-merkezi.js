@@ -9,7 +9,7 @@ const ICC=[-118,-152];
 
 export function plan(m,G,{B,sf,door,cut,fin}){
   const yn=yeniBilgi(m.buildings.findIndex(b=>b.n==='Information Center')),P=clean(yn?.ic?.[0]??B('Information Center').o)/* revak dışarıda kalır */,e=nearEdge(P,-88.3,-144.3),R={name:'Bilgi Merkezi',H:3.7,car:1};door(R,e,e.l/2,6.4,3.5,{main:1});const s=nearEdge(P,-89.5,-185.3);let bt=0,bd=1e9;for(let t=5;t<s.l-5;t+=.5){const q=Math.abs(sf(...s.at(t,-2.5))-R.y);if(q<bd){bd=q;bt=t}}if(yn)bt=s.l*.7;/* gerçekteki yükleme kapısı, beş gözün dördüncüsü: yol oraya çıkar */door(R,s,bt,5.6,3.3,{ramp:4});R.P=inset(P,yn?.ic?.62:.32)/* içerideki duvar dıştaki pencerenin arkasında kalsın */;for(const d of R.doors)cut(R,d.e,d.t-d.w/2,d.t+d.w/2,d.h);
-    const hs=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...hs),mx=Math.max(...hs);R.yeni=!!yn;R.top=(yn?23.75+yn.dz(p=>G.h(p[0],-p[1])):mn+(mx-mn)*.3-.2+12.6)-R.y;fin('ic',R)
+    const hs=P.map(p=>G.h(p[0],-p[1])),mn=Math.min(...hs),mx=Math.max(...hs);R.yeni=!!yn;R.top=(yn?26.05+yn.dz(p=>G.h(p[0],-p[1])):mn+(mx-mn)*.3-.2+12.6)-R.y;fin('ic',R)
 }
 
 export function insa(E,rooms,K){

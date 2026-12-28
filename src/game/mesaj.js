@@ -36,9 +36,12 @@ function gelen(k){const q=kayit[k],yeni=PLACES.filter(p=>!p[4]&&!seen.has(p[0])&
   else if(k==='onat'){q.t={tip:'kurye'};gelsin(k,sec(['Köpüklü’de üç paket birikti, yetişemiyorum. Sen alır mısın?','Kurye arıyorlar, parası fena değil. İlgilenir misin?','Bugün üç teslimat var, bende sınav var. Devralsana.']))}
   else{const y=sec(FYER),self=Math.random()<.4;q.t={tip:'foto',y,self};gelsin(k,self?sec([`${y} önünde bir özçekim atsana, ${FOTO} ₺ benden.`,`Kulüp sayfasına ${y} özçekimi lazım. ${FOTO} ₺ veriyoruz.`]):sec([`Dergiye ${y} fotoğrafı lazım. Çekene ${FOTO} ₺.`,`${y} için güzel bir kare arıyorum, ${FOTO} ₺. Yakındaysan çeker misin?`]))}
   sakla()}
-let sure=25,son=null;
+let sure=25,son=null,gunB=8;
 /** gezintide akar; iş, sınav ya da mini oyun sürerken susar */
-export function mesajStep(dt){if(net.play||motor.is||D.S_ex||D.MG||S.tune||S.wash)return;if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
+export function mesajStep(dt){if(net.play||motor.is||D.S_ex||D.MG||S.tune||S.wash)return;
+  // günde bir kez, ilk adımlar rehberi bitmişse
+  if((gunB-=dt)<0){gunB=5;if(store.get('rehber',null)?.son&&motor.gunHaber())bildir('Günün görevleri',motor.bugun().L.map(id=>motor.T.get(id).ad).join(', '),'Görevler')}
+  if((sure-=dt)>0)return;sure=100+Math.random()*80;const L=Object.keys(KISI).filter(k=>!kayit[k].t&&k!==son);if(L.length)gelen(son=sec(L))}
 
 export const EVET={yaris:'Geliyorum',kurye:'Ben alırım',foto:'Çekerim',yol:'Yolu at'};
 /** null: olur; yazı: neden olmaz */

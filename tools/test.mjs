@@ -8,6 +8,7 @@ import {girdiTest} from './test-girdi.mjs';
 import {cekisTest} from './test-cekis.mjs';
 import {aynaTest} from './test-ayna.mjs';
 import {yikimTest} from './test-yikim.mjs';
+import {motorTest} from './test-motor.mjs';
 import {savrulmaTest} from './test-savrulma.mjs';
 import {parcacikTest} from './test-parcacik.mjs';
 import {execFile} from 'node:child_process';
@@ -207,6 +208,10 @@ console.log('Stil puanı, sesler ve rehber');
   {const k=[],r=new Rehber(null,q=>k.push(JSON.stringify(q))),gez={gez:true,yaya:false},yaya={gez:true,yaya:true},sira=[];for(let i=0,d=gez;i<9;i++){const a=r.simdi(d);if(!a)break;sira.push(a.id);r.ilerle(a,a.hedef);if(a.id==='in')d=yaya}
     const r2=new Rehber(JSON.parse(k.at(-1))),y=new Rehber(null);const yar=[];for(let a;a=y.simdi({gez:false,yaya:false});){yar.push(a.id);y.ilerle(a,99)}
     const t=new Rehber(null),a=t.simdi(gez);let n=0;while(!t.ilerle(a,0,1)&&n<99)n++;ok(sira.join()===ADIM.map(q=>q.id).join()&&r2.simdi(gez)===null&&yar.join()==='gaz,don,kay'&&n<60,'ilk adımlar','sırayla, ikinci girişte yok, yarışta yalnız sürüş, kimse takılmaz');
+    {const {GRUP,SINIF,neler,oneri}=await import('../src/neler.js'),{DERS}=await import('../src/oyun/oyun.js'),Y=[...readFileSync(new URL('../src/world/landmarks.js',import.meta.url),'utf8').split('export const PLACES')[1].split('];')[0].matchAll(/\[(?:'([^']+)'|"([^"]+)"),(-?[\d.]+),(-?[\d.]+),([\d.]+)(?:,(1))?/g)].map(m=>[m[1]||m[2],+m[3],+m[4],+m[5],+m[6]||0]),
+      bak=(karne,gorulen,x=0,y=0)=>neler({ders:DERS,yerler:Y,stil:[{id:'a',ad:'A',x:5,y:5,tur:'drift',ok:null}],karne,harf:s=>'n'+s,gorulen:new Set(gorulen),uzak:(X,Z)=>Math.hypot(X-x,Z-y)}),G=bak({},[],0,0),T=bak(Object.fromEntries(DERS.map((d,i)=>[d[0],{s:60+i}])),Y.map(q=>q[0])),id=G.flatMap(g=>g.L.map(q=>q.id));
+      ok(Y.length>50&&DERS.every(d=>id.filter(i=>i===d[0]).length===1&&(!d[5]||Y.some(q=>q[0]===d[5])))&&Object.keys(SINIF).every(k=>DERS.some(d=>d[0]===k)&&GRUP.some(g=>g.id===SINIF[k]))&&G.every(g=>g.L.length>1),'Neler var',`${DERS.length} oyunun her biri bir grupta, yeri haritada; ${Y.length} yer`);
+      const o=oneri(G),p=oneri(T);ok(o.length===4&&o.every(q=>q.durum==='yeni')&&o.every(q=>q.d>40||q.id==='stil_a')&&p[0].id==='sinav'&&T[3].L.every(q=>q.durum!=='yeni'),'Neler var önerisi','her gruptan denenmemiş en yakın, hepsi denendiyse en düşük not')}
     const g=[];for(let i=0;i<60*600;i++){const q=r2.ipucu(1/60,()=>true);if(q)g.push([q.id,i/60])}ok(g.length===IPUCU.length&&g.every((q,i)=>!i||q[1]-g[i-1][1]>59),'ipuçları','her biri bir kez, en az bir dakika arayla')}}
 direksiyonTest(ok);
 
@@ -290,6 +295,19 @@ console.log('Para ve arabalar');
     s.set('atm',PLAKA);ok(tak(s,'kalos',ilk,true)===PLAKA&&atm(s)===0&&/plaka/.test(s.get('hesap')[0][0]),'plaka','garajda paralı');
     s.set('tune_jetta',encode(t({e:2,w:2})));ok(tak(s,'jetta',t({e:2,w:2,c:0}))===0&&tak(s,'jetta',none())===0&&tak(s,'jetta',t({e:2}))===0,'eskiden takılan parça','oyuncunundur, sökse de para istemez');
     s.mod('sandbox');ok(tak(s,'kalos',t({e:2,n:1}),true)===0&&s.get('alinan_kalos',null)===null,'Sandbox','parça ve plaka ücretsiz');s.mod('oda-abc');ok(hesapla(s,'kalos',t({e:2})).top===0,'oda','parçalar ücretsiz')}
+  {// bisiklet ve kaykay: sürüş saf hesaptır
+    const {TUR,BASAMAK,kadans,sur}=await import('../src/karakter/binek.js'),git=(tur,k,m,e,sn,b={})=>{b={tur,v:0,a:0,...b};for(let i=0;i<sn*60;i++)sur(b,k,m,e,1/60);return b},w={f:1},yakin=(a,b)=>Math.abs(a-b)<.05;
+    for(const t in TUR){const T=TUR[t],duz=git(t,w,0,0,8).v,kos=git(t,{f:1,run:1},0,0,12).v,cim=git(t,w,2,0,8).v,cik=git(t,w,0,.08,10).v,in_=git(t,{},0,-.08,12,{v:1}).v,dur=git(t,{f:-1},0,0,2.5,{v:T.v[1]}).v;
+      ok(yakin(duz,T.v[0])&&yakin(kos,T.v[1])&&kos>5.6&&yakin(cim,T.v[0]*T.cim)&&cik>duz*.6&&cik<duz*.9&&in_>1&&in_<=T.ust&&dur===0,T.ad,`düzde ${duz.toFixed(1)}, hızlı ${kos.toFixed(1)}, çimde ${cim.toFixed(1)}, %8 çıkışta ${cik.toFixed(1)}, inişte ${in_.toFixed(1)} m/sn; fren durdurur`)}
+    const sag=git('bisiklet',{f:1,s:1},0,0,.5,{v:5}),yavas=git('bisiklet',{f:1,s:1},0,0,.5,{v:2}),geri=git('kaykay',{f:-1},0,0,3),it=git('kaykay',w,0,0,.5),kay=git('kaykay',w,0,0,8);
+    ok(sag.a>0&&yavas.a>sag.a&&geri.v===0&&it.it&&!kay.it&&BASAMAK<.35&&kadans(0)===0&&kadans(7.8)<1.8,'binek dönüşü','D sağa döner, hızlıyken geniş döner, geri gidilmez, kaykay hızlanırken itilir sonra kayar');
+    {const {sahipSec}=await import('../src/karakter/binek.js'),L=[{tur:'bisiklet',x:0,z:0},{tur:'bisiklet',x:5,z:0},{tur:'kaykay',x:1,z:0}],a=sahipSec(L,'bisiklet',1,0,8);a.sahip={};const b=sahipSec(L,'bisiklet',1,0,8),c=sahipSec(L,'bisiklet',1,0,3),d=sahipSec(L,'kaykay',1,0,8,()=>null);a.sahip=null;ok(a===L[0]&&b===L[1]&&!c&&!d&&sahipSec(L,'bisiklet',1,0,8)===a,'bineğe tek kişi','arkadaşın aldığı araç ikinci kişiye verilmez, inince açılır')}
+    const {DURUS,SURER}=await import('../src/karakter/anim.js'),{A,YEDEK}=await import('../src/world/durus.js');await import('../src/karakter/binek-durus.js');
+    ok([A.BISIKLET,A.KAYKAY,A.ITIS].every(a=>{const X=new Float32Array(48);if(!DURUS[a]||!SURER.has(a)||YEDEK[a]===undefined)return false;for(let i=0;i<40;i++){DURUS[a](X,i*.05,0,{ph:i*.03,yat:.1,v:6},{sc:.95+i*.002});if(X.some(v=>!Number.isFinite(v)))return false}return true}),'binek duruşları','üçü de tanımlı, eski sürümde karşılığı var, her anda sayı')}
+  {const {ODA}=await import('../src/denge.js'),{ESYA,esyaAl,esyaFiyat,esyaKoy,odadaki}=await import('../src/odam.js'),s=ac('hayat'),L=()=>[...odadaki(s)].join(),cizim=readFileSync(new URL('../src/world/ic/oda-esya.js',import.meta.url),'utf8');
+    ok(ESYA.length>=5&&ESYA.every(([k])=>ODA[k]>0&&cizim.includes(`yap('${k}'`))&&Object.keys(ODA).length===ESYA.length&&ESYA.every(([k],i)=>!i||ODA[k]>=ODA[ESYA[i-1][0]]),'oda eşyaları',ESYA.length+' eşya, her birinin fiyatı ve çizimi var');
+    const al=esyaAl(s,'harita'),iki=esyaAl(s,'harita'),b=s.get('atm');s.set('atm',ODA.gitar-1);const az=esyaAl(s,'gitar'),yok=esyaAl(s,'taht')||esyaKoy(s,'gitar',1);esyaKoy(s,'harita',0);const k=L();esyaKoy(s,'harita',1);ok(al&&!iki&&b===PARA0-ODA.harita&&!az&&!yok&&k===''&&L()==='harita'&&s.get('atm')===ODA.gitar-1,'oda eşyası alma','bir kez ödenir, para yetmezse olmaz, kaldırıp koymak ücretsiz');
+    s.set('odaEsya',{harita:'x',gitar:1,taht:1});const bz=L();s.mod('sandbox');ok(bz==='gitar'&&!L()&&esyaFiyat(s,'gitar')===0&&esyaAl(s,'gitar')&&L()==='gitar','oda eşyası kaydı','bozuk değer sayılmaz; her modun odası ayrı, Sandbox ücretsiz')}
   {const s=ac('yaris'),a=TEKRAR.concat(.4).map(()=>kazan(s,'x','a',1000));ok(a.join()==='1000,850,700,550,400,400'&&kazan(s,'x','b',1000)===1000&&kazan(s,'x','a',1000)===1000&&s.get('atm')===PARA0+5900,'aynı iş üst üste','giderek az verir, başka iş yapınca düzelir')}
   ok(yarisOdul(4000,1,1)===400&&yarisOdul(4000,4,1)===80&&yarisOdul(4000,1,2)===540&&dersOdul(59)===0&&dersOdul(100,true)===330&&HAFTA[0]>yarisOdul(6200,1,2),'ödüller','yola, sıraya ve zorluğa göre');
   ok(madalya(R[0],500)===0&&madalya(R[0],SURE[R[0]][0])===1&&madalya(R[0],10)===3&&madalyaOdul(0,3)===MADALYA.reduce((a,b)=>a+b)&&madalyaOdul(3,3)===0,'madalyalar','altını doğrudan alan aradakileri de alır');
@@ -302,7 +320,7 @@ const {Car,Colliders,SPECS,carVsCar,oyuncuCekisi}=await import('../src/car/physi
 const {ODUL,hafta,isle,kalan:kalanH,secim,tarih}=await import('../src/hafta.js'),{konusmalar,serpistir}=await import('../src/ses/music.js');
 const DUZ={surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}},H=1/240,arac=(k,x,z=0,psi=0)=>{const c=new Car(SPECS[k],DUZ);c.place(x,z,psi);return c};
 
-girdiTest(ok,{Car,SPECS});cekisTest(ok,{Car,SPECS,oyuncuCekisi});savrulmaTest(ok,{Car,SPECS,oyuncuCekisi});await yikimTest(ok,{Car,SPECS,Colliders});
+girdiTest(ok,{Car,SPECS});cekisTest(ok,{Car,SPECS,oyuncuCekisi});savrulmaTest(ok,{Car,SPECS,oyuncuCekisi});await yikimTest(ok,{Car,SPECS,Colliders});await motorTest(ok);
 await parcacikTest(ok,{Car,Colliders,SPECS,carVsCar});
 console.log('İtme ve hasar');
 {const it=(x,hb,gaz,v=0)=>{const a=arac('sahmeran',x),b=arac('i20',0);a.vx=v;b.in.hb=hb;for(let i=0;i<960;i++){a.in.thr=gaz;a.step(H);b.step(H);carVsCar(a,b)}return b.x},bos=it(-4.4,0,1),fren=it(-4.4,1,1),az=it(-4.4,0,.25),vur=it(-6,1,0,10);

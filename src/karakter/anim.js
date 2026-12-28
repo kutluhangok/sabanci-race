@@ -93,7 +93,7 @@ const K={
   [A.DJ](X,t,b){const h=.5-.5*cos(b*TAU),k=ss(.5,.62,sin(b*.0982+1)),q=sin(t*2.6);X[RX]=-.03*h-.012;X[TX]=-.14+.04*h;X[HX]=-.10-.14*h;X[HY]=.16*sin(t*.7);v3(X,AL,.86+.05*q,.12,.75);v3(X,AR,mx(.86-.05*q,2.55,k),.14,mx(.75,.30+.3*h,k));for(let i=0;i<2;i++)ayak(X,i,i?-.02:.05,0,0)},
   [A.HANDS]:F.zipla,...Object.fromEntries([[A.HIPHOP,'hiphop'],[A.BOUNCE,'techno'],[A.DANCE,'house'],[A.SWAY,'rahat']].map(([a,k])=>[a,(X,t,b)=>kayit(X,k,t,b)])),[A.WAVE]:F.salla,[A.CROSS]:F.kollar,[A.GROUND]:F.otur};
 /** başka dosyalar buraya duruş ekler (oyun/spor-durus.js); SURER: hareket ederken de geçerli olanlar */
-export {K as DURUS,el,ayak,bilek,yer,v3};export const SURER=new Set(),EK={TX,TY,TZ,HX,HY,GL,GR,RX,RY,RZ,PL,YN,PT,DX,XX,AL,AR,WL,WR};
+export {K as DURUS,el,ayak,bilek,yer,v3};export const SURER=new Set(),EK={TX,TY,TZ,HX,HY,GL,GR,RX,RY,RZ,PL,YN,PT,YT,DX,XX,AL,AR,WL,WR};
 const USTU=new Set([A.PLAY,A.SELFIE,A.WAVE,A.CROSS]); // yalnız üst bedeni kullananlar
 
 // --- uzun durunca küçük hareketler

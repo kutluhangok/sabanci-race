@@ -13,7 +13,7 @@ export function tarih(h){const a=new Date(h.bas+TR),b=new Date(h.bit+TR-1),g=d=>
 /** "3 gün kaldı", son gün saat, son saat dakika */
 export function kalan(h,t=Date.now()){const d=Math.max(0,h.bit-t);return d>=GUN?`${Math.floor(d/GUN)} gün kaldı`:d>=36e5?`${Math.floor(d/36e5)} saat kaldı`:`${Math.max(1,Math.ceil(d/6e4))} dakika kaldı`}
 /** n öğelik desteyi karıştırıp sırayla dağıtır: deste bitmeden aynısı gelmez, iki deste arasında da üst üste gelmez */
-function deste(no,n,tuz){const kar=c=>{const r=rng(c*7919+tuz),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},c=Math.floor(no/n),a=kar(c);if(n>2&&a[0]===kar(c-1)[n-1])[a[0],a[1]]=[a[1],a[0]];return a[no-c*n]}
+export function deste(no,n,tuz){const kar=c=>{const r=rng(c*7919+tuz),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},c=Math.floor(no/n),a=kar(c);if(n>2&&a[0]===kar(c-1)[n-1])[a[0],a[1]]=[a[1],a[0]];return a[no-c*n]}
 /** rotalar: {n,len} dizisi, araclar: anahtar dizisi. Yemek yarışları bilerek dışarıdadır: haritada olmayabilirler */
 export function secim(no,rotalar,araclar){const R=rotalar.map((r,i)=>[r,i]).filter(([r])=>!r.laps),r=rng(no*104729+17),[q,route]=R[deste(no,R.length,11)];const g=r(),y=r(),z=r();
   return{route,car:araclar[deste(no,araclar.length,29)],sky:g<.42?'day':g<.70?'sunset':'night',hava:y<.32?1:0,diff:z<.62?1:2,laps:Math.max(2,Math.min(4,Math.round(6200/q.len)))}}

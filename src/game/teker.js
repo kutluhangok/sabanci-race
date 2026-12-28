@@ -7,7 +7,7 @@ import {S,D,foot,ski,snd} from './state.js';
 const ADET=HAREKET.length,DILIM=Math.PI*2/ADET;
 let kok=null,sec=-1,x=0,y=0,t0=0,kalici=false,son=0,kolda=false;
 export const tekerAcik=()=>!!kok&&!kok.hidden;
-const olur=()=>foot.on&&!foot.air&&!foot.ride&&!S.pas&&!ski.on&&S.state==='race'&&!S.map&&!S.pz&&!D.paused&&!D.MG&&!D.S_ex&&!foot.pl;
+const olur=()=>foot.on&&!foot.air&&!foot.ride&&!foot.bk&&!S.pas&&!ski.on&&S.state==='race'&&!S.map&&!S.pz&&!D.paused&&!D.MG&&!D.S_ex&&!foot.pl;
 function kur(){kok=document.createElement('div');kok.id='tkr';kok.hidden=true;kok.setAttribute('role','menu');const P=(r,a)=>(50+r*Math.sin(a)).toFixed(2)+' '+(50-r*Math.cos(a)).toFixed(2);let s='',e='';
   for(let i=0;i<ADET;i++){const a=i*DILIM,b=DILIM/2-.016;s+=`<path role="menuitem" data-i="${i}" d="M${P(50,a-b)}A50 50 0 0 1 ${P(50,a+b)}L${P(19,a+b)}A19 19 0 0 0 ${P(19,a-b)}Z"/>`;e+=`<span style="left:${50+35*Math.sin(a)}%;top:${50-35*Math.cos(a)}%"></span>`}
   kok.innerHTML=`<div class="d"><svg viewBox="0 0 100 100">${s}</svg>${e}<div class="or"><b></b></div></div>`;document.body.append(kok);

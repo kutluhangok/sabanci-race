@@ -61,8 +61,10 @@ Herkesin üstüne kuracağı işler. Bunlar bitmeden kalan görevlerin çoğu ba
 | C10 [#178](https://github.com/kutluhangok/sabanci-race/issues/178) | **Kritik.** Yayında Kampüs hayatı kilitli | belirli | yok | A7 |
 | C11 [#179](https://github.com/kutluhangok/sabanci-race/issues/179) | Bağış: menüde düğme, kampüste panolar | belirli | yok | - |
 | A7 [#180](https://github.com/kutluhangok/sabanci-race/issues/180) | **Kritik.** Yayın: üç mod herkese açılıyor | belirli | C10, O2, Z5 | - |
+| S3 [#225](https://github.com/kutluhangok/sabanci-race/issues/225) | Motor sesi takılmasın | belirli | yok | - |
+| D11 [#230](https://github.com/kutluhangok/sabanci-race/issues/230) | Oto yıkama zemine otursun | belirli | yok | - |
 
-**28 Aralık yayını:** önce C10, O2, Z5, C11 ve A1, sonra A7. O3, O4, G7 ve B6 yayından sonra yapılır.
+**Yayın:** 28 Aralık'ta çıkılmadı, yeni tarih yok. Sıra: önce C10, O2, Z5, C11 ve A1, sonra A7. O3, O4, G7 ve B6 yayından sonra yapılır. S3 ve D11 yayını bekletmez.
 
 ## Sprint 2 · Oynanan döngü
 
@@ -88,6 +90,10 @@ Kazan, harca, ilerle, kaldığın yerden sür. Kampüsün en çok görülen bina
 | N5 [#72](https://github.com/kutluhangok/sabanci-race/issues/72) | Bina · FENS | belirli | N2 | - |
 | A3 [#56](https://github.com/kutluhangok/sabanci-race/issues/56) | Dev menüsü | belirli | yok | - |
 | B1 [#35](https://github.com/kutluhangok/sabanci-race/issues/35) | İki kişilik odada tam deneme | belirli | yok | - |
+| N27 [#226](https://github.com/kutluhangok/sabanci-race/issues/226) | Bina · FMAN'ın güneydoğu köşesi: merdiven ve çatılı yol | belirli | gerçek fotoğraflar | - |
+| N28 [#227](https://github.com/kutluhangok/sabanci-race/issues/227) | Bina · Üniversite Merkezi'nin taş duvarı | belirli | yok | - |
+| D9 [#228](https://github.com/kutluhangok/sabanci-race/issues/228) | Göbek düz olsun | belirli | yok | - |
+| D10 [#229](https://github.com/kutluhangok/sabanci-race/issues/229) | Coffy ve Starbucks önündeki zemin | belirli | yok | - |
 
 ## Sprint 3 · Hikâye ve kampüs
 
@@ -173,9 +179,9 @@ Birbirini beklemezler ama aynı dosyaya yazarlar. Sırayla yapılır ya da tek k
 | Y2, E6 | `src/car/model.js` |
 | C3, C4, G3 | telefon ve arayüz |
 | B2, B5, B6 | `tools/mp.mjs`, `tools/oda.mjs` |
-| D1, D3 | harita dosyaları (`campus.json`, `map.bin`) |
+| D1, D3, D9, D10 | harita dosyaları (`campus.json`, `map.bin`) |
 | Bir binanın içi ile dışı (M2-N3, M4-N4, M3-N5 ve N6, M5-N9) | kapı ve pencere yerleri; haberleşerek birlikte yapılabilir |
 
 ## Batu'dan cevap bekleyenler
 
-Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, O3, O4, G7, B6, C11.
+Şu görevlerde "Açık soru" var, başlamadan sorulur: G4, S2, C8, C3, C7, Y2, E6, B2, A3, O3, O4, G7, B6, C11, N27.

@@ -17,6 +17,7 @@ import {rblip} from './sim.js';
 import {stilHar} from './stil.js';
 import {motor} from '../gorev/calisan.js';
 import {gorevIsin} from '../gorev/oyunda.js';
+import {in_} from './binek.js';
 import {w,S,ui,snd,D,raid,who,store,opt,nav,seen,foot,smoke,ski,lec,bulgu,M,net,camD,skids,post} from './state.js';
 
 /** Ana kapı: dışarıdan gelen araç durur, E ile kimlik gösterir; bazen bagaj da kontrol edilir */
@@ -45,12 +46,12 @@ export function kanal(i){D.station=i;store.set('radio',D.station);const k=D.stat
 export function event(){if(!foot.on||S.wash)return null;const h=w.rooms.at(foot.x,-foot.z,foot.y);let b=null,bd=1e9;for(const q of w.spots.sounds){if(!q.k||!q.v||q.studio||q.room&&q.room!==h||!q.room&&h)continue;const d=Math.hypot(q.x-foot.x,q.y+foot.z);if((q.room||d<(q.zone||q.R*1.7))&&d<bd){bd=d;b=q}}return b}
 const keyOf=q=>typeof q.k==='function'?q.k():q.k;
 function flow(q){foot.flow(q?keyOf(q):null);if(q)ui.msg('Müziğin akışındasın',D.music?.now||'Yürüyünce çıkarsın',2)}
-export function act(){if(S.state!=='race'||D.paused||S.pz||S.map||S.pas)return;if(S.tune){tuneTus();return}if(ski.on){getOut();return}if(S.study){study(null,1);return}if(lec.label(foot)&&(lec.on||!S.act||foot.pl)){lec.toggle(foot);return}if(!foot.on&&w.spots.gate.can&&w.spots.gate.near){showId();return}if(!foot.on&&S.canWash){wash();return}if(foot.on&&foot.fl){foot.flow(null);return}const a=S.act;if(!a){if(S.ev)flow(S.ev);return}if(a.items)cantaAc(true,a);else a.fn({foot,ui,snd,S,store,wash,music:D.music,lec,study,tune:tuneStart,exam:examStart,oyun:mini,gorev:id=>motor.isBasla(id)})}
+export function act(){if(S.state!=='race'||D.paused||S.pz||S.map||S.pas)return;if(S.tune){tuneTus();return}if(ski.on){getOut();return}if(S.study){study(null,1);return}if(lec.label(foot)&&(lec.on||!S.act||foot.pl)){lec.toggle(foot);return}if(!foot.on&&w.spots.gate.can&&w.spots.gate.near){showId();return}if(!foot.on&&S.canWash){wash();return}if(foot.bk&&(!in_()||!S.act))return;if(foot.on&&foot.fl){foot.flow(null);return}const a=S.act;if(!a){if(S.ev)flow(S.ev);return}if(a.items)cantaAc(true,a);else a.fn({foot,ui,snd,S,store,wash,music:D.music,lec,study,tune:tuneStart,exam:examStart,oyun:mini,gorev:id=>motor.isBasla(id)})}
 export function wash(){if(opt.mode!=='free'||!S.canWash)return;const p=S.me.p;S.wash={t:0,d:S.me.dirt};let a=S.ws.a;if(Math.cos(a-p.psi)<0)a+=Math.PI;p.place(S.ws.x,S.ws.z,a);S.cy=undefined}
 /** haritadaki oyunlar: yanına gidilmiş ya da oynanmış olanlar, en iyi notuyla */
 const oyunHar=()=>{const L=oyun.karne.L;return w.oyunlar.filter(o=>L[o.id]||bulgu.has(o.id)||o.id==='drift').map(o=>({x:o.x,y:o.y,ad:DERS.find(d=>d[0]===o.id)[2],yeni:o.id==='drift'?'arabayla gel':'yeni',h:L[o.id]?harf(L[o.id].s)[1]:null})).concat(opt.stil?stilHar():[])};
 export const showMap=()=>{const free=opt.mode==='free';ui.map({nav,oyun:free?oyunHar():[],places:PLACES,seen,free,me:who(),car:foot.on?S.me.p:null,sel:S.gps?.i,gps:S.gps,cars:raid.on?[...S.cars,rblip]:S.cars,route:free?null:M.routes[opt.route].p})};
 export function mapOpen(v){if(S.map===2){cantaAc(false);return}if(S.map===3){cepAc(false);return}if(S.map===4){fotoKapat(false);return}if(D.MG||S.state!=='race'||v&&(S.pz||D.paused)||S.wash||S.tune)return;S.map=v;if(v)unlock();else if(foot.on&&!S.pas)lock();D.paused=v&&!net.play;if(!net.play)snd.mute(v);if(v){showMap();S.hb=1}else ui.map(null);D.last=performance.now()}
 /** haritadaki hedefe geç: yayayken noktanın kendisine, araba yerinde kalır; arabadayken arabayla en yakın yola */
-export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;const q=foot.on&&footSpot(g.x,g.y);if(q===null){ui.msg('Buraya ışınlanılamıyor','Başka bir yer seç.',2);return}motor.isBirak('Işınlanmak yok');
+export function teleport(){const g=S.gps;if(!g||opt.mode!=='free')return;in_(true);const q=foot.on&&footSpot(g.x,g.y);if(q===null){ui.msg('Buraya ışınlanılamıyor','Başka bir yer seç.',2);return}motor.isBirak('Işınlanmak yok');
   let uz=0;if(q){S.pas=null;lec.stop();study(null);if(ski.on){ski.on=false;foot.ride=null}foot.pl=foot.fl=null;Object.assign(foot,{x:q[0],z:q[1],y:q[2],vx:0,vz:0,vy:0,air:0,em:0,cy:undefined,d:undefined});foot.put();uz=q[3]}else onRoad(S.me,g.x,g.y);S.gps=null;S.stk=0;camD.set(Math.cos(S.me.p.psi),0,Math.sin(S.me.p.psi));S.cy=undefined;skids.last.clear();smoke.sil();post.first=true;w.forest.last=null;mapOpen(false);if(uz>4)ui.msg('En yakın uygun yere indin','Seçtiğin noktada durulamıyordu.',2.2);gorevIsin()}

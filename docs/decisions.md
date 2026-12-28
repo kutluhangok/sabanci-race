@@ -3,6 +3,7 @@
 Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** eklenir, eskisi silinmez; fikir değişirse yeni kayıt açılıp eskisine değinilir. Birleştirirken çakışırsa iki kayıt da kalır.
 
 ```
+
 ## YYYY-AA-GG · Kısa başlık
 - **Kim:** kararı veren (Claude önerdiyse "Claude, onaylayan ...", kimse onaylamadıysa "Claude, onaysız")
 - **Karar:** ne yapıyoruz
@@ -745,12 +746,14 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Kampüs hayatı şimdilik Kalos ile başlar: ilk arabanın 2. sınıfta gelmesi sınıf sistemini bekliyor.
 - **Karar:** Kampüs hayatında dersler de para verir, yoksa araba almak yalnız kuryeliğe kalıyordu.
 - **Etkisi:** E1 (#13), E2 (#20), E4 (#22), AS7 ve AS8 kapandı; `src/denge.js`, `src/galeri.js`, `src/game/galeri.js` (yeni), `docs/raporlar/13-ekonomi.md`
+
 ## 2026-12-27 · Bina görevlerinde "zemine dokunma" kuralı kalktı
 - **Kim:** Batu
 - **Karar:** Binayı yapan, oturduğu ve çevresindeki zemini, taban şeklini, taş ve yaya yollarını aynı görevde düzeltir. Ayrı görev açılmaz, izin beklenmez. Açık 22 bina görevinin notu değişti.
 - **Neden:** Zemin ayrı göreve kalınca aynı yer iki kez yapılıyordu (#65, #70, #71 ve #78'de kural zaten delinmişti).
 - **Kalan sınır (teknik):** `campus.json`, `map.bin` ve ortak `public/m/` dosyaları elle birleştirilemez. Değiştiren önce açık PR'lara bakar ve işi çabuk gönderir.
 - **Etkisi:** N4-N26 (#71-#93), D1 (#23); `PROJE.md`
+
 ## 2026-12-27 · Düz yurtlar fotoğrafa göre yeniden çizildi
 - **Kim:** Yurtlara geçmeyi alpergun44 istedi; ayrıntılar Claude, onaysız
 - **Karar:** B2'nin döşemeleri kapının açıldığı kata indirildi, saçağı 3,6 m alçaldı. Aynı ölçüyle B12 2,7 m, B5 2,6 m, G 0,8 m, F 0,5 m alçaldı.
@@ -767,6 +770,7 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Sandbox'ta altı başlangıç yeri kalır, saat ve hava da başta seçilir.
 - **Karar:** Mezunların bağışı için menüye "Destek ol" düğmesi, kampüse iki üç pano konur; ikisi de PayPal'ı açar. Yazı oyunun ekibi adınadır, üniversite adına değil.
 - **Etkisi:** C10 (#178), C11 (#179), A7 (#180), O2 (#120), Z5 (#121), A1 (#36)
+
 ## 2026-12-27 · Tek internet sunucusu, davet bağlantısı ve fakülteler ligi
 - **Kim:** Ada istedi, sunucuyu kendisi açacak. Lig kuralını (haftanın yarışı fazla puan, günlük sınır, kişi başına ortalama) Ada seçti; puan sayıları onaysız
 - **Karar:** Oda, skor ve lig aynı ücretsiz sunucuda çalışır, kart gerekmez. Kayıt Upstash'te durur çünkü ücretsiz Render diski siliyor.
@@ -781,6 +785,7 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Skor yarışında rakibin puanı oyun sürerken görünmez, bitirince görünür. Erken bitiren sonuç ekranında bekler ya da çıkar.
 - **Karar:** Yarışta herkese aynı içerik çıkar. Çağrılan oyuncu oyunun yerine getirilir.
 - **Etkisi:** O3 (#125), O4 (#126); katalogdan açılma ve yapay zekânın zorluğu O2'de (#120). `src/oyun/skor-yaris.js`, `src/oyun/yer-mac.js` (yeni), `src/oyun/basket-mac.js`, `src/oyun/es.js`, `src/game/minigames.js`
+
 ## 2026-12-27 · Güvenlik peşine düşer, tutanak telefona mail olarak gelir
 - **Kim:** Ada istedi: hız yapınca ve güvenliğe çarpınca kovalasın, ekranda orta boy bir uyarı çıksın, tutanak telefona mail gelsin, kaçmak hafif zor olsun. Drift ve korna sebepleri, ceza tutarları ve hız sınırı (50) Claude'un önerisi, onaysız
 - **Karar:** Güvenlik yalnız gördüğüne kızar: devriye aracı 42 m içinde ve arada duvar yokken, kapıdaki kulübe 24 m içinde. Önce uyarı çıkar, sürerse kovalar.
@@ -795,6 +800,7 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Oyunda adı yazmaz, isimsizdir: düğmede "Konuş" çıkar, altyazıda yalnız sözü görünür. Dosyalarda `arda` diye geçer.
 - **Karar:** Kalabalıktan ayrı, oyuncuların ayrıntılı modeliyle çizilir. Görünüşü için karakter ekranına üç seçenek eklendi: Krem renk, Sarmaşık desen, Siyah kısa çorap. Bunları herkes kullanabilir.
 - **Etkisi:** `src/world/arda.js` (yeni), `src/ui.js` (adsız altyazı), `src/world/durus.js` (32 numaralı duruş), `src/world/hero.js`, `src/karakter/karakter.js`, `src/world/ic/uc-ogrenci-birligi.js`
+
 ## 2026-12-27 · Yurtların önündeki yokuş iki düzlüğe ve iki merdivene ayrıldı
 - **Kim:** Zemine geçmeyi alpergun44 istedi, Batu serbest bıraktı; ayrıntılar Claude, onaysız
 - **Karar:** B2 ile B12'nin çevresi 28 m'de, B5'in önü 33 m'de düzleşti. Fark B2'nin ve B5'in güneydoğu ucundaki merdivenlerle çıkılır. Zemin en çok 5 m alçaldı. Yolların, otoparkların ve komşu binaların altı değişmedi.
@@ -852,6 +858,12 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** #121'in notu "para, hikâye ve görev yok" diyor, para sınırsızken "birinciye 200 ₺" teklifi boşa düşüyordu.
 - **Etkisi:** Z5 (#121), A7 (#180); `src/game/modkayit.js` (`havaMod`), `src/game/galeri.js`, `src/game/mesaj.js`, `src/gorev/defter.js`, `src/game/state.js`, `src/kayit.js`, `src/game/anamenu-html.js`, `tools/acilis.mjs`
 
+## 2026-12-28 · Oyunun adı Sureal
+
+- **Karar:** Oyunun adı Sureal oldu (Kutlu). Ana palet Kehribar, arayüz yazısı Helvetica Neue, slogan yok. Kurallar `docs/marka.md`'de.
+- **Neden:** Yeni ad ve onaylanan marka panosu. Depo adı, site ve sunucu adresleri, kayıt anahtarları eski adla kaldı; değiştirmek bağlantıları ve oyuncu kayıtlarını bozardı.
+- **Etkisi:** `src/marka.js`, `src/css/`, `index.html`, `public/simge*`, menü, yükleme ekranı, pist köprüsü.
+
 ## 2026-12-28 · Üniversite Merkezi: salon cepheye kadar açıldı, tenteli köşe yükseldi (#71)
 - **Kim:** Sorunları Batu buldu, çözümler Claude, onaysız
 - **Karar:** Yemekhanenin batısındaki koridor kalktı, kolonların arkası üç batı cephesine kadar salonun parçası oldu. Pencerelerin yeri `uc-yemekhane.js` içindeki `CAM` listesinde; Blender'da batı penceresi taşınırsa orası da değişir.
@@ -883,6 +895,14 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Plaka moda bağlı olmadığı için menüden ücretsiz değiştirme durdu. Garajdaki ücret bu yüzden atlatılabilir; istenmezse menüdeki düğme de paralı yapılır.
 - **Etkisi:** E3 (#21), E6 (#45); `src/denge.js` (`PARCA`, `PLAKA`), `src/parca.js`, `src/game/garage.js`, `src/ui.js`
 
+## 2026-12-28 · Bağış düğmesi ve panolar hazır, bağlantı boş (#179)
+- **Kim:** Claude, onaysız; işi #179 istedi
+- **Karar:** PayPal bağlantısı daha belli olmadığı için boş bırakıldı. Boşken düğme ve panolar görünmez; bağlantı `src/destek.js` içindeki tek satıra yazılınca ikisi birden açılır.
+- **Karar:** "Destek ol" köşedeki sıraya değil, "Karakteri düzenle"nin sağına kondu. Dar telefonda köşede yer kalmamıştı.
+- **Karar:** Panolarda yalnız "Oyunun ekibine destek ol" yazar, üniversitenin adı geçmez. Yakınında E ile açılır.
+- **Karar:** Panolar ana kapının içindeki otoparkın çiminde, Üniversite Merkezi'nin batı meydanının kenarında ve göl balkonunun kuzeyindeki kıyıda. Üçü de yolun dışında.
+- **Etkisi:** C11 (#179); `src/destek.js` (yeni), `src/world/destek-pano.js` (yeni), `src/world/spots.js`, `src/game/anamenu-html.js`, `src/css/anamenu.css`, `tools/acilis.mjs`
+
 ## 2026-12-28 · FENS gerçek yüksekliğine çıktı, kuzeyindeki zemin düzlendi (#72)
 - **Kim:** Claude, onaysız; işi #72 istedi
 - **Karar:** Çatı kenarı 36,9 yerine 40,1 m. Üniversite Merkezi'nde yükseklik korunmuştu, çünkü orada tek kanat değişiyordu; burada bütün bina yeniden çizildi.
@@ -890,6 +910,33 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Revağın içine, fotoğrafta görünmeyen iki kot arasına merdiven kondu.
 - **Karar:** "FENS" yazısı gerçek binada yok, oyunda bulunabilsin diye kaldı.
 - **Etkisi:** N5 (#72), N6 (#73), N15 (#82), M3 (#31); `blender/fens.blend`, `tools/build-map.py` (`fensKot`), `src/world/ground.js` (`TAS`), harita dosyaları
+
+## 2026-12-28 · Bisiklet ve kaykay (#42)
+- **Kim:** Kampüste bulunmaları ve 1. sınıfta kullanılmaları Batu'nun kararı; aşağıdakiler Claude, onaysız
+- **Karar:** On durak var, her birinde bir bisiklet ve bir kaykay: başlangıç yerleri ile Yurtlar, Göbek, Çeşmeli meydan ve Spor Merkezi. Para ve kilit yok, gezintinin her modunda var.
+- **Karar:** Hız: bisiklet 5,4 (Shift 7,8), kaykay 4,6 (Shift 6,6) m/sn; koşu 5,6. Çimde bisiklet yarıya, kaykay dörtte bire iner. Yokuş çıkarken yavaşlar, inerken hızlanır.
+- **Karar:** E biner, F iner. Sürerken bir şeyin yanında E'ye basınca önce inilir, sonra o iş yapılır. Binaya girilmez, merdiven çıkılmaz, zıplanmaz.
+- **Karar:** Bırakılan araç yerinde kalır. 60 saniye sahipsiz ve oyuncudan 70 metreden uzaksa durağına döner.
+- **Karar:** Her araca tek kişi biner (Batu). Biri binince araç herkesin ekranında duraktan kalkar, inince bıraktığı yerde açılır. İkisi aynı anda alırsa odada önce gelenin olur. Ağ iletisi değişmedi: her ekran, arkadaşın bindiği yere en yakın aracı onun sayar. Odaya sonradan giren, önceden taşınıp bırakılmış araçları durağında görür; eski sürümdeki arkadaş bisikletliyi oturur, kaykaycıyı ayakta görür.
+- **Etkisi:** Z4 (#42), G5; kurye süreleri bisiklete göre henüz ayarlanmadı; `src/karakter/binek.js`, `src/karakter/binek-durus.js`, `src/world/binek-model.js`, `src/game/binek.js` (yeni), `src/karakter/walk.js`, `src/world/durus.js` (33-35), `src/game/multi.js`, `src/game/onfoot.js`, `src/game/roam.js`, `src/game/hud.js`
+
+## 2026-12-28 · Yurt odasına eşya alınır, kıyafet satışı soruldu (#27)
+- **Kim:** Claude, onaysız; işi #27 istedi, nasılı açıktı
+- **Karar:** Oda, karakter ekranının geçtiği 004 numara. Sekiz eşyanın yeri sabittir, oyuncu yalnız alır, kaldırır ya da geri koyar. Eşyalar karakter ekranında da görünür.
+- **Karar:** Telefona "Odam" uygulaması geldi, odadayken E de onu açar. Satın alma 200-1.200 ₺, araba parçaları gibi yalnız Kampüs hayatı'nda paralı.
+- **Karar:** Eşyalar her modda ayrıdır ve odadaki arkadaşlar birbirininkini görmez: ağ iletisi eklenmedi.
+- **Karar (Batu):** Kıyafetlerin hepsi şimdilik açık, ileride bir kısmı kilitlenecek. Hangileri ve hangi modun parasıyla, o zaman seçilir. Kıyafet satışı yapılmadı. Karakter bütün modlarda ortak, para her modda ayrı; bugün ücretsiz olan kıyafetler de kilitlenmiş olurdu.
+- **Etkisi:** E5 (#27), M5 (#43); `src/odam.js`, `src/game/odam.js`, `src/world/ic/oda-esya.js` (yeni), `src/world/ic/ortak.js` (`parca`), `src/world/ic/b2-yurdu.js`, `src/game/phone.js`, `src/denge.js` (`ODA`), `src/kayit.js` (`odaEsya`)
+
+## 2026-12-28 · Her gün üç görev: bir mini oyun, bir iş, bir yarış (#26)
+- **Kim:** Claude, onaysız; işi #26 istedi, nasılı açıktı
+- **Karar:** Görevler tarihten türer, sunucu yok. O gün herkeste aynıdır, bir gruptaki görevler bitmeden aynısı yeniden gelmez. Gün gece yarısı (Türkiye saati) değişir.
+- **Karar:** Üç grup seçildi, çünkü oyuncuyu her gün başka bir şeye götürüyor: hep yarışan bir mini oyun, hep mini oyun oynayan bir yarış görüyor.
+- **Karar:** Her biri 150 ₺, üçü birden 250 ₺ daha. Batu bu tutarlarla girmesini kabul etti, sonra ayarlanacak. Günlük seri (üst üste gün sayma) yok: bir gün oynamayan bir şey kaybetmesin.
+- **Karar:** Oyun görevi alınmadan da sayılır. Oyuncu oyunu geçtikten sonra listede görüp yeniden oynamak zorunda kalmasın.
+- **Karar:** Yalnız Kampüs hayatı'nda. O mod yayında kilitli olduğu için oyuncular şimdilik görmez.
+- **Karar:** Görev motoruna "mini oyunu geç" adımı (`oyun`) eklendi. Ana hikâye de kullanabilir.
+- **Etkisi:** G6 (#26), G5 (#25); `src/gorev/gunluk.js` (yeni), `src/gorev/motor.js`, `src/gorev/liste.js`, `src/gorev/oyunda.js`, `src/gorev/defter.js`, `src/gorev/calisan.js`, `src/denge.js` (`GUNLUK`), `src/hafta.js`, `src/game/mesaj.js`, `src/game/minigames.js`
 
 ## 2026-12-28 · FASS zemine göre alçaldı, FENS'ten gelen çatılı yol düzleşti (#73)
 - **Kim:** Claude, onaysız; işi #73 istedi
@@ -904,6 +951,14 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Görev iç katların kotlarını değiştirmemeyi istiyor. İçerideki duvarı dışarı almak odaları yeniden kurmak demek.
 - **Karar:** Revak ayakları artık engel, 29,8 m'ye kadar; üstlerindeki terasta yürünmeye devam edilir.
 - **Etkisi:** N7 (#74), #31; `blender/fman.blend`, `src/world/buildings.js`
+
+## 2026-12-28 · Telefonda "Neler var": yapılabilecekler dört grupta (#37)
+- **Kim:** Basit bir sınıflandırmayı Kutlu istedi, ayrıntılı hikâye sonraya kaldı; ekranı ve grupları Claude seçti, onaysız
+- **Karar:** Dört grup: mini oyunlar, işler, yarış ve sürüş, gezi. Her satırda yeri, uzaklığı ve notu yazar, dokununca yol tarifi başlar. Hiçbir şey kilitlenmez, sıra zorunlu değildir.
+- **Karar:** En üstte her gruptan bir öneri durur: denenmemiş en yakını, hepsi denendiyse notu en düşük olan. 40 metreden yakını önerilmez.
+- **Karar:** Görülmemiş yerlerin adı burada açıkça yazar, SuCourse'taki gibi soru işareti konmaz. Gizli yerlerin yalnız sayısı yazar. Grupları ve bunu Batu onayladı.
+- **Karar:** Hedefi, işi ve takip ettiği görev olmadan 75 saniye gezen oyuncuya uygulama bir kez hatırlatılır. İlk adımların kapanış yazısı da buraya yönlendirir.
+- **Etkisi:** A2 (#37), hikâye ağacı (G5); `src/neler.js`, `src/game/neler.js` (yeni), `src/rehber.js`, `src/game/rehber.js`, `src/game/phone.js`
 
 ## 2026-12-28 · Çatılı yollar bina girişlerine oturdu, oyuna özel farkları kalktı (#82)
 - **Kim:** Claude, onaysız; işi #82 istedi
@@ -1009,7 +1064,7 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Etkisi:** N21 (#88); `blender/yurt-b13.blend`, `blender/lojman-h.blend`, `tools/build-map.py` (`DUZB`), `public/m/yaya.z`, harita dosyaları
 
 ## 2026-12-28 · FASSHANE'nin kutusu kalktı, kafe FASS'ın içine girdi
-- **Kim:** Claude, onaysız; işi #89 istedi, içerinin taşınması görevde yazmıyor
+- **Kim:** Claude önerdi, alpergun44 onayladı; işi #89 istedi, içerinin taşınması görevde yazmıyor
 - **Karar:** Terasın yerindeki ayrı bina ve pergola kaldırıldı. Kafe FASS'ın güneydoğu köşesindeki iki bölmeye taşındı, eski yeri açık teras oldu.
 - **Neden:** Street View'da ve uyduda orada bina yok; kafenin kapısı ve camları FASS'ın duvarında.
 - **Karar:** Haritadaki `FASSHANE` tabanı silinmedi, terası taşıyor.
@@ -1017,3 +1072,111 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Sabancı Simit'e dokunulmadı.
 - **Neden:** 2014 ve 2025 fotoğraflarında ve uyduda yerinde seçilmiyor, fotoğrafı bulunamadı. Büfede alışveriş yapıldığı için kaldırmak ayrı karar.
 - **Etkisi:** N22 (#89); `blender/fasshane.blend`, `src/world/ic/fasshane.js` (`TERAS`), `src/world/landmarks.js`, `src/world/spots.js`, `src/world/trees.js`, `src/oyun/salon-mekan.js`, `public/m/yaya.z`
+## 2026-12-28 · Sağlık Merkezi: Medline'ın kapısı güneye alındı, batısına çim yamaç kondu
+- **Kim:** Claude, onaysız; işi #90 istedi
+- **Karar:** Medline'ın kapısı, sundurması ve ambulansı güney yüzün zemin katına taşındı, danışma masası yeni kapıya göre döndü.
+- **Neden:** Fotoğraflarda "H" tabelalı kapı orada; eski kapı yeni tabanda duvarın içinde kalıyordu.
+- **Karar:** Batıdaki yaya yolu iki binanın ortasından Sağlık Merkezi'nin dibine alındı, yurda inen yer çim yamaç oldu.
+- **Neden:** Gerçekte arası düz; oyunda yurt 2 m aşağıda ve pencereleri yere iniyor, meydan ortadan geçince yana yatıyordu.
+- **Karar:** Binanın doğusundaki taş kaplama kaldırıldı, çim duvara dayanıyor.
+- **Neden:** Fotoğrafta taş yok.
+- **Etkisi:** N23 (#90); `blender/d2-saglik-merkezi.blend`, `tools/build-map.py` (`DUZB`, `D2X`, `d2Kot`), `src/world/ic/medline.js`, `src/world/spots.js`, `src/world/landmarks.js`, `public/m/yaya.z`, harita dosyaları
+
+## 2026-12-28 · Kreş: taban uydudan, bina düz setin üstünde
+- **Kim:** Claude, onaysız; işi #90 istedi
+- **Karar:** Taban OSM'den değil uydudaki yaylardan çizildi, güneybatı ucu 10 m kısaldı.
+- **Neden:** Uyduda bina orada bitiyor.
+- **Karar:** Zemin kotu 34,6 m. Ana kapı kuzeyde, önünde taş meydan var.
+- **Neden:** Fotoğraflar 34,6 ile 35,5 arasını veriyor; küçük olanı otoparkla aynı düzlükte kalıyor.
+- **Karar:** Bahçeye bakan yüz camlı sınıf kapılarıyla kuruldu.
+- **Neden:** Fotoğrafı yok, tahmin.
+- **Etkisi:** N23 (#90); `blender/kres.blend`, `tools/build-map.py` (`KRES`, `DUZB`, `kresKot`), harita dosyaları
+
+## 2026-12-28 · Rektör Evi: taş avlu ve düz zemin
+- **Kim:** Claude, onaysız; işi #90 istedi
+- **Karar:** Evin güneyine, doğusuna ve kuzeyine uyduda görünen taş avlu konuldu.
+- **Neden:** Araba yolu çimin ortasında bitiyordu.
+- **Karar:** Ev ile avlu 46,6 m kotunda düz; iki merdiven gerçek yerine ve eğimine alındı.
+- **Neden:** Fotoğrafta ev caddeden 3,1 m yukarıda, avluyla aynı düzlükte.
+- **Karar:** Kuzey ve doğu yüzünün pencereleri tahminle dizildi.
+- **Neden:** Fotoğrafı yok; kuzeydeki kavisli salon uydudan belli.
+- **Etkisi:** N23 (#90); `blender/rektor-evi.blend`, `tools/build-map.py` (`REV`, `REVT`, `DUZB`, `rektorEviKot`), `public/m/yaya.z`, harita dosyaları
+
+## 2026-12-28 · SUSAM'ın çevresi ve FASS'ın güney yüzü
+- **Kim:** Claude, onaysız; işi #91 istedi
+- **Karar:** SUSAM'ın önü, FASS ile arası ve doğusundaki alan 18 m kotunda düz; doğudaki alana otoparktan merdivenle inilir.
+- **Neden:** Fotoğraflarda hepsi aynı düzlükte. Haritadaki yokuş FASS'ın alt katını 4 m gömüyordu.
+- **Karar:** FASS'ın güney duvarı yeni zemine indirildi, alt katına altı bölme pencere kondu.
+- **Neden:** Zemin düzleşince duvarın altı boşta kalıyordu. Pencerelerin nerede bittiği fotoğrafta görünüyor.
+- **Karar:** Sergiden iki pano ve bir tablo kalktı.
+- **Neden:** Bina gerçekte 8 m daha kısa, doğudaki girinti yerlerini aldı.
+- **Etkisi:** N24 (#91); `blender/susam.blend`, `blender/fass.blend`, `src/world/ic/susam.js`, `tools/build-map.py` (`SUS`, `SUST`, `DUZB`, `CIMDIP`, `susamKot`), `public/m/yaya.z`, harita dosyaları
+
+## 2026-12-28 · SuCool'un renkleri, tabelası ve çevresi
+- **Kim:** Claude, onaysız; işi #91 istedi
+- **Karar:** Çatıdaki yuvarlak kırmızı tabelada "SUCool" yazar.
+- **Neden:** Gerçekte orada bir kafenin adı yazıyor. Oyuna o işletmenin adı konmadı.
+- **Karar:** Malzeme listesine dokuz boya eklendi (`DC_Boya_…`).
+- **Neden:** Batı yüzü gökkuşağı şeritli, listede renkli boya yoktu.
+- **Karar:** Çizgili ahşap sundurma kalktı, yerine camlı kış bahçesi ve ahşap teras geldi. Teras masaları yeni terasa taşındı.
+- **Neden:** Fotoğraflarda ve uyduda böyle.
+- **Etkisi:** N24 (#91); `blender/sucool.blend`, `src/world/kiosks.js` (`COOL`, `sucoolCevre`), `src/world/spots.js`, `src/world/bina-oku.js`, `tools/build-map.py` (`COO`, `DUZB`, `sucoolKot`), harita dosyaları
+
+## 2026-12-28 · Üniversite Merkezi'nin batı geçidi açıldı, dükkânlar içeri alındı
+- **Kim:** Claude, onaysız; geri çekmeyi #227 istedi
+- **Karar:** Yalnız boşluğun arkası değil, binanın bütün batı yüzü 7,9 m geri çekildi. Şok Market, Akbank ve koridor da o kadar içeri girdi; Şok Market koridora 3,5 m yaklaştı.
+- **Neden:** Gerçekte orada boydan boya sütunlu bir geçit var. Oyunda kapalıydı, çünkü arkasında dükkânlar duruyordu.
+- **Karar:** Taş duvarın batı ucu 3,4 m uzadı, boşluk 3,3 m batıya kaydı.
+- **Neden:** Uyduda böyle. Eski yerinde boşluğun yarısı iç duvara bakardı.
+- **Etkisi:** N28 (#227), N4 (#71); `blender/universite-merkezi-2.blend`, `src/world/ic/uc-kuzey.js`, `tools/build-map.py` (`UMREV`, `umGecitKot`), `public/m/yaya.z`, harita dosyaları. `blender/oyun/universite-merkezi-2.z` silindi, kapalı sundurma farkına gerek kalmadı
+
+## 2026-12-28 · Bağış PayPal havuzuna gider, 28 Aralık yayını ertelendi (#179)
+- **Kim:** Batu
+- **Karar:** Bağış bağlantısı bir PayPal havuzu. Menüdeki düğme ve üç pano artık görünür.
+- **Neden:** PayPal.Me sayfası ana sayfaya yönlendirip bağlantı vermedi.
+- **Karar:** Alt sınır ya da tutar hiçbir yerde yazmaz.
+- **Karar:** 28 Aralık'ta yayına çıkılmıyor, yeni tarih verilmedi. "28 Aralık yayını" kararındaki tarih geçersiz.
+- **Karar (Claude, onaysız):** Menülerde sağa ya da sola basınca önce aynı sıradaki düğme seçilir.
+- **Neden:** Kampüs hayatı kilitliyken "Destek ol" görününce oklarla ve kolla sağa basarak Sandbox'a ulaşılamıyordu.
+- **Etkisi:** C11 (#179), A7 (#180); `src/destek.js`, `src/game/kol.js`. Havuz 1 Mart 2027'de kapanır, bağlantı o tarihten önce yenilenmeli.
+
+## 2026-12-28 · Göbek 8,40 m kotunda düz
+- **Kim:** Claude, onaysız; düzlüğü #228 istedi
+- **Karar:** Ada, halka yolu ve kaldırım 8,40 m kotunda. Gölün yüzeyi (2,93 m) değişmedi.
+- **Neden:** Doğudan gelen yol 8 m, Rektörlük'ün önü 8,8 m. Daha yüksek kot göl kıyısını dikleştirir, daha alçağı Rektörlük'ün önünü yokuş yapar.
+- **Karar:** Göbeğin doğusundaki çatalda yan yollar, asfaltları ayrılana kadar ana yolun kotunda kalır.
+- **Neden:** Göle inen yol erken alçalıp ana yolu yana yatırıyordu.
+- **Etkisi:** D9 (#228); `tools/build-map.py` (`GOB`, `gobekKot`), harita dosyaları
+
+## 2026-12-28 · Kütüphane FASS'ın alt katıyla aynı kotta, bina 2,3 m yükseldi
+- **Kim:** Claude, onaysız; aynı seviyeyi Batu istedi (#229)
+- **Karar:** Ortak kot 17,30 m. FASS yerinde kaldı, kütüphane, önündeki meydan ve Coffy ona yükseldi.
+- **Neden:** FASS'ın iki katı ve FENS'e giden yol zaten bu kota göre kurulu (#73). Kütüphanenin kapısı 0,8 m gömülüydü.
+- **Karar:** Kütüphanenin güneyi, kuzeybatısı ve göl tarafı bir kat aşağıda kaldı, yalnız doğusu düzlendi.
+- **Neden:** Fotoğraflarda alt kat o yönlerde açıkta. "Binanın tamamı" katın kendisi olarak anlaşıldı.
+- **Karar:** Starbucks'ın önü tek düzgün eğim, düz değil.
+- **Neden:** Doğudaki yol 1,2 m yukarıda ve gerçekte de meydan oraya yükseliyor.
+- **Etkisi:** D10 (#229), N3 (#70), N2 (#65); `tools/build-map.py` (`BMF`, `bilgiKot`, `starbucksKot`, `fassKot`), harita dosyaları, `blender/bilgi-merkezi.blend`, `blender/coffy.blend`, `src/world/ic/bilgi-merkezi.js`, `src/world/ic/ortak.js`, `src/world/spots.js`, `public/m/yaya.z`
+
+## 2026-12-28 · İşletme Merkezi'nin avlusu düz, servis bölümünde park yeri yok
+- **Kim:** Claude, onaysız; binaları #92 istedi
+- **Karar:** Avlu ve otopark 15,8 m kotunda düz. Eskiden batıdan doğuya 9 m yükseliyordu.
+- **Neden:** Fotoğraflarda düz, bina kuzeyde ve doğuda toprağa gömülü.
+- **Karar:** Jeneratörlerin ve soğutma ünitelerinin durduğu bölümde park çizgisi ve araç yok. Batıdaki otopark kaldı.
+- **Neden:** Gerçekte orası servis avlusu. Araçlar yeni eşyanın içinde kalırdı.
+- **Karar:** Gözlem Kulesi oyunun kodundan Blender'a taşındı, balkonu 33 m'den 27 m'ye indi. Kapının önündeki küçük pano kalktı.
+- **Neden:** Fotoğraftan ölçülen yükseklik bu. Pano fotoğraflarda yok.
+- **Karar:** Oyunun malzeme listesine koyu yeşil boya (`Boya_yesil`) eklendi.
+- **Neden:** Marangozhane'nin kapıları yeşil, listede yalnız çalı yeşili vardı.
+- **Etkisi:** N25 (#92); `blender/` altında beş dosya, `src/world/landmarks.js` (`rotunda`), `src/world/buildings.js`, `src/world/spots.js`, `src/world/props.js`, `src/world/bina-oku.js`, `tools/build-map.py` (`SERVIS`, `isletmeKot`), harita dosyaları, `public/m/yaya.z`
+
+## 2026-12-28 · Motor sesi hafifledi, egzoz patlaması hazır sesten çalıyor (#225)
+- **Kim:** Batu; ayrıntılar Claude
+- **Karar (Batu):** Egzoz patlaması canlı hesaplanmaz. Oyun açılırken altı kısa ses üretilir, gaz kesilince onlar çalınır.
+- **Neden:** Eski hesap sıfıra çok yaklaşıp hiç sıfırlanmıyordu. İşlemci bu sayılarla çok yavaş çalıştığı için gaz kesildikten birkaç saniye sonra motor sesinin yükü üç katına çıkıyordu.
+- **Karar (Batu):** Patlamanın sıklığı ileride garajdan değiştirilecek (E6, #45). Şimdilik eskisi gibi.
+- **Karar:** Yaklaşık 95 metreden uzaktaki araçların motoru ve yayayken kendi motorumuz hesaplanmaz. Yakındakilerin ses düzeyi değişmedi.
+- **Karar:** Kare gecikirse kendi motorumuzun devri son gidişine göre 0,2 saniye daha ilerler.
+- **Karar:** Hazır motor döngüleri ve daha büyük tampon şimdilik yapılmadı.
+- **Neden:** Yarışta bilgisayar yoğunken 9 saniyede eski ses 72 ve 26 kez koptu, yenisi iki turda da hiç kopmadı. Büyük tampon sesi geciktirirdi.
+- **Etkisi:** S3 (#225); `src/ses/motor-ses.js`, `src/ses/audio.js`, `tools/test-motor.mjs` (yeni)

@@ -1,7 +1,9 @@
+import {logo} from '../marka.js';
 // Ana menünün iskeleti: açılışta dört mod, mod seçilince sol panel (seçimler) ve sağ panel (araba).
 // data-m: öğe hangi ekranlarda görünür (anamenu.js açar, kapatır). ui.js kurulurken okuduğu için oyunun başka dosyasını import etmez
 import {PHONE} from '../device.js';
 import {HAYAT} from '../kilit.js';
+import {DESTEK} from '../destek.js';
 export const KAYNAK='Harita: © OpenStreetMap katkıcıları (ODbL). Gökyüzünün kaynağı: Poly Haven (CC0). Yükseklik: EU-DEM, OpenTopoData. Ders sesi: Allan Adams, MIT OpenCourseWare 8.04 (CC BY-NC-SA). Bazı apartmanlar ve uzak yapılar temsilîdir.';
 /** "Fikrin var mı?" düğmesinin açtığı form: ana ekranın köşesinde ve Ayarlar'ın sonunda */
 export const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeCvlsU8sr3GR3wg--Iyty9nLG3bzbJQwf56eiErw4Bn7Ow-w/viewform';
@@ -12,10 +14,11 @@ export const MODLAR=[
  ['hayat','Kampüs hayatı','Öğrenciliğin kampüste baştan başlıyor.'],
  ['sandbox','Sandbox','Bütün kampüs açık, istediğin gibi gez.']];
 export const menuHtml=(seg,keys)=>`<section id="menu" data-e="ana" hidden>
-<div id="ana" data-m="ana"><header><div><h1>SABANCI RACE</h1><p class="sub">Tuzla kampüsü ve çevresi, gerçek ölçülerle.</p></div></header>
+<div id="ana" data-m="ana"><header><div><h1 class="logo">${logo('mk-menu')}</h1><p class="sub">Tuzla kampüsü ve çevresi, gerçek ölçülerle.</p></div></header>
  <div id="oner" class="panel" hidden></div>
  <div id="mK">${MODLAR.map(([k,n,t])=>`<button class="kart" data-git="${k}"${k==='hayat'&&!HAYAT?' disabled':''}><i class="g-${k}"></i><b>${n}</b><span>${k==='hayat'&&!HAYAT?'Yakında':t}</span></button>`).join('')}</div>
  <button id="krE">Karakteri düzenle</button>
+ ${DESTEK?`<a id="dsT" href="${DESTEK}" target="_blank" rel="noopener">Destek ol</a>`:''}
  <nav id="kose"><a href="${FORM}" target="_blank" rel="noopener">Fikrin var mı?</a><button data-git="oda" id="odA">Arkadaşlarınla oyna</button><button data-a="ayarlar" id="ayA">Ayarlar</button>${PHONE?'<div id="tel1"></div>':''}</nav></div>
 <div id="kat" data-m="yaris"><div class="mb"><button data-geri>Geri</button><h2>Yarış</h2><button data-a="siralama">Sıralama</button></div><p id="ktG"></p><aside id="hft"></aside><aside id="lig"></aside><div id="ktL"></div></div>
 <div class="panel" id="mL"><div class="mb"><button id="mG" data-geri>Geri</button><h2 id="mT"></h2></div>

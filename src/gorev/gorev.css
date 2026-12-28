@@ -7,3 +7,4 @@
 :is(#cep,#crp) .gt{font-size:13px;font-weight:600;color:#c8ced3}:is(#cep,#crp) .gt.ana,#crp .hrt .ust small{color:#ffd84a}:is(#cep,#crp) .gt.yan{color:#7cb0ff}:is(#cep,#crp) .gt.gunluk{color:#6fe39a}
 :is(#cep,#crp) .tkp{background:rgba(124,176,255,.16)}:is(#cep,#crp) .adm{display:flex;gap:4px;margin:4px 0 2px}.adm i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}.adm .ta{background:#6fe39a}.adm .su{background:#ffd84a}
 #crp .hrt .ust small{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crp :is(.gt,.cl>i){font-size:14.5px}
+:is(#cep,#crp) .gnl{margin:2px 2px 14px;font-size:14px;color:#c8ced3}

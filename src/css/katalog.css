@@ -1,7 +1,7 @@
 /* yarış kataloğu: üstte haftanın yarışı, altında rota kartları */
 #ui #menu[data-e=yaris]{align-items:stretch}
 #kat{flex:1;min-width:0;max-width:1330px;margin:0 auto;max-height:100%;overflow:auto;padding:5px;pointer-events:auto;display:flex;flex-direction:column;gap:14px}
-#kat .mb{margin:0;flex:none}#kat .mb h2{flex:1;font-size:34px;text-shadow:0 2px 14px rgba(0,0,0,.55)}#kat .mb button{background:var(--panel)}#kat .mb button:hover{background:rgba(48,55,61,.92)}
+#kat .mb{margin:0;flex:none}#kat .mb h2{flex:1;font-size:34px;text-shadow:0 2px 14px rgba(0,0,0,.55)}#kat .mb button{background:var(--panel)}#kat .mb button:hover{background:rgba(70,56,84,.92)}
 #ktL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 0 4px}
 #kat .rota{padding:14px 0 14px}.rota canvas{display:block;width:calc(100% - 36px);margin:0 18px 10px;aspect-ratio:48/17}
 #kat .rota b{font-size:22px}#kat .rota span{font-size:15px;padding-top:4px}#kat .rota .rk{color:var(--ink)}

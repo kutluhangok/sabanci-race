@@ -89,6 +89,9 @@ export class RB{
     circ:(u,v,r,x)=>{const p=at(u,v);this.E.col.circle(p[0],-p[1],r,undefined,x)},shade:(u,v,su,sv,z=0)=>{const p=at(u,v);this.sh.push([p[0],h+z,-p[1],su,sv,a])},
     man:(u,v,da,o={})=>{const p=at(u,v);return this.E.C.add(p[0],p[1],a+da,{h:h+(o.up||0)+((o.an===A.SIT||o.an===A.SITCUP)?.05:0),room:this.R,...o,up:0})},
     sign:(t,u,v,z,nu,nv,w,H,o)=>{const p=at(u,v);this.sg.add(t,[p[0],h+z,p[1]],f.n(nu,nv),w,H,o)}};return f}
+  /** odanın açılıp kapanan parçası: aynı ölçülerle örülür, kendi grubundadır. bitir() örgüyü kurar */
+  parca(){const p=Object.create(RB.prototype),g=new THREE.Group();Object.assign(p,{E:this.E,R:this.R,w:new Geo,o:new Geo,gl:new Geo,sh:[],g,sg:new Signs(g)});this.g.add(g);
+    p.bitir=()=>{const m=new THREE.Mesh(p.w.build(),im());m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;g.add(m);return g};return p}
   /** düz çokgen (zemin/tavan) */
   slab(P,z,col,up=true,holes=[],rot=this.R.rot||0,G=this.w){const s=P.map(p=>new THREE.Vector2(...p)),H=holes.map(r=>r.map(p=>new THREE.Vector2(...p))),T=THREE.ShapeUtils.triangulateShape(s,H),al=[...s,...H.flat()],k=G.count,c=Math.cos(rot),q=Math.sin(rot),h=this.R.y+z;for(const p of al)G.vert(p.x,h,-p.y,0,up?1:-1,0,p.x*c+p.y*q,-p.x*q+p.y*c,col);for(const t of T)G.i.push(k+t[0],k+t[up?1:2],k+t[up?2:1])}
   /** odanın iç duvarları. win(i,e): kenardaki pencereler [t0,t1,z0,z1] */
@@ -112,7 +115,9 @@ export class RB{
   ramps(){const R=this.R,G=this.o,E=this.E,sf=(p)=>E.ground.surface(p[0],-p[1],0,{}).y,h=p=>E.ground.h(p[0],-p[1])+.05;for(const d of R.doors){const v0=-d.ramp,V=[v0,-.15,1.4],a=d.t-d.w/2,b=d.t+d.w/2,C=[.30,.285,.265,2],Y=v=>d.y(...d.e.at(d.t,v))-.012,P=(t,v,y)=>{const p=d.e.at(t,v);return[p[0],y,-p[1]]};
       for(let i=0;i<2;i++){const x=V[i],y=V[i+1];G.quad(P(a,x,Y(x)),P(b,x,Y(x)),P(b,y,Y(y)),P(a,y,Y(y)),[0,1,0],[[0,0],[d.w,0],[d.w,y-x],[0,y-x]],C)}
       const N=6;for(const[t,s]of[[a,1],[b,-1]])for(let i=0;i<N;i++){const x=lerp(v0,.3,i/N),y=lerp(v0,.3,(i+1)/N),hx=Math.max(Y(x),h(d.e.at(t-s*.06,x))),hy=Math.max(Y(y),h(d.e.at(t-s*.06,y))),n=[d.u[0]*s,0,-d.u[1]*s],q=[P(t,y,Y(y)-1),P(t,x,Y(x)-1),P(t,x,hx),P(t,y,hy)],uv=[[0,0],[.5,0],[.5,1],[0,1]];if(s<0)q.reverse();G.quad(...q,n,uv,C);G.quad(q[3],q[2],q[1],q[0],n.map(k=>-k),uv,C)}
-      G.quad(P(b,v0,Y(v0)),P(a,v0,Y(v0)),P(a,v0-.02,Y(v0)-.8),P(b,v0-.02,Y(v0)-.8),[d.n[0],0,-d.n[1]],[[0,0],[1,0],[1,1],[0,1]],C)}}
+      G.quad(P(b,v0,Y(v0)),P(a,v0,Y(v0)),P(a,v0-.02,Y(v0)-.8),P(b,v0-.02,Y(v0)-.8),[d.n[0],0,-d.n[1]],[[0,0],[1,0],[1,1],[0,1]],C);
+      // önündeki kaldırım rampadan yüksekse aradaki dik yüz (yoksa altından gökyüzü görünür)
+      const y0=Y(v0),ust=t=>Math.max(y0,sf(d.e.at(t,v0-.06)));for(let i=0;i<N;i++){const x=lerp(a,b,i/N),y=lerp(a,b,(i+1)/N),hx=ust(x),hy=ust(y);if(Math.max(hx,hy)<y0+.03)continue;const q=[P(x,v0,y0-.02),P(y,v0,y0-.02),P(y,v0,hy),P(x,v0,hx)],n=[-d.n[0],0,d.n[1]],uv=[[0,0],[.5,0],[.5,.2],[0,.2]];G.quad(...q,n,uv,C);G.quad(q[3],q[2],q[1],q[0],n.map(k=>-k),uv,C)}}}
   done(){this.ramps();const{E,R}=this,add=(G,m,g,cs,rs)=>{if(!G.count)return;const me=new THREE.Mesh(G.build(),m);me.castShadow=cs;me.receiveShadow=rs;me.matrixAutoUpdate=false;g.add(me);return me};
     add(this.w,im(),this.g,true,true);add(this.o,E.mats.w,E.scene,true,true);add(this.og,E.mats.g,E.scene,false,true);const gm=add(this.gl,glass(),E.scene,false,false);if(gm)gm.renderOrder=3;R.dark=add(this.dk,E.dark,E.scene,false,false);
     if(this.sh.length){const pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);const s=new THREE.InstancedMesh(pg,shade(),this.sh.length);this.sh.forEach(([x,y,z,a,b,r],i)=>{Qt.setFromEuler(EU.set(0,r,0));s.setMatrixAt(i,M4.compose(V3.set(x,y+.012,z),Qt,new THREE.Vector3(a,1,b)))});s.userData.dyn=1;s.renderOrder=1;s.computeBoundingSphere();this.g.add(s)}

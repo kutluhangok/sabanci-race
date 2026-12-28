@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {U,patch,Geo,rng,canvasTex,lerp,clamp,smooth} from '../core.js';
 import {taper,table,umbrella,prism,TOWER,GATEP,WASHES,PLACES} from './landmarks.js';
 import {Crowd,A,FL as PF} from './people.js';
+import {destekPano} from './destek-pano.js';
 import {buildInteriors} from './interiors.js';import {TERAS,teras} from './ic/fasshane.js';import {buildTeras} from './ic/fman.js';import {Acts} from './acts.js';import {coolAt,COOL,SIMIT,COFFY} from './kiosks.js';import {buildGarage} from './garage.js';import {buildDock} from './ski.js';import {buildAnimals} from './animals.js';import {AMP,ampY} from './ground.js';import {sinif} from '../oyun/toren.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4,TAU=6.2832;
 const WOOD=[.46,.31,.19,FL],BLK=[.035,.035,.04,FL],ALU=[.68,.69,.71,FL],WHT=[.93,.93,.91,FL],CON=[.62,.61,.58,PL];
@@ -296,10 +297,11 @@ export function buildSpots(scene,m,ground,col,bld){
   if(m.ucN){const h=m.ucN+.98,S=new Spot(E),f=S.fr(77.9,55.3,.26,m.ucN+.2);f.box(0,.38,0,3.4,.8,3.2,[.62,.58,.52,FL]);C.ring(77.9,55.3,5,.95,{h,fixed:1});for(let i=0;i<9;i++){const q=[[75.3,56.6],[78.6,45.9]],k=i/8,x=q[0][0]+(q[1][0]-q[0][0])*k,y=q[0][1]+(q[1][1]-q[0][1])*k;S.w.box(x,m.ucN+1.4,-y,.05,.6,.05,0,ALU);if(i<8)S.w.box(q[0][0]+(q[1][0]-q[0][0])*(k+.0625),m.ucN+1.7,-(q[0][1]+(q[1][1]-q[0][1])*(k+.0625)),.06,.06,1.42,.299,ALU)}S.done()}
 
   // 22 — MEDLINE ------------------------------------------------------------
-  {const S=new Spot(E),a=[340,4],b=[351,15],l=Math.hypot(11,11),u=[.7071,.7071],n=[.7071,-.7071],mx=346,my=10,f=S.fr(mx,my,Math.atan2(n[1],n[0]),E.sf(mx+1.5,my-1.5));
-    f.box(1.2,3.1,0,2.6,.16,6,WHT);for(const v of[-2.7,2.7]){f.box(2.2,1.5,v,.14,3.1,.14,ALU);const p=f.at(2.2,v);col.circle(p[0],-p[1],.2)}const p=f.at(2.55,0);f.box(2.45,3.5,0,.12,.75,5.6,[.02,.30,.55,FL]);sign('MEDLINE',[p[0],f.h+3.5,p[1]],n,5.4,.70,{bg:'#0a5a9c',lines:[['✚ MEDLINE',1.5,'#ffffff'],['SAĞLIK MERKEZİ',.65,'#d7ecff']],em:.7});
+  // kapı Sağlık Merkezi'nin güney yüzünde; sundurması blender/d2-saglik-merkezi.blend içinde, burada tabelaları
+  {const S=new Spot(E),n=[.0698,-.9976],[mx,my]=[363.48,22.8],f=S.fr(mx,my,Math.atan2(n[1],n[0]),E.sf(mx+n[0]*1.5,my+n[1]*1.5)),BL=[.02,.30,.55,FL],Y=[['✚ MEDLINE',1.5,'#ffffff'],['SAĞLIK MERKEZİ',.65,'#d7ecff']];
+    {const k=(U,v,w,h,N,o)=>{const p=f.at(U,v);sign('MEDLINE',[p[0],f.h+2.42,p[1]],N,w,h,{bg:'#0a5a9c',lines:Y,em:.7,...o})},q=f.n(0,-1),r=f.n(1,0);f.box(7.93,2.42,.07,.12,.5,2.66,BL);k(8.0,.07,2.5,.46,r);f.box(4.9,2.42,-1.33,3.2,.5,.12,BL);k(4.9,-1.4,3,.46,q);const p=f.at(.05,-1.02);sign('H',[p[0],f.h+1.6,p[1]],n,.42,.42,{bg:'#0a5a9c',fg:'#ffffff',em:.3})}
     // ambulans
-    const A0=[354.6,9.2],z=S.fr(A0[0],A0[1],-.78+Math.PI/2+.05,E.sf(...A0)),Wt=[.95,.95,.94,FL],RD=[.80,.06,.05,FL],DK=[.03,.035,.04,FL];
+    const A0=[356.72,16.91],z=S.fr(A0[0],A0[1],.07,E.sf(...A0)),Wt=[.95,.95,.94,FL],RD=[.80,.06,.05,FL],DK=[.03,.035,.04,FL];
     z.box(-.95,1.55,0,3.7,2.1,2.05,Wt);z.box(1.55,1.02,0,1.5,1.05,1.95,Wt);z.box(2.45,.82,0,.55,.62,1.88,Wt);{const k=(U,h,v)=>{const p=z.at(U,v);return[p[0],z.h+h,-p[1]]},nf=z.n(1,0);S.w.quad(k(2.35,1.45,-.93),k(2.35,1.45,.93),k(1.25,2.45,.86),k(1.25,2.45,-.86),[nf[0]*.67,.74,-nf[1]*.67],[[0,0],[1,0],[1,1],[0,1]],DK);for(const s of[-1,1]){const N=z.n(0,s),q=[k(2.35,1.45,s*.97),k(.85,1.45,s*.99),k(.85,2.42,s*.95),k(1.25,2.42,s*.93)];if(s>0)q.reverse();S.w.quad(...q,[N[0],0,-N[1]],[[0,0],[1,0],[1,1],[0,1]],DK)}S.w.quad(k(2.35,1.45,.97),k(2.35,1.45,-.97),k(2.72,1.14,-.93),k(2.72,1.14,.93),[nf[0]*.6,.8,-nf[1]*.6],[[0,0],[1,0],[1,1],[0,1]],Wt)}z.box(.98,2.47,0,.75,.12,1.9,Wt);
     for(const s of[-1,1]){z.box(-.3,1.10,s*1.03,4.9,.22,.03,RD);z.box(-.3,1.34,s*1.03,4.9,.05,.03,[.95,.72,.05,FL]);const q=z.at(-1.1,s*1.045);sign('AMBULANS',[q[0],z.h+1.95,q[1]],z.n(0,s),2.4,.46,{fg:'#c01612'});const c=z.at(-2.35,s*1.045);sign('✚',[c[0],z.h+1.95,c[1]],z.n(0,s),.6,.6,{fg:'#0a5a9c'});for(const U of[-1.85,1.75])wheel(S,z,U,.38,s*.93,.38,.24);for(const U of[-2.5,-.2,.9])z.lit(U,2.64,s*.72,.34,.13,.26,s<0?[1,.03,.02,1]:[.03,.12,1,2]);z.lit(2.74,.88,s*.72,.03,.16,.3,[1,.95,.85,4]);z.lit(-2.82,1.0,s*.88,.03,.34,.14,[1,.03,.02,0])}
     z.box(-2.82,1.5,0,.02,1.7,.03,[.4,.4,.4,FL]);z.box(2.74,.62,0,.06,.24,1.8,DK);for(const U of[-1.7,0,1.7]){const p=z.at(U,0);col.circle(p[0],-p[1],1.12)}
@@ -350,17 +352,12 @@ export function buildSpots(scene,m,ground,col,bld){
     {const q=p(2.05,1.25);C.add(q[0],q[1],F.a,{an:A.SERVE,h:h+.05,fixed:1,top:0x1c2024,flags:PF.CAP,no:PF.SKIRT|PF.HOOD|PF.PUFF|PF.PRINT|PF.STRIPE|PF.BAG|PF.PACK})}
     for(const[t,v,a,an]of[[2.15,3.05,Math.PI,A.IDLE],[1.9,3.95,Math.PI-.15,A.PHONE],[2.4,4.85,Math.PI+.2,A.CROSS],[5.05,2.2,Math.PI+.1,A.DRINK]]){const q=p(t,v);C.add(q[0],q[1],F.a+a,{an})}
     // kütüphanenin önündeki dört taş bank (blender/bilgi-merkezi.blend M_bank): üstü [2], eni 1 m; üstünden yüksekte duran geçer
-    for(const[a,b,y]of[[[-85.24,-129.5],[-78.42,-125.32],16.04],[[-88.99,-124.91],[-83.53,-119.07],15.4],[[-93.82,-121.49],[-90.13,-114.4],15.1],[[-99.4,-119.49],[-97.72,-111.66],14.68]]){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=-(b[1]-a[1])/l*.5,z=(b[0]-a[0])/l*.5,Q=[[a[0]+x,a[1]+z],[b[0]+x,b[1]+z],[b[0]-x,b[1]-z],[a[0]-x,a[1]-z]];Q.forEach((q,i)=>{const w=Q[(i+1)%4];col.seg(q[0],-q[1],w[0],-w[1],{y0:y-3,y1:y-.02,low:1})})}
+    for(const[a,b,y]of[[[-85.24,-129.5],[-78.42,-125.32],17.77],[[-88.99,-124.91],[-83.53,-119.07],17.77],[[-93.82,-121.49],[-90.13,-114.4],17.77],[[-99.4,-119.49],[-97.72,-111.66],17.77]]){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=-(b[1]-a[1])/l*.5,z=(b[0]-a[0])/l*.5,Q=[[a[0]+x,a[1]+z],[b[0]+x,b[1]+z],[b[0]-x,b[1]-z],[a[0]-x,a[1]-z]];Q.forEach((q,i)=>{const w=Q[(i+1)%4];col.seg(q[0],-q[1],w[0],-w[1],{y0:y-3,y1:y-.02,low:1})})}
     // sağındaki ayaküstü rafı ve çöp kovaları
     {const a=p(4.05,1.85),b=p(4.9,1.85),c=p(5.52,1.55),d=p(5.52,.95);for(const[q,w]of[[a,b],[b,c],[c,d]])col.seg(q[0],-q[1],w[0],-w[1])}
     S.done();const q=p(2,2.5);sounds.push({x:q[0],y:q[1],k:null,n:8})}
   // SUCool terası ve önündeki koşu yolunda koşanlar -------------------------
-  {const S=new Spot(E);for(const[U,v,k]of[[3.5,-3.4,3],[8.6,-3.2,2],[14.6,-3.5,3],[20,-3.2,2]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{n:k,wood:[.55,.38,.22]})}for(const[U,v,c]of[[4.4,-10.6,[.92,.90,.84]],[10.4,-11.4,[.92,.90,.84]],[16.6,-10.4,[.92,.90,.84]]]){const p=coolAt(U,v);cafe(S,C,p[0],p[1],{um:c,n:3})}
-    // taş döşeme zemini izler (düz taşlar yamaçta çime gömülüyordu). Koşu yoluna gelen köşe yolun altına iner, kenarı temiz kalır
-    {const nx=15,ny=13,V=[],q=(i,j)=>V[j*(nx+1)+i];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const p=coolAt(.33+i*1.55,-.02-j*1.05),tas=ground.c(p[0],-p[1])&2,yol=tas&&i>8&&j>8;V.push([p[0],E.sf(...p)+(yol?-.12:tas?.03:.06),-p[1],yol])}
-      const yuz=(A,B,C2,D,n,c)=>S.w.quad(A,B,C2,D,n,[[A[0],A[2]],[B[0],B[2]],[C2[0],C2[2]],[D[0],D[2]]],c),kenar=(A,B)=>{if(!A[3]&&!B[3]){const l=Math.hypot(B[0]-A[0],B[2]-A[2]),n=[(A[2]-B[2])/l,0,(B[0]-A[0])/l];yuz([A[0],A[1]-.35,A[2]],[B[0],B[1]-.35,B[2]],B,A,n,[.50,.47,.43,PL])}};
-      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const K=[q(i,j+1),q(i+1,j+1),q(i+1,j),q(i,j)];if(K.every(k=>k[3]))continue;{const t=.90+.16*((i*7+j*11+i*j)%5)/4;yuz(...K,[0,1,0],[.60*t,.565*t,.51*t,PL])}}
-      for(let i=0;i<nx;i++)kenar(q(i,ny),q(i+1,ny));for(let j=0;j<ny;j++){kenar(q(0,j),q(0,j+1));kenar(q(nx,j+1),q(nx,j))}}
+  {const S=new Spot(E),h=COOL.teras;for(const[u,v,n]of[[.2,-8.6,3],[4.6,-7.6,2],[9.2,-8.4,3],[13,-7.4,2]]){const p=coolAt(u,v);cafe(S,C,p[0],p[1],{n,wood:[.55,.38,.22],h})}for(const[u,v]of[[-.4,-14.2],[5,-13.2],[10.6,-14.4]]){const p=coolAt(u,v);cafe(S,C,p[0],p[1],{um:[.80,.72,.58],n:3,h})}
     for(let q=0;q<2;q++){const p=[[-250.5,353.6],[-258.6,322.4]][q];C.add(p[0],p[1],q?-1.75:2.35,{an:A.RUN,no:PF.SKIRT|PF.BAG|PF.PACK|PF.HOOD|PF.PUFF|PF.GLASS})}S.done();sounds.push({x:coolAt(12,-8)[0],y:coolAt(12,-8)[1],k:null,n:16})}
 
   // BÜYÜK HALISAHA: bir yarıda amerikan futbolu, öbür yarıda kadın flag futbol antrenmanı
@@ -406,7 +403,7 @@ export function buildSpots(scene,m,ground,col,bld){
     const n=48,Pz=[];for(let i=0;i<=n;i++)Pz.push(at(q.a-q.hw+2*q.hw*i/n,q.R));for(let i=n;i>=0;i--)Pz.push(at(q.a-q.hw+2*q.hw*i/n,q.r0));ground.setZones([...(ground.zones||[]),{P:Pz,y:(x,y)=>ampY(Math.hypot(x-q.x,y-q.y))},{P:Array.from({length:32},(_,i)=>at(i/32*TAU,q.r0+.4)),y:()=>q.y0+.04}]);S.done();sounds.push({x:q.x,y:q.y,k:null,n:20})}
 
   // KULE: kapıdaki asansörle balkona çıkılır
-  {const y=TOWER.g,go=(foot,x,yy,h)=>{Object.assign(foot,{x,z:-yy,y:h,vx:0,vz:0,vy:0,air:0,cy:undefined,d:undefined});foot.put()};acts.add({x:TOWER.x+6.4,y:TOWER.y0,r:2.6,t:'kuleye çık',fn:({foot,ui})=>{go(foot,TOWER.x+4.1,TOWER.y0,TOWER.y+.02);foot.yaw=foot.a=0;ui.msg('Kule balkonu','33 metre yukarıdasın',2.4)}});acts.add({x:TOWER.x+4.1,y:TOWER.y0,h:TOWER.y,r:1.6,t:'aşağı in',fn:({foot})=>go(foot,TOWER.x+6.6,TOWER.y0,E.sf(TOWER.x+6.6,TOWER.y0))})}
+  {const y=TOWER.g,go=(foot,x,yy,h)=>{Object.assign(foot,{x,z:-yy,y:h,vx:0,vz:0,vy:0,air:0,cy:undefined,d:undefined});foot.put()};acts.add({x:TOWER.x+6.4,y:TOWER.y0,r:2.6,t:'kuleye çık',fn:({foot,ui})=>{go(foot,TOWER.x+4.1,TOWER.y0,TOWER.y+.02);foot.yaw=foot.a=0;ui.msg('Kule balkonu','27 metre yukarıdasın',2.4)}});acts.add({x:TOWER.x+4.1,y:TOWER.y0,h:TOWER.y,r:1.6,t:'aşağı in',fn:({foot})=>go(foot,TOWER.x+6.6,TOWER.y0,E.sf(TOWER.x+6.6,TOWER.y0))})}
 
   // ANA KAPI: kollu bariyer, kulübe önünde iki görevli, kimlik ve bagaj kontrolü
   {const S=new Spot(E),a=GATEP.a,f=S.fr(GATEP.x,GATEP.y,a,E.sf(GATEP.x,GATEP.y)),YL=[.92,.60,.04,FL];
@@ -429,8 +426,12 @@ export function buildSpots(scene,m,ground,col,bld){
     const q=p(5.1,.5);bench(S,q[0],q[1],Math.atan2(n[1],n[0]),{l:1.6,h:E.sf(...q)});col.circle(q[0],-q[1],.6);S.done()}
 
   // OTOPARKTA YIKAMA: Üniversite Merkezi'nin yanındaki otoparkta seyyar ekip
-  {const S=new Spot(E),x=-78,y=70,a=1.27,h=E.sf(x,y),f=S.fr(x,y,a,h),BL=[.05,.28,.62,FL];WASHES.push({x,z:-y,y:h,a:-a});f.box(0,.03,0,5.6,.012,3.2,[.22,.25,.28,FL]);for(const s of[-1,1]){f.box(0,.045,s*1.6,5.6,.03,.08,BL);f.box(s*2.8,.045,0,.08,.03,3.2,BL)}
-    for(const u of[-2.7,2.7])for(const v of[2.4,4.6])f.box(u,1.35,v,.07,2.7,.07,ALU);{const p=f.at(0,3.5);taper(S.w,p[0],p[1],h+2.65,h+3.5,5.8,2.6,.4,.3,a,BL)}f.box(-1.8,.55,3.6,1.0,1.1,1.1,[.93,.94,.95,FL]);f.box(-.3,.35,3.7,.7,.6,.5,[.90,.62,.04,FL]);for(let i=0;i<4;i++)f.box(.7+i*.42,.18,3.6,.28,.34,.28,i%2?[.75,.06,.05,FL]:BL);f.box(1.9,.85,4.5,1.6,.05,.4,WOOD);
+  // otopark eğimli: örtü asfaltı izler, eşya ve direkler altlarındaki asfalta oturur, yalnız çadırın üstü yataydır
+  {const S=new Spot(E),x=-78,y=70,a=1.27,h=E.sf(x,y),f=S.fr(x,y,a,h),BL=[.05,.28,.62,FL],yer=(u,v)=>E.sf(...f.at(u,v))-h,kutu=(u,z,v,su,sh,sv,cl)=>f.box(u,yer(u,v)+z,v,su,sh,sv,cl);WASHES.push({x,z:-y,y:h,a:-a});
+    const ortu=(u0,u1,v0,v1,z,cl)=>{const n=Math.ceil((u1-u0)/.8),m=Math.ceil((v1-v0)/.8),P=(i,j)=>{const u=lerp(u0,u1,i/n),v=lerp(v0,v1,j/m),p=f.at(u,v);return[p[0],h+yer(u,v)+z,-p[1]]};for(let i=0;i<n;i++)for(let j=0;j<m;j++)S.w.quad(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),[0,1,0],[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],cl)};
+    ortu(-2.8,2.8,-1.6,1.6,.045,[.22,.25,.28,FL]);for(const s of[-1,1]){ortu(-2.84,2.84,s*1.6-.04,s*1.6+.04,.07,BL);ortu(s*2.8-.04,s*2.8+.04,-1.6,1.6,.07,BL)}
+    for(const u of[-2.7,2.7])for(const v of[2.4,4.6]){const z=yer(u,v)-.03;f.box(u,(z+2.7)/2,v,.07,2.7-z,.07,ALU)}{const p=f.at(0,3.5);taper(S.w,p[0],p[1],h+2.65,h+3.5,5.8,2.6,.4,.3,a,BL)}kutu(-1.8,.52,3.6,1.0,1.1,1.1,[.93,.94,.95,FL]);kutu(-.3,.28,3.7,.7,.6,.5,[.90,.62,.04,FL]);for(let i=0;i<4;i++)kutu(.7+i*.42,.16,3.6,.28,.34,.28,i%2?[.75,.06,.05,FL]:BL);
+    {const z=yer(1.9,4.5)+.85;f.box(1.9,z,4.5,1.6,.05,.4,WOOD);for(const u of[1.2,2.6])for(const v of[4.36,4.64]){const q=yer(u,v)-.02;f.box(u,(q+z)/2,v,.05,z-q,.05,ALU)}}
     const p=f.at(0,2.32);sign('OTO YIKAMA',[p[0],h+2.5,p[1]],f.n(0,-1),4.2,.5,{bg:'#0a3f8f',fg:'#ffffff',em:.6});for(const[u,v,w,an]of[[-2.1,2.5,-1.4,A.SERVE],[1.6,2.6,-1.7,A.CROSS]]){const q=f.at(u,v);C.add(q[0],q[1],a+w,{an,top:0x0a3f8f,flags:PF.CAP})}for(const u of[-2.7,2.7]){const q=f.at(u,3.5);col.seg(f.at(u,2.4)[0],-f.at(u,2.4)[1],f.at(u,4.6)[0],-f.at(u,4.6)[1])}(E.noPark??=[]).push([x,y,8]);S.done()}
 
   // GECE: Gösteri Merkezi'nin göl tarafındaki otoparkında büyük parti (yalnız gece kurulur)
@@ -459,6 +460,7 @@ export function buildSpots(scene,m,ground,col,bld){
     const mine=C.L.slice(n0).filter(p=>!p.dyn),sd={x:f.at(14,0)[0],y:f.at(14,0)[1],k:'party',v:0,R:22,n:0,zone:46};for(const p of mine)p.hide=true;sounds.push(sd);
     const pl=PLACES.find(q=>q[0].startsWith('Offtown After'));nights.push(v=>{if(pl)pl[3]=v?36:0;if(grp.visible===v)return;grp.visible=v;for(const p of mine)p.hide=!v;sd.v=v?1:0;sd.n=v?150:0;for(const o of new Set([...col.h.values()].flat()))if(o.y0===1e6||o.pn){o.pn=1;o.y0=v?o.ac?.[0]??-1e3:1e6;o.y1=v?o.ac?.[1]??1e3:1e7}C.last=null;C.dirty=true});}
 
+  {const S=new Spot(E);destekPano(S,{sign,acts,col,sf:E.sf});S.done()}
   scene.userData.extraCars=E.cars;scene.userData.noPark=[[-92,-332,24],[-290,376,19],[-3,-355,8],[355,9,7],[-355,-185,14],[-275,386,10.5],...(E.noPark||[])];
   const S9=new Spot(E);Object.assign(E,{C,ground,signs,sounds,cafe:(x,y,um,n)=>cafe(S9,C,x,y,{um,n})});const rooms=buildInteriors(E,bld.plan);S9.done();ground.decks.push(...KAT,...(ground.basamak||[]));{const T=new Spot(E);buildTeras(E,rooms.rooms,T,bench);T.done()}ground.decks.push({b:[TOWER.x-5.4,TOWER.x+5.4,TOWER.y0-5.4,TOWER.y0+5.4],in:(x,y)=>Math.hypot(x-TOWER.x,y-TOWER.y0)<5.3,y:()=>TOWER.y});
   {const S2=new Spot(E),L=ground.lakes.find(l=>l.big);buildGarage(S2,E);buildDock(S2,E,col,ground.decks,L.y);S2.done();

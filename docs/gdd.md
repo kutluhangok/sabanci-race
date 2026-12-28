@@ -187,17 +187,19 @@ Yarış'a girince katalog açılır: en üstte haftanın yarışı, altında rot
 | Poyraz | 470 | 1.510 kg | Düzlükte çok hızlı, virajda ağır |
 | Şahmeran | 395 | 1.390 kg | Dengeli |
 | Karaca | 335 | 1.230 kg | Hafif ve çevik |
-| BYD Seal U DM-i | 218 | 1.940 kg | SUV |
-| BMW 320 ED | 163 | 1.495 kg | Sedan |
-| Nissan Qashqai | 158 | 1.430 kg | SUV |
-| Peugeot 308 GT | 131 | 1.420 kg | Hatchback |
-| Opel Corsa | 130 | 1.230 kg | Hatchback |
-| Suzuki Vitara | 128 | 1.330 kg | Arazi aracı. İlk arabalardan (**karar**) |
-| Volkswagen Jetta | 125 | 1.345 kg | Sedan |
-| BMW 216i | 122 | 1.420 kg | Gran Coupé |
-| Honda City | 121 | 1.150 kg | Sedan |
-| Hyundai i20 | 100 | 1.165 kg | Hatchback. İlk arabalardan (**karar**) |
-| Chevrolet Kalos | 94 | 1.080 kg | Sedan. İlk arabalardan (**karar**) |
+| BYD Seal U DM-i | 273 | 1.940 kg | SUV |
+| BMW 320 ED | 204 | 1.495 kg | Sedan |
+| Nissan Qashqai | 198 | 1.430 kg | SUV |
+| Peugeot 308 GT | 164 | 1.420 kg | Hatchback |
+| Opel Corsa | 163 | 1.230 kg | Hatchback |
+| Suzuki Vitara | 160 | 1.330 kg | Arazi aracı. İlk arabalardan (**karar**) |
+| Volkswagen Jetta | 156 | 1.345 kg | Sedan |
+| BMW 216i | 153 | 1.420 kg | Gran Coupé |
+| Honda City | 151 | 1.150 kg | Sedan |
+| Hyundai i20 | 125 | 1.165 kg | Hatchback. İlk arabalardan (**karar**) |
+| Chevrolet Kalos | 118 | 1.080 kg | Sedan. İlk arabalardan (**karar**) |
+
+Gerçek arabaların beygiri oyundaki değerdir, fabrika değerinin 1,25 katı ([rapor](raporlar/gercek-arabalar-guc.md)).
 
 Gerçek marka adlarının kalıp kalmayacağı **açık** (AS9).
 

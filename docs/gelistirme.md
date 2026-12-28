@@ -44,6 +44,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/game/` | Oyun akışı: ortak durum (`state.js`), yarış, gezinti, kamera, girdi, kalite, Wi‑Fi, garaj |
 | `src/car/` | Araç fiziği, modeli ve yapay zekâ sürücüsü |
 | `src/car/girdi.js` | Oyuncunun direksiyonu: klavye, oyun kolu ve dokunmatiğin yumuşatılması (`raporlar/151-dengeli-surus.md`) |
+| `src/car/physics.js` içinde `PAY` | Gerçek arabaların oyundaki güç ve tutunma payı; `SPECS` fabrika değeridir (`raporlar/gercek-arabalar-guc.md`) |
 | `src/car/physics.js` içinde `DENGE` | Yalnız oyuncunun arabasında yüksek hız dengesi: savrulmanın sönümü ve kayma yardımının eşiği (`raporlar/158-donus-dalgalanmasi.md`) |
 | `src/car/arac-ici.js`, `src/car/direksiyon.js` | Direksiyon kamerasında araç içi; simidin tekerleği izlemesi. Yeni gövde `ICLI` listesine eklenir, ölçüleri gövdeden türer. Çerçeve gövdenin kendisidir: `uIc` açıkken `model.js` camları çizmez ([rapor](raporlar/149-arac-ici.md)) |
 | `src/car/model.js` içinde `BODIES` | Araba gövdeleri; günlük arabalar gerçek ölçüden `mkBody` ile türer. Yüzleri `st` alanında, metre cinsinden çokgenlerdir: `g` ortadaki, `k` iki yandaki siyah parça, `l` far, `d` far çizgisi, `o` yuvarlak lamba (`oy` boyu), `r` stop, `rd` stop çizgisi, `c` krom, `lc` far camının parlaklığı, `pl` ön ve arka plakanın yüksekliği. Krom maskede kırmızı ile yeşilin birlikte olduğu yerdir ve yalnız `c` yazan gövdede açılır |

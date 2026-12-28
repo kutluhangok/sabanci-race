@@ -316,7 +316,7 @@ console.log('Para ve arabalar');
 
 // aşağıdaki dosyalar three.js'i de çağırır: tarayıcı olmadığı için boş bir tuval verilir
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};
-const {Car,Colliders,SPECS,carVsCar,oyuncuCekisi}=await import('../src/car/physics.js'),{Park}=await import('../src/car/park.js'),{darbe,hasarKur,hasarOku,hasarSoguma,hasarTop,hasarYaz}=await import('../src/car/hasar.js');
+const {Car,Colliders,PAY,SPECS,carVsCar,oyuncuCekisi}=await import('../src/car/physics.js'),{Park}=await import('../src/car/park.js'),{darbe,hasarKur,hasarOku,hasarSoguma,hasarTop,hasarYaz}=await import('../src/car/hasar.js');
 const {ODUL,hafta,isle,kalan:kalanH,secim,tarih}=await import('../src/hafta.js'),{konusmalar,serpistir}=await import('../src/ses/music.js');
 const DUZ={surface:(x,z,h,o)=>{o.y=0;o.m=0;return o}},H=1/240,arac=(k,x,z=0,psi=0)=>{const c=new Car(SPECS[k],DUZ);c.place(x,z,psi);return c};
 
@@ -350,9 +350,15 @@ console.log('İtme ve hasar');
   const h=hasarKur(arac('sahmeran',0));darbe(h,2.2,0,1.5);const az2=hasarTop(h.has);darbe(h,2.2,-.7,9);const s=hasarYaz(h.has);ok(az2===0&&h.has[0]>h.has[1]&&h.has[4]===0&&h.has[5]===0&&/^\d{6}$/.test(s)&&hasarYaz(hasarOku(s))===s,'hasar bölgesi',`ön sola 32 km/s: ${s}, 5 km/s iz bırakmaz`);
   const o=h.has[0];darbe(h,2.2,-.7,9);const ayni=h.has[0]===o;hasarSoguma(h,1);darbe(h,2.2,-.7,9);ok(ayni&&h.has[0]>o,'aynı çarpışma','bir kez sayılır, ikincisi üstüne biner')}
 
-console.log('Honda City');
-{const S=SPECS.city||{},c=new Car({...SPECS.i20,...S},DUZ);c.place(0,0,0);c.in.thr=1;let t=0;for(let i=1;i<=240*60;i++){c.step(H);if(!t&&c.vx>100/3.6)t=i*H}const v=c.vx*3.6;
+console.log('Honda City, fabrika değerleriyle');
+{const S={...SPECS.city,...SPECS.city?.fab},c=new Car({...SPECS.i20,...S},DUZ);c.place(0,0,0);c.in.thr=1;let t=0;for(let i=1;i<=240*60;i++){c.step(H);if(!t&&c.vx>100/3.6)t=i*H}const v=c.vx*3.6;
   ok(S.hp===121&&S.tq===145,'güç ve tork','121 bg, 145 Nm');ok(t>9&&t<11,'0-100',t.toFixed(1)+' sn, gerçeği 10,2-10,6');ok(v>188&&v<202,'son hız',v.toFixed(0)+' km/s, gerçeği 196-198')}
+
+console.log('Gerçek arabaların oyun payı');
+{const G=Object.keys(SPECS).filter(k=>SPECS[k].kind),U=Object.keys(SPECS).filter(k=>!SPECS[k].kind),hiz=s=>{const c=new Car(s,DUZ);c.place(0,0,0);c.in.thr=1;let t=0;while(t<30&&c.vx<100/3.6){c.step(H);t+=H}return t};
+  ok(G.length===11&&G.every(k=>{const s=SPECS[k],f=s.fab;return s.hp===Math.round(f.hp*PAY.guc)&&s.tq===Math.round(f.tq*PAY.guc)&&Math.abs(s.mu-f.mu-PAY.tut)<1e-9}),'pay',`${G.length} arabada güç ve tork x${PAY.guc}, tutunma +${PAY.tut}`);
+  ok(U.length===3&&U.every(k=>!SPECS[k].fab),'galerinin en üstü',U.join(', ')+' değişmedi');
+  const g=G.map(k=>hiz(SPECS[k])),f=G.map(k=>hiz({...SPECS[k],...SPECS[k].fab})),u=Math.max(...U.map(k=>hiz(SPECS[k])));ok(g.every((t,i)=>t<f[i])&&Math.min(...g)>u,'0-100',`gerçekler ${Math.min(...g).toFixed(1)}-${Math.max(...g).toFixed(1)} sn, en üsttekiler en geç ${u.toFixed(1)} sn`)}
 
 console.log('Haftanın yarışı ve RadyoSU');
 {const A=Object.keys(SPECS),R=camp.routes.map(r=>({...r,len:r.len??3000})),t=Date.UTC(2026,11,25,12),h=hafta(t),sn=Date.UTC(2026,11,27,20,59,59);

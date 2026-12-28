@@ -16,10 +16,10 @@ Yarış süreleri yapay zekânın aynı arabayla attığı turlardan, yarış ba
 
 | Bir saatte | ₺ |
 |---|---|
-| Yarış, Kalos, orta, rotalar değişerek | 5.421 |
-| Aynı, kolay / zor | 3.804 / 7.354 |
-| Yarış, Şahmeran | 6.433 |
-| Hep aynı yarış | 2.168 |
+| Yarış, Kalos, orta, rotalar değişerek | 5.625 |
+| Aynı, kolay / zor | 3.947 / 7.632 |
+| Yarış, Şahmeran | 6.430 |
+| Hep aynı yarış | 2.250 |
 | Kampüs hayatı işleri | 2.850 |
 
 | Araba | Yarış fiyatı | Tek başına dakika | Sırayla toplam dakika | Hayat fiyatı | Hayat dakika |
@@ -28,16 +28,16 @@ Yarış süreleri yapay zekânın aynı arabayla attığı turlardan, yarış ba
 | i20 | baştan | 0 | 0 | 1500 | 0 |
 | vitara | baştan | 0 | 0 | 2000 | 3 |
 | city | 2500 | 7 | 0 | 2500 | 13 |
-| jetta | 3500 | 18 | 36 | 3500 | 35 |
-| corsa | 4500 | 29 | 86 | 4500 | 56 |
-| b216 | 5500 | 40 | 147 | 5500 | 77 |
-| p308 | 6500 | 51 | 218 | 6500 | 98 |
-| qashqai | 7500 | 62 | 302 | 7500 | 119 |
-| b320 | 9500 | 85 | 407 | 9500 | 161 |
-| byd | 12000 | 112 | 529 | 12000 | 213 |
-| karaca | 14000 | 134 | 672 | 14000 | 256 |
-| poyraz | 18000 | 179 | 855 | 18000 | 340 |
-| sahmeran | 24000 | 245 | 1100 | 24000 | 466 |
+| jetta | 3500 | 17 | 35 | 3500 | 35 |
+| corsa | 4500 | 28 | 83 | 4500 | 56 |
+| b216 | 5500 | 39 | 141 | 5500 | 77 |
+| p308 | 6500 | 49 | 211 | 6500 | 98 |
+| qashqai | 7500 | 60 | 291 | 7500 | 119 |
+| b320 | 9500 | 81 | 392 | 9500 | 161 |
+| byd | 12000 | 108 | 510 | 12000 | 213 |
+| karaca | 14000 | 129 | 649 | 14000 | 256 |
+| poyraz | 18000 | 172 | 827 | 18000 | 340 |
+| sahmeran | 24000 | 236 | 1064 | 24000 | 466 |
 
 "Tek başına": yalnız o araba için biriktirince. "Sırayla": Yarış'ta ucuzdan pahalıya hepsini alınca; altı bronz madalya baştan gelir sayıldı. Hepsi yaklaşık 18 saat.
 

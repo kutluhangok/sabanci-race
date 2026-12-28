@@ -1171,3 +1171,11 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Hazır motor döngüleri ve daha büyük tampon şimdilik yapılmadı.
 - **Neden:** Yarışta bilgisayar yoğunken 9 saniyede eski ses 72 ve 26 kez koptu, yenisi iki turda da hiç kopmadı. Büyük tampon sesi geciktirirdi.
 - **Etkisi:** S3 (#225); `src/ses/motor-ses.js`, `src/ses/audio.js`, `tools/test-motor.mjs` (yeni)
+
+## 2026-12-28 · Gerçek arabalar güçlendi (öneri)
+- **Kim:** Ada istedi; oran ve ayrıntılar Claude. **Batu'nun onayını bekliyor**, bu kayıt PR birleşirse geçerli olur
+- **Karar:** 11 gerçek arabada güç ve tork fabrika değerinin 1,25 katı, tutunma 0,04 fazla. Şahmeran, Poyraz ve Karaca değişmedi.
+- **Neden:** En hızlı gerçek araba Kampüs çevresi'nde Şahmeran'dan 7 saniye gerideydi, şimdi 4,6.
+- **Karar:** Tabloda fabrika değerleri kalır, pay tek satırdadır (`PAY`).
+- **Yan etkisi:** Gümüş madalya kolaylaştı, süreleri değiştirilmedi. "Honda City" kararındaki gerçek güç artık yalnız tabloda. Haftanın yarışını etkileyebilir, site hafta ortasında güncellenmemeli.
+- **Etkisi:** `src/car/physics.js`, `tools/test.mjs`, `docs/raporlar/gercek-arabalar-guc.md`

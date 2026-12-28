@@ -8,7 +8,7 @@ export const SPECS={
   sahmeran:{name:'Şahmeran',desc:'Dengeli ve güçlü. Galerinin en üst rafı.',color:0xa50d12,m:1390,hp:395,tq:470,mu:1.17,front:.52,drag:.40,red:7400,gears:[3.35,2.25,1.66,1.29,1.03,.84],fd:3.55,bal:0},
   poyraz:{name:'Poyraz',desc:'Düzlükte çok hızlı, virajda ağır.',color:0x0b3f9c,m:1510,hp:470,tq:590,mu:1.15,front:.54,drag:.37,red:6900,gears:[3.1,2.1,1.56,1.21,.97,.79],fd:3.45,bal:-.02},
   karaca:{name:'Karaca',desc:'Hafif ve çevik. Virajda kazanır.',color:0xd98a00,m:1230,hp:335,tq:390,mu:1.215,front:.50,drag:.42,red:8200,gears:[3.5,2.4,1.8,1.42,1.15,.95],fd:3.75,bal:.015},
-  // kampüste görülen günlük araçlar: ölçüler ve güçler fabrika verilerine yakın tutuldu. on: önden çekişli
+  // kampüste görülen günlük araçlar: ölçüler ve güçler fabrika verilerine yakın tutuldu, oyundaki güç bunun PAY katıdır. on: önden çekişli
   p308:{kind:'p308',on:1,name:'Peugeot 308 GT',yr:2023,desc:'2023 · zeytin yeşili · hatchback',color:0x5c6237,m:1420,hp:131,tq:300,mu:1.03,front:.60,drag:.39,red:5200,gears:[3.9,2.25,1.45,1.05,.82,.66],fd:3.6,bal:-.01},
   b320:{kind:'b320',name:'BMW 320 ED',yr:2015,desc:'2015 · gri · sedan',color:0x74787c,m:1495,hp:163,tq:380,mu:1.05,front:.51,drag:.36,red:5000,gears:[4.1,2.35,1.55,1.12,.84,.67],fd:3.2,bal:0},
   kalos:{kind:'kalos',on:1,name:'Chevrolet Kalos Sedan',yr:2004,desc:'2004 · bordo · sedan',color:0x5d0f1c,m:1080,hp:94,tq:130,mu:.95,front:.60,drag:.42,red:6400,gears:[3.55,1.95,1.36,1.03,.82,.70],fd:4.1,bal:-.02},
@@ -21,6 +21,9 @@ export const SPECS={
   b216:{kind:'b216',on:1,name:'BMW 216i',yr:2023,desc:'2023 · siyah · Gran Coupé',color:0x111216,m:1420,hp:122,tq:230,mu:1.04,front:.58,drag:.37,red:6300,gears:[3.7,2.1,1.44,1.08,.85,.69],fd:3.8,bal:-.01},
   city:{kind:'city',on:1,name:'Honda City',yr:2023,desc:'2023 · meteor gri · sedan',color:0x50545f,m:1150,hp:121,tq:145,mu:1.00,front:.61,drag:.36,red:6600,gears:[3.65,2.05,1.40,1.05,.85,.70],fd:4.2,bal:-.01},
 };
+/** gerçek arabalara oyun payı (docs/raporlar/gercek-arabalar-guc.md): üstteki tablo fabrika değeridir, oyunda güç ve tork guc katı, tutunma tut fazlasıdır. guc:1, tut:0 fabrika hâline döndürür */
+export const PAY={guc:1.25,tut:.04};
+for(const s of Object.values(SPECS))if(s.kind){s.fab={hp:s.hp,tq:s.tq,mu:s.mu};s.hp=Math.round(s.hp*PAY.guc);s.tq=Math.round(s.tq*PAY.guc);s.mu=+(s.mu+PAY.tut).toFixed(3)}
 /** oyuncunun arabası kendi çekişiyle sürer. Rakipler ve trafik hep arkadan iter: yapay zekânın dengesi buna göre kuruldu */
 export const oyuncuCekisi=c=>{c.onden=!!c.sp.on};
 /** oyuncuda yüksek hız dengesi (docs/raporlar/158-donus-dalgalanmasi.md). pay: yolun tutabildiği dönüşün kaç katına izin var; guc: fazlasını sönümleme gücü; v: devreye girdiği hız aralığı (m/s); kay: viraja kırarken kayma yardımının açıldığı açı aralığı (radyan) */

@@ -1237,3 +1237,9 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** Kaz kaçışı, kampüs yarışı ve haritada görünmeyen dört oyun tura girmez: ilki kendiliğinden başlar, ikincisi menüdedir, ötekiler sürpriz kalır.
 - **Neden:** Aynı anda birçok öneri gelince ne yapılacağı belli olmuyordu. Sıra tek hedef, unvan da kısa aralıklı bir ödül verir.
 - **Etkisi:** A2 (#37); `src/kesif.js`, `src/game/kesif.js` (yeni), `src/game/mesaj.js`, `src/game/neler.js`, `src/game/roam.js`, `src/kayit.js` (`tur`)
+## 2026-12-28 · Öğrenci Birliği'ndeki NPC sonraki sürüme kaldı
+- **Kim:** Kutlu
+- **Karar:** PR 192 ile gelen NPC bu sürümde görünmez, sonraki sürümde yer alır.
+- **Karar (Claude, onaysız):** PR'ın tamamı geri alınmadı, yalnız NPC'nin oyuna konduğu çağrı kaldırıldı. `src/world/arda.js` ile Krem renk, Sarmaşık desen ve Siyah kısa çorap duruyor.
+- **Neden:** Bu kıyafetleri seçmiş oyuncunun kaydı bozulmasın, NPC iki satırla geri gelsin.
+- **Etkisi:** `src/world/ic/uc-ogrenci-birligi.js`

@@ -80,7 +80,7 @@ Sıradaki işler: [roadmap.md](roadmap.md).
 | `src/world/cam-zemin.js` | Üniversite Merkezi'nin üst meydanında, pergolanın altındaki cam tuğla döşeme ve mazgal. Yalnız kaplama: yürünen kot haritadan gelir |
 | `src/world/gobek.js` | Rektörlük'ün önündeki göbek: zemini, çiti, çiçeği, çimi ve ezilmeleri. Adanın yüzey türlerini arazi örülmeden önce kendisi yazar (`gobekZemin`), `map.bin`'deki kaldırım halkası çizilmez. Bitkilerin eğimi işlemcide, çimin izi küçük bir dokuda tutulur |
 | `src/world/durus.js` | Duruş ve kişi bayrağı sabitleri, hiçbir dosyayı içe aktarmaz. Yeni duruş 32'den devam eder ve `YEDEK`'e en yakın eski duruşu yazılır; kendisi `src/karakter/anim.js`'teki `DURUS` tablosuna eklenir. Unutulursa `npm test` geçmez |
-| `src/world/arda.js` | Öğrenci Birliği'ndeki Arda: görünüşü, yaslanma duruşu, sözleri. Ayrıntılı modelle duran NPC örneği: `crowd.avatar` ile eklenir, `giydir` ile giydirilir, elindekini `p.esya` işlevi yalnız onun örgüsüne ekler (grup 28) |
+| `src/world/arda.js` | Şu an oyunda değil, sonraki sürümde `ic/uc-ogrenci-birligi.js` içinden çağrılacak. Öğrenci Birliği'ndeki Arda: görünüşü, yaslanma duruşu, sözleri. Ayrıntılı modelle duran NPC örneği: `crowd.avatar` ile eklenir, `giydir` ile giydirilir, elindekini `p.esya` işlevi yalnız onun örgüsüne ekler (grup 28) |
 | `src/game/bakis.js` | Arabadayken etrafa bakma: sağ tuşla sürükleme, dokunmatikte sağ tarafı kaydırma |
 | `src/game/sohbet.js` | Birlikte oynayanların sohbeti: Enter ile yazma, Sohbet uygulamasının listesi |
 | `public/hata.js` | Hata ekranı (derlenmez, import etmez) |

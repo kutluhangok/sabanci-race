@@ -1196,5 +1196,5 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 
 - Klasik yarışta ev sahibi her bitiş için 800 ms bekler, yakın bitişleri süreye göre sıralar ve kesinleşen sırayı korur. Eşit sürede başlangıç sırası geçerlidir. Menüye dönen oyuncunun süresi rövanşa kadar kalır. İstemci ancak kendi sırası onaylanınca ödülü bir kez verir. Bekleme süresi ve eşitlik kuralı uygulama tercihleridir.
 - Paylaşım açıksa iletilemeyen en iyi tur rota başına saklanır. Bağlantı geri geldiğinde, tablo açıldığında veya aynı rotada yeni tur tamamlandığında tekrar denenir. Paylaşım kapatılınca bekleyenler silinir.
-- Mini oyunlar kataloğundan 13 oyun tek kişilik açılır. Mevcut Wi-Fi davetleri kampüs içindeki oyun noktalarında devam eder. Bu değişiklik #120 kapsamındaki ayrı arkadaş lobisini ve zorluk ekranını içermez.
+- Kutlu 13 mini oyunun yalnızca kampüsteki yerlerinde açılmasını istedi. İlk sürümde katalogda oyunun adı ve henüz bulunmadıysa “Keşfedilmedi” yazar. Etkileşim noktasına ulaşmak keşif için yeterlidir. Oyun E tuşu veya dokunmatik etkileşim düğmesiyle başlar. Katalog puan, konum veya başlatma düğmesi göstermez. Bu karar önceki katalogdan başlatma kararının yerini alır.
 - Ana menüye veya bitişe geçişte harita kapanır. Yayın betiği main ve development dallarının GitHub ile aynı commit'te olduğunu kontrol eder.

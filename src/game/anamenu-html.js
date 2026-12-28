@@ -10,7 +10,7 @@ export const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeCvlsU8sr3GR3wg--Iy
 /** [ekran, ad, karttaki cümle] */
 export const MODLAR=[
  ['yaris','Yarış','Rakiplere ya da kendi süresine karşı.'],
- ['mini','Mini oyunlar','Kampüsün kısa oyunları tek listede.'],
+ ['mini','Mini oyunlar','Kampüste oyunları bul, yerinde oyna.'],
  ['hayat','Kampüs hayatı','Öğrenciliğin kampüste baştan başlıyor.'],
  ['sandbox','Sandbox','Bütün kampüs açık, istediğin gibi gez.']];
 export const menuHtml=(seg,keys)=>`<section id="menu" data-e="ana" hidden>

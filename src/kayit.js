@@ -62,6 +62,18 @@ export function kayitAc(depo){
     mod(m){if(m===mod)return;mod=m;for(const f of dinle)f(m)},
     modda(f){dinle.push(f)},
     get(k,d){if(k.startsWith(HAYALET)){try{return JSON.parse(al(ON+k))??d}catch{return d}}const v=M.get(yolu(k));return v===undefined?d:JSON.parse(v)},
+    /** Katalog yalnızca kampüste bulunan oyunları okur. Modu ve kayıtları değiştirmez. */
+    oyunKesifleri(){
+      const bulunan=new Set(),[bolum,ad]=yer('bulgu'),son='.'+bolum+'\n'+ad;
+      for(const [y,v] of M){
+        if(!y.endsWith(son))continue;
+        const m=y.slice(0,-son.length);
+        if(m!=='sandbox'&&m!=='hayat'&&!m.startsWith('oda-'))continue;
+        const ids=JSON.parse(v);
+        if(Array.isArray(ids))for(const id of ids)bulunan.add(id);
+      }
+      return bulunan;
+    },
     /** aynı anda değişenler tek seferde yazılır */
     set(k,v){let t;try{t=JSON.stringify(v)}catch{return}if(k.startsWith(HAYALET)){if(t!==undefined)koy(ON+k,t);return}const y=yolu(k);if(t==='null')t=undefined;if(M.get(y)===t)return;t===undefined?M.delete(y):M.set(y,t);kirli.add(y);if(!sira){sira=true;queueMicrotask(yaz)}},
     /** tarayıcı 'storage' olayı: başka sekme yazdı */

@@ -6,8 +6,7 @@ import {HAYAT} from '../kilit.js';
 import {DERS} from '../oyun/oyun.js';
 import {MODLAR} from './anamenu-html.js';
 import {devamKart} from './devam.js';
-import {menu,start} from './flow.js';
-import {katalogOyna} from './minigames.js';
+import {start} from './flow.js';
 import {katalog} from './katalog.js';
 import {kilitli} from './galeri.js';
 import {git,panel} from './kol.js';
@@ -31,18 +30,22 @@ export function ekranAc(e){if(e==='hayat'&&!HAYAT)e='ana';const m=ui.q('#menu'),
   if(!PHONE&&eski!==e){if(e==='ana')m.querySelector(`[data-git="${eski}"]`)?.focus({preventScroll:true});else if(e==='yaris'&&eski==='hazirlik')m.querySelector(`[data-rota="${opt.route}"]`)?.focus()}}
 /** katalogdan rota seçildi */
 function hazirla(i){const yeni=opt.route!==i;opt.route=i;ekranAc('hazirlik');if(yeni)ui.on.change('route')}
-/** oyundan çıkınca: odadaysa oda ekranı, yarış ve mini oyunlardaysa ilgili katalog, diğerlerinde ana ekran */
-export const menuEkran=()=>ekranAc(opt.mode==='net'?'oda':D.mod==='yaris'?'yaris':D.mod==='mini'?'mini':'ana');
+/** oyundan çıkınca: odadaysa oda ekranı, Yarış'taysa katalog, değilse dört mod */
+export const menuEkran=()=>ekranAc(opt.mode==='net'?'oda':D.mod==='yaris'?'yaris':'ana');
 export function menuGeri(){if(ek==='ana')return false;ekranAc(ek==='hazirlik'?'yaris':'ana');return true}
 
 function hayatKart(){devamKart();ui.q('#hyH').textContent=ui.q('#dvm').hidden?'Kampüse ana kapıdan girersin. Derslerin, işlerin ve arkadaşların içeride.':'Kaldığın yerden sürdür ya da ana kapıdan gir. İkisinde de paran ve derslerin yerinde durur.'}
-function miniListe(){const K=store.get('karne',{}),u=el('ul');for(const[id,,ad]of DERS){if(HARITALI.includes(id))continue;const l=el('li'),b=el('button','');b.dataset.oyun=id;
-    b.append(el('b','',ad),el('span','',K[id]?'En iyin '+K[id].s+' puan':'Daha oynamadın'));l.append(b);u.append(l)}
-  ui.q('#mO').replaceChildren(el('p','hint','Tek başına oynamak için bir oyun seç. Arkadaşlarınla oynamak için Wi-Fi odasında buluş.'),u)}
-async function miniBasla(id){
-  if(ek!=='mini'||S.state!=='menu')return;
-  D.mod='mini';await start();
-  if(!katalogOyna(id)){menu();ui.msg('Oyun açılamadı','Başka bir oyun seç.',3)}
+// Keşfedilenler de yalnızca kampüsteki etkileşim noktasından oynanır.
+function miniListe(){
+  const bulunan=store.oyunKesifleri(),u=el('ul');
+  for(const [id,,ad] of DERS){
+    if(HARITALI.includes(id))continue;
+    const satir=el('li');
+    satir.append(el('b','',ad));
+    if(!bulunan.has(id))satir.append(el('span','','Keşfedilmedi'));
+    u.append(satir);
+  }
+  ui.q('#mO').replaceChildren(u);
 }
 
 /** başlat düğmesinin yazısı; boşsa ui.js moda göre yazar */
@@ -56,7 +59,7 @@ async function hayatBasla(){const e={yer:opt.yer,yaya:opt.yaya};Object.assign(op
 /** duraklatmadaki "Baştan başla" */
 export const yeniden=()=>D.mod==='hayat'&&opt.mode==='free'?hayatBasla():start();
 
-ui.r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.state!=='menu')return;if(b.dataset.oyun)miniBasla(b.dataset.oyun);else if('geri'in b.dataset)menuGeri();else if(b.dataset.rota)hazirla(+b.dataset.rota);else if(b.dataset.git)ekranAc(b.dataset.git)});
+ui.r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.state!=='menu')return;if('geri'in b.dataset)menuGeri();else if(b.dataset.rota)hazirla(+b.dataset.rota);else if(b.dataset.git)ekranAc(b.dataset.git)});
 const OK={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 addEventListener('keydown',e=>{if(S.state!=='menu'||e.defaultPrevented||panel()?.id!=='menu')return;if(e.target.tagName==='INPUT'){if(e.code==='Escape')e.target.blur();return}
   if(e.code==='Escape'){if(!e.repeat)menuGeri()}else if(OK[e.code]){e.preventDefault();git(panel(),...OK[e.code])}});

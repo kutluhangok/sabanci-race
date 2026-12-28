@@ -17,7 +17,7 @@ import {gunzipSync} from 'node:zlib';
 import {promisify} from 'node:util';
 import {STEPS,karar} from '../src/goruntu/dynres.js';
 import {AY,kod,tusVer,tusSifirla,tusYaz} from '../src/ayar.js';
-import {ac,kisa,sikistir} from '../src/skor.js';
+import {Skor,ac,kisa,sikistir} from '../src/skor.js';
 import {SKIES} from '../src/world/gok.js';
 import {GUN,ILK,SABIT,YOGUN,agir,gok,nadir,ortak,sirada,yazi,yogun} from '../src/saat.js';
 import {DERECE,KURAL,Stil,TUR} from '../src/stil/stil.js';
@@ -131,6 +131,17 @@ console.log('Eleme yarışı');
   ok(oda(1,[[30,1501,0,1490,0],[30.1,1505,0,1500,0],[30.4,1520,0,1515,0]])==='yok'&&oda(1,[[30,1501,0,1490,0],[30.1,1505,0,1500,0],[30.6,1530,0,1525,0]])==='ben 30.6'&&oda(1,[[30,1501,0,1400,0],[30.6,1530,0,1440,0]])==='konuk 30.6','ara kapı','ekrandaki gecikme hesaba katılır, karar yarım saniye sonra')}
 
 console.log('Skor tablosu ve ayarlar');
+{
+  const s=kayitAc(null),rota='Göl turu',tur=t=>({rota,car:'kalos',t}),L=[];
+  s.set('name','Deneme');s.set('paylas',1);
+  const a=new Skor(s);a.iste=async()=>{throw Error('çevrimdışı')};
+  await a.yolla(tur(90));const b=new Skor(s);
+  b.iste=async(_,o)=>{L.push(JSON.parse(o.body).t);return{sira:2}};
+  const p=await b.yolla(tur(91));await b.tekrar();
+  ok(p===2&&L.join()==='90'&&!b.bekliyor(rota),'kesilen skor gönderimi','bağlantı dönünce en hızlı tur bir kez gider');
+  await a.yolla(tur(89));b.kapat();s.set('paylas',1);await b.tekrar();
+  ok(L.length===1&&!b.bekliyor(rota),'paylaşımı kapat','bekleyen tur silinir');
+}
 {const R=ROTA(),r=kisa(camp.routes[0].n),t0=R.get(r)+20,g=o=>temiz({r,n:'Deneme',c:'sahmeran',m:'',t:t0,k:'a'.repeat(24),h:'',...o},R);
   ok(camp.routes.every(q=>R.has(kisa(q.n))&&kisa(q.n)===kisaS(q.n)),'rota adları','oyun ile sunucu aynı');
   ok(g({})&&!g({t:5})&&!g({t:NaN})&&!g({r:'yok'})&&!g({n:'<>'})&&!g({k:'x'})&&!g({c:'../a'})&&g({n:'<b>Ada</b>'}).n==='bAdab','bozuk kayıt','reddedildi');
@@ -377,7 +388,20 @@ console.log('Birlikte oyun: bu bilgisayardan açılan oda');
       durum=(an,esya)=>{const d=Array(31).fill(0);d[0]=performance.now();d[16]=1;[d[21],d[30]]=durusYaz(an,esya);return d};
     const y=await coz(b,durum(40,2)),e=await coz(b,durum(A.RUN,8)),es=await coz(b,durum(A.SIT,3).slice(0,30)),bi=await coz(b,Object.assign(durum(A.WAVE,1),{30:77}));delete A.DENEME;delete YEDEK[40];
     ok(y.an===40&&y.esya===2&&e.an===A.RUN&&e.esya===8,'yeni duruş','31\'den büyük numara odadan geçer, eldeki eşya karışmaz');ok(y.d[21]%32===A.CROSS&&y.d[21]>>5===2&&es.an===A.SIT&&es.esya===3&&bi.an===A.WAVE&&bi.esya===1,'eski sürümle aynı oda','bilinmeyen duruşun yerine yakını görünür');
-    a.close();b.close()}srv.close();srv.closeAllConnections?.();
+    // Dört kişilik yerel oda: geç ulaşan birinci, aynı bildirimin tekrarı ve rövanş.
+    const c=await ac(),d=await ac(),gonder=(w,m)=>w.send(JSON.stringify(m)),son=(w,t)=>w.L.filter(m=>m.t===t).at(-1);
+    gonder(c,{t:'hi',n:'Ada'});gonder(d,{t:'hi',n:'Can'});await gelsin(()=>son(a,'list')?.L.length===4);
+    const basla=async()=>{const eski=son(a,'race')?.at;gonder(a,{t:'race',r:0,l:1});await gelsin(()=>son(d,'race')?.at!==eski);return son(d,'race').at};
+    const at=await basla(),bit=(w,T,id=at)=>gonder(w,{t:'fin',at:id,T,b:T});
+    bit(a,90);await bek(30);bit(b,89.98);bit(b,89.98);bit(d,91);
+    const sira=w=>son(w,'bitis')?.L.map(q=>q.i).join();
+    await gelsin(()=>[a,b,c,d].every(w=>sira(w)==='1,0,3'));
+    ok([a,b,c,d].every(w=>sira(w)==='1,0,3'),'Wi-Fi yakın bitiş','dört ekranda aynı sıra, tekrarlı bildirim tek sıra');
+    b.close();await gelsin(()=>son(a,'list').L.length===3);bit(c,95);
+    await gelsin(()=>sira(a)==='1,0,3,2');ok(sira(a)==='1,0,3,2','ayrılan birinci','yarış bitmeden ayrılsa da listede kalır');
+    const yeni=await basla();bit(d,70,at);bit(a,85,yeni);await gelsin(()=>son(a,'bitis')?.at===yeni);
+    ok(sira(a)==='0'&&yeni!==at,'rövanş','eski yarışın bildirimi alınmaz');
+    c.close();d.close();a.close()}srv.close();srv.closeAllConnections?.();
   {const V=Object.values(A),k=V.filter(v=>v>31&&!(YEDEK[v]<32));ok(new Set(V).size===V.length&&!k.length,'duruş numaraları',k.length?'eski karşılığı yok: '+k:V.length+' duruş, numaralar tek')}
   ok(adresBul('x https://api.trycloudflare.com/tunnel y')===''&&adresBul('|  https://ab-cd-1.trycloudflare.com  |')==='https://ab-cd-1.trycloudflare.com','tünel adresi','çıktıdan okunur')}
 console.log('İnternet odaları');

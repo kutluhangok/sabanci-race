@@ -32,7 +32,7 @@ export function madalyaYazi(r){const S=SURE[kisa(r.n)];if(!S)return'';const m=st
 /** tur bitti: yeni madalya varsa öde ve söyle. Ödünç arabayla (haftanın yarışı) ve odada verilmez */
 export function turMadalya(t){if(D.hafta||net.play||Q.has('auto')||!kilitliMod(store))return null;const r=kisa(M.routes[opt.route].n),K=store.get('madalya',{}),e=K[r]|0,m=madalya(r,t);if(m<=e)return null;store.set('madalya',{...K,[r]:m});const o=madalyaOdul(e,m);islem(store,`${MADALYA_AD[m-1]} madalya`,o);snd.cal('odul');return[`${MADALYA_AD[m-1]} madalya!`,`${fmt(t)}, +${tl(o)}`]}
 /** yarış bitti: para, sonuç yazısından sonra söylenir. m: koşulan yol */
-export function yarisPara(p){if(D.hafta||Q.has('auto')||net.play&&S.cars.length<2)return;const lp=ligPuan(p);if(!kilitliMod(store)&&!store.modu.startsWith('oda-'))return;
+export function yarisPara(p){if(D.hafta||Q.has('auto')||net.play&&S.cars.length<2&&!(S.klasik?.L.length>1))return;const lp=ligPuan(p);if(!kilitliMod(store)&&!store.modu.startsWith('oda-'))return;
   const o=kazan(store,'Yarış ödülü','yaris-'+opt.route,yarisOdul(LAPS()*D.T.L,p,net.play?1:opt.diff));if(o)setTimeout(()=>{if(S.state==='finish'){ui.msg(`+${tl(o)}`,[lp,kilitliMod(store)&&!net.play?kalan():''].filter(Boolean).join(' · ')||'Yarış ödülü',3);snd.cal('para')}},3100)}
 /** ders ya da mini oyun notu: Kampüs hayatı'nda para verir. Kuryelik ve yarış kendi parasını öder. Ödenen tutar */
 export function dersPara(id,ad,s,gecti){if(id==='kurye'||id==='yaris'||store.modu==='mini'||store.modu==='yaris'||store.serbest)return 0;const b=gecti?DERS_ODUL.burs:0,o=kazan(store,ad,'ders-'+id,dersOdul(s,false));if(b)islem(store,ad+' bursu',b);return o+b}

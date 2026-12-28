@@ -4,7 +4,7 @@ export const SURUM=2;
 const ON='sr_',ANA=ON+'kayit',YEDEK=ON+'kayit_yedek',BOZUK=ON+'kayit_bozuk',ONCEKI=ON+'kayit_v1',HAYALET='ghost_'; // hayaletler büyük ve yenilenebilir: ayrı durur, yer kalmazsa önce onlar gider
 /** bölüm: {koddaki ad: [kayıttaki ad, tür]}; tür n sayı, s yazı, d dizi, o nesne, b açık/kapalı. Türü tutmayan değer okunmaz, oyun varsayılanı kullanır */
 export const YERLER={
-  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],oneri:['oneri','n'],rehber:['rehber','o'],footTip:['yayaIpucu','n']},
+  ayar:{opt:['genel','o'],ayar:['kontrol','o'],radio:['kanal','n'],sonKanal:['sonKanal','n'],kulak:['kulaklik','b'],aracKucuk:['aracKucuk','b'],telefon:['telefon','o'],paylas:['paylas','n'],skorBekle:['skorBekle','o'],oneri:['oneri','n'],rehber:['rehber','o'],footTip:['yayaIpucu','n']},
   oyuncu:{name:['ad','s'],plate:['plaka','s'],karakter:['karakter','s'],kim:['kimlik','s'],odaKim:['odaKimligi','s'],fakulte:['fakulte','s'],lig:['lig','o']},
   para:{atm:['bakiye','n'],hesap:['hareketler','d'],canta:['canta','d'],arabalar:['arabalar','d'],araba:['sonAraba','s'],tekrar:['tekrar','o'],odaEsya:['odaEsya','o']},
   ilerleme:{karne:['transkript','o'],seen:['yerler','d'],bulgu:['bulgu','d'],kedi:['kedi','d'],gol:['balik','d'],kapi:['kapi','n'],sinav:['sinav','o'],calisma:['calisma','n'],mesaj:['mesaj','o'],posta:['posta','d'],guvenlik:['guvenlik','o'],devam:['kalinanYer','o'],hava:['hava','n'],gorev:['gorevler','o'],stil:['stil','o'],hafta:['hafta','o'],kafa:['kafa','n'],penalti:['penalti','n'],tavla:['tavla','n'],basket:['basket','n'],gym:['gym','n'],madalya:['madalya','o']}};

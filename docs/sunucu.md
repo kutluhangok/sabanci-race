@@ -1,5 +1,7 @@
 # İnternet sunucusunu açmak
 
+İlk sürümde bu kurulum isteğe bağlıdır. Dört kişiye kadar aynı Wi-Fi ağında oynamak için bir bilgisayarda `npm run wifi` çalıştırın. Oda, ortak sıralama ve lig o bilgisayarda çalışır. GitHub Pages sürümü varsayılan olarak yerel rekorları gösterir.
+
 Tek sunucu üç iş yapar: arkadaşlarla oda, ortak skor tablosu, fakülteler ligi. **Bir kez, bir kişi** kurar; oyuncular hiçbir yere üye olmaz. İki ücretsiz hesap gerekir, ikisinde de **kart ekleme**. Toplam 10 dakika kadar.
 
 ## 1. Kayıt deposu: Upstash

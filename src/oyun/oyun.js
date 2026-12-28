@@ -57,7 +57,7 @@ export class Oyun{
   sheet(...L){const s=el('div','sheet');s.append(...L);this.root.replaceChildren(s);return s}
   head(t,r=''){const h=el('div','mgh'),q=el('span','mgr',r);h.append(el('b','',t),q);if(PHONE)h.append(this.quit());h.r=q;return h}
   /** sonuç: s puan, h başlık, p açıklama satırları */
-  finish({s,h,p=[]}){const k=this.karne.add(this.id,s),pr=this.odul?.(this.id,s,k.gecti)||0,g=harf(s),ok=s>=60;this.res=1;this.full=false;this.root.classList.remove('full','free');const st=el('div','xg '+(ok?'ok':'no'),g[1]),w=el('div','xk'),a=el('button','go',say('Tekrar (E)','Tekrar')),b=el('button','',say('Çık (Esc)','Çık'));a.onclick=()=>this.again();b.onclick=()=>this.close();w.append(a,b);
+  finish({s,h,p=[]}){const k=this.karne.add(this.id,s),pr=this.odul?.(this.id,s,k.gecti)||0,g=harf(s),ok=s>=60;this.res=1;this.full=false;this.root.classList.remove('full','free');const st=el('div','xg '+(ok?'ok':'no'),g[1]),w=el('div','xk'),a=el('button','go',say('Tekrar (E)','Tekrar')),b=el('button','',this.store.modu==='mini'?'Kataloğa dön':say('Çık (Esc)','Çık'));a.onclick=()=>this.again();b.onclick=()=>this.close();w.append(a,b);
     this.sheet(st,el('h2','',h||(ok?'Geçtin':'Kaldın')),...p.map(x=>el('p','',x)),...pr?[el('p','',`+${tl(pr)}${k.gecti?', burs dahil':''}`)]:[],el('p','dim',`${Math.round(s)} puan`+(k.rek?', yeni rekorun':k.ilk?'':`, en iyin ${k.en}`)+`. GNO ${this.karne.gno.toFixed(2).replace('.',',')}`),w);this.root.firstElementChild.classList.add('son');
     this.snd.cal(ok?'kazan':'kaybet');if(k.mezun)setTimeout(()=>this.mezun(),900)}
   /** görev ve yarış gibi panelsiz sonuçlar */

@@ -1189,3 +1189,12 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Neden:** Kaykay gerçekte de adım adım itilir.
 - **Karar:** Z6 Sprint 2'ye, D12 ve N29 Sprint 3'e alındı.
 - **Etkisi:** E6 (#45), Z6 (#242), D12 (#240), N29 (#241); kod değişmedi
+
+## 2026-12-28 · İlk sürümde dört kişilik Wi-Fi odası ve yarış sonuçları
+
+Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilgisayara bağlanmasını istedi. Ev sahibi `npm run wifi` ile oyunu açar. Ortak sıralama ve lig bu bilgisayarda çalışır. GitHub Pages üzerinden tek başına oynayanların rekorları tarayıcıda kalır. Derleme varsayılan olarak harici oda adresi kullanmaz.
+
+- Klasik yarışta ev sahibi her bitiş için 800 ms bekler, yakın bitişleri süreye göre sıralar ve kesinleşen sırayı korur. Eşit sürede başlangıç sırası geçerlidir. Menüye dönen oyuncunun süresi rövanşa kadar kalır. İstemci ancak kendi sırası onaylanınca ödülü bir kez verir. Bekleme süresi ve eşitlik kuralı uygulama tercihleridir.
+- Paylaşım açıksa iletilemeyen en iyi tur rota başına saklanır. Bağlantı geri geldiğinde, tablo açıldığında veya aynı rotada yeni tur tamamlandığında tekrar denenir. Paylaşım kapatılınca bekleyenler silinir.
+- Mini oyunlar kataloğundan 13 oyun tek kişilik açılır. Mevcut Wi-Fi davetleri kampüs içindeki oyun noktalarında devam eder. Bu değişiklik #120 kapsamındaki ayrı arkadaş lobisini ve zorluk ekranını içermez.
+- Ana menüye veya bitişe geçişte harita kapanır. Yayın betiği main ve development dallarının GitHub ile aynı commit'te olduğunu kontrol eder.

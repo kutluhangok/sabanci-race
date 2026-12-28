@@ -29,7 +29,7 @@ addEventListener('keydown',e=>{if(e.code==='Backspace'&&!E.hidden&&e.target.tagN
 export function rehberBastan(){rehber.bastan();kur=null}
 /** ilk hedef: haritayı kapatıp yer seçmeyene en yakın görülmemiş yer gösterilir */
 function hedefVer(){if(S.gps||opt.mode!=='free')return;const w=who();let b=-1,d=1e9;PLACES.forEach((q,i)=>{const m=Math.hypot(q[1]-w.x,q[2]+w.z);if(!q[4]&&!seen.has(q[0])&&m>90&&m<d){d=m;b=i}});if(b>=0)gpsTo(b)}
-export function rehberAdim(dt){const mesgul=S.state!=='race'||D.paused||S.pz||D.MG||D.S_ex||S.tune||S.wash||S.pas||ski.on||oyun.on||motor.is||Q.has('auto'),d={gez:opt.mode==='free',yaya:foot.on};if(!mesgul)sg+=dt;bs=mesgul||S.gps||motor.adim?0:bs+dt;
+export function rehberAdim(dt){D.rehberde=!rehber.k.son;const mesgul=S.state!=='race'||D.paused||S.pz||D.MG||D.S_ex||S.tune||S.wash||S.pas||ski.on||oyun.on||motor.is||Q.has('auto'),d={gez:opt.mode==='free',yaya:foot.on};if(!mesgul)sg+=dt;bs=mesgul||S.gps||motor.adim?0:bs+dt;
   if(bek>0){if((bek-=dt)<=0)ciz(null);return}
   if(mesgul||S.map===true||opt.mode==='time'){if(kur){ciz(null)}a0=undefined;return}
   const a=rehber.simdi(d);if(a){if(kur!==a.id){ciz(a);a0=undefined;I.hidden=true}

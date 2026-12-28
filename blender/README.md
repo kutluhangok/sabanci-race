@@ -10,7 +10,7 @@ Kampüsteki 83 yapının Blender modeli, her biri ayrı dosyada ve yalnızca alt
 
 - `Bina`: düzenlenecek koleksiyon. Ana gövde, ona bağlı pencere, kapı ve sütun parçaları.
 - `Zemin (dokunma)`: yalnız görmek için, seçilemez ve oyuna gitmez.
-- Blender 5.2 ile kaydedildi (`coffy`, `bilgi-merkezi`, `sl`, `rektorluk`, `ana-giris` düz yurt (N9), A yurdu (N16), köşeli B yurdu (N17), tuğla yurt (N18), D1 (N19), lojman (N20), düz blok (N21), `d2-saglik-merkezi`, `kres`, `rektor-evi` (N23), `susam` ve `sucool` (N24) dosyaları 5.3 ile), aynı ya da yeni sürümle aç. Bina ekranda yoksa **Home** tuşuna bas.
+- Blender 5.2 ile kaydedildi (`coffy`, `bilgi-merkezi`, `sl`, `rektorluk`, `ana-giris` düz yurt (N9), A yurdu (N16), köşeli B yurdu (N17), tuğla yurt (N18), D1 (N19), lojman (N20), düz blok (N21), `fasshane` (N22), `d2-saglik-merkezi`, `kres`, `rektor-evi` (N23), `susam` ve `sucool` (N24) dosyaları 5.3 ile), aynı ya da yeni sürümle aç. Bina ekranda yoksa **Home** tuşuna bas.
 
 ## Bozulmaması gerekenler
 
@@ -63,7 +63,8 @@ Komut şunları da yazar: oyundaki hâlinden kaç yüz farklı, üçgen sayısı
 
 On özel durum:
 
-- **Oyunun özel kodla çizdiği yapılar** (`fasshane`, `sabanci-simit`, `sera-ve-binasi-2`, `sera-ve-binasi-3`, `sera-ve-binasi-4`, `shuttle-alani-barakalari-5`): kendi dosyası gelince o kod çalışmaz, tabelası ve önündeki eşya kaybolur. Görevinde bunlar ayrıca taşınır. `sabanci-simit` oyunda haritadakinden farklı bir tabana çizilir, kendi dosyası gelince haritadaki yerinde durur.
+- **Oyunun özel kodla çizdiği yapılar** (`sabanci-simit`, `sera-ve-binasi-2`, `sera-ve-binasi-3`, `sera-ve-binasi-4`, `shuttle-alani-barakalari-5`): kendi dosyası gelince o kod çalışmaz, tabelası ve önündeki eşya kaybolur. Görevinde bunlar ayrıca taşınır. `sabanci-simit` oyunda haritadakinden farklı bir tabana çizilir, kendi dosyası gelince haritadaki yerinde durur.
+- **`fasshane` yalnız terastır:** kafe FASS'ın içinde, `src/world/ic/fasshane.js` çizer. Masaların, saksıların ve servilerin yeri o dosyadaki `TERAS` listesinde de yazılı; oturan insanlar ve serviler oradan gelir. Blender'da birini oynatırsan listeyi de değiştir.
 - **Oyunda bilerek gerçeğinden farklı duranlar:** `fman` (teras, avluya 4,5 m çıkan üst kat). Blender dosyası gerçekteki gibi kalır, fark `blender/oyun/<ad>.z` içindedir ve her aktarmada kendiliğinden uygulanır. O bölgeyi Blender'da da değiştirdiysen komut uyarır: üst üste binen parça var mı, oyunda bak. Farkı tamamen bırakmak için o dosyayı sil.
 - **`bilgi-merkezi`:** revak ve çerçevenin altından geçilir, çizgisi `Carpisma` nesnesinde. İki kapının yeri ve içerisi `src/world/interiors.js` içindedir. Giriş katının kotu 17,30 m (`BMF`), çatının kotu `src/world/ic/bilgi-merkezi.js` içinde de yazılı, bankların üstü `src/world/spots.js` içinde: bina yükselir ya da alçalırsa üçü birlikte değişir. Revakın taşı `tools/build-map.py` içinde (`KREV`), yaya tarifinin çerçeveden geçen iki noktası `public/m/yaya.z` içindedir.
 - **`sl`:** güney revağı ve batı geçidinin altından yürünür, çizgisi `Carpisma` nesnesinde. Bu geçitlerin taş zemini `src/world/ground.js` içindeki `TAS` listesinden gelir, yaya tarifinin kapı önündeki beş noktası `public/m/yaya.z` içindedir. Çevresindeki zemin haritada da değişti (`slKot`), ikisi birlikte düzeltilir.
@@ -126,7 +127,7 @@ Dayanağı (N2, MacBook Air M2, "Hızlı"): ekrana giren her 100 bin üçgen kar
 | N19 [#86](https://github.com/kutluhangok/sabanci-race/issues/86) | `yurt-d1`, `yurt-d1-2` | 2.351, 3.053 |
 | N20 [#87](https://github.com/kutluhangok/sabanci-race/issues/87) | `lojman-1`, `lojman-2`, `lojman-3`, `lojman-4`, `lojman-5`, `lojman-6` | 4.716, 4.704, 8.008, 8.054, 3.976, 3.982 |
 | N21 [#88](https://github.com/kutluhangok/sabanci-race/issues/88) | `yurt-b13`, `lojman-h` | 3.838, 5.780 |
-| N22 [#89](https://github.com/kutluhangok/sabanci-race/issues/89) | `fasshane`, `sabanci-simit` | 1.292, 778 |
+| N22 [#89](https://github.com/kutluhangok/sabanci-race/issues/89) | `fasshane` (teras), `sabanci-simit` | 1.274, 778 |
 | N23 [#90](https://github.com/kutluhangok/sabanci-race/issues/90) | `d2-saglik-merkezi`, `kres`, `rektor-evi` | 2.538, 1.710, 2.798 |
 | N24 [#91](https://github.com/kutluhangok/sabanci-race/issues/91) | `susam`, `sucool` | 2.200, 2.261 |
 | N25 [#92](https://github.com/kutluhangok/sabanci-race/issues/92) | `isletme-merkezi`, `teknik-bina`, `machine-shop`, `marangozhane`, `gozlem-kulesi` | 6.139, 1.327, 948, 838, 2.760 |

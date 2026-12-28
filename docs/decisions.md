@@ -1063,6 +1063,15 @@ Görev planında yazmayan her karar buraya girer. Yeni kayıt **en alta** ekleni
 - **Karar:** İki binanın arasına uyduda görünen beton yollar eklendi.
 - **Etkisi:** N21 (#88); `blender/yurt-b13.blend`, `blender/lojman-h.blend`, `tools/build-map.py` (`DUZB`), `public/m/yaya.z`, harita dosyaları
 
+## 2026-12-28 · FASSHANE'nin kutusu kalktı, kafe FASS'ın içine girdi
+- **Kim:** Claude önerdi, alpergun44 onayladı; işi #89 istedi, içerinin taşınması görevde yazmıyor
+- **Karar:** Terasın yerindeki ayrı bina ve pergola kaldırıldı. Kafe FASS'ın güneydoğu köşesindeki iki bölmeye taşındı, eski yeri açık teras oldu.
+- **Neden:** Street View'da ve uyduda orada bina yok; kafenin kapısı ve camları FASS'ın duvarında.
+- **Karar:** Haritadaki `FASSHANE` tabanı silinmedi, terası taşıyor.
+- **Neden:** Bina listesinden bir satır eksilirse sonraki binaların sırası kayar.
+- **Karar:** Sabancı Simit'e dokunulmadı.
+- **Neden:** 2014 ve 2025 fotoğraflarında ve uyduda yerinde seçilmiyor, fotoğrafı bulunamadı. Büfede alışveriş yapıldığı için kaldırmak ayrı karar.
+- **Etkisi:** N22 (#89); `blender/fasshane.blend`, `src/world/ic/fasshane.js` (`TERAS`), `src/world/landmarks.js`, `src/world/spots.js`, `src/world/trees.js`, `src/oyun/salon-mekan.js`, `public/m/yaya.z`
 ## 2026-12-28 · Sağlık Merkezi: Medline'ın kapısı güneye alındı, batısına çim yamaç kondu
 - **Kim:** Claude, onaysız; işi #90 istedi
 - **Karar:** Medline'ın kapısı, sundurması ve ambulansı güney yüzün zemin katına taşındı, danışma masası yeni kapıya göre döndü.

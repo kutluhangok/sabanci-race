@@ -1,4 +1,5 @@
 // Ağaçlar (3 detay kademesi), çalılar, çit ve kameranın çevresinde dolaşan çim
+import {TERAS,teras} from './ic/fasshane.js';
 import {acik} from './yeni.js';import * as THREE from 'three';
 import {yukle,U,VIEW,patch,tex,rng,polyDist,inPoly,Geo,segDist,tiles} from '../core.js';
 import {X0,Z0,GX,GZ,CELL,NX,NZ} from './ground.js';
@@ -90,6 +91,7 @@ export class Forest{
     // yurt ve fakülte cephelerinin önünde tek tük mazılar
     for(const b of m.buildings){if(!(b.s==='dorm'&&b.l>2)&&b.s!=='academic')continue;for(let i=0;i<b.o.length;i++){const a=b.o[i],c=b.o[(i+1)%b.o.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<14)continue;for(const t of[.12,.88]){if(r()>.42)continue;const X=a[0]+(c[0]-a[0])*t+(c[1]-a[1])/l*3.1,z=-(a[1]+(c[1]-a[1])*t-(c[0]-a[0])/l*3.1);if(hard(X,z,.9)||!clear(X,z,1.9)||!free(X,z,3))continue;add('selvi',X,z,.75+.35*r())}}}
     add('broad',-147.4,-315.9,1.1);add('broad',-149.6,-308.2,.95); // Bulldog'un ağacı
+    {const[x,y]=teras(...TERAS.agac);this.items.push({k:'light',x,z:-y,y:G.h(x,-y),s:.9,a:1,lod:-1})} // FASSHANE terasının ağacı
     // amfi girişindeki sıra: iki yanda koyu selviler
     for(const[x,y]of[[101,137],[104.5,133.5],[111,142],[114,138.5],[98,141],[108,146]])if(!hard(x,-y,.7))add('fir',x,-y,.72+.2*r());
     {const dr=[];for(const R of m.roads)if(R.k===9)R.p.forEach((p,i)=>{if(!i)return;const a=R.p[i-1],w=R.w/2+2.4;dr.push([a,p,w,Math.min(a[0],p[0])-w,Math.max(a[0],p[0])+w,Math.min(a[1],p[1])-w,Math.max(a[1],p[1])+w])});const ok=it=>{const x=it.x,y=-it.z;for(const q of dr)if(x>=q[3]&&x<=q[4]&&y>=q[5]&&y<=q[6]&&segDist(x,y,q[0],q[1])<q[2])return false;return true};for(const k in this.kinds)if(this.kinds[k].list)this.kinds[k].list=this.kinds[k].list.filter(ok);this.items=this.items.filter(ok)}
@@ -174,10 +176,12 @@ export class Forest{
 /** Çalılar ve yol kenarı çitleri (göbeğinki gobek.js) */
 export function buildHedges(scene,m,ground){
   const g=new Geo,r=rng(5);
-  const blob=(x,z,rx,ry,rz,col)=>{const y=ground.h(x,z),k=g.count,A=12,B=6;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*Math.PI*2,p=b/B*Math.PI*.55,w=1+.10*Math.sin(t*5+x)*Math.sin(p*7+z)+.06*Math.sin(t*9),n=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];const s=.55+.5*n[1];g.vert(x+n[0]*rx*w,y+n[1]*ry*w-.05,z+n[2]*rz*w,...n,a/A*rx*5,b/B*ry*3,[col[0]*s,col[1]*s,col[2]*s,0])}
+  const blob=(x,z,rx,ry,rz,col,kalk=0)=>{const y=ground.h(x,z)+kalk,k=g.count,A=12,B=6;for(let b=0;b<=B;b++)for(let a=0;a<=A;a++){const t=a/A*Math.PI*2,p=b/B*Math.PI*.55,w=1+.10*Math.sin(t*5+x)*Math.sin(p*7+z)+.06*Math.sin(t*9),n=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];const s=.55+.5*n[1];g.vert(x+n[0]*rx*w,y+n[1]*ry*w-.05,z+n[2]*rz*w,...n,a/A*rx*5,b/B*ry*3,[col[0]*s,col[1]*s,col[2]*s,0])}
     for(let b=0;b<B;b++)for(let a=0;a<A;a++){const v=k+b*(A+1)+a;g.i.push(v,v+1,v+A+1,v+1,v+A+2,v+A+1)}};
   // Spor ve Gösteri merkezlerinin arasındaki iki tarhın çiti (tools/build-map.py TARH)
   for(const T of[[[-343.9,179.5],[-316.4,188],[-312,173],[-339,164.4]],[[-302.8,191.7],[-275,200.6],[-270.9,185.4],[-297.9,177.2]]]){const mx=T.reduce((s,p)=>s+p[0]/4,0),my=T.reduce((s,p)=>s+p[1]/4,0),I=T.map(p=>{const l=Math.hypot(p[0]-mx,p[1]-my);return[p[0]+(mx-p[0])*3/l,p[1]+(my-p[1])*3/l]});I.forEach((p,i)=>{const q=I[(i+1)%4],n=Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/1.15);for(let k=0;k<n;k++){const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n;blob(x,-y,.85*(.92+.16*r()),.72*(.92+.16*r()),.85*(.92+.16*r()),[.88,1.02,.66])}})}
+  // FASSHANE terasının servi çiti ve yol kenarındaki saksılar (kendi rastgele dizisi: öbür çitler yer değiştirmez)
+  {const q=rng(89),servi=(t,d,k)=>{const[x,y]=teras(t,d);blob(x,-y,.34*(.9+.25*q()),1.15*(.8+.45*q()),.34*(.9+.25*q()),q()<.08?[1.5,.78,.5]:[.9,1.05,.6],k)};for(const[a,b,c,d]of TERAS.cit){const n=Math.round(Math.hypot(c-a,d-b)/.48);for(let i=0;i<=n;i++)servi(a+(c-a)*i/n,b+(d-b)*i/n,0)}for(const[a,b]of TERAS.saksi)for(let t=a+.25;t<b;t+=.5)servi(t,TERAS.saksiD,.58)}
   // yol kenarında seyrek, yayvan ardıç öbekleri (halkanın iç yanı)
   let ac=0;for(const R of m.roads){if(!R.c||R.k)continue;for(let i=0;i+1<R.p.length;i++){const a=R.p[i],b=R.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(;ac<l;ac+=2.3)for(const side of[-1,1]){const x0=a[0]+ux*ac,y0=a[1]+uy*ac;if(Math.sin(x0*.045+side*1.7+y0*.031)+.5*Math.sin(x0*.11-y0*.09)<1.12)continue;const o=side*(R.w/2+2.9+r()*.9),x=x0-uy*o,z=-(y0+ux*o);if(ground.kind(x,z)||ground.kind(x+1.1,z)||ground.kind(x-1.1,z)||ground.kind(x,z+1.1)||ground.kind(x,z-1.1)||ground.dA(x,z)<1.9)continue;blob(x,z,1.1+.6*r(),.45+.3*r(),1.1+.6*r(),[.82,1.0,.70])}ac-=l}}
   const mat=patch(new THREE.MeshStandardMaterial({map:tex('textures/hedge.webp'),roughness:.9}),{key:'hedge',v:[['#include <common>','#include <common>\nattribute vec4 color; varying vec4 vC;'],['#include <begin_vertex>','#include <begin_vertex>\nvC=color;']],f:[['#include <common>','#include <common>\nvarying vec4 vC;'],['#include <map_fragment>','#include <map_fragment>\nfloat hl=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=diffuseColor.rgb*vC.rgb*1.9; '],['#include <normal_fragment_maps>','normal=normalize(normal+(vec3(diffuseColor.r,hl,diffuseColor.g)-hl)*3.);']]});

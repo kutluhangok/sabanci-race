@@ -1237,3 +1237,10 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - Paylaşım açıksa iletilemeyen en iyi tur rota başına saklanır. Bağlantı geri geldiğinde, tablo açıldığında veya aynı rotada yeni tur tamamlandığında tekrar denenir. Paylaşım kapatılınca bekleyenler silinir.
 - Kutlu 13 mini oyunun yalnızca kampüsteki yerlerinde açılmasını istedi. İlk sürümde katalogda oyunun adı ve henüz bulunmadıysa “Keşfedilmedi” yazar. Etkileşim noktasına ulaşmak keşif için yeterlidir. Oyun E tuşu veya dokunmatik etkileşim düğmesiyle başlar. Katalog puan, konum veya başlatma düğmesi göstermez. Bu karar önceki katalogdan başlatma kararının yerini alır.
 - Ana menüye veya bitişe geçişte harita kapanır. Yayın betiği main ve development dallarının GitHub ile aynı commit'te olduğunu kontrol eder.
+
+## 2026-12-28 · Öğrenci Birliği'ndeki NPC sonraki sürüme kaldı
+- **Kim:** Kutlu
+- **Karar:** PR 192 ile gelen NPC bu sürümde görünmez, sonraki sürümde yer alır.
+- **Karar (Claude, onaysız):** PR'ın tamamı geri alınmadı, yalnız NPC'nin oyuna konduğu çağrı kaldırıldı. `src/world/arda.js` ile Krem renk, Sarmaşık desen ve Siyah kısa çorap duruyor.
+- **Neden:** Bu kıyafetleri seçmiş oyuncunun kaydı bozulmasın, NPC iki satırla geri gelsin.
+- **Etkisi:** `src/world/ic/uc-ogrenci-birligi.js`

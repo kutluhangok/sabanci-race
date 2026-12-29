@@ -51,7 +51,7 @@ Kanat 11 m, kat 3,1 m, saçak altı zeminden 9,15 m. B3'ün kanatları 42,1 ve 3
 
 - D1'e bağlanan iki geçidin ucu henüz havada: D1 sıradaki görevde (#86) yerine oturacak.
 - B4'ün avlu köşesi fotoğrafta kavisli, oyunda iki kırık düz yüz.
-- B4'ün kuzey girişindeki sundurma, rampa ve korkuluk yok.
+- B4'ün kuzey girişindeki girinti ve sütun yok. Merdiven, sahanlık ve korkuluk [#240](240-meydan.md) ile geldi.
 - B3'ün giriş holünün avluya bakan yüzünün fotoğrafı yok, öbür köşeye benzetildi.
 - Uydu görüntüsü yandan çekildiği için yerler 1-2 m sapabilir.
 - Kulelerin merdivenleri çıkılmıyor, kapılar açılmıyor.

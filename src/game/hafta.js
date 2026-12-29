@@ -9,7 +9,7 @@ import {ligPuan} from './lig.js';
 import {applySky,derle} from './quality.js';
 import {PHONE} from '../device.js';
 import {D,M,S,opt,saveOpt,snd,store,ui,w} from './state.js';
-const SITE='https://kutluhangok.github.io/sabanci-race/',el=(t,c,x)=>{const q=document.createElement(t);if(c)q.className=c;if(x!==undefined)q.textContent=x;return q};
+const SITE='https://kutluhangok.github.io/sureal/',el=(t,c,x)=>{const q=document.createElement(t);if(c)q.className=c;if(x!==undefined)q.textContent=x;return q};
 const bu=()=>{const h=hafta();return{h,s:secim(h.no,M.routes,Object.keys(SPECS))}};
 const kosul=s=>`${GOK[s.sky]}${s.hava?', yağmurlu':''}`;
 /** menüdeki kart */

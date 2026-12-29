@@ -1263,3 +1263,11 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Karar (Kutlu):** Containerlar'ın adı yeniden Konteyner.
 - **Karar (Claude, onaysız):** Serbest kartının resminde araba yerine göl kıyısında yürüyen biri var.
 - **Etkisi:** Kayıttaki kimlikler değişmedi (`sandbox`, `mete`, `onat`, `alper`), eski kayıtlar bozulmaz. `src/kesif.js`, `src/game/anamenu-html.js`, `src/game/mesaj.js`, `src/oyun/rakip.js` (yeni)
+
+## 2026-12-29 · Deponun adı sureal oldu
+- **Kim:** Kutlu
+- **Karar:** Depo `kutluhangok/sureal`, oyunun adresi https://kutluhangok.github.io/sureal/ oldu.
+- **Karar:** Eski adres (`/sabanci-race/`) `kutluhangok.github.io` deposundaki küçük bir sayfayla yenisine yönlenir. O depo silinirse paylaşılmış eski bağlantılar açılmaz.
+- **Neden:** Oyunun adı Sureal. GitHub depo bağlantılarını kendisi yönlendirir, site adresini yönlendirmez.
+- **Karar (Claude, onaysız):** Belgelerdeki eski görev bağlantıları toplu değiştirilmedi, GitHub yeni ada yönlendirir. `sabanci-race` adıyla yeni bir depo açılırsa bu yönlendirme bozulur, açılmaz.
+- **Etkisi:** `src/game/hafta.js`, `src/ui.js`, `index.html`, `README.md`, `CLAUDE.md`, `docs/sunucu.md`; oyuncu kayıtları aynı alan adında kaldığı için değişmez

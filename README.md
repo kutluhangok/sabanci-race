@@ -2,7 +2,7 @@
 
 Tuzla'da bir kampüs. Bir araba.
 
-**Oyna:** https://kutluhangok.github.io/sabanci-race/
+**Oyna:** https://kutluhangok.github.io/sureal/
 
 Haritadaki her yol gerçek. Her kapı kilitli değil. Bazı şeyler yalnızca gece olur.
 
@@ -44,7 +44,7 @@ Terminalde çıkan adresi arkadaşların tarayıcıda açar, menüden **Arkadaş
 
 ## Katkı
 
-Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini [Tartışmalar](https://github.com/kutluhangok/sabanci-race/discussions) bölümüne yaz ya da depoyu fork'layıp pull request gönder. `main` dalına yalnızca sahibi yazabilir.
+Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini [Tartışmalar](https://github.com/kutluhangok/sureal/discussions) bölümüne yaz ya da depoyu fork'layıp pull request gönder. `main` dalına yalnızca sahibi yazabilir.
 
 Kısa yoldan: ana menüdeki **Fikrin var mı?** butonu fikir formunu yeni sekmede açar.
 

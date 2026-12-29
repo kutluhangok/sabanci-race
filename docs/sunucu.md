@@ -17,13 +17,13 @@ Bu adım atlanırsa odalar yine çalışır. Lig oyuncular geldikçe kendini top
 ## 2. Sunucu: Render
 
 1. https://render.com adresinde hesap aç. Kart yoksa ücretsiz sınır dolunca sunucu ay sonuna kadar durur, para istemez.
-2. Bu bağlantıyı aç: https://render.com/deploy?repo=https://github.com/kutluhangok/sabanci-race/tree/development
+2. Bu bağlantıyı aç: https://render.com/deploy?repo=https://github.com/kutluhangok/sureal/tree/development
 3. İki Upstash değerini sorduğu yere yapıştır, onayla. Kalan ayarları `render.yaml` doldurur.
 4. Verilen adresi (`https://....onrender.com`) aç. `{"ok":1,"oda":0,"kisi":0}` görünüyorsa çalışıyor. Sonuna `/lig` ekleyince üç fakülte görünmeli.
 
 ### Bağlantı çalışmazsa elle
 
-**New > Web Service**, sonra **Public Git Repository**: `https://github.com/kutluhangok/sabanci-race`
+**New > Web Service**, sonra **Public Git Repository**: `https://github.com/kutluhangok/sureal`
 
 | Alan | Değer |
 |---|---|

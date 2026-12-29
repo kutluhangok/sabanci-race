@@ -16,7 +16,7 @@ export const cleanPlate=t=>{let s=String(t??'').toLocaleUpperCase('tr').replace(
 const clampK=k=>Math.max(.62,Math.min(1.35,k));
 /** davet bağlantısı: telefonda paylaşma menüsü, yoksa kopyala */
 const davetYolla=async(l,b)=>{try{if(PHONE&&navigator.share){await navigator.share({title:'Sureal',text:'Odam açık, gel.',url:l});return}await navigator.clipboard.writeText(l);b.textContent='Kopyalandı, arkadaşına yapıştır'}catch(e){if(e.name!=='AbortError')b.textContent='Kopyalanamadı, aşağıdaki adresi seç'}};
-const REPO='https://github.com/kutluhangok/sabanci-race';
+const REPO='https://github.com/kutluhangok/sureal';
 /** katkı daveti: Ayarlar'ın sonunda (game/paneller.js) */
 export const DAVET=`<aside id="dvt"><p>Sureal tamamen açık kaynak. Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini yaz ya da kodunu gönder, oyuna birlikte ekleyelim.</p><div><a class="b" href="${FORM}" target="_blank" rel="noopener">Fikrin var mı?</a><a class="b" href="${REPO}/discussions" target="_blank" rel="noopener">Tartışmaya katıl</a><a href="${REPO}" target="_blank" rel="noopener">${REPO}</a></div></aside>`;
 export class UI{

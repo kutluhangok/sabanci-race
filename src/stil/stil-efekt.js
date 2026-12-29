@@ -28,7 +28,7 @@ gl_FragColor=vec4(mix(c,vec3(1.),hat*(.02+.25*vur))*s*mix(1.25,1.05,gece)*(1.+.1
     const me=this.me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=3;me.visible=false;me.userData.dyn=1;scene.add(me)}
 }
 /** ışık taneleri: arkadan çıkar, bankada halkadan yükselir */
-class Tane{
+export class Tane{
   constructor(scene,n=260){this.n=n;this.i=0;this.P=new Float32Array(n*3);this.C=new Float32Array(n*4);this.v=Array.from({length:n},()=>({o:0}));const g=this.g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.P,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('d',new THREE.BufferAttribute(this.C,4).setUsage(THREE.DynamicDrawUsage));
     this.m=new THREE.ShaderMaterial({...KARISIM,uniforms:{h:{value:720},gece:{value:0}},vertexShader:'attribute vec4 d;varying vec4 q;uniform float h;void main(){q=d;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=d.a<=0.?0.:clamp((.035+.075*d.a)*h/max(-p.z,.2),1.5,40.);}',fragmentShader:'varying vec4 q;uniform float gece;void main(){float r=length(gl_PointCoord-.5)*2.,k=smoothstep(1.,.0,r),c=smoothstep(.45,.0,r);float a=k*k*min(1.,q.a*1.6);gl_FragColor=vec4(mix(q.rgb,vec3(1.),c*.28)*a*mix(1.7,1.7,gece),a*mix(1.,.35,gece));}'});
     const me=this.me=new THREE.Points(g,this.m);me.frustumCulled=false;me.renderOrder=6;me.userData.dyn=1;me.visible=false;scene.add(me);this.can=0}
@@ -37,7 +37,7 @@ class Tane{
 }
 /** yoldaki işaretler: drift bölgesinin iki kapısında oklar, hız kamerasında çizgi ve direk */
 class Isaret{
-  constructor(scene,yuzey){const g=this.gr=new THREE.Group();g.visible=false;scene.add(g);const V=[],C=[],I=[],Y=(x,y)=>yuzey(x,-y),A=TUR.drift.renk,H=TUR.hiz.renk;
+  constructor(scene,yuzey,col){const yikim=scene.userData.yikim,E=this.E=[],g=this.gr=new THREE.Group();g.visible=false;scene.add(g);const V=[],C=[],I=[],Y=(x,y)=>yuzey(x,-y),A=TUR.drift.renk,H=TUR.hiz.renk;
     // yere oturan dörtgen: yol boyunca u, yana v
     const dort=(x,y,a,q,c)=>{const k=V.length/3,cs=Math.cos(a),sn=Math.sin(a);for(const[u,v]of q){const X=x+u*cs-v*sn,Z=y+u*sn+v*cs;V.push(X,Y(X,Z)+.03,-Z);C.push(...c)}I.push(k,k+1,k+2,k,k+2,k+3)};
     const kapi=(x,y,a,w)=>{for(let n=0;n<3;n++)for(const s of[1,-1])for(let j=0;j<3;j++){const v0=s*w*j/3,v1=s*w*(j+1)/3,f=v=>n*2.1+1.9-Math.abs(v)/w*1.9;dort(x,y,a,[[f(v0),v0],[f(v1),v1],[f(v1)+.62,v1],[f(v0)+.62,v0]],A.map(k=>k*(1-n*.22)))}};
@@ -48,11 +48,13 @@ class Isaret{
     const y=new THREE.Mesh(q,this.m);y.renderOrder=1;y.userData.dyn=1;g.add(y);
     // direk ve kutu: hepsi iki örnekli örgü
     const D=new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:.55,metalness:.5}),K=new THREE.MeshStandardMaterial({color:0xe4e6e3,roughness:.45}),n=KAMERA.length,d=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.07,3.1,8).translate(0,1.55,0),D,n),t=new THREE.InstancedMesh(new THREE.BoxGeometry(.42,.40,.34).translate(0,3.1,0),K,n),o=new THREE.Object3D();
-    this.goz=KAMERA.map((k,i)=>{const s=k.w+1.5,x=k.x+Math.sin(k.a)*s,y=k.y-Math.cos(k.a)*s,h=Y(x,y);o.position.set(x,h,-y);o.rotation.set(0,k.a,0);o.updateMatrix();d.setMatrixAt(i,o.matrix);t.setMatrixAt(i,o.matrix);return new THREE.Vector3(x,h+3.1,-y)});
+    this.goz=KAMERA.map((k,i)=>{const s=k.w+1.5,x=k.x+Math.sin(k.a)*s,y=k.y-Math.cos(k.a)*s,h=Y(x,y);o.position.set(x,h,-y);o.rotation.set(0,k.a,0);o.updateMatrix();d.setMatrixAt(i,o.matrix);t.setMatrixAt(i,o.matrix);E.push({tur:'kamera',x,y:h,z:-y,a:k.a,P:[[d,i],[t,i]]});return new THREE.Vector3(x,h+3.1,-y)});
     const L=[];for(const b of BOLGE)if(b.p){const P=b.p,m=P.length-1;for(const[p,q]of[[P[0],P[1]],[P[m],P[m-1]]]){const a=Math.atan2(q[1]-p[1],q[0]-p[0]);for(const s of[-1,1])L.push([p[0]-Math.sin(a)*s*3.5,p[1]+Math.cos(a)*s*3.5,a])}}
     const lv=new THREE.InstancedMesh(new THREE.CylinderGeometry(.035,.035,1.5,6).translate(0,.75,0),D,L.length),ok=new THREE.Shape([[-.42,-.36],[0,-.06],[.42,-.36],[.42,-.02],[0,.32],[-.42,-.02]].map(q=>new THREE.Vector2(...q))),lo=new THREE.InstancedMesh(new THREE.ExtrudeGeometry(ok,{depth:.04,bevelEnabled:false}).translate(0,1.62,-.02),new THREE.MeshStandardMaterial({color:0xff8a12,emissive:0xff6a00,emissiveIntensity:.35,roughness:.5}),L.length);
-    L.forEach(([x,y,a],i)=>{o.position.set(x,Y(x,y),-y);o.rotation.set(0,a-Math.PI/2,0);o.updateMatrix();lv.setMatrixAt(i,o.matrix);lo.setMatrixAt(i,o.matrix)});
-    for(const e of[d,t,lv,lo]){e.castShadow=true;e.computeBoundingSphere();g.add(e)}}
+    L.forEach(([x,y,a],i)=>{o.position.set(x,Y(x,y),-y);o.rotation.set(0,a-Math.PI/2,0);o.updateMatrix();lv.setMatrixAt(i,o.matrix);lo.setMatrixAt(i,o.matrix);E.push({tur:'levha',x,y:o.position.y,z:-y,a:a-Math.PI/2,P:[[lv,i],[lo,i]]})});
+    for(const e of[d,t,lv,lo]){e.castShadow=true;e.computeBoundingSphere();g.add(e)}for(const o of E)yikim.ekle({...o,c:o.c=col.circle(o.x,o.z,.08,undefined,{y0:1e6,y1:1e7})})}
+  /** görünmezken çarpmasın */
+  goster(v){if(this.gr.visible===v)return;this.gr.visible=v;for(const{c}of this.E){c.y0=v?-1e6:1e6;c.y1=1e7}}
 }
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},sayi=v=>Math.round(v).toLocaleString('tr');
 /** basamakları kayan sayı. Şeritleri kod döndürür: CSS geçişi her basamağa ayrı katman açtırıp kareyi 2 ms'ye kadar uzatıyordu */
@@ -61,7 +63,7 @@ class Sayac{constructor(e){this.e=e;this.H=[];this.son=''}
   adim(dt){const f=Math.min(1,dt*18);for(const q of this.H){if(!q.i||q.y===q.h)continue;q.y=Math.abs(q.h-q.y)<.02?q.h:q.y+(q.h-q.y)*f;q.i.style.transform=`translateY(${(-q.y*10).toFixed(2)}%)`}}}
 const pv=new THREE.Vector3(),sg=new THREE.Vector3();
 export class StilEfekt{
-  constructor(scene,ui,yuzey,telefon){this.h=new Halka(scene);this.t=new Tane(scene,telefon?120:260);this.i=new Isaret(scene,yuzey);this.az=matchMedia('(prefers-reduced-motion:reduce)').matches;this.z=0;this.gor=0;this.kr=0;this.bk=0;this.X=this.Y=null;
+  constructor(scene,ui,yuzey,telefon,col){this.h=new Halka(scene);this.t=new Tane(scene,telefon?120:260);this.i=new Isaret(scene,yuzey,col);this.az=matchMedia('(prefers-reduced-motion:reduce)').matches;this.z=0;this.gor=0;this.kr=0;this.bk=0;this.X=this.Y=null;
     const e=this.e=el('div');e.id='stil';e.setAttribute('aria-hidden','true');e.append(this.ha=el('div','ha'),this.go=el('div','go2'));this.go.append(this.ca=el('b','ca'),this.pu=el('div','pu'),this.se=el('div','se'));this.se.append(...ANAHTAR.map(k=>{const s=el('i');s.style.background=css(k);return s}));this.sy=new Sayac(this.pu);
     const b=this.b=el('div');b.id='stilB';b.hidden=true;b.append(this.bA=el('b'),this.bO=el('div','ok'),this.bS=el('span'));this.bO.append(...[0,1,2].map(()=>{const s=el('s');s.append(el('i'));return s}));this.fl=el('div');this.fl.id='stilF';ui.q('#hud').append(e,b);ui.r.append(this.fl)}
   sifir(){this.gor=this.kr=this.bk=0;this.h.me.visible=false;this.e.className='';this.ha.replaceChildren();this.b.hidden=true;this.bt=0;this.X=null;for(const q of this.t.v)q.o=0;this.t.can=0;this.t.me.visible=false}
@@ -78,7 +80,7 @@ export class StilEfekt{
   bantKapat(){this.b.hidden=true;this.bt=0}
   flas(){if(this.az)return;this.fl.className='';void this.fl.offsetWidth;this.fl.className='on'}
   /** st: Stil, e: oyuncunun aracı {p, v}, kip: halka görünsün mü; gez: yol işaretleri */
-  adim(dt,{st,e,cam,gece,yuk,ic,gez}){this.z+=dt;this.i.gr.visible=gez;this.i.m.uniforms.gece.value=gece;if(this.bt>0&&(this.bt-=dt)<=0)this.b.hidden=true;const u=this.h.u,p=this.p=e.p,var_=st.puan>=60;
+  adim(dt,{st,e,cam,gece,yuk,ic,gez}){this.z+=dt;this.i.goster(gez);this.i.m.uniforms.gece.value=gece;if(this.bt>0&&(this.bt-=dt)<=0)this.b.hidden=true;const u=this.h.u,p=this.p=e.p,var_=st.puan>=60;
     this.gor+=((var_?1:0)-this.gor)*Math.min(1,dt*(var_?9:14));this.vur=Math.max(0,(this.vur||0)-dt*3.2);if(this.bk)this.bk=this.bk>=1?0:Math.min(1,this.bk+dt*2.4);if(this.kr)this.kr=this.kr>=1?0:Math.min(1,this.kr+dt*1.5);
     const g=this.h.me,son=this.bk||this.kr;g.visible=!ic&&(this.gor>.02||!!son);if(g.visible){const o=e.v.group;g.position.copy(o.position);g.quaternion.copy(o.quaternion);u.t.value=this.z;u.gor.value=son?1:this.gor;if(var_){const P=st.paylar();u.pay.value.set(...P);u.guc.value=st.carpan;u.dol.value=lerp(u.dol.value,st.akt>0?1:clamp(st.kalan/KURAL.bekle,0,1),Math.min(1,dt*14))}u.vur.value=this.vur;u.ac.value=var_?0:this.bk;u.kir.value=var_?0:this.kr;u.gece.value=gece}
     // kayan arka tekerlerden ışık taneleri

@@ -1,10 +1,13 @@
-// İnternet odaları: birçok odayı tek sunucuda yöneten aktarıcı. Ek paket gerektirmez, oyun dosyası sunmaz.
+// Oyunun internet sunucusu: birçok odayı yöneten aktarıcı, skor tablosu (/skor) ve fakülteler ligi (/lig). Ek paket gerektirmez, oyun dosyası sunmaz.
 // Çalıştır: npm run oda. Ortam: PORT (5400), ODA_KAYNAK (izinli siteler, virgülle), ODA_EN (en çok oda), ODA_VEKIL (yalnız ters vekil arkasında; oyuncu adresini vekilin yazdığı başlık, ör. cf-connecting-ip. 1: X-Forwarded-For'un son değeri)
 // Bağlantı: /mp?yeni=1 oda kurar, /mp?k=KOD girer, &j=jeton kopan oyuncuyu eski yerine alır. İletiler Wi‑Fi odasıyla aynıdır (mp.mjs)
 import {createServer} from 'node:http';
 import {randomInt} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {room,ret,PATH} from './mp.mjs';
+import {depo} from './depo.mjs';
+import {ligServisi} from './lig.mjs';
+import {SKOR_DOSYA,skorServisi} from './skor.mjs';
 export const KOD=5,KAYNAK=['https://kutluhangok.github.io','http://localhost:5199'];
 const DK=60000;
 export function lobi({kaynak=KAYNAK,enOda=100,bosBekle=DK,sakla=20000,vekil='',enKur=20,enYanlis=20,enSoket=60,log=()=>{}}={}){
@@ -24,6 +27,10 @@ export function lobi({kaynak=KAYNAK,enOda=100,bosBekle=DK,sakla=20000,vekil='',e
     const r=O.get(String(u.searchParams.get('k')||'').toUpperCase());if(!r){say(ip,'yanlis');return ret(s,key,'yok')}
     r.gir(s,key,u.searchParams.get('j')||'')});
   return{bind,odalar:O,kisi,kapat:()=>clearInterval(tm)}}
-/** http sunucusu: / durum bilgisi verir (kod vermez) */
-export function odaSunucu(o){const L=lobi(o),srv=createServer((q,r)=>{const ok=q.url==='/'&&(q.method==='GET'||q.method==='HEAD');r.writeHead(ok?200:404,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});r.end(ok&&q.method==='GET'?JSON.stringify({ok:1,oda:L.odalar.size,kisi:L.kisi()}):'')});L.bind(srv);srv.on('close',L.kapat);return Object.assign(srv,{lobi:L})}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const E=process.env,port=+E.PORT||5400;odaSunucu({kaynak:E.ODA_KAYNAK?E.ODA_KAYNAK.split(',').map(s=>s.trim()).filter(Boolean):KAYNAK,enOda:+E.ODA_EN||100,vekil:E.ODA_VEKIL==='1'?'x-forwarded-for':(E.ODA_VEKIL||'').toLowerCase(),log:t=>console.log(t)}).listen(port,E.HOST||'0.0.0.0',()=>console.log(`Oda sunucusu: http://localhost:${port}`))}
+/** http sunucusu: / durum bilgisi verir (kod vermez). servis: {'/yol': (istek, yanıt)} */
+export function odaSunucu(o){const L=lobi(o),srv=createServer((q,r)=>{const f=o?.servis?.[q.url.split('?')[0]];if(f)return f(q,r);const ok=q.url==='/'&&(q.method==='GET'||q.method==='HEAD');r.writeHead(ok?200:404,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});r.end(ok&&q.method==='GET'?JSON.stringify({ok:1,oda:L.odalar.size,kisi:L.kisi()}):'')});L.bind(srv);srv.on('close',L.kapat);return Object.assign(srv,{lobi:L})}
+/** iki kaydın deposu: UPSTASH_REDIS_REST_URL ve _TOKEN varsa orada, yoksa skor/ klasöründe */
+export const servisler=o=>{const S=depo({dosya:SKOR_DOSYA,ad:'sr-skor'}),L=depo({dosya:SKOR_DOSYA.replace(/[^\\/]*$/,'lig.json'),ad:'sr-lig'});return{kalici:S.uzak,simdi:()=>Promise.all([S.simdi(),L.simdi()]),servis:{'/skor':skorServisi({depo:S,...o}),'/lig':ligServisi({depo:L,...o})}}};
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const E=process.env,port=+E.PORT||5400,kaynak=E.ODA_KAYNAK?E.ODA_KAYNAK.split(',').map(s=>s.trim()).filter(Boolean):KAYNAK,vekil=E.ODA_VEKIL==='1'?'x-forwarded-for':(E.ODA_VEKIL||'').toLowerCase(),V=servisler({kaynak,vekil});
+  odaSunucu({kaynak,enOda:+E.ODA_EN||100,vekil,servis:V.servis,log:t=>console.log(t)}).listen(port,E.HOST||'0.0.0.0',()=>console.log(`Oda sunucusu: http://localhost:${port} (kayıt: ${V.kalici?'Upstash':'dosya'})`));
+  process.on('SIGTERM',()=>V.simdi().finally(()=>process.exit(0)))}

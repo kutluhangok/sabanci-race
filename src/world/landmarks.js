@@ -1,17 +1,18 @@
 // Kampüsün ve çevresinin tanınan yapıları. Konumlar uydu görünümünden ölçüldü, cepheler sokak görünümüne bakılarak modellendi.
-import {parcaVar} from './parca.js';
+import {parcaVar} from './parca.js';import {renkliMerdiven} from './renkli.js';
 import * as THREE from 'three';import {AMP,ampY,PAD} from './ground.js';
 import {canvasTex,lerp,rng,patch,U} from '../core.js';
 const ST=0,BR=1,PL=2,RF=3,FL=4;
 const RED=[.36,.055,.05],STONE=[.93,.92,.88];
 export const WASH={x:0,z:0,y:0,a:0},TOWER={x:-188,y0:-9,y:0,g:0};/** Ana kapı: şeridin ortası, içeri giden yön */
 export const GATEP={x:-368.2,y:-222.0,a:.887};export const WASHES=[WASH];
-export const PLACES=[ // ad, x, y(kuzey), yarıçap, 1=gizli (haritada görünmez), oda kimliği (yalnız o odadayken bulunur)
- ['Öğrenci Birliği',168.6,-66,24],['Offtown Festival',-72,-26,48],['Büyük Halısaha',12,350,92],['Halısaha otoparkı',-292,376,22],['Starbucks',158,-14,18],['FASSHANE',31,-143,17],['Sokak 18',154,100,17],['SUSAM',-14,-184,26],['Şok Market',84,50,11],['Akbank',89,31,9],['B2 Yurdu',142,121,15],['RadyoSU DJ Stüdyosu',148.6,-70,9],['Coffy',-88.5,-129,9],['FMAN 1099',35.2,79.7,9],['Tosun Terzioğlu Bahçesi',-121,-104,20],['Güvenlik Merkezi',-367,-177,20],['Medline',359,9,20],['Konteyner',-96,-330,19],['Kule',-188,-9,26],['Göl balkonu',-243,322,13],
- ['AmfiBank (AB)',12,153,9,1],['Gizli göl',-24,546,13,1],['Bulldog',-138,311,12,1],['Do you want more?',248,-316,11,1],['FMAN üst kat',18.3,22.7,16,1,'fmanust'],
- ['Ana kapı',-380,-222,32],['Opet',-300,-360,48],['Pizza Bulls',21,-306,24],['Araba yıkama',3,-361,15],['Hangar',5,-345,38],['Muzikus',7.6,-340,8],['Offtown After Party',-354,103,0],['Bilgi Merkezi',-112,-150,52],['Üniversite Merkezi',122,-12,48],['Göl',-205,255,72],['Sabancı Motorsports',-275,387,13],['Jetski iskelesi',-238,344,11],
- ['Halı saha',-328,358,42],['Spor Merkezi',-320,240,62],['Gösteri Merkezi',-286,137,50],['Sabancı Odeon',65,180,48],["McDonald's",12,-2944,34],['Akademi Gurme',1946,-1248,34],['Helikopter pisti',-66,220,26],['SUCool',-282,357,32],['Göbek',-190,87,36],['Çeşmeli meydan',241,27,40],['Yurtlar',300,110,95],
- ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',17,-299,9],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48],['Dans stüdyosu',14.5,-354,9]];
+export const PLACES=[ // ad, x, y(kuzey), yarıçap, 1=gizli (bulununca haritada görünür), 2=gizli ve haritada hiç görünmez, 3=gizli değil ama haritada görünmez, oda kimliği (yalnız o odadayken bulunur)
+ ['Öğrenci Birliği',168.6,-66,24],['Offtown Festival',-72,-26,48],['Büyük Halısaha',12,350,92],['Halısaha otoparkı',-292,376,22],['Starbucks',158,-14,18],['FASSHANE',31,-143,17],['Sokak 18',154,100,17,3],['SUSAM',-14,-184,26],['Şok Market',84,50,11],['Akbank',89,31,9],['B2 Yurdu',142,121,15],['RadyoSU DJ Stüdyosu',148.6,-70,9],['Coffy',-91.8,-124.2,9],['FMAN 1099',35.2,79.7,9,3],['Tosun Terzioğlu Bahçesi',-121,-104,20],['Güvenlik Merkezi',-367,-177,20],['Medline',364,20,20],['Konteyner',-487,351,20],['Kule',-188,-9,26],['Göl balkonu',-243,322,13],
+ ['Gizli göl',-24,546,13,1],['Bulldog',-138,311,12,1],['Do you want more?',248,-316,11,1],['FMAN üst kat',18.3,22.7,16,1,'fmanust'],
+ ['Ana kapı',-380,-222,32],['Opet',-300,-360,48],['Pizza Bulls',20.5,-312,24],['Araba yıkama',3,-361,15],['Hangar',5,-345,38],['Muzikus',7.6,-340,8],['Offtown After Party',-354,103,0],['Bilgi Merkezi',-112,-150,52],['Üniversite Merkezi',122,-12,48],['Göl',-205,255,72],['Sabancı Motorsports',-275,387,13],['Jetski iskelesi',-238,344,11],
+ ['Halı saha',-328,358,42],['Spor Merkezi',-320,240,62],['Gösteri Merkezi',-286,137,50],['Amfi Tiyatro',65,180,48],["McDonald's",12,-2944,34],['Akademi Gurme',1946,-1248,34],['Helikopter pisti',-66,220,26],['SUCool',-282,357,32],['Göbek',-190,87,36],['Çeşmeli meydan',241,27,40],['Yurtlar',300,110,95],
+ ['FENS',62,-85,50],['FASS',-22,-105,50],['FMAN',25,55,48],['SUNUM',78,-230,48],['Yemekhane',116,-5,20],['Küçükev',148,-37,11],['Susimit',78,25,11],['Piazza',240,46,13],['Köpüklü',262,21,11],['Subway',18.5,-303.3,13],['SU Tekel',-404,1154,16],['Bereket 2',-388,1156,15],['Orman yolu',300,690,170],['Kuzey kapısı',-600,262,48],['Dans stüdyosu',14.5,-354,9],
+ ['Circus',26.2,-10,9,2],['SuModa',36,2,8,2],['Yeraltı tüneli',298,0,60,2,'tunel']];
 
 export class Signs{
   constructor(scene){this.s=scene}
@@ -58,14 +59,6 @@ export const LM={
     const yuz=w.len<14&&(a[1]+q[1])/2<-196;if(yuz){w.rect(0,w.len,mn-1.5,mn+1,0,ST,[.95,.88,.8]);w.glass(0,w.len,mn+1,h-.5,0,2.4);const n=Math.max(1,Math.round(w.len/1.7)),d=w.len/n,k=4,H=(h-1.5-mn)/k,N=[w.n[0],0,-w.n[1]],e=.11;for(let i=0;i<n;i++)for(let j=0;j<k;j++)for(const s of[0,1]){const t0=(i+s)*d,t1=(i+1-s)*d,y0=mn+1+j*H,A=w.Q(t0-e,y0,.22),B=w.Q(t0+e,y0,.22),D=w.Q(t1+e,y0+H,.22),E=w.Q(t1-e,y0+H,.22);c.W.quad(A,B,D,E,N,[[0,0],[1,0],[1,1],[0,1]],[.90,.89,.86,FL])}w.band(-.2,w.len+.2,h-.5,h+.25,1.9,FL,[.70,.68,.63]);return}
     w.rect(0,w.len,mn-1.5,h,0,PL,[.86,.86,.84]);for(const y of[mn+1.2,mn+6]){w.band(0,w.len,y-.18,y,.14,FL,[.62,.64,.66]);w.glass(0,w.len,y,y+2.5,.05,1.5);w.band(0,w.len,y+2.5,y+2.68,.14,FL,[.62,.64,.66])}w.band(-.05,w.len+.05,h-.2,h+.7,.16,FL,[.9,.9,.89])}));flat(P,b.h,h+.1,[.74,.70,.62]);const f=face(P,-1,.2);signs.add('SUNUM',[f.m[0]+f.n[0]*.2,h-.9,f.m[1]+f.n[1]*.2],f.n,Math.min(f.l,9),1.6,{fg:'#1b3f7a'});
     for(let i=0;i<6;i++)c.W.box(80+R()*8-4,h+1,215+R()*24,3,1.6,2.4,.3,[.7,.71,.72,FL])},
-  gatewall(c){const{P,W,V,cx,cy,signs,ground}=c,g=[-369,-217],D=p=>Math.hypot(p[0]-g[0],p[1]-g[1]),far=Math.max(...P.map(D)),b=ground.h(cx,-cy)-2.5,yb=ground.h(-369,217),h=p=>yb+lerp(4.7,2.7,D(p)/far),C=[1.08,.97,.81,PL];
-    edges(P,(a,q)=>{const l=Math.hypot(q[0]-a[0],q[1]-a[1]),n=[(q[1]-a[1])/l,-(q[0]-a[0])/l];W.quad(V(a[0],b,a[1]),V(q[0],b,q[1]),V(q[0],h(q),q[1]),V(a[0],h(a),a[1]),[n[0],0,-n[1]],[[0,0],[l,0],[l,4],[0,4]],C)});
-    const T=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[]),k=W.count;for(const p of P)W.vert(p[0],h(p),-p[1],0,1,0,p[0],p[1],C);for(const t of T)W.i.push(...t.map(i=>i+k));
-    const nw=cx<-370;let S=P.slice().sort((a,q)=>D(a)-D(q)),dirn=[S[S.length-1][0]-S[0][0],S[S.length-1][1]-S[0][1]],L=Math.hypot(...dirn),n=[dirn[1]/L,-dirn[0]/L];if(n[0]+n[1]>0)n=n.map(v=>-v);const m=[S[0][0]+dirn[0]*.40,S[0][1]+dirn[1]*.40];
-    let best=0;for(const p of P)best=Math.max(best,0);let off=0;edges(P,(a,q)=>{for(let i=0;i<=10;i++){const x=lerp(a[0],q[0],i/10),y=lerp(a[1],q[1],i/10),u=((x-m[0])*dirn[0]+(y-m[1])*dirn[1])/L;if(Math.abs(u)<9)off=Math.max(off,(x-m[0])*n[0]+(y-m[1])*n[1])}});
-    signs.add(nw?'SABANCI':'ÜNİVERSİTESİ',[m[0]+n[0]*(off+.12),yb+2.15,m[1]+n[1]*(off+.12)],n,nw?15:21,2.1,{fg:'#59665f',font:'600',ls:.06})},
-  gatehouse(c){const{P,wall,flat,W,ground,signs,cx,cy,col}=c,y=ground.h(cx,-cy),h=y+3.9;edges(P,(a,q)=>wall(a,q,w=>{w.rect(0,w.len,y-.6,y+.55,0,PL,[.92,.82,.68]);w.rect(0,w.len,y+3.1,h,0,PL,[.92,.82,.68]);w.glass(0,w.len,y+.55,y+3.1,0,.95);w.band(-.5,w.len+.5,h-.35,h,.6,FL,[.88,.79,.66])}));flat(P,[],h,[.84,.78,.68]);
-    const f=face(P,-.75,-.66),g=face(P,.75,.66);for(const q of[f,g])signs.add('GÜVENLİK',[q.m[0]+q.n[0]*.64,h-.17,q.m[1]+q.n[1]*.64],q.n,2.6,.3,{fg:'#1f2a3a'})},
   opetroof(c){const{P,W,V,flat,wall,mn,gh,cx,cy,signs,col,area}=c,h=mn+5.3,B=[.02,.10,.42];flat(P,[],h+1,[.80,.81,.82]);W.poly([...P].reverse().map(p=>V(p[0],h,p[1])),[0,-1,0],p=>[p[0],p[2]],[.93,.94,.95,FL]);
     edges(P,(a,q)=>wall(a,q,w=>{w.rect(0,w.len,h,h+.3,0,FL,[.95,.95,.95]);w.rect(0,w.len,h+.3,h+1.05,.02,FL,B)}));
     if(area(P)<150)return;const A=mainDir(P),cs=Math.cos(A),sn=Math.sin(A);for(const u of[-6.5,0,6.5])for(const v of[-3.6,3.6]){const x=cx+u*cs-v*sn,y=cy+u*sn+v*cs;if(c.onRoad(x,y,2.3))continue;const g=c.ground.h(x,-y);W.box(x,g+.1,-y,3.6,.2,1.1,A,[.75,.75,.73,FL]);W.box(x,(g+h)/2,-y,.42,h-g,.42,A,[.95,.66,.02,FL]);for(const o of[-1.05,1.05]){const X=x+o*cs,Y=y+o*sn;W.box(X,g+1,-Y,.95,1.7,.55,A,[.93,.94,.95,FL]);W.box(X,g+1.62,-Y,.97,.42,.57,A,[...B,FL])}col.circle(x,-y,.75)}
@@ -96,19 +89,9 @@ export const LM={
     {const A=q.a+Math.PI-1.02,S=2.04,r=13.4,h=q.y0;face(r,h-1.5,h+2.9,[.72,.71,.68,PL],false,40,A,S);face(r+.45,h-2.5,h+2.9,[.72,.71,.68,PL],true,40,A,S);ring(r-.06,r+.52,h+2.92,[.86,.85,.82,PL],40,A,S);for(let i=0;i<=26;i++){const a=A+S*i/26,p=at(a,r+.22);W.box(p[0],h+3.6,-p[1],.06,1.4,.06,a,[.07,.30,.16,FL])}for(let i=0;i<26;i++){const m=at(A+S*(i+.5)/26,r+.22);for(let k=0;k<6;k++)W.box(m[0],h+3.05+k*.24,-m[1],.03,.035,S*r/26+.03,A+S*(i+.5)/26,[.07,.32,.17,FL])}for(let i=0;i<40;i++){const a=A+S*i/40,b=A+S*(i+1)/40,p=at(a,r+.2),t=at(b,r+.2);col.seg(p[0],-p[1],t[0],-t[1])}for(const s of[-1,1])W.box(...(p=>[p[0],h+.7,-p[1]])(at(A+(s>0?S:0),r+.22)),1,4.4,.5,A+(s>0?S:0),[.72,.71,.68,PL])}
     // araçlar sahneye ve basamaklara giremez; yürüyen girer
     for(let i=0;i<40;i++){const a=a0+sp*i/40,b=a0+sp*(i+1)/40;for(const r of[q.r0,q.R]){const p=at(a,r),t=at(b,r);col.seg(p[0],-p[1],t[0],-t[1],{cars:1,low:1})}}for(const s of[-1,1])for(let r=q.r0;r<q.R;r+=4){const a=q.a+s*(q.hw+.15/r),p=at(a,r),t=at(a,Math.min(q.R,r+4));col.seg(p[0],-p[1],t[0],-t[1],{y1:ampY(r+3.9)+.7,y0:0})}},
-  // kampüs kulesi: payandalı taş kaide, metal gövde, balkonlu cam fener
-  rotunda(c){const{W,G,mn,col}=c,x=-188,y=-9,g=mn,M=[.70,.71,.72,FL],D=[.55,.57,.59,FL],S=[...STONE,ST];
-    c.b.tw=g;W.box(x+4.35,g+1.25,-y,.5,2.5,1.5,0,[.30,.31,.33,FL]);W.box(x+4.62,g+1.15,-y,.06,2.2,1.1,0,[.10,.24,.52,FL]);prism(W,x,y,g-1.5,g+6.5,4.3,3.9,8,.39,[1,1,1,BR]);for(let i=0;i<8;i++){const a=i/8*6.2832,q=(r)=>[x+Math.cos(a)*r,y+Math.sin(a)*r],p=q(4.7);taper(W,p[0],p[1],g-1.5,g+10.5,3.4,1.15,.7,.9,a,S)}
-    prism(W,x,y,g+6.5,g+9.6,4.3,4.1,8,.39,S);prism(W,x,y,g+9.6,g+30.5,3.35,3.35,8,.39,M);
-    for(let i=0;i<8;i++){const a=i/8*6.2832+.39+.3927,r=3.35*Math.cos(.3927)+.04,n=[Math.cos(a),0,-Math.sin(a)],t=[-Math.sin(a),Math.cos(a)],p=(u,h)=>[x+Math.cos(a)*r+t[0]*u,h,-(y+Math.sin(a)*r+t[1]*u)];for(let k=0;k<5;k++){const h0=g+10.6+k*3.9;G.quad(p(-.62,h0),p(.62,h0),p(.62,h0+3.3),p(-.62,h0+3.3),n,[[0,0],[1.24,0],[1.24,3.3],[0,3.3]],[1.24,3.3,.13*i+.07*k,11.24])}}
-    for(let k=0;k<5;k++)prism(W,x,y,g+13.95+k*3.9,g+14.2+k*3.9,3.5,3.5,8,.39,D);
-    prism(W,x,y,g+30.5,g+32,3.4,5.3,8,.39,[.86,.86,.84,FL]);prism(W,x,y,g+32,g+33.3,5.3,5.3,8,.39,[.93,.92,.89,FL]);
-    for(let i=0;i<8;i++){const a=i/8*6.2832+.39+.3927,r=3.0,n=[Math.cos(a),0,-Math.sin(a)],t=[-Math.sin(a),Math.cos(a)],w=1.24,p=(u,h)=>[x+Math.cos(a)*r+t[0]*u,h,-(y+Math.sin(a)*r+t[1]*u)];G.quad(p(-w,g+33.2),p(w,g+33.2),p(w,g+35.8),p(-w,g+35.8),n,[[0,0],[2*w,0],[2*w,2.6],[0,2.6]],[2*w,2.6,.11*i,1.2])}
-    prism(W,x,y,g+35.7,g+36.2,3.9,3.9,8,.39,[.9,.9,.88,FL]);for(let k=0;k<5;k++){const r=q=>3.6*Math.cos(q*.3),h=q=>g+36.2+2.5*Math.sin(q*.3);prism(W,x,y,h(k),h(k+1),r(k),r(k+1),16,0,D)}W.box(x,g+41.2,-y,.14,5.4,.14,0,[.85,.85,.85,FL]);
-    col.circle(x,-y,5.6,undefined,{y0:g-9,y1:g+14});TOWER.y=g+33.3;TOWER.g=g;
-    // balkon korkuluğu; kürsüde yürünür
-    for(let i=0;i<32;i++){const a=i/32*6.2832,b=(i+1)/32*6.2832,m=(a+b)/2,r=5.0,p=[x+Math.cos(a)*r,y+Math.sin(a)*r],t=[x+Math.cos(b)*r,y+Math.sin(b)*r];W.box(p[0],g+33.85,-p[1],.05,1.1,.05,a,[.75,.76,.78,FL]);for(const h of[33.65,34.0,34.4])W.box(x+Math.cos(m)*r,g+h,-(y+Math.sin(m)*r),.05,.05,2*r*Math.sin(Math.PI/32)+.04,m,[.75,.76,.78,FL]);col.seg(p[0],-p[1],t[0],-t[1],{y0:g+31,y1:g+37,low:1})}
-    for(let i=0;i<16;i++){const a=i/16*6.2832,b=(i+1)/16*6.2832;col.seg(x+Math.cos(a)*3.05,-(y+Math.sin(a)*3.05),x+Math.cos(b)*3.05,-(y+Math.sin(b)*3.05),{y0:g+31,y1:g+37})}},
+  // Gözlem Kulesi blender/gozlem-kulesi.blend dosyasından çizilir; burada yalnız balkonun kotu, korkuluğunun ve kubbenin çarpışması var
+  rotunda({mn,col}){const{x,y0:y}=TOWER,h={y0:mn+25,y1:mn+32};TOWER.g=mn;TOWER.y=mn+27.5;
+    for(const[r,ek]of[[5.05,{...h,low:1}],[3.35,h]])for(let i=0;i<8;i++){const p=k=>[x+Math.cos((k-.5)*Math.PI/4)*r*1.0824,-(y+Math.sin((k-.5)*Math.PI/4)*r*1.0824)];col.seg(...p(i),...p(i+1),ek)}},
   // Üniversite Merkezi: çizgili beyaz taş, iki katlı cam açıklıklar, kemerli giriş revakı ve metal kubbe
   uc(c){const{P,W,G,wall,flat,base,ground,signs,col,dome,b,cx,cy}=c,S=[1.04,1.03,.99],H=8.6,top=Math.max(base,ground.h(cx,-cy)-.3)+H,main=P.length>14;
     P.forEach((a,i)=>{const q=P[(i+1)%P.length];wall(a,q,w=>{const y0=w.gmin-1.2,y=Math.max(w.gmin,base-3),n=Math.max(1,Math.round(w.len/5.8)),bw=w.len/n,end=main&&w.n[1]<-.85&&w.len>20||!main&&w.n[1]>.85&&w.len>20;
@@ -131,14 +114,8 @@ export const LM={
     for(let i=0;i<15;i++){const t=i/14,w=15.4*(1-t*.82);bx(0,g+6.7+t*.5,-5.3-t*5.4,w,.07,.26,[.60,.62,.65,FL])}for(const s of[-1,1]){const n=9;for(let i=0;i<n;i++){const t=(i+.5)/n;bx(s*7.7*(1-t*.82),g+6.62+t*.5,-5.3-t*5.4,.72,.16,.66,[.48,.50,.53,FL])}const q=at(s*4.4,-8.2);for(let k=0;k<14;k++){const f=(k+.5)/14;bx(s*(4.4+2.4*(1-f)),g+6.95+(1-f)*2.6,-8.2+(1-f)*3.6,.07,.07,.5,[.62,.64,.67,FL])}}
     // giriş kapıları
     for(const u of[-5.1,0,5.1]){const q=at(u,-.28),w=2,A=[sn,0,cs],e=(d,h)=>[q[0]+cs*d,h,-(q[1]+sn*d)];G.quad(e(-w,g+.05),e(w,g+.05),e(w,g+7.6),e(-w,g+7.6),[sn,0,cs],[[0,0],[2*w,0],[2*w,7.55],[0,7.55]],[2*w,7.55,.3+u*.05,1.3])}},
-  // FASSHANE: batı yarısı kapalı kafe, doğu yarısı üstü açık teras
-  fasshane(c){const{W,G,ground,signs,flat,V}=c,a=.27,X=21.2,Y=-143.8,cs=Math.cos(a),sn=Math.sin(a),at=(u,v)=>[X+u*cs-v*sn,Y+u*sn+v*cs],g=ground.h(X+4,-Y),bx=(u,h,v,su,sh,sv,cl)=>{const p=at(u,v);W.box(p[0],h,-p[1],su,sh,sv,a,cl)},WD=[.42,.27,.16,FL],WH=[.94,.93,.90,PL],BK=[.05,.05,.055,FL];
-    // kapalı kısım: u -5.6..0
-    /* arka duvar FASS'a bitişik ve yamacın altına iner: arada ve altta boşluk kalmaz */bx(-5.98,g+.65,0,1.1,7.1,15.4,[1,1,1,BR]);for(const v of[-7.55,7.55])bx(-3.2,g+.65,v,6.4,7.1,.3,[1,1,1,BR]);bx(-3.1,g+4.25,0,7.4,.3,15.8,WH);bx(.4,g+3.75,0,.35,.8,15.4,BK);
-    {const p=at(5.75,-7.4),q=at(5.75,7.4);c.col.seg(p[0],-p[1],q[0],-q[1])}
-    const q=at(.62,0);signs.add('FASSHANE',[q[0],g+3.75,q[1]],[cs,sn],5.6,.62,{bg:'#0d0d0f',fg:'#ffb23a',em:.7});
-    // açık kısım: pergola kirişleri ve direkler
-    for(const v of[-7,-2.4,2.4,7])bx(5.5,g+1.55,v,.16,3.3,.16,BK);for(let i=0;i<9;i++)bx(3,g+3.25,-7+i*1.75,5.4,.14,.08,WD);bx(5.5,g+3.2,0,.14,.2,14.2,BK);for(let i=0;i<10;i++)bx(5.7,g+.35,-7+i*1.55,.45,.7,1.2,i%5===2?[.6,.6,.58,PL]:WD)},
+  // FASSHANE: kafe FASS'ın içinde (ic/fasshane.js), terası blender/fasshane.blend'den gelir
+  fasshane(){},
   greenhouse(c){ // cam sera: açık renk cam, beyaz profiller, uzun kenar boyunca beşik çatı
     const{P,wall,mn,W}=c,CM=[.60,.72,.70,FL],BZ=[.93,.94,.93,FL],h=mn+2.7,hr=mn+4.3;edges(P,(a,q)=>wall(a,q,w=>{w.rect(0,w.len,mn-.8,mn+.45,0,PL,[.8,.8,.78]);w.rect(0,w.len,mn+.45,h,0,FL,CM);const n=Math.max(1,Math.round(w.len/1.5));for(let i=0;i<=n;i++){const t=Math.min(w.len-.04,Math.max(.04,i/n*w.len));w.band(t-.035,t+.035,mn+.45,h,.05,FL,BZ)}for(const z of[mn+.45,mn+1.7,h-.08])w.band(0,w.len,z,z+.08,.06,FL,BZ)}));
     let[A,B,C,D]=P;if(Math.hypot(B[0]-A[0],B[1]-A[1])<Math.hypot(C[0]-B[0],C[1]-B[1]))[A,B,C,D]=[B,C,D,A];const o=(p,y)=>[p[0],y,-p[1]],m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],E=m(A,D),F=m(B,C),L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],uv=[[0,0],[1,0],[1,1],[0,1]],yuz=(p,q,r,s,col,e=0)=>{let u=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],v=[s[0]-p[0],s[1]-p[1],s[2]-p[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;n=n.map(k=>k/l);if(n[1]<-.01){[q,s]=[s,q];n=n.map(k=>-k)}W.quad(...[p,q,r,s].map(k=>[k[0]+n[0]*e,k[1]+n[1]*e,k[2]+n[2]*e]),n,uv,col)};
@@ -152,9 +129,11 @@ export function table(W,x,y,z,c){W.box(x,y+.74,-z,1,.05,1,.4,[...c,FL]);W.box(x,
 const NAMES={FASS:'FASS',FENS:'FENS',FMAN:'YÖNETİM BİLİMLERİ',SL:'SL','SUSAM 2':'SUSAM','Information Center':'BİLGİ MERKEZİ','Machine Shop':'MAKİNE ATÖLYESİ',Hangar:'HANGAR','Eski Spor Salonu':'ESKİ SPOR SALONU','Amazon IST2':'IST2',D2:'D2'};
 export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,g=(p,n,o)=>ground.h(p[0]+n[0]*o,-(p[1]+n[1]*o));
   if(NAMES[b.n]){const L=P.map((p,i)=>{const q=P[(i+1)%P.length];return{p,q,l:Math.hypot(q[0]-p[0],q[1]-p[1])}}).sort((a,b)=>b.l-a.l).slice(0,b.n==='University Center'?3:2);for(const{p,q,l}of L){if(l<5)continue;const n=[(q[1]-p[1])/l,-(q[0]-p[0])/l],w=Math.min(l*.7,NAMES[b.n].length*.85+1.5),ac=b.s==='academic'||b.s==='library';signs.add(NAMES[b.n],[(p[0]+q[0])/2+n[0]*.4,top+(ac?.48:-.36),(p[1]+q[1])/2+n[1]*.4],n,ac?w:w*.6,ac?.8:.62,{fg:ac?'#4b1411':'#1f2a3a'})}}
-  if(b.n==='SUNUM'){const f=face(P,-1,.2);signs.add('SUNUM',[f.m[0]+f.n[0]*.25,top-8.9,f.m[1]+f.n[1]*.25],f.n,Math.min(f.l,9),1.5,{fg:'#1b3f7a'})} // camın altındaki düz taş kuşak
-  if(b.n==='Subway'){const f=face(P,-.3,.95);signs.add('SUBWAY',[f.m[0]+f.n[0]*.15,base+2.95,f.m[1]+f.n[1]*.15],f.n,Math.min(4,f.l),.7,{bg:'#0a6b35',fg:'#ffd21f',em:.45})}
-  // Köşe apartman: batı yarısında SU Tekel (interiors.js), doğu yarısında Bereket 2; taş kaplama, sütunlar ve dişli korniş
+  if(b.s==='show'){const f=face(P,-.25,1);for(const t of[11/f.l,1-11/f.l])signs.add('GÖSTERİ MERKEZİ',[lerp(f.a[0],f.c[0],t)+f.n[0]*.05,ground.h(f.m[0]+f.n[0]*2,-f.m[1]-f.n[1]*2)+7,lerp(f.a[1],f.c[1],t)+f.n[1]*.05],f.n,9.5,.7,{fg:'#4a0f0d'})} // ön kuşak (blender/sabanci-gosteri-merkezi.blend)
+  if(b.s==='sport'){const f=face(P,.31,-.95);signs.add('SPOR MERKEZİ',[f.m[0]+f.n[0]*4.75,ground.h(f.m[0]+f.n[0]*2,-f.m[1]-f.n[1]*2)+7,f.m[1]+f.n[1]*4.75],f.n,8.4,.7,{fg:'#4a0f0d'})} // revağın kuşağı, cam çizgisinin 4,7 m önünde (blender/spor-merkezi.blend)
+  if(b.n==='SUNUM')signs.add('SUNUM',[44.5,ground.h(44.6,213.4)+1.25,-213.43],[-.951,-.31],3.6,.62,{fg:'#1b3f7a'}); // merdivenin yanındaki levha (blender/sunum.blend)
+  if(b.n==='Subway')for(const d of[[-1,-.3],[-.3,.95]]){const f=face(P,...d);signs.add('SUBWAY',[f.m[0]+f.n[0]*.15,base+(d[1]>0?2.6:2.95),f.m[1]+f.n[1]*.15],f.n,Math.min(4,f.l),.7,{bg:'#0a6b35',fg:'#ffd21f',em:.45})}
+  // Köşe apartman: batı yarısında SU Tekel (ic/su-tekel.js), doğu yarısında Bereket 2; taş kaplama, sütunlar ve dişli korniş
   if(b.n==='SU TEKEL'){const ix=(x,y)=>P.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<.1),iA=ix(-395.4,1156.67),A=P[iA],D=P[(iA+1)%P.length],Bk=P[(iA+P.length-1)%P.length],BG=[.93,.88,.78],BRN=[.30,.20,.13],BLKK=[.03,.03,.034],r=rng(4);
     const y=g(A,[-.52,.855],1.5),yM=g([(A[0]+D[0])/2,(A[1]+D[1])/2],[-.52,.855],1.5);
     wall(A,D,w=>{const n=w.len;for(const t of[.28,5.85,n-.26]){w.rect(t-.27,t+.27,yM-1.2,top+.1,.13,ST,BG);w.side(t-.27,yM-1.2,top+.1,0,.13,false,ST,BG);w.side(t+.27,yM-1.2,top+.1,0,.13,true,ST,BG)}
@@ -173,15 +152,20 @@ export function POST(c){const{b,P,wall,W,G,base,top,signs,ground,cx,cy,col,R}=c,
 /** Binaya bağlı olmayan yapılar */
 /** Gerçek basamaklı merdivenler (m.stair: Blender haritasından yol boyu kot). Yaya basamağa basar, araç alttaki rampayı izler. */
 export function basamaklar({W,ground,m}){const C1=[.74,.72,.67,PL],C2=[.62,.60,.56,PL],L=ground.basamak=[];
-  for(const{w,p}of m.stair||[]){const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=s.at(-1),dz=p.at(-1)[2]-p[0][2],n=Math.max(3,Math.round(Math.abs(dz)/.16)),up=dz>0?1:0;
+  for(const{w,p,d,r:ozel}of m.stair||[]){if(ozel)continue;const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=s.at(-1);
     const at=t=>{t=Math.min(Math.max(t,0),T);let i=1;while(i<s.length-1&&s[i]<t)i++;const k=(t-s[i-1])/(s[i]-s[i-1]||1),a=p[i-1],b=p[i];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]};
-    for(let i=0;i<n;i++){const a=at(i*T/n),b=at((i+1)*T/n),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=(up?b:a)[2]+.05,A=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(A),q=Math.sin(A);W.box(x,h-.3,-y,l+.02,.6,w,A,C1);
-      const u=(up?-1:1)*(l/2-.04);W.box(x+c*u,h+.004,-(y+q*u),.07,.012,w,A,C2);const r=l/2+w/2;L.push({b:[x-r,x+r,y-r,y+r],in:(X,Y)=>Math.abs((X-x)*c+(Y-y)*q)<=l/2+.01&&Math.abs((Y-y)*c-(X-x)*q)<=w/2,y:()=>h})}}}
+    // kaplamanın basamağın altındaki en yüksek yeri: zemin sonradan değişmiş olabilir, basamak ona göre oturur
+    let EN=[-.48,-.24,0,.24,.48];const yuz=(t0,t1)=>{let e=-1e9;if(w>4)return e;for(let i=0,n=Math.max(1,Math.ceil((t1-t0)/.4));i<=n;i++){const t=t0+(t1-t0)*i/n,a=at(t-.1),b=at(t+.1),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(const v of EN){const x=(a[0]+b[0])/2-(b[1]-a[1])/l*w*v,y=(a[1]+b[1])/2+(b[0]-a[0])/l*w*v;e=Math.max(e,ground.surface(x,-y,0,{}).y)}}return e};
+    let dz=p.at(-1)[2]-p[0][2],K=null;{EN=[-.1,0,.1];/* ortası: yana eğimli yerde basamağın bir ucu yamaca girer */let fark=0;const Z=[];for(let t=0;t<=T;t+=.25){const y=yuz(t,t);Z.push(y);fark=Math.max(fark,y-at(t)[2])}
+      // yarım metreden çok gömülen merdivenin kotu zeminden yeniden çıkar: basamaklar eşit yükseklikte, düz uçlarda basamak yok
+      if(fark>.5){dz=Z.at(-1)-Z[0];if(dz<0)Z.reverse();for(let i=1;i<Z.length;i++)Z[i]=Math.max(Z[i],Z[i-1]);const n=Math.max(3,Math.round(Math.abs(dz)/.16)),A=Z[0]+.03,B=Z.at(-1)-.03;K=[];for(let i=0,j=0;i<=n;i++){const y=A+(B-A)*i/n;while(j<Z.length-1&&Z[j]<y)j++;const q=j?j-1+(y-Z[j-1])/(Z[j]-Z[j-1]||1):0;K.push(Math.min(T,q*.25))}if(dz<0)K=K.map(t=>T-t).reverse()}else EN=[-.48,-.24,0,.24,.48]}
+    const n=K?K.length-1:d?1:Math.max(3,Math.round(Math.abs(dz)/.16))/* d: sahanlık, 2 meydanın taşı */,up=dz>0?1:0;
+    for(let i=0;i<n;i++){const t0=K?K[i]:i*T/n,t1=K?K[i+1]:(i+1)*T/n,a=at(t0),b=at(t1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=Math.max(K?-1e9:(up?b:a)[2]+.05,yuz(t0,t1)+.015),A=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(A),q=Math.sin(A);const u=(up?-1:1)*(l/2-.04);if(d!==2/* ağızdaki düz taşı ground.js çizer */){W.box(x,h-.3,-y,l+.02,.6,w,A,C1);W.box(x+c*u,h+.004,-(y+q*u),.07,.012,w,A,C2)}const r=l/2+w/2;L.push({b:[x-r,x+r,y-r,y+r],in:(X,Y)=>Math.abs((X-x)*c+(Y-y)*q)<=l/2+.01&&Math.abs((Y-y)*c-(X-x)*q)<=w/2,y:()=>h})}}}
 export function extras({W,G,V,signs,col,ground,R,scene,m,gecit}){
-  basamaklar({W,ground,m});
+  basamaklar({W,ground,m});renkliMerdiven({W,ground,col,m});
   const gy=(x,y)=>ground.h(x,-y),sf=(x,y)=>ground.surface(x,-y,0,{}).y;
   // fakülteler arasında üst geçit yok, yalnız sütunlu çatı var (Blender haritası); else satırı eski haritanın geçitleri
-  if(gecit)for(const q of gecit){q.kur({W,G,gh:p=>gy(p[0],p[1])});for(const[x,y]of q.sutun)col.circle(x,-y,.25)}else
+  if(gecit)for(const q of gecit){q.kur({W,G,gh:p=>gy(p[0],p[1])});(col.gecit??=[]).push(q.sutun);for(const[x,y]of q.sutun)col.circle(x,-y,.25)}else
   for(const[a,b]of[[[-139,22],[-113.5,30]],[[-35.6,22],[-14.7,31.5]],[[-1.5,-83],[21.9,-73.8]],[[88,-61.6],[110.5,-53.5]]]){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),A=Math.atan2(b[1]-a[1],b[0]-a[0]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,h=Math.max(gy(...a),gy(...b),gy(x,y))+(l>40?3.4:6.4);
     W.box(x,h,-y,l,.35,3.8,A,[.93,.93,.92,FL]);if(l<40){W.box(x,h-3.1,-y,l,.3,3.4,A,[.85,.84,.8,FL]);for(const s of[-1,1])W.box(x-Math.sin(A)*1.7*s,h-2.5,-(y+Math.cos(A)*1.7*s),l,1,.06,A,[.5,.56,.6,FL])}
     const n=Math.max(2,Math.round(l/5));for(let i=0;i<=n;i++)for(const s of[-1,1]){const t=i/n,px=lerp(a[0],b[0],t)-Math.sin(A)*1.55*s,py=lerp(a[1],b[1],t)+Math.cos(A)*1.55*s,g=gy(px,py);W.box(px,(g+h)/2-.1,-py,.36,h-g+.2,.36,A,[.95,.8,.75,BR]);col.circle(px,-py,.25)}}
@@ -204,8 +188,6 @@ export function extras({W,G,V,signs,col,ground,R,scene,m,gecit}){
     ground.setZones([...(ground.zones||[]),{P:ring(HR+.4),y:()=>y0}]);for(let i=0;i<12;i++){const p=at(i/12*6.2832,HR-.25);W.box(p[0],y0+.05,-p[1],.18,.10,.18,0,[.95,.75,.10,FL])}}
   // gölün batı kıyısındaki iskele: suya uzanan dikmeler ve uçtaki yuvarlak platform
   {const L=ground.lakes.find(l=>l.big),a=[-262,195.5],b=[-226,206.5],A=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let i=0;i<9;i++){const x=lerp(a[0],b[0],i/8),y=lerp(a[1],b[1],i/8);W.box(x,L.y+.45,-y,3.1,.16,1.7,A,[.50,.38,.26,FL]);for(const s of[-.7,.7])W.box(x-Math.sin(A)*s,L.y-.4,-(y+Math.cos(A)*s),.18,2,.18,A,[.36,.27,.19,FL])}for(let k=0;k<3;k++)W.box(b[0]+2.4,L.y+.45,-(b[1]+.7),4.4,.18,4.4,A+k*.524,[.52,.40,.27,FL]);W.box(b[0]+2.4,L.y+2,-(b[1]+.7),.1,3,.1,0,[.15,.15,.16,FL]);
-    // kıyı taşları
-    const r=rng(9);for(const l of ground.lakes){if(!l.big)continue;const P=l.P;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],d=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let t=0;t<d;t+=1.1+r()*1.6){const o=r()*1.8-.6,nx=(q[1]-p[1])/d,nz=-(q[0]-p[0])/d,x=p[0]+(q[0]-p[0])*t/d+nx*o,z=p[1]+(q[1]-p[1])*t/d+nz*o,s=.35+r()*r()*1.1,c=.38+r()*.25;W.box(x,Math.max(l.y-.12,ground.h(x,z)-.05)+s*.12,z,s*1.3,s*.6,s,r()*3,[c,c*.97,c*.90,ST])}}}
     // banklar
     for(let i=0;i<9;i++){const t=i/8,x=lerp(-281,-247,t)+3,y=lerp(300,175,t),g=sf(x,y),A2=-1.3;W.box(x,g+.45,-y,1.8,.07,.45,A2,[.45,.30,.18,FL]);W.box(x-.2,g+.75,-y,1.8,.4,.06,A2,[.45,.30,.18,FL]);for(const s of[-.7,.7])W.box(x+Math.cos(A2)*s,g+.2,-(y+Math.sin(A2)*s),.08,.45,.4,A2,[.12,.12,.13,FL]);col.circle(x,-y,.5)}}
   // çeşme

@@ -16,3 +16,6 @@ skor/
 # Blender yedekleri
 *.blend1
 *.blend2
+
+# göklerin fotoğraf kaynağı (tools/fetch-assets.py indirir)
+data/gok/

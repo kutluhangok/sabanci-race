@@ -41,7 +41,7 @@ ${btn('tM','map','Harita')}<nav id="tt">${btn('tY','yaz','Sohbet')}${btn('tX','c
   /** '' gizli, 'car', 'foot', 'ski', 'pas' (yolcu) */
   /** elde yenecek bir şey var mı: düğmesi ona göre çıkar */
   yenir(v){if(v!==this.yv){this.yv=v;this.q('#tI').hidden=!v}}
-  mode(m,free){if(m===this.m&&free===this.f)return;this.m=m;this.f=free;this.release();this.r.hidden=!m;this.r.className=m+(free?' free':'');if(m!=='foot'){this.lock=false;this.q('#tL').classList.remove('on')}}
+  mode(m,free){if(m===this.m&&free===this.f)return;this.m=m;this.f=free;this.release();this.r.hidden=!m;this.r.className=m+(free?' free':'')+(this.r.classList.contains('bin')?' bin':'');if(m!=='foot'){this.lock=false;this.q('#tL').classList.remove('on')}}
   /** direksiyon: ortada ince, kenarda tam */
   get steer(){return Math.sign(this.x)*Math.pow(Math.abs(this.x),1.35)}
   /** "E: dersi dinle     F: arabaya bin" yazısından düğmeler */

@@ -1,5 +1,5 @@
 // Spor Merkezi'nin oynanan eşyaları (potalar, toplar, serbest ağırlık köşesi) ve Fasshane'deki tavla masası.
-// interiors.js tek satırla çağırır. Kendi rastgele dizisini kullanır, öbür mekânlardaki insanlar yer değiştirmez.
+// ic/spor-merkezi.js ve ic/fasshane.js tek satırla çağırır. Kendi rastgele dizisini kullanır, öbür mekânlardaki insanlar yer değiştirmez.
 import * as THREE from 'three';
 import {Geo,rng} from '../core.js';
 import {A,FL} from './people.js';

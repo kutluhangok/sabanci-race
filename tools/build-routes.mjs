@@ -1,7 +1,7 @@
 // Telefon için hazır yemek yarışı rotaları: node tools/build-routes.mjs  →  public/m/yemek.z
 // Rotalar masaüstünde açılışta hesaplanır (src/world/gidis.js); telefonda bu uzun sürdüğü için aynı sonuç dosyadan okunur.
 // Harita, yol ya da kapı verisi değişince yeniden çalıştır. Çalıştırılmazsa imza tutmaz, telefon da kendisi hesaplar.
-import fs from 'node:fs';import {gzipSync} from 'node:zlib';
+import fs from 'node:fs';import {gzipSync} from 'node:zlib';import {binaNode} from './binalar.mjs';binaNode();
 globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})};globalThis.Path2D=class{moveTo(){}lineTo(){}closePath(){}rect(){}arc(){}addPath(){}};
 const {Ground}=await import('../src/world/ground.js'),{South}=await import('../src/world/south.js'),{Nav}=await import('../src/nav.js'),{foodRoutes,sign}=await import('../src/world/gidis.js');
 const J=f=>JSON.parse(fs.readFileSync('public/'+f)),B=f=>{const b=fs.readFileSync('public/'+f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};

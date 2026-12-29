@@ -1,12 +1,12 @@
-# İnternet odaları sunucusu (tools/oda.mjs). Kurulum: docs/sunucu.md
-# Oyunun kendisi burada çalışmaz, yalnızca oyuncular arasında ileti taşınır.
+# Oyunun internet sunucusu (tools/oda.mjs): odalar, skor tablosu, fakülteler ligi. Kurulum: docs/sunucu.md
+# Oyunun kendisi burada çalışmaz
 services:
   - type: web
     name: sabanci-race-oda
     runtime: node
     plan: free
     region: frankfurt
-    branch: batu-dev
+    branch: development
     autoDeployTrigger: "off" # her commit'te odalar kapanmasın, güncelleme elle yapılır
     buildCommand: node --check tools/oda.mjs # paket kurmak gerekmez
     startCommand: node tools/oda.mjs
@@ -18,3 +18,7 @@ services:
         value: cf-connecting-ip
       - key: ODA_EN
         value: "20"
+      - key: UPSTASH_REDIS_REST_URL # skor ve lig burada saklanır; boşsa sunucu uyuyunca silinir
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

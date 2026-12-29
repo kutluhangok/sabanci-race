@@ -2,7 +2,7 @@
 import './salon.css';
 import {el,pick} from './oyun.js';import {PHONE,say} from '../device.js';
 import {yeni,zarlar,oyna,adimlar,dusun,bitti,mars,kalan,zarAdi} from './tavla-kural.js';
-const RAKIP=['Alper','Onat','Mete'],DALGIN=[20,13,8,4,0];
+const RAKIP=['Selin','Tuna','Bora'],DALGIN=[20,13,8,4,0];
 // tahta ölçüleri (tuval birimi)
 const PW=66,R=28,K=24,ORTA=62,TEPSI=84,X0=K,XO=X0+PW*6,X1=XO+ORTA,XT=X1+PW*6+14,W=XT+TEPSI+K,H=600,UST=K,ALT=H-K,UC=236;
 const RENK=[['#f4ead2','#cdbb93','#a8926a'],['#5a2018','#34100b','#7e3527']];

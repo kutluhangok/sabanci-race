@@ -1,0 +1,7 @@
+/* Hata bildirme düğmesi: yalnız geliştirme sunucusunda, her ekranın üstünde */
+#htb{position:fixed;inset:0;z-index:60;pointer-events:none}
+#htb .hbD{position:absolute;left:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:12px 5px;font-size:13px;border-radius:0 7px 7px 0;background:rgba(150,38,30,.8);color:#fff}#htb .hbD:hover{background:#b3352b}
+#htb .hbK{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));padding:20px;border-radius:12px;background:#14181c;box-shadow:0 0 0 1px var(--line);pointer-events:auto;display:flex;flex-direction:column;gap:12px}
+#htb .hbK b{font-size:22px;line-height:1}#htb input{font:500 17px var(--f);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:7px;padding:11px 12px;width:100%;user-select:text}
+#htb .hbA{display:flex;gap:8px}#htb .hbA button{flex:1;margin:0;padding:12px;font-size:17px}#htb small{color:var(--dim);font-size:13px}
+#htb .hbS{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);margin:0;padding:9px 14px;border-radius:7px;background:#14181c;font-size:15px;max-width:calc(100vw - 32px)}

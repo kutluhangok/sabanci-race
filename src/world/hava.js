@@ -7,7 +7,7 @@ import {HAVA} from '../car/physics.js';
 import {nadir} from '../saat.js';
 export const HAVALAR=[[0,'Açık'],[1,'Yağmur'],[2,'Ara sıra']];
 export const TUTUS=.80; // tam ıslak yolda tutuş
-const KUTU=26,HIZ=13;
+const KUTU=26,HIZ=13,BEYAZ=new THREE.Color(1,1,1);
 export class Hava{
   constructor(scene,sky){this.scene=scene;this.sky=sky;this.r=0;this.hedef=0;this.islak=0;this.kip=0;this.gri=new THREE.Color();
     const n=this.n=PHONE?420:1500,P=new Float32Array(n*12),K=new Float32Array(n*8),I=new Uint16Array(n*6);
@@ -41,6 +41,6 @@ export class Hava{
     this.damla.visible=v&&!ic;this.kubbe.visible=v;
     const S=this.sky,K=S.K;if(!K)return;const s=this.scene;this.gri.setRGB(...K.gri);U.uGri.value.copy(this.gri);{const t=U.uTime.value;U.uBulut.value.set(.55*(1-K.lit)*(1-smooth(0,.5,r)),t*.0021%1,t*.0011%1)}
     S.sun.intensity=K.int*(1-.82*r);s.environmentIntensity=K.env*(1-.30*r);U.uSunCol.value.setRGB(...K.sun).multiplyScalar(S.sun.intensity);
-    s.fog.color.setRGB(...K.fog).lerp(this.gri,r);s.fog.density=(S.haze?K.haze:K.dens)+r*.0011;U.uFogSun.value.setRGB(...K.glow).multiplyScalar(1-r);
+    U.uOrt.value.setRGB(...K.ort).lerp(BEYAZ,r*.6);s.fog.color.setRGB(...K.fog).lerp(this.gri,r);s.fog.density=(S.haze?K.haze:K.dens)+r*.0011;U.uFogSun.value.setRGB(...K.glow).multiplyScalar(1-r);
     if(v){const u=this.damla.material.uniforms,q=K.damla;u.c.value.copy(cam.position);u.v.value.set(vx,0,vz);u.t.value=(u.t.value+dt)%(KUTU*10);u.r.value=r;u.renk.value.setRGB(q,q*1.02,q*1.06);this.kubbe.material.uniforms.r.value=Math.min(1,r*1.25);this.kubbe.position.copy(cam.position)}}
 }

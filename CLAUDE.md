@@ -1,4 +1,4 @@
-# Sabancı Race
+# Sureal
 
 Koda dokunmadan önce oku:
 
@@ -22,6 +22,12 @@ Claude için:
 2. `kutluhangok/sabanci-race` deposunun açık görevlerini oku. Göster: başkasına atanmamış, açık "Blocked by" kaydı olmayan, sprinti olan ve "Sonra" sprintinde olmayan. Ana görevleri (D2 gibi) gösterme.
 3. En küçük numaralı sprintten başla, kritikleri üste koy. Her biri için numara, bir cümle, alan ve varsa açık soru yaz. `docs/roadmap.md`'deki "Aynı anda alınmaz" tablosundan süren bir işe değeni belirt.
 4. Kullanıcı seçmeden başlama. Seçince görevi ona ata, kartı In progress'e taşı, dalı aç. Yetki yetmezse hangisinin yapılamadığını söyle.
+
+## "Hatalara bak" denince
+
+Oyundaki "Hata" düğmesi (K tuşu) ekran görüntüsünü, modu ve koordinatı `hatalar/<tarih-saat>-<mod>/` altına yazar. Klasörü tanımıyorsan ya da kullanıcı "yeni hata eklenmiş, nedir" diye sorarsa `hatalar/README.md`'deki sıraya uy: oku, tekrarları birleştir, listele, seçileni düzelt, düzelen klasörü aynı PR'da sil.
+
+PR açarken `hatalar/` altında gönderilmemiş kayıt varsa kullanıcıya söyle. Görüntüde kişisel bir şey yoksa PR'a ekle, varsa önce sor. Kaydı kendin silme.
 
 ## "Şunu görev olarak aç" denince
 

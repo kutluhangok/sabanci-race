@@ -20,7 +20,7 @@
 - Göl bu yüzden artık saydam değil (eskiden %93 opaktı).
 - Dalga formülü `core.js` içindeki `DALGA`; göl malzemesi ve yansıma aynı formülü kullanır, birini değiştirince öbürü de değişir.
 - `state.js`'teki kameranın yakın ve uzak sınırı (0,14 ve 9000) `isik.js` içindeki `duz()` işlevinde de yazar.
-- Ekranda olmayan şey yansımaz; kenarda yansıma söner ve ortam ışığı kalır.
+- Ekranda olmayan şey yansımaz; kenarda yansıma söner ve ortam ışığı kalır. Suda bunun yerine düzlemsel yansıma var ([170-yansima.md](170-yansima.md)); bu yöntem ıslak yolda ve aynalanmayan sularda kalır.
 
 ## Hız
 

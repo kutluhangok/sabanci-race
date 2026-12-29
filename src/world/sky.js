@@ -31,7 +31,7 @@ export class Sky{
   /** göğü indirir, açar ve ekran kartına parça parça yükler; ekranda bir şey değişmez */
   yukle(name){const key=this.key(name);if(this.cache[key])return Promise.resolve(this.cache[key]);if(this.akar&&performance.now()<(this.bekle??0))return Promise.reject(new Error('gök inmedi, birazdan yeniden denenecek'));
     return this.iner[key]??=this.kur(name,key).catch(e=>{this.bekle=performance.now()+1e4;throw e}).finally(()=>delete this.iner[key])}
-  async kur(name,key){const K=SKIES[name],small=PHONE||FILES.small,file=K.gen?'':small?'m/'+name+'.jpg':K.file,r=await hazirla({name,small,ew:PHONE?512:1024,url:new URL(file,document.baseURI).href});
+  async kur(name,key){const K=SKIES[name],small=PHONE||FILES.small,file=K.gen?'':small?'m/'+name+'.jpg':K.file,r=await hazirla({name,ew:PHONE?512:1024,url:new URL(file,document.baseURI).href});
     const dt=(d,w,h)=>{const t=new THREE.DataTexture(d,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.magFilter=t.minFilter=THREE.LinearFilter;t.colorSpace=THREE.LinearSRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;t.generateMipmaps=false;t.needsUpdate=true;return t},t=dt(r.d,r.w,r.h);
     if(this.akar){t.source.dataReady=false;this.ren.initTexture(t);t.source.dataReady=true;for(let y=0;y<r.h;){for(let i=0;i<128&&y<r.h;i++,y++)t.addUpdateRange(y*r.w*4,r.w*4);t.needsUpdate=true;this.ren.initTexture(t);await kare()}}
     const et=dt(r.e,r.ew,r.eh),rt=this.pm.fromEquirectangular(et);et.dispose();
@@ -50,13 +50,13 @@ export class Sky{
     if(this.taraf!==t&&!this.dilim&&Math.abs(m-.5)<.5){this.yon(t);this.dilim={i:0}}
     if(this.dilim)this.bakeDilim(forest);
     const l=k=>lerp(x[k],y[k],gece),v=k=>D3.map(i=>lerp(x[k][i],y[k][i],gece)),s=this.taraf.K,g=this.dilim||this.taraf!==t?0:yumusak(.05,.5,Math.abs(m-.5));
-    this.K={sun:s.sun,int:s.int*g,glow:s.glow.map(q=>q*g),env:1,bg:x.bg,fog:v('fog'),gri:v('gri'),duman:v('duman'),lit:yumusak(.35,.8,lerp(x.lit,y.lit,m))};for(const k of['dens','haze','exp','damla','far','garaj','warm'])this.K[k]=l(k);
+    this.K={sun:s.sun,int:s.int*g,glow:s.glow.map(q=>q*g),env:1,bg:x.bg,fog:v('fog'),ort:v('ort'),gri:v('gri'),duman:v('duman'),lit:yumusak(.35,.8,lerp(x.lit,y.lit,m))};for(const k of['dens','haze','exp','damla','far','garaj','warm'])this.K[k]=l(k);
     const u=this.kubbe.material.uniforms;u.m.value=gece;u.k.value=y.bg;this.name=t.name;
     const q=this.kar.material.uniforms;q.a.value=a.env;q.b.value=b.env;q.x.value=x.env*(1-gece);q.y.value=y.env*gece;
     if(!this.ert||this.ert.width!==a.rt.width){this.ert?.dispose();const T=this.ert=new THREE.WebGLCubeRenderTarget(a.rt.width,{minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:false,type:THREE.HalfFloatType,colorSpace:THREE.LinearSRGBColorSpace,depthBuffer:false});T.texture.mipmaps=a.env.mipmaps.map(m=>({...m}));T.texture.isPMREMTexture=true;this.em=-1}
     if(this.em<0){for(let i=0;i<6;i++)this.ortamYuz(i);this.em=0;this.scene.environment=this.ert.texture}else{this.ortamYuz(this.em);this.em=(this.em+1)%6} // her karede bir yüz
     this.uygula()}
-  uygula(){const K=this.K,s=this.scene;s.environmentIntensity=K.env;s.backgroundIntensity=K.bg;this.sun.color.setRGB(...K.sun);this.sun.intensity=K.int;U.uSunCol.value.setRGB(...K.sun).multiplyScalar(K.int);s.fog.color.setRGB(...K.fog);this.setHaze(this.haze);U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit}
+  uygula(){const K=this.K,s=this.scene;s.environmentIntensity=K.env;s.backgroundIntensity=K.bg;this.sun.color.setRGB(...K.sun);this.sun.intensity=K.int;U.uSunCol.value.setRGB(...K.sun).multiplyScalar(K.int);s.fog.color.setRGB(...K.fog);this.setHaze(this.haze);U.uFogSun.value.setRGB(...K.glow);U.uLit.value=K.lit;U.uOrt.value.setRGB(...K.ort)}
   /** uzak pus: menüden kapatılınca yalnız eski, çok hafif pus kalır */
   setHaze(on){this.haze=on;if(this.K)this.scene.fog.density=on?this.K.haze:this.K.dens}
   /** uzak gölge haritasını baştan çiz. d: yalnız bu parça ({i} sıra) */

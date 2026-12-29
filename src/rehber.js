@@ -17,6 +17,7 @@ export const IPUCU=[
   {id:'yagmur',ne:'yagmur',yaz:'Yol ıslak: daha erken frenle',yazD:'Yol ıslak: daha erken frenle'},
   {id:'hareket',ne:'yaya',yaz:'G: basılı tut, el salla ya da dans et',yazD:'Hareket düğmesine basılı tut: el salla, dans et'},
   {id:'araba',ne:'uzak',yaz:'T: arabanı yanına getir',yazD:'Arabam düğmesi arabanı yanına getirir'},
+  {id:'neler',ne:'bosta',yaz:'Ne yapsam dersen X: telefon, Neler var',yazD:'Ne yapsam dersen telefonda Neler var'},
   {id:'kesif',ne:'kesif',yaz:'M: harita. Mavi etiketler oyun, yıldızsız yerler keşfedilmemiş',yazD:'Haritadaki mavi etiketler oynayabileceğin oyunlar'}];
 const LIM=60,SABIR=45;
 export class Rehber{

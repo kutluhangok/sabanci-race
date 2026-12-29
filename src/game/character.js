@@ -10,7 +10,7 @@ export const karakter=()=>store.get('karakter','');
 net.g=karakter();
 // ekranda kameranın sağı ve kameraya doğru yön (x, z)
 const YON=2.38,DX=Math.cos(YON),DZ=-Math.sin(YON),SX=DZ,SZ=-DX; // HCAM ile aynı; döngüsel import yüzünden burada sabit
-/** seçim ekranının yeri: kişi halının üstünde, kamera kapı tarafında, arkada yataklar. u, v: oda planındaki ölçü (interiors.js, B2) */
+/** seçim ekranının yeri: kişi halının üstünde, kamera kapı tarafında, arkada yataklar. u, v: oda planındaki ölçü (ic/b2-yurdu.js) */
 let od=null;
 function oda(){if(od)return od;const R=w.rooms.rooms.find(r=>r.id==='b2'),d=R.doors[0],p=d.e.at(d.t+3.9,14.12),q=d.e.at(d.t+1.1,14.12),a=Math.atan2(q[1]-p[1],q[0]-p[0]);return od={x:p[0],z:-p[1],y:R.y,yon:a,dx:Math.cos(a),dz:-Math.sin(a)}}
 let kok=null,L=null,eski='';

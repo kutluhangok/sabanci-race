@@ -48,6 +48,16 @@ Eksik bir köşe, yeni bir araba, aklına gelen bir detay… Fikrini [Tartışma
 
 Kısa yoldan: ana menüdeki **Fikrin var mı?** butonu fikir formunu yeni sekmede açar.
 
+## Thanks to Contributors
+
+Sureal’in koduna, kampüs modellemesine ve oynanışına emek veren herkese teşekkürler.
+
+- [Kutluhan Gök](https://github.com/kutluhangok)
+- [@ozdemirbatu](https://github.com/ozdemirbatu)
+- [@alpergun44](https://github.com/alpergun44)
+- [Çağdaş Kahraman](https://github.com/cagdaskahraman)
+- [@adasarabil](https://github.com/adasarabil)
+
 ## Kaynaklar ve lisanslar
 
 - Kod ve oyun için üretilen müzikler: [MIT](LICENSE). Aşağıdakiler kendi lisanslarında kalır.

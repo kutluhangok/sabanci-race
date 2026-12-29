@@ -34,7 +34,7 @@ Pencerelerin, kuşakların ve ayakların yeri beş fotoğraftan birlikte çözü
 İki yerde komşusu gerçektekinden farklı, ikisi de olduğu gibi bırakıldı:
 
 - **Doğudaki kaldırım** binaya yaklaşık 2 m daha yakın. Yanındaki yol yarış yolu; bu yüzden köşedeki çim yamaç daha dik.
-- **Batıdaki yurt** yaklaşık 2 m aşağıda duruyor. Gerçekte arası düz meydan; oyunda yol Sağlık Merkezi'nin dibinden geçiyor, yurda çim yamaçla iniliyor.
+- Batıdaki yurt 2 m aşağıda duruyordu, arası [#240](240-meydan.md) ile düz meydan oldu.
 
 ## Tahmin edilen
 

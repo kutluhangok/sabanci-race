@@ -1271,3 +1271,11 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** Oyunun adı Sureal. GitHub depo bağlantılarını kendisi yönlendirir, site adresini yönlendirmez.
 - **Karar (Claude, onaysız):** Belgelerdeki eski görev bağlantıları toplu değiştirilmedi, GitHub yeni ada yönlendirir. `sabanci-race` adıyla yeni bir depo açılırsa bu yönlendirme bozulur, açılmaz.
 - **Etkisi:** `src/game/hafta.js`, `src/ui.js`, `index.html`, `README.md`, `CLAUDE.md`, `docs/sunucu.md`; oyuncu kayıtları aynı alan adında kaldığı için değişmez
+
+## 2026-12-29 · Festival ve Gösteri Merkezi'nde insanlar %30 azaldı, giriş ekranında Instagram
+- **Kim:** Kutlu; ölçüm ve sayılar Claude
+- **Karar (Kutlu):** Festival izleyicisi ve Gösteri Merkezi seyircisi %30 azaldı. Sahnedekiler ve görevliler aynı.
+- **Karar (Kutlu onayladı):** Gösteri Merkezi'nde insanların güneş gölgesi çizilmez, 5-6 metreden uzaktaki kalabalık daha sade çizilir. Yalnız festival, partiler ve bu salon.
+- **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
+- **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
+- **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`

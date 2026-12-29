@@ -24,6 +24,7 @@ export function zamanAdim(dt){w.crowd.saat=opt.mode!=='free'||S.state==='menu'?n
   const m=K.m+Math.max(-dt/4,Math.min(dt/4,h-K.m));
   if(m>=1&&h===1&&!K.dilim&&K.taraf===B)K.saf(B);else if(m<=0&&h===0&&!K.dilim&&K.taraf===A)K.saf(A);else K.karis(A,B,Math.min(.9999,Math.max(.0001,m)),w.forest);
   gokSayi();if(K.name!==opt.sky){opt.sky=K.name;ui.sync();w.crowd.last=null;const q=GECIS.find(q=>q[2]===a&&q[3]===b);if(q&&K.name===b)ui.msg(q[4],'',2.2)}}
-const atla=()=>{if(!yon&&!S.map&&!S.tune&&!D.MG&&!D.S_ex)yon=-1};
+// gökyüzü inmeden kararmaz: inmezse ekran sürekli kararıp açılırdı
+const atla=()=>{const K=w.sky,g=agir(s);if(!K.cache[K.key(g)]){K.yukle(g).catch(()=>{});return}if(!yon&&!S.map&&!S.tune&&!D.MG&&!D.S_ex)yon=-1};
 /** denemek için saati ayarla */
 export const zamanAtla=v=>{s=mod24(v??s+sirada(s).kalan)};

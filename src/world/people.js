@@ -269,6 +269,8 @@ const ACIK=[[-72,-26,130],[-354,103,75],[12,350,130],[-292,376,42],[-487,351,40]
 const genis=w=>Math.min(w,7)**1.3;
 /** kavşakta sıradaki nokta: geniş yol daha çok seçilir */
 const sec=S=>{let t=0;for(const q of S)t+=genis(q.w);t*=Math.random();for(const q of S)if((t-=genis(q.w))<=0)return q;return S[0]};
+// kalabalıkta ayrıntı basamaklarının uzaklığı (m², Dengeli): festival ve parti, Gösteri Merkezi. Salona güneş girmediği için orada gölge de çizilmez
+const PARTI=[36,144,576,2000],SALON=[25,64,225,625];
 export class Crowd{
   constructor(scene,ground){this.g=ground;this.s=scene;this.L=[];this.r=rng(404);this.bal=0;this.Yr=[];this.ilg=new Set()}
   /** x,y kuzey; a bakış yönü; o: {an, h (sabit kot), up (kot farkı), drip, fixed, flags, top, bot} */
@@ -277,7 +279,9 @@ export class Crowd{
     if(r()<(drip?.75:.32))f|=FL.PRINT;else if(r()<.10)f|=FL.STRIPE;if(drip&&r()<.6)f|=FL.CHAIN;if(r()<(drip?.4:.14))f|=FL.BAG;else if(!drip&&!o.party&&r()<.14)f|=FL.PACK;if(fem&&!drip&&r()<.22)f|=FL.SKIRT;
     const an=o.an??A.IDLE;if(an===A.DRINK||an===A.SITCUP||o.cup)f|=FL.CUP;if(an===A.DJ)f|=FL.PHONES;f|=o.flags||0;f&=~(o.no||0);
     const y0=o.h??this.g.surface(x,-y,0,{}).y+(o.up||0),sc=(fem?.945:1.015)*(.965+.07*r()),p={hx:x,hz:-y,x,z:-y,y:y0,a,an,ph:r(),f,sc,w:(fem?.93:1.02)*(.96+.1*r()),lit:o.lit?1:0,room:o.room,tag:o.tag,deep:o.deep,fix:!!o.fixed,h:o.h,up:o.up||0,ca:a,run:0,an0:an,ctx:o.loop??(o.party&&!o.fixed?[A.BOUNCE,A.HANDS,A.SWAY,A.DANCE].includes(an)?1:[A.IDLE,A.DRINK,A.CROSS,A.PHONE].includes(an)?2:0:0),
-      c:[hex(o.top??pk(fem&&r()<.5?FTOP:drip?DTOP:TOPS)),hex(o.bot??pk(drip?DBOT:BOTS)),hex(pk(HAIR)),hex(pk(SKIN))]};this.L.push(p);return p}
+      c:[hex(o.top??pk(fem&&r()<.5?FTOP:drip?DTOP:TOPS)),hex(o.bot??pk(drip?DBOT:BOTS)),hex(pk(HAIR)),hex(pk(SKIN))]};if(o.party)p.par=1;if(!o.seyrek||!this.eksik())this.L.push(p);return p}
+  /** seyrek kalabalık: on kişiden üçü hiç konmaz. Zar yine atılır, kampüsün geri kalanındaki insanlar değişmez */
+  eksik(){this.ek=(this.ek||0)+1;return this.ek*.6180339887%1<.3}
   /** daire hâlinde sohbet eden grup */
   ring(x,y,n,R,o={}){const L=[],a0=this.r()*6.28;for(let i=0;i<n;i++){const a=a0+i/n*6.283+(this.r()-.5)*.25,q=R*(.92+.16*this.r()),k=this.r();L.push(this.add(x+Math.cos(a)*q,y+Math.sin(a)*q,a+Math.PI+(this.r()-.5)*.3,{an:o.an??(k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE),...o,loop:3,...(o.an?{}:{an:k<.42?A.IDLE:k<.72?A.DRINK:k<.86?A.CROSS:A.PHONE})}))}
     if(n>1&&n<8){this.ng=(this.ng||0)+1;L.forEach((p,i)=>{p.grp=this.ng*64+n*8+i})}return L}
@@ -322,7 +326,7 @@ export class Crowd{
   put(b,i,p){const e=b.me.instanceMatrix.array,o=i*16,away=p.x!==p.hx||p.z!==p.hz,a=away?p.ca:p.a,c=Math.cos(a)*p.sc*p.w,s=Math.sin(a)*p.sc*p.w;
     e[o]=c;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=p.sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=p.x;e[o+13]=p.y;e[o+14]=p.z;e[o+15]=1;
     const S=b.s.array,C=b.c.array,k=i*4;S[k]=p.mv?(p.run>0?A.RUN:p.bek>0?p.dur:A.WALK):away?(p.run>0?A.RUN:p.walk?A.WALK:A.IDLE):p.an===p.an0&&!p.dyn?p.an+p.ctx*32:yedek(p.an);S[k+1]=p.grp&&!away&&p.an===p.an0?p.ph+p.grp:p.ph;if(b.k){const K=b.k.array,t=p.tp;K[k]=p.by||0;K[k+1]=p.bk||0;K[k+2]=t&&t.k<2?(t.k?-1:1)*t.w:0;K[k+3]=t&&t.k===2?t.w:0}S[k+2]=p.f;S[k+3]=(p.lit||(p.room||p.ind?2:0))+(p.bd||0);C[k]=p.c[0];C[k+1]=p.c[1];C[k+2]=p.c[2];C[k+3]=p.c[3]}
-  fill(cx,cz){const dn=this.dn=(this.dn||0)+1, n=[0,0,0,0,0],g=[0,0],K=this.k,D0=Y0*K,D1=Y1*K,DU=YU*K,DE=YE*K,D2=Y2*Math.min(K,1),BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.yok||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const q=d<D0&&n[0]<BB[0].cap?0:d<(p.deep?Math.min(240,D1):D1)?1:d<DU?2:d<DE?3:4;p.dk=dn;p.db=BB[q];p.di=n[q];p.dg=null;this.put(BB[q],n[q]++,p);if(d<DS){const k=d<D0&&g[0]<SS[0].cap?0:1;p.dg=SS[k];p.dj=g[k];this.put(SS[k],g[k]++,p)}}
+  fill(cx,cz){const dn=this.dn=(this.dn||0)+1, n=[0,0,0,0,0],g=[0,0],K=this.k,D0=Y0*K,D1=Y1*K,DU=YU*K,DE=YE*K,m=Math.max(K,.81)/.81,D2=Y2*Math.min(K,1),BB=this.B,SS=this.Sh;this.H.bas();for(const p of this.L){const d=(p.x-cx)**2+(p.z-cz)**2;if(p.hide||p.yok||p.room&&!p.room.on||d>D2||p.deep&&p.room!==this.here||d<this.near&&!p.dyn||!VIEW.see(p.x,p.z,30))continue;if(p.look&&d<DH&&this.H.koy(this,p))continue;const Z=p.room?.dolu?SALON:p.par?PARTI:null,q=d<(Z?Math.min(D0,Z[0]*m):D0)&&n[0]<BB[0].cap?0:d<(Z?Math.min(D1,Z[1]*m):p.deep?Math.min(240,D1):D1)?1:d<(Z?Math.min(DU,Z[2]*m):DU)?2:d<(Z?Math.min(DE,Z[3]*m):DE)?3:4;p.dk=dn;p.db=BB[q];p.di=n[q];p.dg=null;this.put(BB[q],n[q]++,p);if(d<DS&&!p.room?.dolu){const k=d<D0&&g[0]<SS[0].cap?0:1;p.dg=SS[k];p.dj=g[k];this.put(SS[k],g[k]++,p)}}
     this.H.bitir();SS.forEach((b,q)=>{b.me.n=g[q];b.me.visible=g[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c,b.k])yukle(a,g[q])});
     BB.forEach((b,q)=>{b.me.count=n[q];b.me.visible=n[q]>0;for(const a of[b.me.instanceMatrix,b.s,b.c,b.k])yukle(a,n[q])})}
   /** kampüste dolaşanlar: yaya yollarının ağı üzerinde yürürler, hep oyuncunun çevresinde tutulurlar.

@@ -28,6 +28,8 @@ addEventListener('keyup',e=>{const c=kod(e.code);kc[c]=0;if(c==='KeyG')kapa(true
 export const tc=ui.tc=PHONE?new Touch(ui,{key,yaz:yazAc,look:(x,y)=>foot.on&&!S.pas||ski.on?foot.turn(x*.0062,y*.0048):bakCevir(x*.0075,y*.006),tut:bakTut,isir:()=>foot.isir(),teker:tekerDugme}):null;
 export const tcMode=()=>{tc.r.classList.toggle('bin',!!foot.bk);tc.mode(S.state==='menu'||S.map||S.pz||D.paused||S.tune||S.wash||S.results||D.S_ex||D.MG?'':S.pas?'pas':ski.on?'ski':foot.on?'foot':'car',opt.mode==='free')};
 if(!PHONE)canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.HATA?.goster('cizim')});
+// masaüstü: tarayıcı sesi ya da çalan parçayı durdurduysa ilk tuşta, ilk tıklamada geri gelir (Safari yalnız o anda izin verir)
+if(!PHONE)for(const n of['pointerdown','keydown'])addEventListener(n,()=>{if(D.paused)return;const c=snd.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{});D.music?.uyan()},{capture:true,passive:true});
 if(PHONE){// ses ilk dokunuşta açılır; telefon kilitlenince ya da başka uygulamaya geçince susar
   const wake=()=>{snd.unlock(NAMES.length);lec.bless();blessAudio()};for(const n of['pointerup','touchend','click'])addEventListener(n,wake,{capture:true,passive:true});
   let wl=null;const awake=()=>{if(S.state!=='menu'&&!wl)navigator.wakeLock?.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{})};addEventListener('pointerup',awake,{passive:true}); // yalnız https'te var

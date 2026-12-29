@@ -96,7 +96,11 @@ class Deck{
   /** hemen sıradaki parça */
   skip(){if(!this.L)return;if(!this.a){this.i++;this.at=0;return}const o=this.a[this.c];o.a.pause();this.c^=1;this.i++;const V=this.cue(this.c,this.i),t=this.M.c.currentTime;V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);this.base=0;this.xf=0;this.nx=0;if(this.on)V.a.play().catch(()=>{})}
   /** duyulur ol (v) ya da sus; tc: geçiş süresi */
-  set(v,tc,cut=16000,pan=0){const t=this.M.c.currentTime;this.v=v;this.g.gain.setTargetAtTime(v,t,tc);if(v>0){this.f.frequency.setTargetAtTime(cut,t,.12);this.p.pan.setTargetAtTime(pan,t,.12);this.q=0;if(!this.on){this.on=true;if(this.L){if(!this.a)this.take();const V=this.a[this.c];V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);V.a.play().catch(()=>{if(PHONE)setTimeout(()=>{if(this.a?.[this.c]===V&&V.a.paused)this.on=false},700);else this.on=false})}}}else if(this.on&&!this.L)this.on=false;else if(this.on){this.q||=t;if(t-this.q>tc*6){this.on=false;for(const V of this.a)V.a.pause()}}}
+  set(v,tc,cut=16000,pan=0){const t=this.M.c.currentTime;this.v=v;this.g.gain.setTargetAtTime(v,t,tc);if(v>0){this.f.frequency.setTargetAtTime(cut,t,.12);this.p.pan.setTargetAtTime(pan,t,.12);this.q=0;if(!this.on){this.on=true;if(this.L){if(!this.a)this.take();const V=this.a[this.c];V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(V.t.g,t);V.a.play().catch(()=>{if(PHONE)setTimeout(()=>{if(this.a?.[this.c]===V&&V.a.paused)this.on=false},700);else this.on=false})}}  else if(this.L)this.uyan(t)}else if(this.on&&!this.L)this.on=false;else if(this.on){this.q||=t;if(t-this.q>tc*6){this.on=false;for(const V of this.a)V.a.pause()}}}
+  /** parçayı tarayıcı ya da telefon durdurduysa (kulaklık, medya tuşu, başka uygulama) saniyede bir yeniden başlatır */
+  uyan(t){const V=this.a?.[this.c];if(!V||this.M.hu||!V.a.paused||V.a.ended||t<(this.ut||0))return;this.ut=t+1;V.a.play().catch(()=>{})}
+  /** duyulması gerekirken ilerlemiyor: durdurulmuş, izin çıkmamış ya da daha inmemiş */
+  get takili(){if(!this.L)return!this.s;const V=this.a?.[this.c];return!V||V.a.paused&&!V.a.ended||V.a.readyState<3}
   tick(){if(!this.L||!this.on)return;const V=this.a[this.c],T=V.t,d=(V.a.duration||T.d),r=d-V.a.currentTime,x=T.konus?.3:this.L[(this.i+1)%this.L.length].konus?1.4:Math.min(3,240/T.bpm); // konuşmanın son sözü kesilmesin
     if(r<20&&!this.nx){this.nx=1;this.cue(this.c^1,this.i+1).a.load?.()}
     if(r<x||V.a.ended){const t=this.M.c.currentTime,N=this.a[this.c^1];this.base+=Math.round((d-T.o)*T.bpm/60);N.a.currentTime=0;N.g.gain.cancelScheduledValues(t);if(N.t.konus)N.g.gain.setValueAtTime(N.t.g,t);else{N.g.gain.setValueAtTime(0,t);N.g.gain.linearRampToValueAtTime(N.t.g,t+x*.6)}N.a.play().catch(()=>{});V.g.gain.cancelScheduledValues(t);V.g.gain.setValueAtTime(T.g,t);V.g.gain.linearRampToValueAtTime(0,t+x);this.c^=1;this.i++;this.nx=0;this.M.onTrack?.(this)}}
@@ -118,8 +122,8 @@ export class Music{
   trim(d){const L=this.syn??=[];const i=L.indexOf(d);if(i>=0)L.splice(i,1);L.push(d);for(let j=0;L.length>4&&j<L.length-1;){const o=L[j];if(o.on||o===this.cur?.d){j++;continue}try{o.s?.stop();o.s?.disconnect()}catch{}L.splice(j,1);for(const[k,v]of this.D)if(v===o){this.D.delete(k);const b=SYN[k]||k;if(!L.some(q=>(SYN[q.k]||q.k)===b))delete this.buf[b]}}}
   /** araç radyosu: istasyon anahtarı ya da null. İstasyon değişince o an yeni parça başlar. */
   radio(k){if(this.rk===k||!this.ready)return;const o=this.rk;this.rk=k;if(o&&k&&this.cur?.r){const n=this.deck(k);if(n.used&&!n.on)n.skip();this.D.get(o).set(0,.012);this.cur=null}if(k)this.deck(k).used=1}
-  /** duyulan müziğin vuruş sayısı; ses kapalıyken null */
-  beat(){return this.ready&&this.c.state==='running'?this.cur?this.cur.d.beat():this.c.currentTime*BPM/60:null}
+  /** duyulan müziğin vuruş sayısı; ses kapalıyken null. Parça takılınca saatten sayılır, yoksa dans edenler donar */
+  beat(){if(!this.ready||this.c.state!=='running')return null;const t=this.c.currentTime,d=this.cur?.d;if(!d)return t*BPM/60;if(!d.takili){this.tv=null;return this.sv=d.beat()}this.tv??=[t,this.sv||0];return this.tv[1]+(t-this.tv[0])*BPM/60}
   /** şu an çalan parçanın adı */
   get now(){return this.cur?.d.name||''}
   /** yanında durulan mekânın kaynağı (radyoyu susturan) */
@@ -132,6 +136,8 @@ export class Music{
     const ch=w?.d!==this.cur?.d;for(const d of this.D.values())if(d!==w?.d)d.set(0,w?.r&&this.cur?.r?.012:.16);if(w)w.d.set(w.v,ch&&w.r?.02:.14,w.cut,w.pan);this.cur=w;for(const d of this.D.values())d.tick();
     if(!this.mu)return;let m=null,mq=null;for(const q of this.S){const wl=q.room&&q.room!==this.here,d=Math.hypot(q.x-x,q.y-y,q.h!==undefined?(q.h-h)*3:0),v=.10*Math.sqrt(q.n||0)/(1+(d/7)**2)*(wl?.2:1);if(!m||v>m.v){m={v:Math.min(v,.42),d};mq=q}}
     if(m){this.mu.g.gain.setTargetAtTime(m.v,t,.12);this.mu.f.frequency.setTargetAtTime(clamp(16000*Math.exp(-Math.max(0,m.d-7)/45)+190,190,16000),t,.12);this.mu.p.pan.setTargetAtTime(clamp(((mq.x-x)*e[0]-(mq.y-y)*e[2])/Math.max(m.d,8),-1,1)*.75,t,.12)}}
+  /** oyuncu bir şeye bastı: duran parça varsa şimdi çal */
+  uyan(){const d=this.cur?.d;if(d?.L){d.ut=0;d.uyan(this.c.currentTime)}}
   /** oyun duraklayınca parçalar da durur */
   hush(h){if(!this.ready||this.hu===h)return;this.hu=h;for(const d of this.D.values())if(d.L&&d.on){if(h)for(const V of d.a){V.was=!V.a.paused;V.a.pause()}else for(const V of d.a)if(V.was)V.a.play().catch(()=>{})}}
 }

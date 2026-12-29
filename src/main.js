@@ -23,7 +23,7 @@ import {ayarAc,skorAc,panelKapat} from './game/paneller.js';
 import {footInput} from './game/onfoot.js';
 import {tekerBak} from './game/teker.js';
 import {gorevAdim} from './gorev/oyunda.js';
-import {golgeYenile,isikAyar,dyn,render,adapt,fit,AD,applySky,derle,applyQuality,refresh,warm} from './game/quality.js';
+import {golgeYenile,isikAyar,dyn,render,adapt,sigdir,AD,applySky,derle,applyQuality,refresh,warm} from './game/quality.js';
 import {showResults,record,ghost} from './game/race.js';
 import {gpsTo,showMap,teleport,mapOpen} from './game/roam.js';
 import {rehberAdim} from './game/rehber.js';
@@ -57,8 +57,8 @@ function frame(now){
   snd.update(ski.on?ski:S.me.p,yakin(),cam,foot.on&&!ski.on);snd.siren(raid.on&&raid.siren&&S.state!=='menu'?raid.p:null,cam);
   if(!oyun.full){dyn.begin();render(dt);dyn.end()}if(S.state!=='menu'){if(!oyun.full)hud();tags();rehberAdim(dt);if(S.map===true&&net.play&&(S.mt=(S.mt||0)+1)%8===0){ui.mp.me=who();ui.drawMap()}}
   // uyarlanabilir çözünürlük
-  if(PHONE)adapt(real);else if(dyn.ok){if((!DEV||Q.has('adapt'))&&dyn.update(real,D.time))fit()}else if(real<.2){D.frameAvg+=(real*1000-D.frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(D.frameAvg>20.5&&(D.scale>.62||AD.f)&&D.time>AD.t){S.adj=0;D.lowered=D.time;if(AD.f&&D.frameAvg>AD.f*.92){D.scale=AD.s;AD.f=0;AD.t=D.time+120;fit()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
-    else{AD.f=D.scale>.62?D.frameAvg:0;AD.s=AD.f?D.scale:AD.s;if(AD.f){D.scale=Math.max(.6,D.scale*.78);fit()}}}else if(D.frameAvg<=20.5&&AD.f)AD.f=0;else if(D.frameAvg<17.2&&D.scale<1&&D.time-D.lowered>25){D.scale=Math.min(1,D.scale*1.07);S.adj=0;fit()}}}}
+  if(PHONE)adapt(real);else if(dyn.ok){if((!DEV||Q.has('adapt'))&&dyn.update(real,D.time))sigdir()}else if(real<.2){D.frameAvg+=(real*1000-D.frameAvg)*.03;if(!DEV||Q.has('adapt')){if((S.adj=(S.adj||0)+real)>2.5){if(D.frameAvg>20.5&&(D.scale>.62||AD.f)&&D.time>AD.t){S.adj=0;D.lowered=D.time;if(AD.f&&D.frameAvg>AD.f*.92){D.scale=AD.s;AD.f=0;AD.t=D.time+120;sigdir()} // küçültmek işe yaramadı: sınır oyunda değil (30 Hz ekran, yansıtma), netliği geri ver
+    else{AD.f=D.scale>.62?D.frameAvg:0;AD.s=AD.f?D.scale:AD.s;if(AD.f){D.scale=Math.max(.6,D.scale*.78);sigdir()}}}else if(D.frameAvg<=20.5&&AD.f)AD.f=0;else if(D.frameAvg<17.2&&D.scale<1&&D.time-D.lowered>25){D.scale=Math.min(1,D.scale*1.07);S.adj=0;sigdir()}}}}
 }
 /** sesi duyulacak araçlar: en yakındakiler */
 const yakin=()=>{const L=S.cars.filter(e=>e!==S.me),n=snd.ai?.length||3;return(L.length>n?L.map(e=>[(e.p.x-cam.position.x)**2+(e.p.z-cam.position.z)**2,e]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>q[1]):L).map(e=>e.p)};

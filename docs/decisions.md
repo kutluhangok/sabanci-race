@@ -1279,3 +1279,12 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
+
+## 2026-12-30 · Kütüphanenin okuma salonu girişin bir kat altında
+- **Kim:** Claude, onaysız; işi #24 istedi
+- **Karar:** Kapılar orta katta kaldı, salon bir kat aşağıya, göl hizasına indi. Giriş katı ve üst kat salonu galeri olarak çeviriyor.
+- **Neden:** Üniversitenin fotoğraflarında salonun üstünde iki galeri var, göl cephesinde en alttaki cam yer hizasında. Kat planı bulunamadı.
+- **Karar:** Araba giriş katında kalır, salona inemez. Eskiden masaların arasında sürülebiliyordu.
+- **Karar:** Yer kapma iki yerden açılır: giriş katındaki eski noktadan ve salondaki masaların yanından.
+- **Karar:** CoSpace, ders kaydı ve gizli yerler eski kotlarında kaldı.
+- **Etkisi:** M2 (#24); `src/world/ic/bilgi-merkezi.js`, `src/oyun/mekan.js`

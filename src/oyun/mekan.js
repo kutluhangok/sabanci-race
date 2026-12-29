@@ -4,9 +4,9 @@ import {A} from '../world/people.js';import {AMP} from '../world/ground.js';impo
 export function mekanlar(w,M,h){const acts=w.spots.acts,bos=()=>!h.mesgul(),oda=id=>w.rooms.rooms.find(r=>r.id===id),gor=(x,y)=>w.ground.surface(x,-y,0,{}).y,ic=(R,u,v)=>R.doors[0].e.at(R.doors[0].t+u,v);
   w.kale=i=>{const g=M.goals[i];return g&&{...g,gi:i,h:gor(g.c[0]-Math.cos(g.a)*3,g.c[1]-Math.sin(g.a)*3)}};for(const[gi,g]of(M.goals||[]).entries()){const d=g.hw>3?10:6.5,x=g.c[0]-Math.cos(g.a)*d,y=g.c[1]-Math.sin(g.a)*d;acts.add({x,y,r:4.5,t:'penaltı at',ok:bos,fn:()=>h.oyun('penalti',{...g,gi,h:gor(x,y)})})}
   const ek=(id,u,v,r,t,fn,o={})=>{const R=oda(id),p=ic(R,u,v);acts.add({x:p[0],y:p[1],...(v>0?{h:R.y}:{}),r,t,ok:bos,fn,...o})};
-  const nok=(id,k,r,t,fn)=>{const R=oda(id),p=R[k];acts.add({x:p[0],y:p[1],h:R.y,r,t,ok:bos,fn})};
+  const nok=(id,k,r,t,fn)=>{const R=oda(id),p=R[k];acts.add({x:p[0],y:p[1],h:p[2]??R.y,r,t,ok:bos,fn})};
   nok('ic','kayit',2.4,'SuCourse\'u aç, ders kaydına gir',()=>h.oyun('kayit'));
-  ek('ic',-1.5,14,2.2,'final haftası, yer kap',()=>h.oyun('yer'));
+  ek('ic',-1.5,14,2.2,'final haftası, yer kap',()=>h.oyun('yer'));nok('ic','yer',1.9,'final haftası, yer kap',()=>h.oyun('yer')); // galeriden ve salondan
   acts.add({x:AMP.x,y:AMP.y,r:9,t:'mezuniyet törenine katıl',ok:()=>bos()&&h.mezun(),fn:()=>h.oyun('toren')});
   ek('kev',0,2.2,1.6,'grup projesine otur',()=>h.oyun('proje'));
   ek('sbux',-5.6,2.3,1.5,'tezgâha geç, vardiyaya başla',()=>h.oyun('kahve'));

@@ -19,6 +19,8 @@
 - **Ağaçlar, çim, pus:** yakında dolgun ve gerçekçi, uzakta sade. Çim biçilmiş görünür. "Uzak pus" menüden kapatılır.
 - **Akıllı çözünürlük:** ekran kartı zorlanınca sahne daha az pikselle çizilip keskinleştirilerek büyütülür.
 - **Kalabalık:** uzaktaki insanlar daha sade çizilir. Festivalde ve sohbet gruplarında herkes bulunduğu yere göre hareket değiştirir.
+- **Çözünürlük oyun sürerken değişirse** `fit()` değil `sigdir()` çağrılır: tuvalin boyu değişince içi silinir, kareden sonra yapılırsa ekrana bir kare siyah gider (Safari, Firefox ve telefon).
+- **Müzik takılırsa** (`src/ses/music.js`, `takili`) dansın vuruşu saatten sayılır ve parça saniyede bir yeniden denenir.
 - **Karakter ekranı:** ana menüde Kişi, Kıyafet ve Aksesuar sekmeleri. Oyuncular ayrıntılı bir modelle çizilir (`src/world/hero.js`), kalabalık ucuz modelde kalır. Wi‑Fi'da arkadaşların da görür.
 - **Animasyonlar:** oyuncunun hareketleri `src/karakter/anim.js` içinde. Yayayken G basılı tutulunca hareket tekerleği açılır; yiyecek sol tıkla lokma lokma yenir. Kampüste yürüyenler var, çevredekiler oyuncuya tepki verir (`batu-dev.md`, son bölüm).
 - **Cep telefonu:** X ile mesajlar, kamera, galeri, harita, müzik, banka, görevler, SuCourse. Açıkken dünya akmaya devam eder.

@@ -13,7 +13,7 @@ export function plan(m,G,{B,door,fin}){
 
 export function insa(E,rooms,K){
   const{deck,decks,pick,jig,r,EMP,STEEL,BLK,WHT}=K,{col}=E;
-  const R=rooms.sgm,S=new RB(E,R),e=R.e,f=S.fr(...e.at(e.l/2,0),e.ang),W=S.w,hw=e.l/2-.35,MB=[.84,.80,.72,2],PN=[.66,.36,.15,6],RED=[.50,.02,.03,7];R.D=62;R.rot=e.ang;const far=Math.max(...R.P.map(p=>(p[0]-e.a[0])*-e.u[1]+(p[1]-e.a[1])*e.u[0]))-.1;
+  const R=rooms.sgm,S=new RB(E,R),e=R.e,f=S.fr(...e.at(e.l/2,0),e.ang),W=S.w,hw=e.l/2-.35,MB=[.84,.80,.72,2],PN=[.66,.36,.15,6],RED=[.50,.02,.03,7];R.D=62;R.dolu=1;R.rot=e.ang;const far=Math.max(...R.P.map(p=>(p[0]-e.a[0])*-e.u[1]+(p[1]-e.a[1])*e.u[0]))-.1;
     S.shell({wall:WHT,H:9.2,temel:2,win:(i,q)=>q.u[0]*e.u[0]+q.u[1]*e.u[1]>.99?[0,1,2,5,6,7].map(k=>[R.goz*k+.43,R.goz*(k+1)-1.07,.15,5.42]):[],mull:1.7});
     // kapıların üst camı; içerisi çizilmediği uzaklıkta camların yerinde karanlık durur
     for(const d of R.doors){const u=d.t-e.l/2;f.out(u,3.15,.32,d.w,.14,.16,[.85,.85,.84,8]);f.glass(u,4.3,.32,d.w,2.2,.012,[1,1,1,0]);for(const s of[-1,1])f.out(u+s*.95,4.3,.32,.06,2.2,.1,[.85,.85,.84,8])}
@@ -54,8 +54,8 @@ export function insa(E,rooms,K){
       const sg=mk(b=>{b(0,.42,0,.50,.10,.46,RED);b(-.24,.74,0,.10,.72,.50,RED);for(const z of[-.27,.27])b(-.02,.42,z,.46,.30,.045,[.20,.10,.05,6])}),pos=[];const row=(v,z,a,b)=>{for(let u=a;u<=b;u+=.56)pos.push([u,v,z])};for(let v=19.2;v<43.4;v+=1.05){const z=fl(v);row(v,z,-17.8,-11.2);row(v,z,-9.6,9.6);row(v,z,11.4,17.9)}for(let k=0;k<4;k++){const z=bz+.5+k*.5,v=22.7-k*2;row(v,z,-17.8,-8);row(v,z,-6.4,6.4);row(v,z,8,17.9)}
       const me=new THREE.InstancedMesh(sg,im(),pos.length),ra=e.ang+Math.PI/2;pos.forEach(([u,v,z],i)=>{const p=f.at(u,v);Qt.setFromEuler(EU.set(0,ra,0));me.setMatrixAt(i,M4.compose(V3.set(p[0],R.y+z,-p[1]),Qt,S3))});me.receiveShadow=true;me.userData.dyn=1;me.computeBoundingSphere();S.g.add(me);
       for(let v=19.2;v<43.4;v+=2.1)for(const[a,b]of[[-18.1,-10.9],[-9.9,9.9],[11.1,18.2]])f.wall([a,v],[b,v],{low:1,y0:R.y-6,y1:R.y+2.4});
-      for(const q of pos){if(r()>.90)continue;const k=r(),st=k<.10&&q[2]<.2;f.man(q[0]+.02,q[1]+(st?.14:.05),Math.PI/2+jig(.12),{an:st?(k<.05?A.HANDS:A.SWAY):k>.93?A.SITCUP:A.SIT,up:q[2],lit:1,deep:1,no:PF.BAG|PF.PACK|PF.SKIRT})}
-      for(let i=0;i<34;i++){const a=i<17?-1:1,u=a*(1.6+r()*7.6),v=44.2+r()*1.2;f.man(u,v,Math.PI/2+jig(.2),{an:pick([A.HANDS,A.BOUNCE,A.HANDS,A.SWAY]),up:-3.1,lit:1,deep:1,no:PF.BAG|PF.PACK})}
+      for(const q of pos){if(r()>.90)continue;const k=r(),st=k<.10&&q[2]<.2;f.man(q[0]+.02,q[1]+(st?.14:.05),Math.PI/2+jig(.12),{an:st?(k<.05?A.HANDS:A.SWAY):k>.93?A.SITCUP:A.SIT,up:q[2],lit:1,deep:1,seyrek:1,no:PF.BAG|PF.PACK|PF.SKIRT})}
+      for(let i=0;i<34;i++){const a=i<17?-1:1,u=a*(1.6+r()*7.6),v=44.2+r()*1.2;f.man(u,v,Math.PI/2+jig(.2),{an:pick([A.HANDS,A.BOUNCE,A.HANDS,A.SWAY]),up:-3.1,lit:1,deep:1,seyrek:1,no:PF.BAG|PF.PACK})}
       // kadın hiphop ekibi: aynı sayıda, sahne ışığında
       const OUT={fem:1,up:-2.05,lit:1,no:PF.BAG|PF.PACK|PF.PUFF|PF.SKIRT|PF.GLASS|PF.CUP},HT=[0xf2f0ea,0xc9242e,0x111114,0xf2b705,0x5a2fb0],HB=[0x15161a,0x3a3f33,0x6c86a6,0x15161a,0x8f8468];[[-6,47.9],[-3,47.4],[0,47.1],[3,47.4],[6,47.9],[-7.4,50],[-4.5,49.6],[-1.5,49.3],[1.5,49.3],[4.5,49.6],[7.4,50],[-3,51.6],[0,51.4],[3,51.6]].forEach(([u,v],i)=>f.man(u,v,-Math.PI/2,{...OUT,an:i%5===3?A.BOUNCE:A.HIPHOP,top:HT[i%5],bot:HB[(i*2+1)%5],flags:i%3===0?PF.CAP|PF.PRINT:i%3===1?PF.HOOD|PF.SLEEVE:PF.CHAIN|PF.PRINT}));
       // sahne ışıkları

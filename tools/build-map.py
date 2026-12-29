@@ -206,7 +206,7 @@ def yurtL(i):
 for b in blds:
     if b['i'] in YURTL:b['g']=yurtL(b['i'])
 # Tuğla yurtlar B3 ve B4: iki kanat, köşe holü, kuleler (uydudaki kiremit izi ve Street View, docs/raporlar/85-tugla-yurtlar.md). Kanatları bağlayan geçitlerin altı açık, tabana girmez.
-YURTT={339374534:([(259.44,-12.15),(248.91,-15.33),(258.07,-45.68),(258.36,-45.59),(259.05,-47.89),(264.3,-46.31),(262.49,-48.71),(266.8,-52.59),(268.07,-51.18),(269.71,-52.65),(266.03,-56.74),(274.2,-64.1),(302.37,-32.81),(294.2,-25.45),(274.36,-47.48),(268.6,-42.5)],36.5),339374533:([(285.5,17),(313.93,18.94),(319.6,14.6),(325.22,8.83),(300.13,-19.04),(308.3,-26.4),(336.27,4.66),(328.1,12.02),(328.63,12.62),(324.17,16.63),(321.2,19.4),(323.6,20.5),(323.6,31.3),(317.9,31),(317.9,30.2),(284.75,27.97)],((285.5,17),3.9,1,(36.6,.008,.035)))}
+YURTT={339374534:([(259.44,-12.15),(248.91,-15.33),(258.07,-45.68),(258.36,-45.59),(259.05,-47.89),(264.3,-46.31),(262.49,-48.71),(266.8,-52.59),(268.07,-51.18),(269.71,-52.65),(266.03,-56.74),(274.2,-64.1),(302.37,-32.81),(294.2,-25.45),(274.36,-47.48),(268.6,-42.5)],36.5),339374533:([(285.5,17),(313.93,18.94),(319.6,14.6),(325.22,8.83),(300.13,-19.04),(308.3,-26.4),(336.27,4.66),(328.1,12.02),(328.63,12.62),(324.17,16.63),(321.23,13.36),(321.2,19.4),(323.6,20.5),(323.6,31.3),(317.9,31),(317.9,30.2),(284.75,27.97)],((285.5,17),3.9,1,(36.6,.008,.035)))}
 for b in blds:
     if b['i'] in YURTT:b['g']=P_(YURTT[b['i']][0])
 # D1'in güney yurdu: avluya bakan yüz 1,2 m içeride (OSM saçağı çizmiş), ortasından iki kat yüksek bir geçit avluya çıkar, altı taş (docs/raporlar/86-d1-yurtlari.md)
@@ -607,14 +607,14 @@ def d2Kot():
     n=shapely.points(gx[m[:,0],m[:,1]],gy[m[:,0],m[:,1]]);d=shapely.distance(yl,n);k=shapely.get_coordinates(shapely.line_interpolate_point(shapely.shortest_line(yl,n),0));z=map_coordinates(H,[(k[:,1]-Y0)/CELL,(k[:,0]-X0)/CELL],order=1);e=H[m[:,0],m[:,1]];H[m[:,0],m[:,1]]=np.clip(e,z-.08,z+.06+.85*np.maximum(0,d-2.6))
     enineDuz([D2X(-13.2,16),D2X(-3.8,15.8)],[(0,37.97),(2.5,38.1),(9.4,40.08)],3,2.5,(339374531,))
     log('Sağlık Merkezi çevresi: %d hücre, %.2f..%.2f m'%((np.abs(f)>.05).sum(),f.min(),f.max()))
-    kolEkle(D2X,((1.9,((4.4,14.45,A_),(11.5,14.45,U))),))
+    kolEkle(D2X,((2.5,((.05,14.78,A_-.03),(4.4,14.78,A_-.03))),(2.5,((4.4,14.78,A_),(11.5,14.78,U)))));STAIR.append({'w':2.5,'d':2,'p':[[*D2X(11.45,14.78),U],[*D2X(13.4,14.78),U]]}) # revağın duvardan ayaklara kadar tam eni; sondaki taş ızgaranın yuvarladığı üst ağzı örter
 def meydanKot():
     """Sağlık Merkezi (D2), B4 ve A2'nin arası (Street View, docs/raporlar/240-meydan.md). Gerçekte iki düzlük var: batıdaki beton meydan B4'ün ikinci kat döşemesiyle aynı kotta ve yurdun duvarına
     kadar düz; kuzeydeki çim D2'nin revağı ile A2'nin güneydoğu ucunu aynı düzlükte bağlar. Meydandan batıya geniş merdivenle inilir. Yükseklik verisi hepsini tek yokuş yapmıştı."""
     global STAIR;L=[];iz=lambda *q:[L.append((*p,*k)) for p,k in zip(q,q[1:])];M,C=40.15,43.25 # meydan ve çim
     for y in(34.2,36.4,38.4):iz((317,y,M),(332.4,y,M))
     for x in(325,327,329,331.2):iz((x,18.4,M),(x,38.4,M))
-    iz((322.6,16.6,M),(331,16.6,M));iz((328.3,14.4,M),(331,14.8,M),(334.6,11,39.9),(339,6.2,39.12),(340.2,4.4,38.85));iz((330,12.6,M),(333.4,9.6,39.95),(337.2,6,39.3));iz((332,17,M),(332.3,14,M))
+    iz((322.6,16.6,M),(331,16.6,M));iz((322.4,14.6,M),(322.4,19,M));iz((328.3,14.4,M),(331,14.8,M),(334.6,11,39.9),(339,6.2,39.12),(340.2,4.4,38.85));iz((330,12.6,M),(333.4,9.6,39.95),(337.2,6,39.3));iz((332,17,M),(332.3,14,M))
     iz((337,3.8,39.1),(334.4,.9,38.5),(331.7,-2.1,37.9),(327.7,-6.6,37.3)) # B4'ün doğu yüzü: köşeden otoparka inen set
     iz((313.6,17.7,37),(319,13.6,37),(324.4,7.9,37),(316,-1.5,37));iz((300,16.9,36.9),(312.5,17.8,37)) # avlu tarafı yurdun alt katında kalır
     iz((286,29.2,37),(309.6,30.8,37.2));iz((288.7,32.4,37.05),(309.4,34.9,37.25));iz((290,35.4,37.05),(309.2,37.2,37.3)) # batıdaki yol

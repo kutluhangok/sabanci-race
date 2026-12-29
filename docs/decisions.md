@@ -1288,3 +1288,11 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 2023 fotoğrafında o uçta üç, batı ucunda dört kat görünüyor.
 - **Karar:** #85'te yokuşa çevrilen basamaklar geri geldi, 4,5 m enindeki merdiven olarak. #90'da konan çim yamaç kalktı.
 - **Etkisi:** D12 (#240); `tools/build-map.py` (`meydanKot`), `blender/yurt-b4.blend`, `blender/yurt-a2.blend`, `public/m/yaya.z`, harita dosyaları
+
+## 2026-12-30 · Yurt kulelerinin merdiveni kendi zemininden başlar
+- **Kim:** Claude, onaysız; işi #241 istedi
+- **Karar:** Hata A2'de bildirildi ama aynı kural 13 yurtta vardı (A1-A6, B1, B6-B11), hepsi birlikte düzeltildi.
+- **Neden:** İlk kol zemine değil katın kotuna bağlıydı: kiminde 2,7 m havada, kiminde 1,4 m toprağın içindeydi.
+- **Karar:** Kollara basamak eklendi, yurt başına 400-770 üçgen arttı. Sınırın (6.000) altında.
+- **Karar:** B4 ile kulesi arasındaki girintinin duvarı ve pencereleri fotoğrafsız kondu.
+- **Etkisi:** N29 (#241); 13 yurdun, `yurt-b4` ve `d2-saglik-merkezi` dosyaları, `tools/build-map.py` (`YURTT`, `d2Kot`), harita dosyaları

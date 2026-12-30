@@ -57,4 +57,4 @@ MacBook Air M2, "Hızlı" ayar, milisaniye. Önceki hâl iki kez ölçüldü.
 - Albümdeki fotoğrafların hangi odada çekildiği yazmıyor. Laboratuvar fotoğrafı bir biyoloji laboratuvarına benziyor, oyundaki fizik laboratuvarına tezgâh biçimi alındı.
 - Gerçekte bazı derslikler kavisli ve basamaklı. Oyundaki derslik düz kaldı.
 - Koridor fotoğrafları 2017'den. Bina o günden beri değiştiyse bilinmiyor.
-- FASS'ın içi yapılmadı. Fotoğrafları üniversitenin [FASS albümünde](https://www.flickr.com/photos/sabanci-university/albums/72157662391511921): kırmızı koltuklu salon, iki merdiven boşluğu.
+- FASS'ın içi yapılmadı. Fotoğrafları üniversitenin [FASS albümünde](https://www.flickr.com/photos/sabanci-university/albums/72157662391511921): basamaklı salon, merdiven boşlukları, koridor, resim atölyesi, bilgisayar sınıfı, stüdyo.

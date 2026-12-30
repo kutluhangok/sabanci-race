@@ -1279,3 +1279,10 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
+
+## 2026-12-30 · Yemekhanenin içi üniversitenin fotoğrafına göre
+- **Kim:** Claude, onaysız; işi #32 istedi
+- **Karar:** Zemin bej, tuğla koyu, sandalyelerin dörtte üçü turkuaz, masaların bir kısmı siyah. Masa düzeni ve oturanlar aynı.
+- **Karar:** Balkonun ve kuzey duvarının pencereli parçalarına çarpışma eklendi. `shell` 2 metreden yüksekte başlayan pencerenin altına çarpışma koymuyor; düzeltme yalnız yemekhanede yapıldı, öbür mekânlar değişmedi.
+- **Karar verilmedi:** Üst meydana ve doğuya bakan kapılardan girilmesi ekibe kaldı.
+- **Etkisi:** M4 (#32); `src/world/ic/uc-yemekhane.js`

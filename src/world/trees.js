@@ -64,7 +64,7 @@ export const CLEAR=[[12,154,9.5],[10,162,6],[6,172,5],[4,182,5],[1,192,5],[92,23
 /** ip cambazlarının iki ağacı: aralarındaki ip kulupler.js'te kurulur */
 export const IPAGAC=[[20,-10],[32.4,-10]];
 /** ağaç dikilmeyen yeni yerler [x,y,r]: öteki ağaçların yeri kaymasın diye yalnız listeye eklenmez */
-const BOS=[[-489,352,17.5],[26.2,-10,11]];
+const BOS=[[-489,352,17.5],[26.2,-10,11],/* konteynerler, eski hangar, küçük ev (#93) */[-161,498,8],[-163,483,5],[-301.5,484.5,9],[-326.5,439.8,6]];
 export class Forest{
   constructor(scene,m,ground){
     this.scene=scene;this.G=ground;this.perde=new Perde(m.perde||[]);this.items=[];this.kinds={};this.solid=[];this.down=[];

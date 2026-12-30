@@ -1280,10 +1280,10 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
 
-## 2026-12-30 · FENS'in içi 2017 fotoğraflarına göre
+## 2026-12-30 · FENS'in içi fotoğraflarına göre
 - **Kim:** Claude, onaysız; işi #31 istedi
 - **Karar:** Koridordaki mavi bant ve renkli öğrenci dolapları kalktı. Yerlerine fotoğraftaki düz duvar, yangın dolabı, sebil ve damacanalar geldi.
 - **Karar:** Derslik ve sınav salonunun arka duvarı 1,5 m öne geldi, sıralar sıklaştı. Sandalye ve öğrenci sayısı aynı.
 - **Neden:** Oda gerçek binadan derindi, avlu cephesinin tuğlaları içeride görünüyordu.
-- **Karar:** Odaların yeri değişmedi; kat planı bulunamadı.
+- **Karar:** Odaların yeri değişmedi; kat planı bulunamadı. Gerçekte beyaz tahta var, kuantum dersinin kara tahtası oyun için kaldı.
 - **Etkisi:** M3 (#31); `src/world/ic/fens.js`, `src/world/ic/esya.js`

@@ -2,11 +2,13 @@
 
 ![Önce ve sonra](31-fens-ici.webp)
 
-Solda önce, sağda sonra: hol, koridor, derslik, sınav salonu.
+Solda önce, sağda sonra: hol, koridor, derslik, laboratuvar, sınav salonu.
 
 ## Kaynak
 
-Google Haritalar'da "Sabancı Üniversitesi FENS Binası" sayfasının 2017 tarihli 360 derece fotoğrafları. Fotoğraflar depoya konmadı.
+Derslikler ve laboratuvar: üniversitenin Flickr'daki [FENS albümü](https://www.flickr.com/photos/sabanci-university/albums/72157660189473664).
+
+Hol ve koridor: Google Haritalar'da "Sabancı Üniversitesi FENS Binası" sayfasının 2017 tarihli 360 derece fotoğrafları. Fotoğraflar depoya konmadı.
 
 | Yer | Bakılan nokta |
 |---|---|
@@ -28,6 +30,8 @@ Google Haritalar'da "Sabancı Üniversitesi FENS Binası" sayfasının 2017 tari
 | Kırmızı YANGIN dolabı, sebil, mavi damacanalar, tekerlekli çöp kutusu | Renkli öğrenci dolapları | Dolapların yerine bunlar geldi |
 | Çerçeveli ilan panoları | Duvarda düz afiş | Lacivert çerçeveli pano, üstünde kâğıtlar |
 | Gri doğramalı cam kapı, sarı uyarı şeritleri, çıkış levhası | Siyah doğrama | Eklendi |
+| Dersliklerde gri halı ya da açık zemin, ahşap önlü sıralar, gri ve gri mavi sandalyeler, beyaz tahta | Parke, mavi sandalye | Fotoğraftaki gibi; kuantum dersinin kara tahtası duruyor |
+| Laboratuvarda beyaz tezgâh, sarı kulp ve raf bandı, üstte ışıklı raf, renkli tabure, mikroskop | Koyu tablalı masa | Fotoğraftaki gibi |
 
 Bir de hata düzeldi: derslik ve sınav salonu gerçek binadan 1,5 m fazla derindi, avlu cephesinin tuğlaları içeride görünüyordu. Arka duvar yerine çekildi, sıralar buna göre sıklaştı.
 
@@ -37,19 +41,20 @@ Hol, koridor, laboratuvar, derslik ve sınav salonunun yerleri; 30 sandalyeli de
 
 ## Ölçüm
 
-MacBook Air M2, "Hızlı" ayar, milisaniye. İkişer ölçüm.
+MacBook Air M2, "Hızlı" ayar, milisaniye. Önceki hâl iki kez ölçüldü.
 
 | Yer | Önce | Sonra |
 |---|---|---|
-| Hol | 3,34 / 3,30 | 3,30 / 3,28 |
-| Koridor | 3,98 / 3,90 | 3,90 / 3,90 |
-| Derslik | 3,39 / 3,32 | 3,34 / 3,35 |
+| Hol | 3,34 / 3,30 | 3,29 |
+| Koridor | 3,98 / 3,90 | 3,94 |
+| Derslik | 3,39 / 3,32 | 3,37 |
 
-Üçgen sayısı 11.342'den 13.076'ya çıktı. Telefonda ölçülmedi.
+Üçgen sayısı 11.342'den 15.728'e çıktı. Telefonda ölçülmedi.
 
 ## Tahmin olanlar
 
 - Kat planı bulunamadı. Odaların yeri oyunda nasılsa öyle kaldı.
-- Dersliklerin ve laboratuvarın fotoğrafı yok; yalnız duvar, süpürgelik ve arka duvar değişti.
-- Fotoğraflar 2017'den. Bina o günden beri değiştiyse bilinmiyor.
-- FASS'ın içi yapılmadı, fotoğrafı bulunamadı.
+- Albümdeki fotoğrafların hangi odada çekildiği yazmıyor. Laboratuvar fotoğrafı bir biyoloji laboratuvarına benziyor, oyundaki fizik laboratuvarına tezgâh biçimi alındı.
+- Gerçekte bazı derslikler kavisli ve basamaklı. Oyundaki derslik düz kaldı.
+- Koridor fotoğrafları 2017'den. Bina o günden beri değiştiyse bilinmiyor.
+- FASS'ın içi yapılmadı. Fotoğrafları üniversitenin [FASS albümünde](https://www.flickr.com/photos/sabanci-university/albums/72157662391511921): kırmızı koltuklu salon, iki merdiven boşluğu.

@@ -24,7 +24,7 @@ Solda önce, sağda sonra. En alttaki iki kare gece.
 
 ## Düzelen hata
 
-Balkondaki pencerelerin altındaki duvarın çarpışması yoktu. Balkondan yürüyerek dışarı çıkılıyor, bir metre aşağı düşülüyordu. Kuzey duvarının bir parçasında salondan da çıkılıyordu. Balkonda yedi noktada denendi, artık duvar tutuyor.
+Balkondaki pencerelerin altındaki duvarın çarpışması yoktu. Balkondan yürüyerek dışarı çıkılıyor, bir metre aşağı düşülüyordu. Kuzey duvarının bir parçasında salondan da çıkılıyordu. Balkonda sekiz noktada denendi, artık duvar tutuyor.
 
 ## Değişmeyenler
 

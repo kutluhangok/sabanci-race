@@ -262,7 +262,7 @@ const FTOP=[0xf4f1ea,0xd98fa6,0xb79ad6,0x9c1f3d,0x1f7f78,0xe3c46a,0x7fb0d8,0x0e0
 const DTOP=[0x0c0c0e,0xf1efe9,0x101113,0x3b2a5c,0x9fd62e,0xe8462b,0x1a1b1f,0xcbbd9f,0x2e4b3c,0x7f8b99,0x5c0f16,0x224f8f],DBOT=[0x111113,0x2b2c30,0x6e6a58,0x3a3f33,0x9aa3ad,0xcfc8b8,0x1f2b3f];
 
 /** kimin gelip gideceği saate bağlı yerler (saat.js YOGUN): oda adı -> yer */
-const ODA={dine:'yemek',mcd:'lokanta',pizza:'lokanta',subway:'lokanta',piazza:'lokanta',ak:'lokanta',kopuklu:'lokanta',sbux:'kahve',kev:'kahve',fens:'ders',fass:'ders',fman:'ders',fman1:'ders',fmanb:'ders',fmanust:'ders',ic:'kutuphane',b2:'yurt',sport:'spor'};
+const ODA={dine:'yemek',mcd:'lokanta',pizza:'lokanta',subway:'lokanta',piazza:'lokanta',ak:'lokanta',kopuklu:'lokanta',sbux:'kahve',kev:'kahve',fens:'ders',fass:'ders',fassic:'ders',fman:'ders',fman1:'ders',fmanb:'ders',fmanust:'ders',ic:'kutuphane',b2:'yurt',sport:'spor'};
 /** açık havada [x, y, yarıçap, yer]; yeri boş olanlar etkinlik ve görevli, saate bakmaz. Hiçbirine girmeyen "meydan" sayılır */
 const ACIK=[[-72,-26,130],[-354,103,75],[12,350,130],[-292,376,42],[-487,351,40],[73,-9,22],[-286,137,60],[-300,-360,70],[5,-345,50],[65,180,45],[-380,-222,40],[-367,-177,30],[-275,387,30],[359,9,30],[-238,344,60],
   [158,-14,22,'kahve'],[31,-143,30,'kahve'],[-282,357,40,'kahve'],[148,-37,16,'kahve'],[78,25,14,'kahve'],[-91.8,-124.2,14,'kahve'],[1946,-1248,60,'lokanta'],[12,-2944,60,'lokanta'],[-320,240,40,'spor']];

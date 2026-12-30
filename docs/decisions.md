@@ -1279,3 +1279,11 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
+
+## 2026-12-30 · FASS'ın içine doğu kapısından giriliyor
+- **Kim:** Claude, onaysız; işi #31 istedi
+- **Karar:** Doğu cephesinde çizili duran çift kapı açıldı. İçeride hol, resimli koridor, 176 koltuklu salon, resim atölyesi ve bilgisayar sınıfı var.
+- **Neden:** Üniversitenin FASS albümünde bu odalar görünüyor. Kat planı bulunamadı, odaların sırası tahmin.
+- **Karar:** Duvardaki resimler oyun için çizildi, öğrenci işleri kopyalanmadı.
+- **Karar:** Salonda yalnız oturulur; yeni oyun, ödül ya da gizli yer eklenmedi. Üst kat kapalı.
+- **Etkisi:** M3 (#31); `src/world/ic/fass-ici.js`, `src/world/interiors.js`, `src/world/people.js`, `src/world/ic/esya.js`

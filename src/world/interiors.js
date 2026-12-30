@@ -21,6 +21,7 @@ import * as ucKuzey from './ic/uc-kuzey.js';
 import * as susam from './ic/susam.js';
 import * as b2 from './ic/b2-yurdu.js';
 import * as fens from './ic/fens.js';
+import * as fassIci from './ic/fass-ici.js';
 import * as mcdonalds from './ic/mcdonalds.js';
 import * as gurme from './ic/akademi-gurme.js';
 import * as medline from './ic/medline.js';
@@ -30,9 +31,9 @@ import * as birlik from './ic/uc-ogrenci-birligi.js';
 import * as fman from './ic/fman.js';
 
 /** plan sırası: üst üste binen zeminlerde sonra gelen öne geçer */
-const PLAN=[bilgi,yemekhane,starbucks,kucukev,piazza,kopuklu,subway,pizza,fasshane,spor,gosteri,tekel,ucKuzey,susam,b2,fens,mcdonalds,gurme,medline,muzikus,dans,birlik,fman];
+const PLAN=[bilgi,yemekhane,starbucks,kucukev,piazza,kopuklu,subway,pizza,fasshane,spor,gosteri,tekel,ucKuzey,susam,b2,fens,mcdonalds,gurme,medline,muzikus,dans,birlik,fman,fassIci];
 /** inşa sırası: mekânlar tek rastgele diziyi paylaşır, sıra değişirse sonrakilerin insanları ve eşyaları da değişir. Yeni mekânı sona ekle */
-const INSA=[bilgi,yemekhane,gosteri,spor,starbucks,kucukev,piazza,kopuklu,subway,pizza,fasshane,tekel,ucKuzey,susam,mcdonalds,gurme,medline,muzikus,dans,birlik,fman,fens,b2];
+const INSA=[bilgi,yemekhane,gosteri,spor,starbucks,kucukev,piazza,kopuklu,subway,pizza,fasshane,tekel,ucKuzey,susam,mcdonalds,gurme,medline,muzikus,dans,birlik,fman,fens,b2,fassIci];
 
 /** Binalar çizilmeden önce: odaların zemini, kapı boşlukları, araziden oyulacak yerler */
 export function planRooms(m,G){

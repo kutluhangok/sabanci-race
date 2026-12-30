@@ -1279,3 +1279,10 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
+
+## 2026-12-30 · Seralar, Hangar ve servis alanı gerçeğine göre (#93, birinci bölüm)
+- **Kim:** Claude önerdi, onaysız
+- **Karar:** Hangar'ın saçağı fotoğraftakinden biraz yüksek kaldı. İçindeki dans stüdyosunun tavanı 3,3 m, saçak inerse tavan dışarı taşar.
+- **Karar:** Servis alanındaki kiremitli kutu, gerçekteki gibi önü açık iki gözlü araç bakım yeri oldu. Firma adı yazılmadı. Oyunun oto yıkaması yerinde kaldı; gerçekte o iş bu gözlerde yapılıyor, taşınıp taşınmayacağı ekibin kararı.
+- **Karar:** Haritada kaydı olmayan sekiz baraka, konteyner ve kulübe bu işe girmedi. Harita dosyalarını değiştiren iki iş (#240, #241) incelemede bekliyor, üstlerine üçüncü bir harita değişikliği çakışırdı.
+- **Etkisi:** `blender/`, `public/m/bina/`, `src/world/ground.js` (`TAS`), `src/world/bina-oku.js` (`Cam_sera`), `docs/raporlar/93-seralar-hangar.md`

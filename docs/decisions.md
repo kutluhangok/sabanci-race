@@ -1279,3 +1279,11 @@ Kutlu ilk sürümde en çok dört kişinin aynı Wi-Fi ağı üzerinden bir bilg
 - **Neden:** 61 yer ölçüldü, en ağır iki yerde yük insanlardan geliyordu. "Dengeli"de salon 21 ms'den 16 ms'ye, festival 15,8 ms'den 14,7 ms'ye indi. Çim, ağaç, gölge ve ışık ayarlarını kısmak çoğu yerde yarım milisaniye bile kazandırmadı.
 - **Karar (Kutlu):** Giriş ekranına Instagram bağlantısı kondu (@sureal_game).
 - **Etkisi:** `src/world/people.js` (`seyrek`, `PARTI`, `SALON`), `src/world/spots.js`, `src/world/ic/gosteri-merkezi.js`, `src/game/anamenu-html.js`
+
+## 2026-12-30 · FENS'in içi 2017 fotoğraflarına göre
+- **Kim:** Claude, onaysız; işi #31 istedi
+- **Karar:** Koridordaki mavi bant ve renkli öğrenci dolapları kalktı. Yerlerine fotoğraftaki düz duvar, yangın dolabı, sebil ve damacanalar geldi.
+- **Karar:** Derslik ve sınav salonunun arka duvarı 1,5 m öne geldi, sıralar sıklaştı. Sandalye ve öğrenci sayısı aynı.
+- **Neden:** Oda gerçek binadan derindi, avlu cephesinin tuğlaları içeride görünüyordu.
+- **Karar:** Odaların yeri değişmedi; kat planı bulunamadı.
+- **Etkisi:** M3 (#31); `src/world/ic/fens.js`, `src/world/ic/esya.js`
